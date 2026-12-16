@@ -28,5 +28,6 @@ models/**/*.part
 __pycache__/
 *.pyc
 logs/
+datasets/
 *.mjpg
 *.events

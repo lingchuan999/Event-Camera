@@ -52,6 +52,12 @@ __global__ void dvs_event_kernel(
         if (diff >= c_pos) pol = 1;
         else if (diff <= -c_neg) pol = -1;
 
+        if (pol != 0) {
+            atomicAdd(&counters[4], 1u);
+            if (pol > 0) atomicAdd(&counters[5], 1u);
+            else atomicAdd(&counters[6], 1u);
+        }
+
         if (pol != 0 && (ts_ms - last_ev_ts[idx] >= refractory_ms)) {
             atomicAdd(&counters[0], 1u);
             ref_log[idx] = cur_log;
@@ -156,7 +162,7 @@ CudaEventProcessor::CudaEventProcessor(int width, int height)
         cudaMalloc(&d_last_ts_, n * sizeof(double)) != cudaSuccess ||
         cudaMalloc(&d_last_ev_ts_, n * sizeof(double)) != cudaSuccess ||
         cudaMalloc(&d_last_pol_, n * sizeof(int8_t)) != cudaSuccess ||
-        cudaMalloc(&d_counters_, 4 * sizeof(uint32_t)) != cudaSuccess ||
+        cudaMalloc(&d_counters_, 7 * sizeof(uint32_t)) != cudaSuccess ||
         cudaMalloc(&d_bbox_, 4 * sizeof(int32_t)) != cudaSuccess) {
         std::fprintf(stderr, "[WARN] CUDA allocation failed, falling back to CPU\n");
         valid_ = false;
@@ -213,7 +219,7 @@ CudaEventStats CudaEventProcessor::process(
         return st;
     }
 
-    uint32_t zero_cnt[4] = {0, 0, 0, 0};
+    uint32_t zero_cnt[7] = {0, 0, 0, 0, 0, 0, 0};
     int32_t init_bbox[4] = {w_, h_, -1, -1};
     cudaMemcpy(d_counters_, zero_cnt, sizeof(zero_cnt), cudaMemcpyHostToDevice);
     cudaMemcpy(d_bbox_, init_bbox, sizeof(init_bbox), cudaMemcpyHostToDevice);
@@ -238,7 +244,7 @@ CudaEventStats CudaEventProcessor::process(
 
     cudaMemcpy(polarity, d_gray_, n, cudaMemcpyDeviceToHost);
     cudaMemcpy(out_bgr, d_out_bgr_, n * 3, cudaMemcpyDeviceToHost);
-    uint32_t h_cnt[4] = {0, 0, 0, 0};
+    uint32_t h_cnt[7] = {0, 0, 0, 0, 0, 0, 0};
     int32_t h_bbox[4] = {0, 0, -1, -1};
     cudaMemcpy(h_cnt, d_counters_, sizeof(h_cnt), cudaMemcpyDeviceToHost);
     cudaMemcpy(h_bbox, d_bbox_, sizeof(h_bbox), cudaMemcpyDeviceToHost);
@@ -247,6 +253,9 @@ CudaEventStats CudaEventProcessor::process(
     st.filtered_events = h_cnt[1];
     st.on_events = h_cnt[2];
     st.off_events = h_cnt[3];
+    st.candidate_events = h_cnt[4];
+    st.candidate_on = h_cnt[5];
+    st.candidate_off = h_cnt[6];
     st.min_x = h_bbox[0];
     st.min_y = h_bbox[1];
     st.max_x = h_bbox[2];

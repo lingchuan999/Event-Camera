@@ -12,6 +12,13 @@ struct Detection {
     int track_id = 0;
 };
 
+struct DetectTimings {
+    double preprocess_ms = 0.0;
+    double infer_ms = 0.0;
+    double postprocess_ms = 0.0;
+    double total_ms = 0.0;
+};
+
 class TrtYoloDetector {
 public:
     TrtYoloDetector();
@@ -24,11 +31,13 @@ public:
     bool is_loaded() const;
 
     // Run FP16 TensorRT 10 inference on a BGR image and return NMS-filtered boxes.
-    // infer_ms receives the pure inference + postprocess latency in milliseconds.
+    // infer_ms receives the total detect() latency in milliseconds.
+    // timings optionally receives per-stage breakdown (preprocess, TRT enqueueV3, postprocess/NMS).
     std::vector<Detection> detect(const cv::Mat& bgr,
                                   float conf_thresh,
                                   float nms_thresh,
-                                  double* infer_ms = nullptr);
+                                  double* infer_ms = nullptr,
+                                  DetectTimings* timings = nullptr);
 
 private:
     struct Impl;

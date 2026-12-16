@@ -3,8 +3,11 @@
 #include <cstdint>
 
 struct CudaEventStats {
-    uint32_t raw_events = 0;
-    uint32_t filtered_events = 0;
+    uint32_t candidate_events = 0;  // Before refractory filter (|diff| >= C)
+    uint32_t candidate_on = 0;
+    uint32_t candidate_off = 0;
+    uint32_t raw_events = 0;        // After refractory filter, before BAF
+    uint32_t filtered_events = 0;   // After BAF
     uint32_t on_events = 0;
     uint32_t off_events = 0;
     int32_t min_x = 0;
@@ -55,6 +58,6 @@ private:
     double* d_last_ts_ = nullptr;
     double* d_last_ev_ts_ = nullptr;
     int8_t* d_last_pol_ = nullptr;
-    uint32_t* d_counters_ = nullptr;  // [raw, filtered, on, off]
+    uint32_t* d_counters_ = nullptr;  // [raw, filtered, on, off, cand, cand_on, cand_off]
     int32_t* d_bbox_ = nullptr;       // [min_x, min_y, max_x, max_y]
 };

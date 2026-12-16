@@ -1,0 +1,240 @@
+{
+  "runs": [
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "dataset": "public_mot17",
+      "schedule": "always",
+      "per_class": {
+        "person": {
+          "total_gt": 5644,
+          "total_pred": 2193,
+          "tp": 1922,
+          "fp": 271,
+          "fn": 3722,
+          "id_switch": 10,
+          "mota": 0.2908,
+          "motp": 0.793,
+          "idf1": 0.4494,
+          "idp": 0.803,
+          "idr": 0.312,
+          "precision": 0.8764,
+          "recall": 0.3405
+        }
+      }
+    },
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "dataset": "public_mot17",
+      "schedule": "event",
+      "per_class": {
+        "person": {
+          "total_gt": 5644,
+          "total_pred": 2197,
+          "tp": 1915,
+          "fp": 282,
+          "fn": 3729,
+          "id_switch": 11,
+          "mota": 0.2874,
+          "motp": 0.7932,
+          "idf1": 0.438,
+          "idp": 0.7815,
+          "idr": 0.3042,
+          "precision": 0.8716,
+          "recall": 0.3393
+        }
+      }
+    },
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "dataset": "public_mot17",
+      "schedule": "always",
+      "per_class": {
+        "person": {
+          "total_gt": 12003,
+          "total_pred": 6539,
+          "tp": 5915,
+          "fp": 624,
+          "fn": 6088,
+          "id_switch": 20,
+          "mota": 0.4391,
+          "motp": 0.8216,
+          "idf1": 0.6024,
+          "idp": 0.8541,
+          "idr": 0.4653,
+          "precision": 0.9046,
+          "recall": 0.4928
+        }
+      }
+    },
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "dataset": "public_mot17",
+      "schedule": "event",
+      "per_class": {
+        "person": {
+          "total_gt": 12003,
+          "total_pred": 5565,
+          "tp": 4841,
+          "fp": 724,
+          "fn": 7162,
+          "id_switch": 365,
+          "mota": 0.3126,
+          "motp": 0.7984,
+          "idf1": 0.1753,
+          "idp": 0.2767,
+          "idr": 0.1283,
+          "precision": 0.8699,
+          "recall": 0.4033
+        }
+      }
+    },
+    {
+      "sequence": "KITTI-0000",
+      "dataset": "public_kitti",
+      "schedule": "always",
+      "per_class": {
+        "car": {
+          "total_gt": 535,
+          "total_pred": 578,
+          "tp": 443,
+          "fp": 135,
+          "fn": 92,
+          "id_switch": 15,
+          "mota": 0.5477,
+          "motp": 0.7706,
+          "idf1": 0.6092,
+          "idp": 0.5865,
+          "idr": 0.6336,
+          "precision": 0.7664,
+          "recall": 0.828
+        },
+        "person": {
+          "total_gt": 22,
+          "total_pred": 168,
+          "tp": 7,
+          "fp": 161,
+          "fn": 15,
+          "id_switch": 0,
+          "mota": -7.0,
+          "motp": 0.7495,
+          "idf1": 0.0737,
+          "idp": 0.0417,
+          "idr": 0.3182,
+          "precision": 0.0417,
+          "recall": 0.3182
+        }
+      }
+    },
+    {
+      "sequence": "KITTI-0000",
+      "dataset": "public_kitti",
+      "schedule": "event",
+      "per_class": {
+        "car": {
+          "total_gt": 535,
+          "total_pred": 578,
+          "tp": 443,
+          "fp": 135,
+          "fn": 92,
+          "id_switch": 15,
+          "mota": 0.5477,
+          "motp": 0.7706,
+          "idf1": 0.6092,
+          "idp": 0.5865,
+          "idr": 0.6336,
+          "precision": 0.7664,
+          "recall": 0.828
+        },
+        "person": {
+          "total_gt": 22,
+          "total_pred": 168,
+          "tp": 7,
+          "fp": 161,
+          "fn": 15,
+          "id_switch": 0,
+          "mota": -7.0,
+          "motp": 0.7495,
+          "idf1": 0.0737,
+          "idp": 0.0417,
+          "idr": 0.3182,
+          "precision": 0.0417,
+          "recall": 0.3182
+        }
+      }
+    },
+    {
+      "sequence": "KITTI-0001",
+      "dataset": "public_kitti",
+      "schedule": "always",
+      "per_class": {
+        "car": {
+          "total_gt": 1307,
+          "total_pred": 1055,
+          "tp": 944,
+          "fp": 111,
+          "fn": 363,
+          "id_switch": 7,
+          "mota": 0.632,
+          "motp": 0.7899,
+          "idf1": 0.7748,
+          "idp": 0.8673,
+          "idr": 0.7001,
+          "precision": 0.8948,
+          "recall": 0.7223
+        },
+        "person": {
+          "total_gt": 50,
+          "total_pred": 2,
+          "tp": 1,
+          "fp": 1,
+          "fn": 49,
+          "id_switch": 0,
+          "mota": 0.0,
+          "motp": 0.6004,
+          "idf1": 0.0385,
+          "idp": 0.5,
+          "idr": 0.02,
+          "precision": 0.5,
+          "recall": 0.02
+        }
+      }
+    },
+    {
+      "sequence": "KITTI-0001",
+      "dataset": "public_kitti",
+      "schedule": "event",
+      "per_class": {
+        "car": {
+          "total_gt": 1307,
+          "total_pred": 1055,
+          "tp": 944,
+          "fp": 111,
+          "fn": 363,
+          "id_switch": 7,
+          "mota": 0.632,
+          "motp": 0.7899,
+          "idf1": 0.7748,
+          "idp": 0.8673,
+          "idr": 0.7001,
+          "precision": 0.8948,
+          "recall": 0.7223
+        },
+        "person": {
+          "total_gt": 50,
+          "total_pred": 2,
+          "tp": 1,
+          "fp": 1,
+          "fn": 49,
+          "id_switch": 0,
+          "mota": 0.0,
+          "motp": 0.6004,
+          "idf1": 0.0385,
+          "idp": 0.5,
+          "idr": 0.02,
+          "precision": 0.5,
+          "recall": 0.02
+        }
+      }
+    }
+  ]
+}

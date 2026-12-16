@@ -1,8 +1,8 @@
 # EventCamera · Jetson 双模态监控台
 
-在 Jetson Orin Nano Super 本地运行 CUDA 事件前端、TensorRT YOLOv8n 检测与追踪、Qwen3.5-2B 多帧研判。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
+在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [公开数据验证计划](docs/benchmark-plan.md) · [验收记录](docs/validation.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [事件分析](docs/event-analysis.md) · [YOLO 分析](docs/yolo-analysis.md) · [接口参考](docs/api-reference.md) · [性能报告](docs/performance-report.md) · [数据集验证](docs/dataset-validation.md) · [优化对照](docs/optimization.md) · [验收记录](docs/validation.md) · [总体技术路线](ROADMAP.md)
 
 ![Jetson 合成输入下的监控台](docs/dashboard.png)
 
@@ -24,7 +24,7 @@ bash scripts/start_vlm_event_camera.sh synth
 | `bash scripts/start_vlm_event_camera.sh c922` | Jetson `/dev/video0`（罗技 C922 Pro，请求 1280×720 MJPG 60 FPS） | 开启 |
 | `bash scripts/start_vlm_event_camera.sh ov9782` | Jetson `/dev/video0`（备用 OV9782，请求 640×400 MJPG 120 FPS） | 开启 |
 
-使用其他 Jetson 设备节点或自定义分辨率时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py c922 --device /dev/video2 --width 1280 --height 720 --fps 60`。支持 `--targets "person,car"`、`--fast-only` 和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
+使用其他 Jetson 设备节点或自定义分辨率时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py c922 --device /dev/video2 --width 1280 --height 720 --fps 60`。支持 `--targets "person,car"`、`--no-vlm`（兼容 `--fast-only`）和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
 
 ## 触发和研判
 
@@ -80,3 +80,16 @@ python3 scripts/soak.py --seconds 1800
 集成测试用本地模拟模型返回 alert，验证实际 TCP 输入、抓拍、录像及回放接口。压测使用真实 CUDA、TensorRT 和 Qwen3.5-2B，监听 18080 和 18081，启动时打印独立输出目录。结束后用 `python3 scripts/report_soak.py 输出目录` 查看指标。
 
 罗技 C922 Pro 到货后，先停止占用设备的采集进程，在 Jetson 运行 `bash scripts/check_camera.sh /dev/video0 60 1280 720`。该命令列出硬件格式与控制项，采集 600 帧 MJPG，检查协商分辨率、实测帧率、驱动序号缺口和错误标志，不发送或保存图像。接着运行 `bash scripts/tune_c922.sh /dev/video0` 关闭自动对焦与低光动态降帧，并按现场光线通过 `--exposure <值>` 固定曝光以减少假事件。正式运行时采集线程保留最新帧，网页显示应用跳过的帧数。驱动无丢帧和每帧都完成处理是两项独立指标。
+
+## 公开数据集验证与性能基准复现
+
+在 Jetson Orin Nano Super 仓库根目录执行以下命令，可完整复现 MOT17、KITTI Tracking 与可控合成场景的事件过滤、视觉检测、目标追踪、A/B/C 三组对照实验及图表生成（公开数据集存放在仓库外部 `~/datasets`，绝不提交至 GitHub）：
+
+```bash
+python3 benchmarks/prepare_dataset.py --out-root ~/datasets --manifest ~/datasets/manifest.json
+python3 benchmarks/evaluate_events.py --manifest ~/datasets/manifest.json --out results/event_eval.json
+python3 benchmarks/evaluate_yolo.py --manifest ~/datasets/manifest.json --out results/yolo_eval.json
+python3 benchmarks/evaluate_tracking.py --manifest ~/datasets/manifest.json --out results/tracking_eval.json
+python3 benchmarks/evaluate_pipeline.py --manifest ~/datasets/manifest.json --groups A,B,C --repeats 3 --out results/pipeline_abc.json
+python3 benchmarks/generate_report.py --out-dir results --fig-dir docs/figures
+```

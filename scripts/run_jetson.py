@@ -46,7 +46,8 @@ def main():
     parser.add_argument('--port', type=int, default=8080)
     parser.add_argument('--model-port', type=int, default=8081)
     parser.add_argument('--tcp-port', type=int, default=9000)
-    parser.add_argument('--fast-only', action='store_true')
+    parser.add_argument('--no-vlm', '--fast-only', dest='no_vlm', action='store_true',
+                        help='Disable multimodal semantic analysis module (VLM)')
     parser.add_argument('--no-tune', action='store_true')
     parser.add_argument('--exposure', type=int, default=None)
     parser.add_argument('--focus', type=int, default=None)
@@ -58,7 +59,7 @@ def main():
     weights = MODEL/'Qwen3.5-2B-Q4_K_M.gguf'
     projector = MODEL/'mmproj-Qwen3.5-2B-F16.gguf'
     files = [ROOT/'build/event_sim', ROOT/'models/yolov8n_fp16.engine']
-    if not args.fast_only:
+    if not args.no_vlm:
         files.extend([LLAMA, weights, projector])
     for path in files:
         if not path.is_file():
@@ -66,7 +67,7 @@ def main():
     ports = [args.port]
     if args.source == 'tcp':
         ports.append(args.tcp_port)
-    if not args.fast_only:
+    if not args.no_vlm:
         ports.append(args.model_port)
     if len(set(ports)) != len(ports) or any(p < 1 or p > 65535 for p in ports):
         parser.error('Ports must be distinct integers from 1 to 65535')
@@ -89,7 +90,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='event-live-') as runtime:
         os.environ.update(EVENT_RUNTIME=runtime, EVENT_LOGS=str(log_dir))
         try:
-            if not args.fast_only:
+            if not args.no_vlm:
                 model = subprocess.Popen([
                     LLAMA, '-m', weights, '--mmproj', projector, '-ngl', '99',
                     '-c', '1024', '--parallel', '1', '--cache-ram', '0',
@@ -140,7 +141,7 @@ def main():
                     fast.extend(['--width', str(args.width)])
                 if args.height:
                     fast.extend(['--height', str(args.height)])
-            if args.fast_only:
+            if args.no_vlm:
                 fast.append('--no-export')
             if args.targets:
                 fast.extend(['--targets', args.targets])
@@ -156,7 +157,7 @@ def main():
                     time.sleep(.1)
             else:
                 raise RuntimeError('Preview startup timeout')
-            if not args.fast_only:
+            if not args.no_vlm:
                 children.append(subprocess.Popen([
                     sys.executable, 'src/vlm_worker.py', '--runtime-dir', runtime,
                     '--log-dir', log_dir, '--stream-port', str(args.port), '--vlm-url', url]))

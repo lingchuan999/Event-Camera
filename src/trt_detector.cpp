@@ -58,13 +58,17 @@ struct TrtYoloDetector::Impl {
 
     float* d_input = nullptr;
     float* d_output = nullptr;
-    std::vector<float> h_input;
-    std::vector<float> h_output;
+    float* h_input = nullptr;
+    float* h_output = nullptr;
+    size_t in_elems = 0;
+    size_t out_elems = 0;
     bool loaded = false;
 
     ~Impl() {
         if (d_input) cudaFree(d_input);
         if (d_output) cudaFree(d_output);
+        if (h_input) cudaFreeHost(h_input);
+        if (h_output) cudaFreeHost(h_output);
         if (stream) cudaStreamDestroy(stream);
     }
 };
@@ -125,13 +129,13 @@ bool TrtYoloDetector::load_engine(const std::string& engine_path) {
         return false;
     }
 
-    size_t in_elems = static_cast<size_t>(3) * impl_->input_h * impl_->input_w;
-    size_t out_elems = static_cast<size_t>(impl_->out_dim1) * impl_->out_dim2;
-    impl_->h_input.resize(in_elems);
-    impl_->h_output.resize(out_elems);
+    impl_->in_elems = static_cast<size_t>(3) * impl_->input_h * impl_->input_w;
+    impl_->out_elems = static_cast<size_t>(impl_->out_dim1) * impl_->out_dim2;
 
-    if (cudaMalloc(&impl_->d_input, in_elems * sizeof(float)) != cudaSuccess ||
-        cudaMalloc(&impl_->d_output, out_elems * sizeof(float)) != cudaSuccess ||
+    if (cudaHostAlloc(&impl_->h_input, impl_->in_elems * sizeof(float), cudaHostAllocDefault) != cudaSuccess ||
+        cudaHostAlloc(&impl_->h_output, impl_->out_elems * sizeof(float), cudaHostAllocDefault) != cudaSuccess ||
+        cudaMalloc(&impl_->d_input, impl_->in_elems * sizeof(float)) != cudaSuccess ||
+        cudaMalloc(&impl_->d_output, impl_->out_elems * sizeof(float)) != cudaSuccess ||
         cudaStreamCreate(&impl_->stream) != cudaSuccess) {
         std::cerr << "[WARN] CUDA malloc/stream creation failed for TRT detector\n";
         return false;
@@ -150,7 +154,8 @@ bool TrtYoloDetector::load_engine(const std::string& engine_path) {
 std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
                                                float conf_thresh,
                                                float nms_thresh,
-                                               double* infer_ms) {
+                                               double* infer_ms,
+                                               DetectTimings* timings) {
     std::vector<Detection> results;
     if (!impl_->loaded || bgr.empty()) return results;
 
@@ -176,7 +181,7 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
 
     // HWC BGR uint8 -> NCHW RGB float32 [0, 1]
     const int plane = dst_w * dst_h;
-    float* r_ptr = impl_->h_input.data();
+    float* r_ptr = impl_->h_input;
     float* g_ptr = r_ptr + plane;
     float* b_ptr = g_ptr + plane;
     constexpr float inv255 = 1.0f / 255.0f;
@@ -191,20 +196,24 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
         }
     }
 
-    cudaMemcpyAsync(impl_->d_input, impl_->h_input.data(),
-                    impl_->h_input.size() * sizeof(float),
+    auto t_pre_end = std::chrono::steady_clock::now();
+
+    cudaMemcpyAsync(impl_->d_input, impl_->h_input,
+                    impl_->in_elems * sizeof(float),
                     cudaMemcpyHostToDevice, impl_->stream);
     impl_->context->enqueueV3(impl_->stream);
-    cudaMemcpyAsync(impl_->h_output.data(), impl_->d_output,
-                    impl_->h_output.size() * sizeof(float),
+    cudaMemcpyAsync(impl_->h_output, impl_->d_output,
+                    impl_->out_elems * sizeof(float),
                     cudaMemcpyDeviceToHost, impl_->stream);
     cudaStreamSynchronize(impl_->stream);
+
+    auto t_inf_end = std::chrono::steady_clock::now();
 
     // Decode YOLOv8 output: [1, 84, 8400] (or transposed [1, 8400, 84])
     const int num_attrs = impl_->transposed_output ? impl_->out_dim2 : impl_->out_dim1;
     const int num_boxes = impl_->transposed_output ? impl_->out_dim1 : impl_->out_dim2;
     const int num_classes = num_attrs - 4;
-    const float* out = impl_->h_output.data();
+    const float* out = impl_->h_output;
 
     std::vector<cv::Rect> boxes;
     std::vector<float> scores;
@@ -261,8 +270,15 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
     }
 
     auto t1 = std::chrono::steady_clock::now();
+    double total = std::chrono::duration<double, std::milli>(t1 - t0).count();
     if (infer_ms) {
-        *infer_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+        *infer_ms = total;
+    }
+    if (timings) {
+        timings->preprocess_ms = std::chrono::duration<double, std::milli>(t_pre_end - t0).count();
+        timings->infer_ms = std::chrono::duration<double, std::milli>(t_inf_end - t_pre_end).count();
+        timings->postprocess_ms = std::chrono::duration<double, std::milli>(t1 - t_inf_end).count();
+        timings->total_ms = total;
     }
     return results;
 }
@@ -274,6 +290,6 @@ TrtYoloDetector::TrtYoloDetector() : impl_(nullptr) {}
 TrtYoloDetector::~TrtYoloDetector() {}
 bool TrtYoloDetector::load_engine(const std::string&) { return false; }
 bool TrtYoloDetector::is_loaded() const { return false; }
-std::vector<Detection> TrtYoloDetector::detect(const cv::Mat&, float, float, double*) { return {}; }
+std::vector<Detection> TrtYoloDetector::detect(const cv::Mat&, float, float, double*, DetectTimings*) { return {}; }
 
 #endif

@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -100,22 +101,33 @@ const std::string archive = std::getenv("EVENT_LOGS") ? std::getenv("EVENT_LOGS"
 
 struct Config {
     std::string source = "synth";
+    std::string img_dir;
     std::string engine_path = "models/yolov8n_fp16.engine";
     std::string runtime_dir = runtime;
+    std::string pace = "unlimited";     // unlimited | source
+    std::string schedule = "event";     // event | always
+    std::string trace_csv;
+    std::string dump_dets;
     int width = 640;
     int height = 400;
     int fps = 120;
+    double source_fps = 30.0;
     double baf_window_ms = 25.0;
     double refractory_ms = 2.0;
     int port = 8080;
     int tcp_port = 9000;
     std::vector<std::string> targets;
     int benchmark_frames = 0;
+    int max_frames = 0;
+    int warmup_frames = 0;
     bool side_by_side = true;
     bool export_triggers = true;
 };
 
 struct EventStats {
+    uint64_t candidate_events = 0;
+    uint64_t candidate_on = 0;
+    uint64_t candidate_off = 0;
     uint64_t raw_events = 0;
     uint64_t filtered_events = 0;
     uint64_t on_events = 0;
@@ -717,6 +729,11 @@ public:
                     if (diff >= c_pos) pol = 1;
                     else if (diff <= -c_neg) pol = -1;
 
+                    if (pol != 0) {
+                        ++st.candidate_events;
+                        if (pol > 0) ++st.candidate_on;
+                        else ++st.candidate_off;
+                    }
                     if (pol != 0 && (ts_ms - ev_ts[x] >= refractory_ms)) {
                         ++st.raw_events;
                         ref[x] = cur_log;
@@ -824,13 +841,23 @@ void print_usage(const char* prog) {
     std::cout
         << "Usage: " << prog << " [options]\n"
         << "  --source <synth|tcp|0|/dev/video0|video.mp4>  Input source (default: synth)\n"
+        << "  --img-dir <dir>      Sequential image directory playback (MOT17/KITTI/synthetic)\n"
+        << "  --source-fps <float> Timestamp step FPS for --img-dir (default: 30.0)\n"
+        << "  --pace <mode>        Playback pacing: unlimited|source (default: unlimited)\n"
+        << "  --schedule <mode>    Visual detection schedule: event|always (default: event)\n"
+        << "  --trace-csv <path>   Write per-frame telemetry CSV\n"
+        << "  --dump-dets <path>   Write per-frame detections/tracks CSV\n"
+        << "  --warmup <N>         Warmup N frames then reset state before recording\n"
+        << "  --max-frames <N>     Stop after N recorded frames (0 = all)\n"
+        << "  --refractory <ms>    Refractory period in ms (default: 2.0)\n"
+        << "  --baf-window <ms>    BAF correlation window in ms (default: 25.0)\n"
         << "  --width <int>        Frame width (default: 640)\n"
         << "  --height <int>       Frame height (default: 400)\n"
         << "  --fps <int>          Target capture FPS (default: 120)\n"
         << "  --threshold <float>  Contrast threshold C (default: 0.20)\n"
         << "  --trigger-pct <f>    Event activity % threshold for semantic analysis gate (default: 2.0)\n"
         << "  --targets <labels>   Comma-separated YOLO labels (default: all classes)\n"
-        << "  --no-export          Disable VLM trigger files during fast-only preview\n"
+        << "  --no-export          Disable multimodal semantic analysis trigger export\n"
         << "  --no-baf             Disable Background Activity Filter\n"
         << "  --cpu                Force CPU backend (default: CUDA if compiled)\n"
         << "  --cuda               Prefer CUDA GPU backend\n"
@@ -853,6 +880,16 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
             return argv[++i];
         };
         if (a == "--source") cfg.source = next_val(a);
+        else if (a == "--img-dir") cfg.img_dir = next_val(a);
+        else if (a == "--source-fps") cfg.source_fps = std::stod(next_val(a));
+        else if (a == "--pace") cfg.pace = next_val(a);
+        else if (a == "--schedule") cfg.schedule = next_val(a);
+        else if (a == "--trace-csv") cfg.trace_csv = next_val(a);
+        else if (a == "--dump-dets") cfg.dump_dets = next_val(a);
+        else if (a == "--warmup") cfg.warmup_frames = std::stoi(next_val(a));
+        else if (a == "--max-frames") cfg.max_frames = std::stoi(next_val(a));
+        else if (a == "--refractory") cfg.refractory_ms = std::stod(next_val(a));
+        else if (a == "--baf-window") cfg.baf_window_ms = std::stod(next_val(a));
         else if (a == "--width") cfg.width = std::stoi(next_val(a));
         else if (a == "--height") cfg.height = std::stoi(next_val(a));
         else if (a == "--fps") cfg.fps = std::stoi(next_val(a));
@@ -912,10 +949,43 @@ int main(int argc, char** argv) {
     std::unique_ptr<LiveCapture> live;
     bool camera=false;
     std::unique_ptr<TcpJpegReceiver> tcp_rx;
-    bool use_synth = (cfg.source == "synth");
-    bool use_tcp = (cfg.source == "tcp");
+    bool use_img_dir = !cfg.img_dir.empty();
+    bool use_synth = (!use_img_dir && cfg.source == "synth");
+    bool use_tcp = (!use_img_dir && cfg.source == "tcp");
+    std::vector<std::string> img_files;
+    size_t img_cursor = 0;
 
-    if (use_tcp) {
+    if (use_img_dir) {
+        namespace fs = std::filesystem;
+        if (!fs::is_directory(cfg.img_dir)) {
+            std::cerr << "[ERROR] Image directory not found: " << cfg.img_dir << "\n";
+            return 1;
+        }
+        for (const auto& entry : fs::directory_iterator(cfg.img_dir)) {
+            if (!entry.is_regular_file()) continue;
+            auto ext = entry.path().extension().string();
+            std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+            if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp") {
+                img_files.push_back(entry.path().string());
+            }
+        }
+        std::sort(img_files.begin(), img_files.end());
+        if (img_files.empty()) {
+            std::cerr << "[ERROR] No image files found in: " << cfg.img_dir << "\n";
+            return 1;
+        }
+        cv::Mat probe = cv::imread(img_files.front(), cv::IMREAD_COLOR);
+        if (probe.empty()) {
+            std::cerr << "[ERROR] Failed to decode first image: " << img_files.front() << "\n";
+            return 1;
+        }
+        cfg.width = probe.cols;
+        cfg.height = probe.rows;
+        std::cout << "[INFO] Loaded image sequence: " << cfg.img_dir
+                  << " (" << img_files.size() << " frames, " << cfg.width << "x" << cfg.height
+                  << " @ " << cfg.source_fps << " fps, pace=" << cfg.pace
+                  << ", schedule=" << cfg.schedule << ")\n";
+    } else if (use_tcp) {
         tcp_rx = std::make_unique<TcpJpegReceiver>(cfg.tcp_port);
         if (!tcp_rx->start()) {
             std::cerr << "[ERROR] Failed to bind TCP port " << cfg.tcp_port << "\n";
@@ -990,14 +1060,62 @@ int main(int argc, char** argv) {
     double current_fps=0;
     auto t_trigger_badge_until = t_start - std::chrono::seconds(1);
 
+    std::ofstream trace_out;
+    if (!cfg.trace_csv.empty()) {
+        trace_out.open(cfg.trace_csv);
+        if (!trace_out.is_open()) {
+            std::cerr << "[ERROR] Cannot open trace CSV: " << cfg.trace_csv << "\n";
+            return 1;
+        }
+        trace_out << "frame_idx,ts_ms,candidate_events,candidate_on,candidate_off,"
+                     "raw_events,filtered_events,on_events,off_events,activity_pct,"
+                     "event_ms,det_action,det_total_ms,det_pre_ms,det_infer_ms,det_post_ms,"
+                     "track_ms,frame_total_ms,det_count,triggered\n";
+    }
+    std::ofstream dets_out;
+    if (!cfg.dump_dets.empty()) {
+        dets_out.open(cfg.dump_dets);
+        if (!dets_out.is_open()) {
+            std::cerr << "[ERROR] Cannot open dets CSV: " << cfg.dump_dets << "\n";
+            return 1;
+        }
+        dets_out << "frame_idx,track_id,class_id,label,conf,x,y,w,h,is_new_infer\n";
+    }
+
+    // Optional warmup phase before resetting all state for clean measurement
+    if (cfg.warmup_frames > 0 && (use_img_dir || use_synth)) {
+        std::cout << "[INFO] Warming up for " << cfg.warmup_frames << " frames...\n";
+        for (int wi = 0; wi < cfg.warmup_frames && g_running; ++wi) {
+            if (use_img_dir) {
+                color_bgr = cv::imread(img_files[wi % img_files.size()], cv::IMREAD_COLOR);
+            } else {
+                render_synthetic_color_frame(color_bgr, wi);
+            }
+            if (color_bgr.empty()) continue;
+            if (rp.enable_trt && trt_det.is_loaded()) {
+                trt_det.detect(color_bgr, std::min(.12f, rp.det_conf), .45f);
+            }
+        }
+        std::cout << "[INFO] Warmup done, starting clean run.\n";
+    }
+
     uint64_t total_frames = 0;
+    uint64_t total_candidate = 0;
     uint64_t total_raw = 0;
     uint64_t total_filtered = 0;
     uint64_t trigger_count = 0;
     std::string active_backend = "CPU";
+    t_start = std::chrono::steady_clock::now();
+    t_last_log = t_start;
+    fps_start = t_start;
 
     while (g_running) {
-        if (use_synth) {
+        auto frame_t0 = std::chrono::steady_clock::now();
+        if (use_img_dir) {
+            if (img_cursor >= img_files.size()) break;
+            color_bgr = cv::imread(img_files[img_cursor++], cv::IMREAD_COLOR);
+            if (color_bgr.empty()) continue;
+        } else if (use_synth) {
             render_synthetic_color_frame(color_bgr, static_cast<int>(total_frames));
         } else if (use_tcp) {
             if (!tcp_rx->read_bgr(color_bgr)) break;
@@ -1059,16 +1177,26 @@ int main(int argc, char** argv) {
         }
 
         auto now = std::chrono::steady_clock::now();
-        double ts_ms = std::chrono::duration<double, std::milli>(now - t_start).count();
+        double ts_ms = use_img_dir
+            ? (static_cast<double>(total_frames) * (1000.0 / std::max(1.0, cfg.source_fps)))
+            : std::chrono::duration<double, std::milli>(now - t_start).count();
 
+        double eff_baf_window = use_img_dir
+            ? std::max(cfg.baf_window_ms, 1.25 * (1000.0 / std::max(1.0, cfg.source_fps)))
+            : cfg.baf_window_ms;
+
+        auto ev_t0 = std::chrono::steady_clock::now();
         EventStats st{};
 #ifdef USE_CUDA
         if (want_cuda && cuda_sim && cuda_sim->is_valid()) {
             active_backend = "CUDA 12.6";
             CudaEventStats cst = cuda_sim->process(
                 gray.data, color_bgr.data, ts_ms,
-                th, th, cfg.baf_window_ms, cfg.refractory_ms,
+                th, th, eff_baf_window, cfg.refractory_ms,
                 baf, view_mode, tau_ms, event_bgr.data, polarity.ptr<int8_t>());
+            st.candidate_events = cst.candidate_events;
+            st.candidate_on = cst.candidate_on;
+            st.candidate_off = cst.candidate_off;
             st.raw_events = cst.raw_events;
             st.filtered_events = cst.filtered_events;
             st.on_events = cst.on_events;
@@ -1088,30 +1216,48 @@ int main(int argc, char** argv) {
                 th, th, cfg.baf_window_ms, cfg.refractory_ms,
                 baf, view_mode, tau_ms, event_bgr, polarity);
         }
+        auto ev_t1 = std::chrono::steady_clock::now();
+        double event_ms = std::chrono::duration<double, std::milli>(ev_t1 - ev_t0).count();
 
         ++total_frames;
+        total_candidate += st.candidate_events;
         total_raw += st.raw_events;
         total_filtered += st.filtered_events;
 
         double total_pixels = static_cast<double>(cfg.width) * cfg.height;
         double activity_pct = (total_pixels > 0.0) ? (100.0 * st.filtered_events / total_pixels) : 0.0;
 
-        // Event-Driven Visual Module TensorRT 10 Scheduling:
-        // Active motion -> run every frame; Static scene -> cruise every 10 frames
+        // Event-Driven Visual Detection Module TensorRT 10 Scheduling:
+        // always -> run every frame; event -> active motion runs full rate, static cruises 1/10
+        std::string det_action = "OFF";
+        DetectTimings dtim{};
+        double track_ms = 0.0;
+        bool is_new_infer = false;
         if (want_trt && trt_det.is_loaded()) {
-            bool motion_active = (activity_pct >= std::min(0.40, trig_pct)) || (cfg.benchmark_frames > 0);
-            if (motion_active) {
+            bool force_always = (cfg.schedule == "always") || (cfg.benchmark_frames > 0);
+            bool motion_active = (activity_pct >= std::min(0.40, trig_pct));
+            if (force_always || motion_active) {
+                det_action = force_always ? "ALWAYS" : "MOTION";
                 det_mode = "ACTIVE (Full)";
-                last_dets = tracker.update(ts_ms/1000., trt_det.detect(color_bgr,
-                    std::min(.12f,det_conf), .45f, &last_det_ms), det_conf, color_bgr);
+                is_new_infer = true;
+                auto raw_dets = trt_det.detect(color_bgr, std::min(.12f, det_conf), .45f, &last_det_ms, &dtim);
+                auto tr_t0 = std::chrono::steady_clock::now();
+                last_dets = tracker.update(ts_ms / 1000.0, std::move(raw_dets), det_conf, color_bgr);
+                track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
             } else if (total_frames % 10 == 1) {
+                det_action = "CRUISE";
                 det_mode = "CRUISE (1/10)";
-                last_dets = tracker.update(ts_ms/1000., trt_det.detect(color_bgr,
-                    std::min(.12f,det_conf), .45f, &last_det_ms), det_conf, color_bgr);
+                is_new_infer = true;
+                auto raw_dets = trt_det.detect(color_bgr, std::min(.12f, det_conf), .45f, &last_det_ms, &dtim);
+                auto tr_t0 = std::chrono::steady_clock::now();
+                last_dets = tracker.update(ts_ms / 1000.0, std::move(raw_dets), det_conf, color_bgr);
+                track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
             } else {
+                det_action = "CACHE";
                 det_mode = "CRUISE (Cached)";
             }
         } else {
+            det_action = "OFF";
             det_mode = "OFF";
             last_dets.clear();
             last_det_ms = 0.0;
@@ -1142,8 +1288,10 @@ int main(int argc, char** argv) {
         for (const auto& d:last_dets) {
             if (tracker.get(d.track_id).hits>=3) confirmed.push_back(d);
         }
+        bool frame_triggered = false;
         if (gate.update(ts_ms / 1000.0, activity_pct, trig_pct, cooldown_sec,
                         gray, confirmed, cfg.targets, det_conf, quiet)) {
+            frame_triggered = true;
             t_trigger_badge_until = now + std::chrono::milliseconds(1500);
             ++trigger_count;
             if (cfg.benchmark_frames == 0 && cfg.export_triggers) {
@@ -1279,8 +1427,44 @@ int main(int argc, char** argv) {
             }
         }
 
+        double frame_total_ms = std::chrono::duration<double, std::milli>(
+            std::chrono::steady_clock::now() - frame_t0).count();
+
+        if (trace_out.is_open()) {
+            trace_out << total_frames << ","
+                      << std::fixed << std::setprecision(3) << ts_ms << ","
+                      << st.candidate_events << "," << st.candidate_on << "," << st.candidate_off << ","
+                      << st.raw_events << "," << st.filtered_events << ","
+                      << st.on_events << "," << st.off_events << ","
+                      << std::setprecision(4) << activity_pct << ","
+                      << std::setprecision(4) << event_ms << ","
+                      << det_action << ","
+                      << std::setprecision(4) << dtim.total_ms << ","
+                      << dtim.preprocess_ms << "," << dtim.infer_ms << "," << dtim.postprocess_ms << ","
+                      << track_ms << "," << frame_total_ms << ","
+                      << last_dets.size() << "," << (frame_triggered ? 1 : 0) << "\n";
+        }
+        if (dets_out.is_open()) {
+            for (const auto& d : last_dets) {
+                dets_out << total_frames << "," << d.track_id << "," << d.class_id << ","
+                         << d.label << "," << std::fixed << std::setprecision(4) << d.confidence << ","
+                         << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height << ","
+                         << (is_new_infer ? 1 : 0) << "\n";
+            }
+        }
+
+        if (use_img_dir && cfg.pace == "source" && cfg.source_fps > 0.0) {
+            auto target_time = t_start + std::chrono::microseconds(
+                static_cast<int64_t>(total_frames * (1000000.0 / cfg.source_fps)));
+            std::this_thread::sleep_until(target_time);
+        }
+
         if (cfg.benchmark_frames > 0 &&
             static_cast<int>(total_frames) >= cfg.benchmark_frames) {
+            break;
+        }
+        if (cfg.max_frames > 0 &&
+            static_cast<int>(total_frames) >= cfg.max_frames) {
             break;
         }
 
