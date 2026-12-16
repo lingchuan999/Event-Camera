@@ -9,6 +9,7 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -17,7 +18,9 @@
 #include <cmath>
 #include <csignal>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -84,6 +87,7 @@ struct TelemetrySnapshot {
 struct Config {
     std::string source = "synth";
     std::string engine_path = "models/yolov8n_fp16.engine";
+    std::string runtime_dir = "/tmp/event_camera";
     int width = 640;
     int height = 400;
     int fps = 120;
@@ -396,8 +400,19 @@ private:
   .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; }
   .card .k { font-size: 12px; color: #8b949e; }
   .card .v { font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .video-box { background: #010409; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; text-align: center; margin-bottom: 14px; }
-  .video-box img { width: 100%; max-height: 68vh; object-fit: contain; display: block; margin: 0 auto; }
+  .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; margin-bottom: 14px; }
+  @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
+  .video-box { background: #010409; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; text-align: center; }
+  .video-box img { width: 100%; max-height: 64vh; object-fit: contain; display: block; margin: 0 auto; }
+  .alerts-panel { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; max-height: 64vh; overflow-y: auto; }
+  .alerts-panel h2 { margin: 0 0 10px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .alert-item { background: #0d1117; border: 1px solid #30363d; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
+  .alert-item.warn { border-left-color: #f59e0b; }
+  .alert-item.alert { border-left-color: #ef4444; background: #1c1012; }
+  .alert-item.error { border-left-color: #6b7280; }
+  .alert-meta { display: flex; justify-content: space-between; font-size: 11px; color: #8b949e; margin-bottom: 4px; }
+  .alert-text { color: #e6edf3; line-height: 1.45; margin-bottom: 6px; }
+  .alert-thumb { width: 100%; border-radius: 5px; border: 1px solid #30363d; }
   .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
   .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: #c9d1d9; margin-bottom: 6px; }
   input[type=range] { width: 100%; accent-color: #38bdf8; }
@@ -423,8 +438,14 @@ private:
     <div class="card"><div class="k">计算后端</div><div class="v" id="sBackend">--</div></div>
   </div>
 
-  <div class="video-box">
-    <img src="/stream" alt="Live Dual-Modal Stream" />
+  <div class="main-grid">
+    <div class="video-box">
+      <img src="/stream" alt="Live Dual-Modal Stream" />
+    </div>
+    <div class="alerts-panel">
+      <h2><span>慢系统本地 VLM 语义告警</span><span id="vlmCnt" style="font-size:12px;color:#8b949e;">0 条</span></h2>
+      <div id="alertList"><div style="font-size:12px;color:#8b949e;">等待事件触发后由本地 VLM 生成研判...</div></div>
+    </div>
   </div>
 
   <div class="controls">
@@ -502,7 +523,20 @@ function applyStats(d) {
   bTrt.textContent = 'TRT 检测: ' + (d.trt ? 'ON' : 'OFF');
   bTrt.className = (d.trt && d.trt_loaded) ? 'active' : '';
 }
+function renderAlerts(list) {
+  document.getElementById('vlmCnt').textContent = list.length + ' 条';
+  const el = document.getElementById('alertList');
+  if (!list.length) return;
+  el.innerHTML = list.map(a => `
+    <div class="alert-item ${a.level || 'info'}">
+      <div class="alert-meta"><span>#${a.id} · ${a.time} · act ${a.activity_pct}%</span><span>VLM ${a.latency_s}s</span></div>
+      <div class="alert-text">${(a.text || '').replace(/</g,'&lt;')}</div>
+      ${a.image ? `<img class="alert-thumb" src="/snapshots/${encodeURIComponent(a.image)}" loading="lazy" />` : ''}
+    </div>
+  `).join('');
+}
 setInterval(() => fetch('/api/stats').then(r => r.json()).then(applyStats).catch(()=>{}), 400);
+setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).catch(()=>{}), 1200);
 </script>
 </body>
 </html>)HTML";
@@ -545,6 +579,46 @@ setInterval(() => fetch('/api/stats').then(r => r.json()).then(applyStats).catch
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
                 "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
             (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
+            ::close(fd);
+            return;
+        }
+
+        if (path.rfind("/api/alerts", 0) == 0) {
+            std::string body = "[]";
+            std::ifstream f("/tmp/event_camera/alerts.json");
+            if (f.is_open()) {
+                std::ostringstream ss;
+                ss << f.rdbuf();
+                if (!ss.str().empty()) body = ss.str();
+            }
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n"
+                "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
+            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
+            ::close(fd);
+            return;
+        }
+
+        if (path.rfind("/snapshots/", 0) == 0) {
+            std::string fname = path.substr(std::string("/snapshots/").size());
+            if (fname.find("..") == std::string::npos && fname.find('/') == std::string::npos) {
+                std::ifstream f("/tmp/event_camera/triggers/" + fname, std::ios::binary);
+                if (f.is_open()) {
+                    std::ostringstream ss;
+                    ss << f.rdbuf();
+                    std::string img = ss.str();
+                    std::ostringstream hdr;
+                    hdr << "HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\n"
+                        << "Content-Length: " << img.size() << "\r\nConnection: close\r\n\r\n";
+                    std::string h = hdr.str();
+                    (void)::send(fd, h.data(), h.size(), MSG_NOSIGNAL);
+                    (void)::send(fd, img.data(), img.size(), MSG_NOSIGNAL);
+                    ::close(fd);
+                    return;
+                }
+            }
+            const std::string not_found = "HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n";
+            (void)::send(fd, not_found.data(), not_found.size(), MSG_NOSIGNAL);
             ::close(fd);
             return;
         }
@@ -841,6 +915,9 @@ int main(int argc, char** argv) {
     std::signal(SIGINT, handle_signal);
     std::signal(SIGTERM, handle_signal);
 
+    ::mkdir(cfg.runtime_dir.c_str(), 0755);
+    ::mkdir((cfg.runtime_dir + "/triggers").c_str(), 0755);
+
     cv::VideoCapture cap;
     std::unique_ptr<TcpJpegReceiver> tcp_rx;
     bool use_synth = (cfg.source == "synth");
@@ -1046,6 +1123,30 @@ int main(int argc, char** argv) {
                           << "% dets=[" << det_summary << "] ROI=["
                           << st.motion_roi.x << "," << st.motion_roi.y << ","
                           << st.motion_roi.width << "x" << st.motion_roi.height << "]\n";
+
+                // Export compact RGB + Event side-by-side snapshot for Slow-System VLM
+                // and atomically overwrite pending_trigger.json (capacity=1 Drop-Oldest queue)
+                cv::Mat pair_img, small_pair;
+                cv::hconcat(color_bgr, event_bgr, pair_img);
+                cv::resize(pair_img, small_pair, cv::Size(448, 224));
+                std::string img_name = "trig_" + std::to_string(trigger_count) + ".jpg";
+                std::string img_path = cfg.runtime_dir + "/triggers/" + img_name;
+                cv::imwrite(img_path, small_pair, {cv::IMWRITE_JPEG_QUALITY, 85});
+
+                std::string tmp_json = cfg.runtime_dir + "/pending_trigger.tmp";
+                std::string final_json = cfg.runtime_dir + "/pending_trigger.json";
+                std::ofstream jf(tmp_json);
+                if (jf.is_open()) {
+                    jf << std::fixed << std::setprecision(2)
+                       << "{\"trigger_id\":" << trigger_count
+                       << ",\"activity_pct\":" << activity_pct
+                       << ",\"dets\":\"" << det_summary << "\""
+                       << ",\"roi\":\"[" << st.motion_roi.x << "," << st.motion_roi.y
+                       << "," << st.motion_roi.width << "x" << st.motion_roi.height << "]\""
+                       << ",\"image_path\":\"" << img_path << "\"}\n";
+                    jf.close();
+                    std::rename(tmp_json.c_str(), final_json.c_str());
+                }
             }
         }
         bool trigger_active = (now <= t_trigger_badge_until);

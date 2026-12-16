@@ -22,31 +22,29 @@
 source ~/.bashrc
 ```
 
-## 2. 摄像头到货前：用笔记本摄像头实时联调
+## 2. 摄像头到货前：一键启动完整“VLM 事件相机”（快慢双系统联调）
 
-在笔记本终端执行：
+在笔记本终端执行（自动拉起 Jetson 本地 `Qwen3.5-4B` VLM + TensorRT 10 快系统 + 笔记本摄像头推流）：
+
+```bash
+bash scripts/start_vlm_event_camera.sh
+```
+
+然后在笔记本浏览器打开：`http://192.168.55.1:8080/` 即可看到：
+- 左侧：彩色 RGB 原画 + TensorRT 10 目标检测框 + 运动 ROI
+- 中间：CUDA 12.6 DVS 事件流 / Time Surface
+- 右侧：**本地 `Qwen3.5-4B` 实时中文语义告警侧边栏与抓拍缩略图**
+
+如只需运行快系统（不加载本地 VLM）：
 
 ```bash
 bash scripts/start_laptop_cam_demo.sh
 ```
 
-然后在笔记本浏览器打开：`http://192.168.55.1:8080/` 即可看到左侧原始灰度画面与右侧实时事件帧（蓝=ON，红=OFF）。
+## 3. OV9782 彩色全局快门摄像头到货后：直接接入运行
 
-如需纯合成高速场景测试（不调用摄像头）：
-
-```bash
-bash scripts/deploy_to_jetson.sh
-ssh jetson "~/EventCamera/build/event_sim --source synth --port 8080"
-```
-
-## 3. OV9281 USB 摄像头到货后：直接接入运行
-
-将 OV9281 插到 Jetson 的蓝色 USB 3.2 接口后：
+将 OV9782 插到 Jetson 的蓝色 USB 3.2 接口后，一键启动整机 VLM 事件相机：
 
 ```bash
-# 查看设备与支持的高帧率模式
-ssh jetson "ls /dev/video* && v4l2-ctl --list-formats-ext"
-
-# 启动 120fps 实时事件流 + 网页预览
-ssh jetson "~/EventCamera/build/event_sim --source 0 --width 640 --height 400 --fps 120 --port 8080"
+bash scripts/start_vlm_event_camera.sh ov9782
 ```
