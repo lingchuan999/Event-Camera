@@ -63,7 +63,7 @@ struct RuntimeParams {
     int view_mode = VIEW_EVENT_FRAME;
     double tau_ms = 120.0;
     double trigger_pct = 2.0;      // Event activity % to trigger gate
-    double cooldown_sec = 3.0;     // Cooldown between Slow-System triggers
+    double cooldown_sec = 3.0;     // Cooldown between semantic analysis triggers
     bool use_cuda = true;
     bool enable_trt = true;
     float det_conf = 0.35f;
@@ -828,7 +828,7 @@ void print_usage(const char* prog) {
         << "  --height <int>       Frame height (default: 400)\n"
         << "  --fps <int>          Target capture FPS (default: 120)\n"
         << "  --threshold <float>  Contrast threshold C (default: 0.20)\n"
-        << "  --trigger-pct <f>    Event activity % threshold for Slow-System gate (default: 2.0)\n"
+        << "  --trigger-pct <f>    Event activity % threshold for semantic analysis gate (default: 2.0)\n"
         << "  --targets <labels>   Comma-separated YOLO labels (default: all classes)\n"
         << "  --no-export          Disable VLM trigger files during fast-only preview\n"
         << "  --no-baf             Disable Background Activity Filter\n"
@@ -1096,7 +1096,7 @@ int main(int argc, char** argv) {
         double total_pixels = static_cast<double>(cfg.width) * cfg.height;
         double activity_pct = (total_pixels > 0.0) ? (100.0 * st.filtered_events / total_pixels) : 0.0;
 
-        // Event-Driven Fast-System TensorRT 10 Scheduling:
+        // Event-Driven Visual Module TensorRT 10 Scheduling:
         // Active motion -> run every frame; Static scene -> cruise every 10 frames
         if (want_trt && trt_det.is_loaded()) {
             bool motion_active = (activity_pct >= std::min(0.40, trig_pct)) || (cfg.benchmark_frames > 0);

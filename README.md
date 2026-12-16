@@ -2,7 +2,7 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件前端、TensorRT YOLOv8n 检测与追踪、Qwen3.5-2B 多帧研判。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [验收记录](docs/validation.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [公开数据验证计划](docs/benchmark-plan.md) · [验收记录](docs/validation.md) · [总体技术路线](ROADMAP.md)
 
 ![Jetson 合成输入下的监控台](docs/dashboard.png)
 

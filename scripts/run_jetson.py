@@ -147,7 +147,7 @@ def main():
             children.append(subprocess.Popen(fast))
             for _ in range(100):
                 if children[-1].poll() is not None:
-                    raise RuntimeError('Fast system exited during startup')
+                    raise RuntimeError('Visual module exited during startup')
                 try:
                     with urllib.request.urlopen(f'http://127.0.0.1:{args.port}/api/stats', timeout=1) as r:
                         json.load(r)
