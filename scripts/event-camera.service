@@ -1,0 +1,15 @@
+[Unit]
+Description=EventCamera local RGB and event monitor
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=%h/EventCamera
+ExecStart=/usr/bin/python3 %h/EventCamera/scripts/run_jetson.py ov9782
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

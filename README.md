@@ -1,52 +1,81 @@
-# EventCamera — 本地部署 VLM 的端侧事件相机 (Jetson Orin Nano Super)
+# EventCamera · Jetson 双模态监控台
 
-**最终目标**：在 **NVIDIA Jetson Orin Nano Developer Kit Super（JetPack 6.2.1 / CUDA 12.6 / TensorRT 10.3）** 上打造一台**本地部署了多模态视觉语言模型（VLM）的彩色+事件实时监测相机**（推荐硬件：**OV9782 彩色全局快门 100~120fps USB 摄像头**），采用事件驱动**快慢双系统架构**实现毫秒级实时监测与本地自然语言语义告警。
+在 Jetson Orin Nano Super 本地运行 CUDA 事件前端、TensorRT YOLOv8n 检测与追踪、Qwen3.5-2B 多帧研判。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-> 完整的技术路线、快慢双系统协作机制、VLM 选型方案、内存预算与分阶段验收清单请查看 [ROADMAP.md](ROADMAP.md)。
+[10 秒合成演示](docs/jetson-demo.webm) · [验收记录](docs/validation.md) · [总体技术路线](ROADMAP.md)
 
-## 目录结构
+![Jetson 合成输入下的监控台](docs/dashboard.png)
 
-- `src/event_sim.cpp`：C++17 + OpenCV 实时对数亮度帧差事件模拟器 + 背景活动滤波（BAF）+ 不应期抑制 + TCP 接收端 + 内置 HTTP MJPEG 实时推流服务
-- `src/laptop_cam_sender.cpp`：零外部依赖的 Linux V4L2 笔记本摄像头 MJPG 采集与 TCP 推流端
-- `Makefile`：Jetson 端编译（`make`）与笔记本端编译（`make laptop`）
-- `scripts/setup_jetson.sh`：Jetson 端一键安装 JetPack 6（CUDA / cuDNN / TensorRT）、OpenCV Python、v4l-utils 等基础环境
-- `scripts/deploy_to_jetson.sh`：从笔记本一键同步代码到 Jetson、编译并跑基准测试
-- `scripts/start_laptop_cam_demo.sh`：一键拉起笔记本摄像头 → Jetson 实时事件流 → 浏览器预览联调
+## 在现有设备上运行
 
-## 1. 安装 Jetson 基础环境（含 CUDA / TensorRT）
-
-在 Jetson 终端执行：
+笔记本与 Jetson 通过 USB 网络连接，笔记本已配置 `ssh jetson`。在笔记本仓库根目录运行以下命令，即可在没有摄像头时使用合成画面。
 
 ```bash
-~/EventCamera/scripts/setup_jetson.sh
-source ~/.bashrc
+bash scripts/start_vlm_event_camera.sh synth
 ```
 
-首次部署时，在 Jetson 上运行 `bash ~/EventCamera/scripts/setup_vlm.sh`，安装 Qwen3.5-2B Q4_K_M 和配套的 F16 视觉投影文件，并构建 llama-server。
+等模型加载完成，打开 [Jetson 监控台](http://192.168.55.1:8080/)。左侧显示目标、轨迹和像素速度，右侧显示事件帧、时间表面或彩色叠加。按 Ctrl+C 结束本次运行。启动程序只管理自己的子进程，端口已占用时会报告冲突。
 
-## 2. 摄像头到货前：一键启动完整“VLM 事件相机”（快慢双系统联调）
+| 笔记本终端命令 | 输入 | 本地视觉语言模型 |
+|---|---|---|
+| `bash scripts/start_vlm_event_camera.sh synth` | Jetson 生成 640×400 合成画面 | 开启 |
+| `bash scripts/start_vlm_event_camera.sh laptop` | 笔记本 /dev/video0，MJPG 经 TCP 推流 | 开启 |
+| `bash scripts/start_laptop_cam_demo.sh /dev/video0` | 笔记本指定摄像头 | 关闭 |
+| `bash scripts/start_vlm_event_camera.sh ov9782` | Jetson /dev/video0，请求 640×400 MJPG 120 FPS | 开启 |
 
-在笔记本终端执行（自动拉起 Jetson 本地 `Qwen3.5-2B` VLM + TensorRT 10 快系统 + 笔记本摄像头推流）：
+使用其他 Jetson 设备节点时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py ov9782 --device /dev/video2`。支持 `--targets "person,car"`、`--fast-only` 和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
+
+## 触发和研判
+
+1. CUDA 或 CPU 计算正负事件，经不应期与背景活动过滤后得到活跃像素占比。静止时每 10 帧巡检。达到触发阈值时使用当前帧检测结果。
+2. 追踪采用 ByteTrack 的两阶段匹配思路。卡尔曼滤波预测位置，匈牙利算法先关联高置信框，再用低置信框续接。低置信框不新建 ID。对彩色目标，还用框内颜色分布辅助短时重关联。长时间遮挡、同色目标交叉、类别抖动和漏检可能造成 ID 改变或混淆。速度单位是像素/秒，向右和向下为正。
+3. 真实输入默认活跃度阈值 2%，合成演示用 0.4%。默认关注所有类别。目标至少匹配三次，且框内至少 1% 像素的灰度差大于 10。若全图变化像素占比达到 70%，该帧不触发，以减少突然开关灯引起的误报。大面积运动也可能被过滤。
+4. 同一 ID 持续运动只通知一次，1 秒无匹配后可重新触发。全局冷却 3 秒。同帧多个目标合并研判。冷却期间短暂出现后消失的目标可能没有通知。关闭检测时不调用模型。
+5. 前两张历史 RGB、当前 RGB 和事件画面组成四格图。历史采样间隔约 200 ms，启动初期不足的格子用当前画面补齐。模型另收到目标 ID 和像素速度。队列只保留最新的待处理请求。
+6. 模型返回目标、动作、描述和等级。normal 是正常，warn 是注意，alert 是告警，error 是调用或解析失败。等级直接取 JSON 字段。模型仍可能误判，需结合原画复核。
+
+## 历史记录和录像
+
+监控台可按日期、目标、ID、等级筛选最近 200 条研判。点缩略图查看四格图。对误报选择“误报降敏”并确认后，以首个目标为中心的 20% 宽 × 20% 高区域内，目标框变化阈值从 1% 提高至 5%。橙框表示生效范围。60 秒后自动恢复，也可立即恢复。降敏期间细微运动可能漏报。
+
+Jetson 默认写入 `~/EventCamera/logs/`，合成演示单独写入 `logs/synth/`。重启后从 `alerts.jsonl` 读取历史。所有研判保存四格抓拍。只有 alert 请求录像，触发后约 5 秒可回放。录像保留处理后的双画面，原始摄像头采集帧率与回放帧率分开统计。
+
+| 文件 | 内容 |
+|---|---|
+| `snapshots/*.jpg` | 发送给模型的四格图 |
+| `clips/*.mjpg` | 按时间排列的 JPEG 帧 |
+| `clips/*.csv` | 触发时刻为 0 的毫秒时间戳、正负事件数、帧序号、尺寸、字节偏移和长度 |
+| `clips/*.events` | 按索引独立 zlib 压缩的有符号 int8 极性平面，行优先，+1 增亮、−1 变暗、0 无事件 |
+
+录像目标窗口为触发前后各 5 秒。内存环形缓冲上限 12 秒和 96 MiB。刚启动、断流、缓冲不足、推理返回过晚或提前退出时可能缺帧。可通过 CSV 序号和起止时间检查。可用磁盘不足 1 GiB 时停止新增录像，历史不会自动清除。需要自行规划存储期限。
+
+在装有 Python GObject、GStreamer、JPEG 解码器和 VP8 编码器的 Ubuntu 上，把成对的 CSV 和 MJPG 放在同一目录，执行 `python3 scripts/export_clip.py 录像名.csv 输出.webm` 可导出保留原始时间间隔的视频。
+
+## 首次部署
+
+笔记本运行 `bash scripts/deploy_to_jetson.sh` 同步源码并编译。初次部署时需先在 Jetson 安装编译、CUDA、TensorRT 和 OpenCV 依赖。可先复制并检查 `scripts/setup_jetson.sh`，该脚本使用 sudo 安装系统包并调整 PATH。当前设备已具备这些依赖。
+
+在 Jetson 仓库根目录执行以下命令准备推理文件。已有可用引擎和模型时无需重复构建。
 
 ```bash
-bash scripts/start_vlm_event_camera.sh
+bash scripts/build_trt_engine.sh
+bash scripts/setup_vlm.sh
+make -j2
+make test
 ```
 
-然后在笔记本浏览器打开：`http://192.168.55.1:8080/` 即可看到：
-- 左侧：彩色 RGB 原画 + TensorRT 10 目标检测框 + 运动 ROI
-- 中间：CUDA 12.6 DVS 事件流 / Time Surface
-- 右侧：**本地 `Qwen3.5-2B` 实时中文语义告警侧边栏与抓拍缩略图**
+模型权重不进 Git。安装脚本会核验 Qwen3.5-2B Q4_K_M 和 F16 视觉投影文件的 SHA-256。推理使用单个并行槽位，关闭额外提示缓存池。服务模板 `scripts/event-camera.service` 供摄像头验收后按需配置为 systemd 用户服务，默认不安装、不启用。
 
-如只需运行快系统（不加载本地 VLM）：
+## 自检与压测
+
+以下命令在 Jetson 项目根目录运行。压测前先结束其他占用 GPU 的模型服务。
 
 ```bash
-bash scripts/start_laptop_cam_demo.sh
+make test
+python3 tests/integration.py
+python3 scripts/soak.py --seconds 1800
 ```
 
-## 3. OV9782 彩色全局快门摄像头到货后：直接接入运行
+集成测试用本地模拟模型返回 alert，验证实际 TCP 输入、抓拍、录像及回放接口。压测使用真实 CUDA、TensorRT 和 Qwen3.5-2B，监听 18080 和 18081，启动时打印独立输出目录。结束后用 `python3 scripts/report_soak.py 输出目录` 查看指标。
 
-将 OV9782 插到 Jetson 的蓝色 USB 3.2 接口后，一键启动整机 VLM 事件相机：
-
-```bash
-bash scripts/start_vlm_event_camera.sh ov9782
-```
+OV9782 到货后，先停止占用设备的采集进程，在 Jetson 运行 `bash scripts/check_camera.sh /dev/video0 120`。该命令列出硬件格式与控制项，采集 1200 帧 MJPG，检查协商分辨率、实测帧率、驱动序号缺口和错误标志，不发送或保存图像。再按实际光照调节曝光和增益。正式运行时采集线程保留最新帧，网页显示应用跳过的帧数。驱动无丢帧和每帧都完成处理是两项独立指标。

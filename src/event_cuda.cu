@@ -2,6 +2,7 @@
 
 #include <cuda_runtime.h>
 #include <cmath>
+#include <algorithm>
 #include <cstdio>
 
 namespace {
@@ -14,7 +15,7 @@ __global__ void init_ref_kernel(const uint8_t* gray, float* ref_log, int n) {
 }
 
 __global__ void dvs_event_kernel(
-    const uint8_t* gray,
+    uint8_t* gray,
     const uint8_t* color_bgr,
     float* ref_log,
     double* last_ts,
@@ -138,6 +139,9 @@ __global__ void dvs_event_kernel(
             out_bgr[bgr_idx + 2] = static_cast<uint8_t>(r * 0.72f);
         }
     }
+    // Each lane has already consumed its own gray pixel. Reuse this buffer
+    // for the current polarity, independently of the selected visualization.
+    gray[idx] = static_cast<uint8_t>(emitted_pol);
 }
 
 }  // namespace
@@ -187,7 +191,7 @@ CudaEventStats CudaEventProcessor::process(
     bool enable_baf,
     int view_mode,
     double tau_ms,
-    uint8_t* out_bgr) {
+    uint8_t* out_bgr, int8_t* polarity) {
 
     CudaEventStats st{};
     if (!valid_) return st;
@@ -203,6 +207,8 @@ CudaEventStats CudaEventProcessor::process(
         int blocks = static_cast<int>((n + threads - 1) / threads);
         init_ref_kernel<<<blocks, threads>>>(d_gray_, d_ref_log_, static_cast<int>(n));
         cudaDeviceSynchronize();
+        std::fill_n(out_bgr, n*3, 18);
+        std::fill_n(polarity, n, 0);
         initialized_ = true;
         return st;
     }
@@ -230,6 +236,7 @@ CudaEventStats CudaEventProcessor::process(
         enable_baf ? 1 : 0,
         view_mode, tau_ms);
 
+    cudaMemcpy(polarity, d_gray_, n, cudaMemcpyDeviceToHost);
     cudaMemcpy(out_bgr, d_out_bgr_, n * 3, cudaMemcpyDeviceToHost);
     uint32_t h_cnt[4] = {0, 0, 0, 0};
     int32_t h_bbox[4] = {0, 0, -1, -1};

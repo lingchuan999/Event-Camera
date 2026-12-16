@@ -1,0 +1,80 @@
+{
+  "last_sample_s": 1799.01,
+  "samples": 1794,
+  "fps": {
+    "min": 42.9,
+    "mean": 48.869,
+    "median": 47.825,
+    "p95": 56.42,
+    "max": 58.37
+  },
+  "samples_below_30": 0,
+  "detection_ms": {
+    "min": 7.45,
+    "mean": 10.334,
+    "median": 9.84,
+    "p95": 13.78,
+    "max": 21.82
+  },
+  "triggers": 593,
+  "completed": 593,
+  "levels": {
+    "normal": 593
+  },
+  "with_two_prior_frames": 592,
+  "vlm_s": {
+    "min": 1.75,
+    "mean": 2.045,
+    "median": 2.02,
+    "p95": 2.24,
+    "max": 2.56
+  },
+  "end_to_end_s": {
+    "min": 1.824,
+    "mean": 2.138,
+    "median": 2.118,
+    "p95": 2.349,
+    "max": 2.696
+  },
+  "within_3s": 593,
+  "ram_mib": {
+    "min": 2436.0,
+    "mean": 4768.719,
+    "median": 4755.0,
+    "p95": 4874.0,
+    "max": 5158.0
+  },
+  "swap_mib": {
+    "min": 1032.0,
+    "mean": 1032.19,
+    "median": 1032.0,
+    "p95": 1033.0,
+    "max": 1034.0
+  },
+  "gpu_pct": {
+    "min": 0.0,
+    "mean": 69.209,
+    "median": 88.0,
+    "p95": 99.0,
+    "max": 99.0
+  },
+  "junction_c": {
+    "min": 51.093,
+    "mean": 61.742,
+    "median": 62.0,
+    "p95": 63.062,
+    "max": 63.562
+  },
+  "power_w": {
+    "min": 5.823,
+    "mean": 14.621,
+    "median": 14.492,
+    "p95": 18.444,
+    "max": 19.456
+  },
+  "ram_2nd_minute_median_mib": 4762.0,
+  "ram_last_minute_median_mib": 4754.5,
+  "frames": 88072,
+  "elapsed_s": 1802.71,
+  "mean_fps": 48.86
+}

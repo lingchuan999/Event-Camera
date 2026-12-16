@@ -40,7 +40,7 @@ public:
                            bool enable_baf,
                            int view_mode,
                            double tau_ms,
-                           uint8_t* out_bgr);
+                           uint8_t* out_bgr, int8_t* polarity);
 
 private:
     int w_ = 0;

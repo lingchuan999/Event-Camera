@@ -68,6 +68,7 @@ void print_usage(const char* prog) {
         << "  --width <int>           Capture width (default: 640)\n"
         << "  --height <int>          Capture height (default: 480)\n"
         << "  --fps <int>             Capture FPS (default: 30)\n"
+        << "  --probe                 Measure V4L2 MJPG only, without TCP (default 1200 frames)\n"
         << "  --max-frames <int>      Stop after N frames, 0=unlimited (default: 0)\n";
 }
 
@@ -81,6 +82,7 @@ int main(int argc, char** argv) {
     uint32_t height = 480;
     uint32_t fps = 30;
     uint64_t max_frames = 0;
+    bool probe = false;
 
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -92,6 +94,7 @@ int main(int argc, char** argv) {
             return argv[++i];
         };
         if (a == "--device") device = next_val(a);
+        else if (a == "--probe") probe = true;
         else if (a == "--host") host = next_val(a);
         else if (a == "--port") port = std::stoi(next_val(a));
         else if (a == "--width") width = static_cast<uint32_t>(std::stoul(next_val(a)));
@@ -104,6 +107,7 @@ int main(int argc, char** argv) {
         }
     }
 
+    if (probe && !max_frames) max_frames=1200;
     std::signal(SIGINT, handle_signal);
     std::signal(SIGTERM, handle_signal);
 
@@ -125,6 +129,12 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    if (fmt.fmt.pix.pixelformat != V4L2_PIX_FMT_MJPEG ||
+        (probe && (fmt.fmt.pix.width != width || fmt.fmt.pix.height != height))) {
+        std::cerr << "[ERROR] Device did not accept the requested MJPG format\n";
+        ::close(vfd);
+        return 1;
+    }
     v4l2_streamparm parm{};
     parm.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
     parm.parm.capture.timeperframe.numerator = 1;
@@ -166,42 +176,48 @@ int main(int argc, char** argv) {
         }
     }
 
-    // Connect to Jetson TCP receiver
-    int sfd = ::socket(AF_INET, SOCK_STREAM, 0);
-    if (sfd < 0) {
-        std::cerr << "[ERROR] socket() failed\n";
-        return 1;
-    }
-    int one = 1;
-    setsockopt(sfd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+    int sfd = -1;
+    if (!probe) {
+        // Connect to Jetson TCP receiver
+        sfd = ::socket(AF_INET, SOCK_STREAM, 0);
+        if (sfd < 0) {
+            std::cerr << "[ERROR] socket() failed\n";
+            return 1;
+        }
+        int one = 1;
+        setsockopt(sfd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
 
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(static_cast<uint16_t>(port));
-    if (::inet_pton(AF_INET, host.c_str(), &addr.sin_addr) <= 0) {
-        std::cerr << "[ERROR] Invalid host IP: " << host << "\n";
-        return 1;
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_port = htons(static_cast<uint16_t>(port));
+        if (::inet_pton(AF_INET, host.c_str(), &addr.sin_addr) <= 0) {
+            std::cerr << "[ERROR] Invalid host IP: " << host << "\n";
+            return 1;
+        }
+        if (::connect(sfd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
+            std::cerr << "[ERROR] Cannot connect to " << host << ":" << port
+                      << " (" << std::strerror(errno) << ")\n";
+            if (sfd >= 0) ::close(sfd);
+            ::close(vfd);
+            return 1;
+        }
+        std::cout << "[INFO] Connected to Jetson at " << host << ":" << port << "\n";
     }
-    if (::connect(sfd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
-        std::cerr << "[ERROR] Cannot connect to " << host << ":" << port
-                  << " (" << std::strerror(errno) << ")\n";
-        ::close(sfd);
-        ::close(vfd);
-        return 1;
-    }
-    std::cout << "[INFO] Connected to Jetson at " << host << ":" << port << "\n";
 
     v4l2_buf_type type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
     if (xioctl(vfd, VIDIOC_STREAMON, &type) < 0) {
         std::cerr << "[ERROR] VIDIOC_STREAMON failed\n";
-        ::close(sfd);
+        if (sfd >= 0) ::close(sfd);
         ::close(vfd);
         return 1;
     }
 
     auto t0 = std::chrono::steady_clock::now();
     auto t_log = t0;
-    uint64_t sent_frames = 0;
+    uint64_t sent_frames = 0, gaps = 0, invalid = 0;
+    uint32_t previous = 0;
+    auto first = t0, last = t0;
+    int timeouts = 0;
 
     while (g_running) {
         fd_set fds;
@@ -209,7 +225,10 @@ int main(int argc, char** argv) {
         FD_SET(vfd, &fds);
         timeval tv{1, 0};
         int r = ::select(vfd + 1, &fds, nullptr, nullptr, &tv);
-        if (r <= 0) continue;
+        if (r < 0 && errno==EINTR) continue;
+        if (r < 0 || (r==0 && ++timeouts>=5)) break;
+        if (r==0) continue;
+        timeouts=0;
 
         v4l2_buffer buf{};
         buf.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
@@ -220,7 +239,12 @@ int main(int argc, char** argv) {
         }
 
         bool ok = true;
-        if (buf.bytesused > 0) {
+        last=std::chrono::steady_clock::now();
+        if (!sent_frames) first=last;
+        else if (buf.sequence!=previous+1u) gaps+=uint32_t(buf.sequence-previous-1u);
+        previous=buf.sequence;
+        if (!buf.bytesused || (buf.flags & V4L2_BUF_FLAG_ERROR)) ++invalid;
+        if (!probe && buf.bytesused > 0) {
             uint32_t net_len = htonl(buf.bytesused);
             ok = send_all(sfd, &net_len, sizeof(net_len)) &&
                  send_all(sfd, buffers[buf.index].start, buf.bytesused);
@@ -251,8 +275,15 @@ int main(int argc, char** argv) {
     for (auto& b : buffers) {
         if (b.start && b.start != MAP_FAILED) ::munmap(b.start, b.length);
     }
-    ::close(sfd);
+    if (sfd >= 0) ::close(sfd);
     ::close(vfd);
+    if (probe) {
+        double seconds=std::chrono::duration<double>(last-first).count();
+        double measured=seconds>0 ? (sent_frames-1)/seconds : 0;
+        std::cout << "[PROBE] Frames=" << sent_frames << " FPS=" << measured
+                  << " SequenceGaps=" << gaps << " Invalid=" << invalid << "\n";
+        return sent_frames==max_frames && !gaps && !invalid && measured>=fps*.98 ? 0 : 2;
+    }
     std::cout << "[SENDER] Stopped after " << sent_frames << " frames.\n";
     return 0;
 }

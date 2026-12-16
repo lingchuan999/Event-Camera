@@ -23,3 +23,10 @@ models/*.engine
 models/*.pt
 models/*.gguf
 models/*.bin
+models/**/*.gguf
+models/**/*.part
+__pycache__/
+*.pyc
+logs/
+*.mjpg
+*.events

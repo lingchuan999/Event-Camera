@@ -34,9 +34,13 @@ build/trt_detector.o: src/trt_detector.cpp src/trt_detector.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c src/trt_detector.cpp -o $@
 
-$(TARGET): src/event_sim.cpp $(CUDA_OBJ) build/trt_detector.o
+build/dashboard.inc: src/dashboard.html
 	@mkdir -p build
-	$(CXX) $(CXXFLAGS) -o $@ src/event_sim.cpp $(CUDA_OBJ) build/trt_detector.o $(LDFLAGS) $(CUDA_LDFLAGS) $(TRT_LDFLAGS)
+	@{ echo 'R"HTML('; cat $<; echo ')HTML"'; } > $@
+
+$(TARGET): src/event_sim.cpp build/dashboard.inc src/trigger_gate.h src/tracker.h src/live_capture.h $(CUDA_OBJ) build/trt_detector.o
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -Ibuild -o $@ src/event_sim.cpp $(CUDA_OBJ) build/trt_detector.o $(LDFLAGS) $(CUDA_LDFLAGS) $(TRT_LDFLAGS)
 
 laptop: $(LAPTOP_TARGET)
 
@@ -48,3 +52,17 @@ clean:
 	rm -rf build
 
 .PHONY: all laptop clean
+
+.PHONY: test
+test: build/test_gate build/test_tracker
+	./build/test_gate
+	./build/test_tracker
+	python3 -B -m unittest discover -s tests
+
+build/test_gate: tests/trigger_gate.cpp src/trigger_gate.h src/trt_detector.h
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -Isrc $< -o $@ $(LDFLAGS)
+
+build/test_tracker: tests/tracker.cpp src/tracker.h src/trt_detector.h
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -Isrc $< -o $@ $(LDFLAGS)

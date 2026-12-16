@@ -8,6 +8,7 @@ Slow System (System 2) Asynchronous VLM Worker for EventCamera.
 """
 
 import argparse
+from collections import deque
 import base64
 import json
 import os
@@ -28,6 +29,30 @@ def handle_sig(_signum, _frame):
     RUNNING = False
 
 
+ALERT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "target": {"type": "string"},
+        "action": {"type": "string"},
+        "description": {"type": "string"},
+        "level": {"type": "string", "enum": ["normal", "warn", "alert"]},
+    },
+    "required": ["target", "action", "description", "level"],
+    "additionalProperties": False,
+}
+
+
+def parse_alert(text: str) -> dict:
+    result = json.loads(text)
+    if not isinstance(result, dict) or set(result) != set(ALERT_SCHEMA["required"]):
+        raise ValueError("告警字段不完整或包含未知字段")
+    if result["level"] not in ALERT_SCHEMA["properties"]["level"]["enum"]:
+        raise ValueError("未知告警等级")
+    if any(not isinstance(v, str) or not v.strip() for v in result.values()):
+        raise ValueError("告警字段必须为非空文本")
+    return result
+
+
 def call_local_vlm(vlm_url: str, image_path: str, prompt: str, max_tokens: int, timeout: float) -> str:
     with open(image_path, "rb") as f:
         img_b64 = base64.b64encode(f.read()).decode("ascii")
@@ -35,14 +60,18 @@ def call_local_vlm(vlm_url: str, image_path: str, prompt: str, max_tokens: int, 
     payload = {
         "model": "local-vlm",
         "max_tokens": max_tokens,
-        "temperature": 0.2,
+        "temperature": 0.0,
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "event_alert", "strict": True, "schema": ALERT_SCHEMA,
+        }},
         "messages": [
             {
                 "role": "system",
                 "content": (
-                    "你是部署在事件相机上的端侧实时监测助手。"
-                    "输入图像左半部分是彩色RGB画面，右半部分是DVS事件运动轮廓（蓝色=变亮，红色=变暗）。"
-                    "请用简洁中文在1~2句话内回答：1) 画面中谁/什么在运动或发生了什么行为；2) 是否存在异常（正常/注意/告警）。"
+                    "四格按从左到右、从上到下，前三格是从早到晚的彩色画面，末格是当前运动轮廓。只输出JSON。"
+                    "先描述再定级。普通运动、速度快、轨迹变化、运动器材均属normal。仅明确可见危险如人员倒地、碰撞或火情选alert，疑似危险选warn。"
+                    "target目标、action动作各限6个汉字，description用15字以内中文描述可见事实。"
+                    "不确定时写未知，不要臆测。"
                 ),
             },
             {
@@ -66,15 +95,6 @@ def call_local_vlm(vlm_url: str, image_path: str, prompt: str, max_tokens: int, 
         return data["choices"][0]["message"]["content"].strip()
 
 
-def infer_level(text: str) -> str:
-    cleaned = text.replace("无异常", "").replace("没有异常", "").replace("未见异常", "").replace("非异常", "")
-    if any(k in cleaned for k in ("告警", "高危", "危险", "跌倒", "闯入", "起火", "异常")):
-        return "alert"
-    if any(k in cleaned for k in ("注意", "快速", "挥手", "靠近")):
-        return "warn"
-    return "info"
-
-
 def atomic_write_json(path: Path, obj):
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
@@ -89,7 +109,8 @@ def main():
     parser.add_argument("--log-dir", default=os.path.expanduser("~/EventCamera/logs"), help="Persistent NVMe log dir")
     parser.add_argument("--max-tokens", type=int, default=64, help="Max VLM output tokens")
     parser.add_argument("--timeout", type=float, default=30.0, help="HTTP timeout in seconds")
-    parser.add_argument("--max-alerts", type=int, default=20, help="Max alerts kept in web UI feed")
+    parser.add_argument("--max-alerts", type=int, default=200, help="Max alerts kept in web UI feed")
+    parser.add_argument("--stream-port", type=int, default=8080, help="Local preview port, 0 disables clips")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, handle_sig)
@@ -108,14 +129,20 @@ def main():
     claiming_path = runtime_dir / "claiming_trigger.json"
     alerts_path = runtime_dir / "alerts.json"
 
+    recorder = None
+    if args.stream_port:
+        from recorder import Recorder
+        recorder = Recorder(args.stream_port, log_dir / "clips")
+        recorder.start()
     alerts = []
-    if alerts_path.exists():
-        try:
-            alerts = json.loads(alerts_path.read_text(encoding="utf-8"))
-        except Exception:
-            alerts = []
-    else:
-        atomic_write_json(alerts_path, alerts)
+    if jsonl_path.exists():
+        with jsonl_path.open(encoding="utf-8") as f:
+            for line in reversed(deque(f, maxlen=args.max_alerts)):
+                try:
+                    alerts.append(json.loads(line))
+                except ValueError:
+                    continue
+    atomic_write_json(alerts_path, alerts)
 
     print(f"[VLM-WORKER] Watching {pending_path} -> {args.vlm_url}", flush=True)
 
@@ -143,38 +170,50 @@ def main():
         trig_id = trig.get("trigger_id", 0)
         act_pct = trig.get("activity_pct", 0.0)
         dets = trig.get("dets", "none")
-        roi = trig.get("roi", "full")
 
-        prompt = (
-            f"快系统触发信号(#{trig_id})：事件活跃度={act_pct:.2f}%，检测到目标=[{dets}]，运动区域={roi}。"
-            "请结合左图彩色画面与右图事件运动轮廓，用1~2句中文说明正在发生的动作/状态及异常等级。"
-        )
-
+        trigger_ms = trig.get("trigger_ms")
+        past = trig.get("past_frames", 0)
+        prompt = f"有效历史帧{past}张。目标与速度（右下为正）：{dets[:160]}。"
+        if not past:
+            prompt += "缺少历史，不推断运动方向。"
         t0 = time.monotonic()
         try:
-            vlm_text = call_local_vlm(args.vlm_url, img_path, prompt, args.max_tokens, args.timeout)
-            status = "ok"
+            raw = call_local_vlm(args.vlm_url, img_path, prompt, args.max_tokens, args.timeout)
+            alert = parse_alert(raw)
         except Exception as e:
-            vlm_text = f"本地 VLM 调用失败: {e}"
-            status = "error"
+            alert = {"level": "error", "target": "", "action": "",
+                     "description": f"本地 VLM 研判失败: {e}"}
+        vlm_text = alert["description"]
         latency_s = time.monotonic() - t0
 
-        ts_str = datetime.now().strftime("%H:%M:%S")
+        ts_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         img_name = os.path.basename(img_path)
+
+        clip = None
+        if recorder and trigger_ms and alert["level"] == "alert":
+            clip = Path(img_name).stem
+            recorder.request(clip, trigger_ms)
 
         # Persist evidence snapshot to NVMe
         try:
             shutil.copy2(img_path, snap_dir / img_name)
-        except Exception:
-            pass
+            if Path(img_path).parent == runtime_dir / "triggers":
+                Path(img_path).unlink(missing_ok=True)
+        except OSError as exc:
+            print(f"[SNAPSHOT] {exc}", flush=True)
+            img_name = None
 
         record = {
             "id": trig_id,
+            "clip": clip,
+            "center": trig.get("center"),
+            "past_frames": past,
+            "end_to_end_s": round(time.monotonic()-trigger_ms/1000, 3) if trigger_ms else None,
             "time": ts_str,
             "activity_pct": round(float(act_pct), 2),
             "dets": dets,
             "latency_s": round(latency_s, 2),
-            "level": infer_level(vlm_text) if status == "ok" else "error",
+            **alert,
             "text": vlm_text,
             "image": img_name,
         }

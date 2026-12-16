@@ -7,6 +7,9 @@
 //   - Built-in Interactive Web Monitoring Console (http://192.168.55.1:8080/)
 
 #include <arpa/inet.h>
+#include <cerrno>
+#include <condition_variable>
+#include <set>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -40,7 +43,10 @@ constexpr int VIEW_TIME_SURFACE = 1;
 constexpr int VIEW_COLOR_OVERLAY = 2;
 #endif
 
-#include "trt_detector.h"
+#include "trigger_gate.h"
+#include "tracker.h"
+#include "live_capture.h"
+#include <cstdlib>
 
 namespace {
 
@@ -61,11 +67,15 @@ struct RuntimeParams {
     bool use_cuda = true;
     bool enable_trt = true;
     float det_conf = 0.35f;
+    cv::Rect2d quiet_zone{};
+    std::chrono::steady_clock::time_point quiet_until{};
 };
 
 struct TelemetrySnapshot {
     std::mutex mu;
-    double fps = 0.0;
+    std::chrono::steady_clock::time_point last_frame{};
+    double fps = 0.0, capture_fps = 0.0;
+    uint64_t skipped = 0;
     double mevs = 0.0;
     double activity_pct = 0.0;
     uint64_t raw_events = 0;
@@ -84,10 +94,14 @@ struct TelemetrySnapshot {
     std::string det_summary = "none";
 };
 
+const std::string runtime = std::getenv("EVENT_RUNTIME") ? std::getenv("EVENT_RUNTIME") : "/tmp/event_camera";
+const std::string archive = std::getenv("EVENT_LOGS") ? std::getenv("EVENT_LOGS") :
+    std::string(std::getenv("HOME") ? std::getenv("HOME") : ".") + "/EventCamera/logs";
+
 struct Config {
     std::string source = "synth";
     std::string engine_path = "models/yolov8n_fp16.engine";
-    std::string runtime_dir = "/tmp/event_camera";
+    std::string runtime_dir = runtime;
     int width = 640;
     int height = 400;
     int fps = 120;
@@ -95,8 +109,10 @@ struct Config {
     double refractory_ms = 2.0;
     int port = 8080;
     int tcp_port = 9000;
+    std::vector<std::string> targets;
     int benchmark_frames = 0;
     bool side_by_side = true;
+    bool export_triggers = true;
 };
 
 struct EventStats {
@@ -161,6 +177,8 @@ public:
                     client_fd_ = ::accept(listen_fd_, reinterpret_cast<sockaddr*>(&cli), &len);
                 }
                 if (!g_running || client_fd_ < 0) return false;
+                timeval timeout{3,0};
+                setsockopt(client_fd_,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof(timeout));
                 std::cout << "[INFO] TCP camera sender connected.\n";
             }
 
@@ -212,7 +230,7 @@ private:
 };
 
 // Interactive HTTP Monitoring Console + MJPEG Streamer + JSON API
-class WebConsoleServer {
+class WebConsoleServer : public std::enable_shared_from_this<WebConsoleServer> {
 public:
     WebConsoleServer(int port, RuntimeParams& params, TelemetrySnapshot& telemetry)
         : port_(port), params_(params), telemetry_(telemetry) {}
@@ -246,17 +264,24 @@ public:
         running_ = false;
         if (server_fd_ >= 0) {
             ::shutdown(server_fd_, SHUT_RDWR);
-            ::close(server_fd_);
-            server_fd_ = -1;
         }
         if (accept_thread_.joinable()) accept_thread_.join();
+        std::unique_lock<std::mutex> lock(clients_mu_);
+        for (int fd:clients_) ::shutdown(fd,SHUT_RDWR);
+        finished_.wait(lock,[this]{return clients_.empty();});
+        if (server_fd_>=0) {
+            ::close(server_fd_);
+            server_fd_=-1;
+        }
     }
 
-    void update_frame(const cv::Mat& bgr) {
+    void update_frame(const cv::Mat& bgr, int64_t ms, const EventStats& stats, const cv::Mat& polarity) {
         std::vector<uchar> buf;
         std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, 80};
         if (cv::imencode(".jpg", bgr, buf, enc_params)) {
             std::lock_guard<std::mutex> lk(mu_);
+            meta_=std::to_string(ms)+","+std::to_string(stats.on_events)+","+std::to_string(stats.off_events);
+            polarity.copyTo(latest_polarity_);
             latest_jpeg_.swap(buf);
             ++frame_seq_;
         }
@@ -274,7 +299,25 @@ private:
             socklen_t len = sizeof(cli);
             int fd = ::accept(server_fd_, reinterpret_cast<sockaddr*>(&cli), &len);
             if (fd < 0) continue;
-            std::thread(&WebConsoleServer::serve_client, this, fd).detach();
+            {
+                std::lock_guard<std::mutex> lk(clients_mu_);
+                if (clients_.size()>=32) {
+                    ::close(fd);
+                    continue;
+                }
+                clients_.insert(fd);
+            }
+            std::thread([self=shared_from_this(),fd] {
+                try {
+                    self->serve_client(fd);
+                } catch (const std::exception& e) {
+                    std::cerr << "[HTTP] " << e.what() << std::endl;
+                }
+                std::lock_guard<std::mutex> lk(self->clients_mu_);
+                self->clients_.erase(fd);
+                ::close(fd);
+                self->finished_.notify_one();
+            }).detach();
         }
     }
 
@@ -290,6 +333,17 @@ private:
     void apply_config_query(const std::string& path) {
         std::lock_guard<std::mutex> lk(params_.mu);
         try {
+            if (get_query_param(path,"reset_zone")=="1")
+                params_.quiet_until={};
+            auto x=get_query_param(path,"zone_x");
+            auto y=get_query_param(path,"zone_y");
+            if (!x.empty() && !y.empty()) {
+                double cx=std::stod(x),cy=std::stod(y);
+                if (cx>=0 && cx<=1 && cy>=0 && cy<=1) {
+                    params_.quiet_zone={cx-.10,cy-.10,.20,.20};
+                    params_.quiet_until=std::chrono::steady_clock::now()+std::chrono::seconds(60);
+                }
+            }
             if (auto v = get_query_param(path, "threshold"); !v.empty()) {
                 params_.threshold = std::clamp(std::stof(v), 0.05f, 0.80f);
             }
@@ -320,6 +374,9 @@ private:
         {
             std::lock_guard<std::mutex> lk(telemetry_.mu);
             t_copy.fps = telemetry_.fps;
+            t_copy.last_frame = telemetry_.last_frame;
+            t_copy.capture_fps = telemetry_.capture_fps;
+            t_copy.skipped = telemetry_.skipped;
             t_copy.mevs = telemetry_.mevs;
             t_copy.activity_pct = telemetry_.activity_pct;
             t_copy.raw_events = telemetry_.raw_events;
@@ -337,12 +394,21 @@ private:
             t_copy.det_mode = telemetry_.det_mode;
             t_copy.det_summary = telemetry_.det_summary;
         }
+        if (std::chrono::steady_clock::now()-t_copy.last_frame>std::chrono::seconds(2)) {
+            t_copy.fps=0;
+            t_copy.activity_pct=t_copy.mevs=0;
+            t_copy.det_count=0;
+            t_copy.triggered=false;
+        }
+        int quiet_seconds;
         float th, det_conf;
         bool baf, cuda, trt;
         int view;
         double trig_pct;
         {
             std::lock_guard<std::mutex> lk(params_.mu);
+            quiet_seconds=std::max(0,static_cast<int>(std::ceil(std::chrono::duration<double>(
+                    params_.quiet_until-std::chrono::steady_clock::now()).count())));
             th = params_.threshold;
             baf = params_.enable_baf;
             view = params_.view_mode;
@@ -355,6 +421,9 @@ private:
         ss << std::fixed << std::setprecision(2)
            << "{"
            << "\"fps\":" << t_copy.fps << ","
+           << "\"quiet_seconds\":" << quiet_seconds << ","
+           << "\"capture_fps\":" << t_copy.capture_fps << ","
+           << "\"skipped\":" << t_copy.skipped << ","
            << "\"mevs\":" << t_copy.mevs << ","
            << "\"activity_pct\":" << t_copy.activity_pct << ","
            << "\"raw_events\":" << t_copy.raw_events << ","
@@ -383,170 +452,29 @@ private:
     }
 
     static std::string build_dashboard_html() {
-        return R"HTML(<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>EventCamera — Jetson Orin Nano 双模态监控台</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 18px; background: #0d1117; color: #e6edf3; font-family: system-ui, -apple-system, sans-serif; }
-  .wrap { max-width: 1360px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
-  h1 { margin: 0; font-size: 20px; font-weight: 600; }
-  .badge { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #1f2937; color: #9ca3af; border: 1px solid #30363d; }
-  .badge.trig { background: #7f1d1d; color: #fecaca; border-color: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.5); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; }
-  .card .k { font-size: 12px; color: #8b949e; }
-  .card .v { font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; margin-bottom: 14px; }
-  @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
-  .video-box { background: #010409; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; text-align: center; }
-  .video-box img { width: 100%; max-height: 64vh; object-fit: contain; display: block; margin: 0 auto; }
-  .alerts-panel { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; max-height: 64vh; overflow-y: auto; }
-  .alerts-panel h2 { margin: 0 0 10px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
-  .alert-item { background: #0d1117; border: 1px solid #30363d; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
-  .alert-item.warn { border-left-color: #f59e0b; }
-  .alert-item.alert { border-left-color: #ef4444; background: #1c1012; }
-  .alert-item.error { border-left-color: #6b7280; }
-  .alert-meta { display: flex; justify-content: space-between; font-size: 11px; color: #8b949e; margin-bottom: 4px; }
-  .alert-text { color: #e6edf3; line-height: 1.45; margin-bottom: 6px; }
-  .alert-thumb { width: 100%; border-radius: 5px; border: 1px solid #30363d; }
-  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
-  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: #c9d1d9; margin-bottom: 6px; }
-  input[type=range] { width: 100%; accent-color: #38bdf8; }
-  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  button.active { background: #1f6feb; border-color: #388bfd; color: #fff; }
-  footer { margin-top: 10px; font-size: 12px; color: #8b949e; text-align: center; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>EventCamera · 彩色 + 事件双模态实时监控台 (Jetson Orin Nano Super)</h1>
-    <div id="trigBadge" class="badge">GATE: IDLE (等待事件触发)</div>
-  </header>
+        return
+#include "dashboard.inc"
+        ;
+    }
 
-  <div class="stats">
-    <div class="card"><div class="k">处理帧率</div><div class="v" id="sFps">--</div></div>
-    <div class="card"><div class="k">事件活跃度</div><div class="v" id="sAct">--</div></div>
-    <div class="card"><div class="k">TRT 检测延迟 / 目标</div><div class="v" id="sDet">--</div></div>
-    <div class="card"><div class="k">快系统调度状态</div><div class="v" id="sDetMode">--</div></div>
-    <div class="card"><div class="k">已触发慢系统次数</div><div class="v" id="sTrigCnt">0</div></div>
-    <div class="card"><div class="k">计算后端</div><div class="v" id="sBackend">--</div></div>
-  </div>
-
-  <div class="main-grid">
-    <div class="video-box">
-      <img src="/stream" alt="Live Dual-Modal Stream" />
-    </div>
-    <div class="alerts-panel">
-      <h2><span>慢系统本地 VLM 语义告警</span><span id="vlmCnt" style="font-size:12px;color:#8b949e;">0 条</span></h2>
-      <div id="alertList"><div style="font-size:12px;color:#8b949e;">等待事件触发后由本地 VLM 生成研判...</div></div>
-    </div>
-  </div>
-
-  <div class="controls">
-    <div class="ctrl">
-      <label><span>对比度阈值 C</span><strong id="vTh">0.20</strong></label>
-      <input id="rTh" type="range" min="0.06" max="0.60" step="0.02" value="0.20" />
-    </div>
-    <div class="ctrl">
-      <label><span>慢系统触发活跃度阈值 (%)</span><strong id="vTrig">2.0%</strong></label>
-      <input id="rTrig" type="range" min="0.5" max="15.0" step="0.5" value="2.0" />
-    </div>
-    <div class="ctrl">
-      <label><span>右侧事件视图模式</span></label>
-      <div class="btns">
-        <button id="bView0" onclick="setCfg({view:0})">Event Frame</button>
-        <button id="bView1" onclick="setCfg({view:1})">Time Surface</button>
-        <button id="bView2" onclick="setCfg({view:2})">彩色叠加</button>
-      </div>
-    </div>
-    <div class="ctrl">
-      <label><span>去噪与加速</span></label>
-      <div class="btns">
-        <button id="bBaf" onclick="toggleBaf()">BAF 去噪: ON</button>
-        <button id="bCuda" onclick="toggleCuda()">CUDA GPU: ON</button>
-        <button id="bTrt" onclick="toggleTrt()">TRT 检测: ON</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>左侧：彩色 RGB 原画 + 运动 ROI 框 | 右侧：DVS 事件流（蓝=ON 变亮，红=OFF 变暗）</footer>
-</div>
-<script>
-let curCfg = { baf: 1, cuda: 1, trt: 1, view: 0 };
-function setCfg(obj) {
-  const qs = Object.entries(obj).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
-  fetch('/api/config?' + qs).then(r => r.json()).then(applyStats).catch(()=>{});
-}
-function toggleBaf() { setCfg({ baf: curCfg.baf ? 0 : 1 }); }
-function toggleCuda() { setCfg({ cuda: curCfg.cuda ? 0 : 1 }); }
-function toggleTrt() { setCfg({ trt: curCfg.trt ? 0 : 1 }); }
-document.getElementById('rTh').addEventListener('input', e => {
-  document.getElementById('vTh').textContent = parseFloat(e.target.value).toFixed(2);
-  setCfg({ threshold: e.target.value });
-});
-document.getElementById('rTrig').addEventListener('input', e => {
-  document.getElementById('vTrig').textContent = parseFloat(e.target.value).toFixed(1) + '%';
-  setCfg({ trigger_pct: e.target.value });
-});
-function applyStats(d) {
-  document.getElementById('sFps').textContent = d.fps.toFixed(1) + ' FPS';
-  document.getElementById('sAct').textContent = d.activity_pct.toFixed(2) + ' %';
-  document.getElementById('sDet').textContent = d.trt_loaded ? (d.det_ms.toFixed(1) + 'ms / ' + d.det_count + ' obj') : 'N/A';
-  document.getElementById('sDetMode').textContent = d.det_mode;
-  document.getElementById('sTrigCnt').textContent = d.trigger_count;
-  document.getElementById('sBackend').textContent = d.backend;
-  const badge = document.getElementById('trigBadge');
-  if (d.triggered) {
-    badge.className = 'badge trig';
-    badge.textContent = 'GATE: TRIGGERED! (' + d.det_summary + ')';
-  } else {
-    badge.className = 'badge';
-    badge.textContent = 'GATE: IDLE (' + d.det_summary + ')';
-  }
-  curCfg.baf = d.baf; curCfg.cuda = d.cuda; curCfg.trt = d.trt; curCfg.view = d.view;
-  for (let i = 0; i < 3; i++) {
-    document.getElementById('bView' + i).className = (d.view === i) ? 'active' : '';
-  }
-  const bBaf = document.getElementById('bBaf');
-  bBaf.textContent = 'BAF 去噪: ' + (d.baf ? 'ON' : 'OFF');
-  bBaf.className = d.baf ? 'active' : '';
-  const bCuda = document.getElementById('bCuda');
-  bCuda.textContent = 'CUDA GPU: ' + (d.cuda ? 'ON' : 'OFF');
-  bCuda.className = d.cuda ? 'active' : '';
-  const bTrt = document.getElementById('bTrt');
-  bTrt.textContent = 'TRT 检测: ' + (d.trt ? 'ON' : 'OFF');
-  bTrt.className = (d.trt && d.trt_loaded) ? 'active' : '';
-}
-function renderAlerts(list) {
-  document.getElementById('vlmCnt').textContent = list.length + ' 条';
-  const el = document.getElementById('alertList');
-  if (!list.length) return;
-  el.innerHTML = list.map(a => `
-    <div class="alert-item ${a.level || 'info'}">
-      <div class="alert-meta"><span>#${a.id} · ${a.time} · act ${a.activity_pct}%</span><span>VLM ${a.latency_s}s</span></div>
-      <div class="alert-text">${(a.text || '').replace(/</g,'&lt;')}</div>
-      ${a.image ? `<img class="alert-thumb" src="/snapshots/${encodeURIComponent(a.image)}" loading="lazy" />` : ''}
-    </div>
-  `).join('');
-}
-setInterval(() => fetch('/api/stats').then(r => r.json()).then(applyStats).catch(()=>{}), 400);
-setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).catch(()=>{}), 1200);
-</script>
-</body>
-</html>)HTML";
+    static bool send_all(int fd, const void* data, size_t size) {
+        auto p=static_cast<const char*>(data);
+        while (size) {
+            auto n=::send(fd,p,size,MSG_NOSIGNAL);
+            if (n<=0) return false;
+            size-=n;
+            p+=n;
+        }
+        return true;
     }
 
     void serve_client(int fd) {
+        timeval limit{5,0};
+        setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&limit,sizeof(limit));
+        setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&limit,sizeof(limit));
         char req[2048];
         ssize_t n = ::recv(fd, req, sizeof(req) - 1, 0);
         if (n <= 0) {
-            ::close(fd);
             return;
         }
         req[n] = '\0';
@@ -568,8 +496,7 @@ setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).ca
             std::string resp =
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
                 "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
-            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
-            ::close(fd);
+            send_all(fd, resp.data(), resp.size());
             return;
         }
 
@@ -578,14 +505,13 @@ setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).ca
             std::string resp =
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
                 "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
-            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
-            ::close(fd);
+            send_all(fd, resp.data(), resp.size());
             return;
         }
 
         if (path.rfind("/api/alerts", 0) == 0) {
             std::string body = "[]";
-            std::ifstream f("/tmp/event_camera/alerts.json");
+            std::ifstream f(runtime + "/alerts.json");
             if (f.is_open()) {
                 std::ostringstream ss;
                 ss << f.rdbuf();
@@ -594,15 +520,34 @@ setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).ca
             std::string resp =
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n"
                 "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
-            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
-            ::close(fd);
+            send_all(fd, resp.data(), resp.size());
             return;
         }
 
+        if (path.rfind("/clips/",0)==0) {
+            auto name=path.substr(7);
+            auto dot=name.rfind('.');
+            auto ext=dot==std::string::npos ? "" : name.substr(dot);
+            if ((ext==".mjpg" || ext==".csv") && name.rfind("trig_",0)==0 &&
+                name.substr(5,dot-5).find_first_not_of("0123456789_")==std::string::npos) {
+                std::ifstream file(archive+"/clips/"+name,std::ios::binary);
+                if (file) {
+                    std::string header="HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n";
+                    send_all(fd,header.data(),header.size());
+                    char buf[32768];
+                    while (file.read(buf,sizeof buf) || file.gcount())
+                        if (!send_all(fd,buf,file.gcount())) break;
+                    return;
+                }
+            }
+            std::string missing="HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n";
+            send_all(fd,missing.data(),missing.size());
+            return;
+        }
         if (path.rfind("/snapshots/", 0) == 0) {
             std::string fname = path.substr(std::string("/snapshots/").size());
             if (fname.find("..") == std::string::npos && fname.find('/') == std::string::npos) {
-                std::ifstream f("/tmp/event_camera/triggers/" + fname, std::ios::binary);
+                std::ifstream f(archive + "/snapshots/" + fname, std::ios::binary);
                 if (f.is_open()) {
                     std::ostringstream ss;
                     ss << f.rdbuf();
@@ -611,25 +556,32 @@ setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).ca
                     hdr << "HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\n"
                         << "Content-Length: " << img.size() << "\r\nConnection: close\r\n\r\n";
                     std::string h = hdr.str();
-                    (void)::send(fd, h.data(), h.size(), MSG_NOSIGNAL);
-                    (void)::send(fd, img.data(), img.size(), MSG_NOSIGNAL);
-                    ::close(fd);
+                    send_all(fd, h.data(), h.size());
+                    send_all(fd, img.data(), img.size());
                     return;
                 }
             }
             const std::string not_found = "HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n";
-            (void)::send(fd, not_found.data(), not_found.size(), MSG_NOSIGNAL);
-            ::close(fd);
+            send_all(fd, not_found.data(), not_found.size());
             return;
         }
 
-        if (path.rfind("/stream", 0) != 0) {
+        // Local recorder only. Normal browser streams remain standard MJPEG.
+        bool evidence=path=="/evidence";
+        if (evidence) {
+            sockaddr_in peer{};
+            socklen_t len=sizeof(peer);
+            if (::getpeername(fd,reinterpret_cast<sockaddr*>(&peer),&len)!=0 ||
+                ntohl(peer.sin_addr.s_addr)!=INADDR_LOOPBACK) {
+                return;
+            }
+        }
+        if (!evidence && path.rfind("/stream", 0) != 0) {
             std::string html = build_dashboard_html();
             std::string resp =
                 "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
                 "Connection: close\r\n\r\n" + html;
-            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
-            ::close(fd);
+            send_all(fd, resp.data(), resp.size());
             return;
         }
 
@@ -639,35 +591,43 @@ setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).ca
             "Pragma: no-cache\r\n"
             "Connection: close\r\n"
             "Content-Type: multipart/x-mixed-replace; boundary=frame\r\n\r\n";
-        if (::send(fd, header.data(), header.size(), MSG_NOSIGNAL) <= 0) {
-            ::close(fd);
+        if (!send_all(fd,header.data(),header.size())) {
             return;
         }
 
         uint64_t last_seq = 0;
         while (running_ && g_running) {
+            cv::Mat polar;
+            std::string meta;
             std::vector<uchar> jpg;
             {
                 std::lock_guard<std::mutex> lk(mu_);
                 if (frame_seq_ != last_seq && !latest_jpeg_.empty()) {
+                    if (evidence) latest_polarity_.copyTo(polar);
+                    meta=meta_;
                     jpg = latest_jpeg_;
                     last_seq = frame_seq_;
                 }
             }
             if (jpg.empty()) {
+                char ch;
+                ssize_t rc=::recv(fd,&ch,1,MSG_PEEK | MSG_DONTWAIT);
+                if (rc==0 || (rc<0 && errno!=EAGAIN && errno!=EWOULDBLOCK && errno!=EINTR)) break;
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 continue;
             }
             std::ostringstream part;
             part << "--frame\r\n"
                  << "Content-Type: image/jpeg\r\n"
-                 << "Content-Length: " << jpg.size() << "\r\n\r\n";
+                 << "X-Event: " << meta << "\r\n"
+                 << "X-Shape: " << polar.cols << "," << polar.rows << "," << last_seq << "\r\n"
+                 << "Content-Length: " << jpg.size()+polar.total() << "\r\n\r\n";
             std::string p = part.str();
-            if (::send(fd, p.data(), p.size(), MSG_NOSIGNAL) <= 0) break;
-            if (::send(fd, jpg.data(), jpg.size(), MSG_NOSIGNAL) <= 0) break;
+            if (!send_all(fd,p.data(),p.size())) break;
+            if (!send_all(fd,jpg.data(),jpg.size())) break;
+            if (evidence && !send_all(fd,polar.data,polar.total())) break;
             if (::send(fd, "\r\n", 2, MSG_NOSIGNAL) <= 0) break;
         }
-        ::close(fd);
     }
 
     int port_;
@@ -676,7 +636,12 @@ setInterval(() => fetch('/api/alerts').then(r => r.json()).then(renderAlerts).ca
     int server_fd_ = -1;
     std::atomic<bool> running_{false};
     std::thread accept_thread_;
+    std::mutex clients_mu_;
+    std::condition_variable finished_;
+    std::set<int> clients_;
     std::mutex mu_;
+    cv::Mat latest_polarity_;
+    std::string meta_;
     std::vector<uchar> latest_jpeg_;
     uint64_t frame_seq_ = 0;
 };
@@ -705,11 +670,12 @@ public:
                        bool enable_baf,
                        int view_mode,
                        double tau_ms,
-                       cv::Mat& out_bgr) {
+                       cv::Mat& out_bgr, cv::Mat& polarity) {
         EventStats st{};
         out_bgr.create(h_, w_, CV_8UC3);
 
         if (!initialized_) {
+            polarity.setTo(0);
             out_bgr.setTo(cv::Scalar(18, 18, 18));
             for (int y = 0; y < h_; ++y) {
                 const uint8_t* src = gray.ptr<uint8_t>(y);
@@ -775,6 +741,7 @@ public:
                     }
                 }
 
+                polarity.ptr<int8_t>(y)[x]=emitted;
                 if (view_mode == VIEW_EVENT_FRAME) {
                     if (emitted > 0) out[x] = cv::Vec3b(255, 175, 40);
                     else if (emitted < 0) out[x] = cv::Vec3b(60, 70, 255);
@@ -855,6 +822,8 @@ void print_usage(const char* prog) {
         << "  --fps <int>          Target capture FPS (default: 120)\n"
         << "  --threshold <float>  Contrast threshold C (default: 0.20)\n"
         << "  --trigger-pct <f>    Event activity % threshold for Slow-System gate (default: 2.0)\n"
+        << "  --targets <labels>   Comma-separated YOLO labels (default: all classes)\n"
+        << "  --no-export          Disable VLM trigger files during fast-only preview\n"
         << "  --no-baf             Disable Background Activity Filter\n"
         << "  --cpu                Force CPU backend (default: CUDA if compiled)\n"
         << "  --cuda               Prefer CUDA GPU backend\n"
@@ -882,6 +851,20 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--fps") cfg.fps = std::stoi(next_val(a));
         else if (a == "--threshold") rp.threshold = std::stof(next_val(a));
         else if (a == "--trigger-pct") rp.trigger_pct = std::stod(next_val(a));
+        else if (a == "--targets") {
+            std::istringstream labels(next_val(a));
+            std::string label;
+            while (std::getline(labels, label, ',')) {
+                auto first = label.find_first_not_of(" ");
+                if (first != std::string::npos)
+                    cfg.targets.push_back(label.substr(first, label.find_last_not_of(" ") - first + 1));
+            }
+            if (cfg.targets.empty()) {
+                std::cerr << "--targets requires a YOLO label\n";
+                std::exit(1);
+            }
+        }
+        else if (a == "--no-export") cfg.export_triggers=false;
         else if (a == "--no-baf") rp.enable_baf = false;
         else if (a == "--cpu") rp.use_cuda = false;
         else if (a == "--cuda") rp.use_cuda = true;
@@ -919,6 +902,8 @@ int main(int argc, char** argv) {
     ::mkdir((cfg.runtime_dir + "/triggers").c_str(), 0755);
 
     cv::VideoCapture cap;
+    std::unique_ptr<LiveCapture> live;
+    bool camera=false;
     std::unique_ptr<TcpJpegReceiver> tcp_rx;
     bool use_synth = (cfg.source == "synth");
     bool use_tcp = (cfg.source == "tcp");
@@ -941,6 +926,7 @@ int main(int argc, char** argv) {
             return 1;
         }
         if (is_index || cfg.source.rfind("/dev/video", 0) == 0) {
+            camera=true;
             cap.set(cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc('M', 'J', 'P', 'G'));
             cap.set(cv::CAP_PROP_FRAME_WIDTH, cfg.width);
             cap.set(cv::CAP_PROP_FRAME_HEIGHT, cfg.height);
@@ -956,15 +942,15 @@ int main(int argc, char** argv) {
                   << cfg.width << "x" << cfg.height << ")\n";
     }
 
-    std::unique_ptr<WebConsoleServer> server;
+    std::shared_ptr<WebConsoleServer> server;
     if (cfg.port > 0 && cfg.benchmark_frames == 0) {
-        server = std::make_unique<WebConsoleServer>(cfg.port, rp, telemetry);
+        server = std::make_shared<WebConsoleServer>(cfg.port, rp, telemetry);
         if (server->start()) {
             std::cout << "[INFO] Monitoring Console ready at http://192.168.55.1:"
                       << cfg.port << "/\n";
         } else {
             std::cerr << "[WARN] Failed to bind HTTP port " << cfg.port << "\n";
-            server.reset();
+            return 1;
         }
     }
 
@@ -977,14 +963,22 @@ int main(int argc, char** argv) {
         trt_det.load_engine(cfg.engine_path);
     }
 
-    cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, event_bgr, combined;
+    cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, event_bgr, combined, polarity;
     std::vector<Detection> last_dets;
     double last_det_ms = 0.0;
     std::string det_mode = trt_det.is_loaded() ? "CRUISE" : "OFF";
 
+    if (camera) live=std::make_unique<LiveCapture>(cap);
     auto t_start = std::chrono::steady_clock::now();
     auto t_last_log = t_start;
-    auto t_last_trigger = t_start - std::chrono::seconds(60);
+    TriggerGate gate;
+    Tracker tracker;
+    std::deque<std::pair<double,cv::Mat>> history;
+    const auto session = std::chrono::system_clock::now().time_since_epoch().count();
+    auto fps_start=t_start;
+    uint64_t fps_base=0, event_base=0;
+    double recent_mevs=0;
+    double current_fps=0;
     auto t_trigger_badge_until = t_start - std::chrono::seconds(1);
 
     uint64_t total_frames = 0;
@@ -998,6 +992,12 @@ int main(int argc, char** argv) {
             render_synthetic_color_frame(color_bgr, static_cast<int>(total_frames));
         } else if (use_tcp) {
             if (!tcp_rx->read_bgr(color_bgr)) break;
+        } else if (live) {
+            if (!live->next(color_bgr)) {
+                std::cerr << "[ERROR] Camera capture interrupted\\n";
+                if (server) server->stop();
+                return 2;
+            }
         } else {
             if (!cap.read(color_bgr) || color_bgr.empty()) {
                 if (cfg.benchmark_frames > 0) break;
@@ -1014,23 +1014,30 @@ int main(int argc, char** argv) {
         if (!gray.isContinuous()) gray = gray.clone();
 
         if (!cpu_sim || gray.cols != cfg.width || gray.rows != cfg.height) {
+            tracker.clear();
+            last_dets.clear();
+            gate=TriggerGate{};
+            history.clear();
             cfg.width = gray.cols;
             cfg.height = gray.rows;
             cpu_sim = std::make_unique<CpuEventSimulator>(cfg.width, cfg.height);
 #ifdef USE_CUDA
             cuda_sim = std::make_unique<CudaEventProcessor>(cfg.width, cfg.height);
 #endif
+            polarity.create(cfg.height,cfg.width,CV_8SC1);
             event_bgr.create(cfg.height, cfg.width, CV_8UC3);
             std::cout << "[INFO] Initialized Dual-Modal Event Frontend for "
                       << cfg.width << "x" << cfg.height << "\n";
         }
 
         float th, det_conf;
+        cv::Rect2d quiet;
         bool baf, want_cuda, want_trt;
         int view_mode;
         double tau_ms, trig_pct, cooldown_sec;
         {
             std::lock_guard<std::mutex> lk(rp.mu);
+            if (std::chrono::steady_clock::now() < rp.quiet_until) quiet=rp.quiet_zone;
             th = rp.threshold;
             baf = rp.enable_baf;
             view_mode = rp.view_mode;
@@ -1052,7 +1059,7 @@ int main(int argc, char** argv) {
             CudaEventStats cst = cuda_sim->process(
                 gray.data, color_bgr.data, ts_ms,
                 th, th, cfg.baf_window_ms, cfg.refractory_ms,
-                baf, view_mode, tau_ms, event_bgr.data);
+                baf, view_mode, tau_ms, event_bgr.data, polarity.ptr<int8_t>());
             st.raw_events = cst.raw_events;
             st.filtered_events = cst.filtered_events;
             st.on_events = cst.on_events;
@@ -1070,7 +1077,7 @@ int main(int argc, char** argv) {
             st = cpu_sim->process(
                 gray, color_bgr, ts_ms,
                 th, th, cfg.baf_window_ms, cfg.refractory_ms,
-                baf, view_mode, tau_ms, event_bgr);
+                baf, view_mode, tau_ms, event_bgr, polarity);
         }
 
         ++total_frames;
@@ -1083,13 +1090,15 @@ int main(int argc, char** argv) {
         // Event-Driven Fast-System TensorRT 10 Scheduling:
         // Active motion -> run every frame; Static scene -> cruise every 10 frames
         if (want_trt && trt_det.is_loaded()) {
-            bool motion_active = (activity_pct >= 0.40) || (cfg.benchmark_frames > 0);
+            bool motion_active = (activity_pct >= std::min(0.40, trig_pct)) || (cfg.benchmark_frames > 0);
             if (motion_active) {
                 det_mode = "ACTIVE (Full)";
-                last_dets = trt_det.detect(color_bgr, det_conf, 0.45f, &last_det_ms);
+                last_dets = tracker.update(ts_ms/1000., trt_det.detect(color_bgr,
+                    std::min(.12f,det_conf), .45f, &last_det_ms), det_conf, color_bgr);
             } else if (total_frames % 10 == 1) {
                 det_mode = "CRUISE (1/10)";
-                last_dets = trt_det.detect(color_bgr, det_conf, 0.45f, &last_det_ms);
+                last_dets = tracker.update(ts_ms/1000., trt_det.detect(color_bgr,
+                    std::min(.12f,det_conf), .45f, &last_det_ms), det_conf, color_bgr);
             } else {
                 det_mode = "CRUISE (Cached)";
             }
@@ -1105,33 +1114,61 @@ int main(int argc, char** argv) {
             int shown = 0;
             for (const auto& d : last_dets) {
                 if (shown > 0) ds << ", ";
-                ds << d.label << "(" << std::fixed << std::setprecision(2) << d.confidence << ")";
+                ds << "#" << d.track_id << " " << d.label << "(" << std::fixed << std::setprecision(2) << d.confidence << ")";
                 if (++shown >= 3) break;
             }
             det_summary = ds.str();
         }
 
+        // Retain two past views spaced by 200 ms, independent of source frame rate.
+        if (cfg.export_triggers && !cfg.benchmark_frames && (history.empty() || ts_ms-history.back().first >= 200)) {
+            cv::Mat small;
+            cv::resize(color_bgr,small,{224,160});
+            history.emplace_back(ts_ms,small);
+            if (history.size()>3) history.pop_front();
+        }
+        while (!history.empty() && ts_ms-history.front().first>1000) history.pop_front();
         // Triple-gate trigger check (Activity % + Semantic detections + Cooldown)
-        double since_last_trig = std::chrono::duration<double>(now - t_last_trigger).count();
-        if (activity_pct >= trig_pct && since_last_trig >= cooldown_sec) {
-            t_last_trigger = now;
+        std::vector<Detection> confirmed;
+        for (const auto& d:last_dets) {
+            if (tracker.get(d.track_id).hits>=3) confirmed.push_back(d);
+        }
+        if (gate.update(ts_ms / 1000.0, activity_pct, trig_pct, cooldown_sec,
+                        gray, confirmed, cfg.targets, det_conf, quiet)) {
             t_trigger_badge_until = now + std::chrono::milliseconds(1500);
             ++trigger_count;
-            if (cfg.benchmark_frames == 0) {
+            if (cfg.benchmark_frames == 0 && cfg.export_triggers) {
                 std::cout << std::fixed << std::setprecision(2)
                           << "[TRIGGER #" << trigger_count << "] activity=" << activity_pct
                           << "% dets=[" << det_summary << "] ROI=["
                           << st.motion_roi.x << "," << st.motion_roi.y << ","
                           << st.motion_roi.width << "x" << st.motion_roi.height << "]\n";
 
-                // Export compact RGB + Event side-by-side snapshot for Slow-System VLM
-                // and atomically overwrite pending_trigger.json (capacity=1 Drop-Oldest queue)
-                cv::Mat pair_img, small_pair;
-                cv::hconcat(color_bgr, event_bgr, pair_img);
-                cv::resize(pair_img, small_pair, cv::Size(448, 224));
-                std::string img_name = "trig_" + std::to_string(trigger_count) + ".jpg";
+                const auto& primary=tracker.get(gate.ids.front()).det.box;
+                std::ostringstream motion;
+                for (int id : gate.ids) {
+                    const auto& t=tracker.get(id);
+                    motion << "#" << id << " " << t.det.label << " dx="
+                           << cvRound(t.velocity.x) << " dy=" << cvRound(t.velocity.y) << " px/s; ";
+                }
+                // Two previous RGB frames, current RGB and its event view.
+                cv::Mat small_pair(320,448,CV_8UC3);
+                int past=0;
+                for (const auto& item:history) {
+                    if (ts_ms-item.first<90 || past==2) break;
+                    item.second.copyTo(small_pair(cv::Rect(past++*224,0,224,160)));
+                }
+                for (int i=past;i<2;++i)
+                    cv::resize(color_bgr,small_pair(cv::Rect(i*224,0,224,160)),{224,160});
+                cv::resize(color_bgr,small_pair(cv::Rect(0,160,224,160)),{224,160});
+                cv::resize(event_bgr,small_pair(cv::Rect(224,160,224,160)),{224,160});
+                std::string img_name = "trig_" + std::to_string(session) + "_" +
+                                       std::to_string(trigger_count) + ".jpg";
                 std::string img_path = cfg.runtime_dir + "/triggers/" + img_name;
-                cv::imwrite(img_path, small_pair, {cv::IMWRITE_JPEG_QUALITY, 85});
+                if (!cv::imwrite(img_path, small_pair, {cv::IMWRITE_JPEG_QUALITY, 85})) {
+                    std::cerr << "Snapshot write failed: " << img_path << std::endl;
+                    continue;
+                }
 
                 std::string tmp_json = cfg.runtime_dir + "/pending_trigger.tmp";
                 std::string final_json = cfg.runtime_dir + "/pending_trigger.json";
@@ -1140,7 +1177,11 @@ int main(int argc, char** argv) {
                     jf << std::fixed << std::setprecision(2)
                        << "{\"trigger_id\":" << trigger_count
                        << ",\"activity_pct\":" << activity_pct
-                       << ",\"dets\":\"" << det_summary << "\""
+                       << ",\"dets\":\"" << motion.str() << "\""
+                       << ",\"center\":[" << (primary.x+.5*primary.width)/cfg.width
+                       << "," << (primary.y+.5*primary.height)/cfg.height << "]"
+                       << ",\"past_frames\":" << past
+                       << ",\"trigger_ms\":" << std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count()
                        << ",\"roi\":\"[" << st.motion_roi.x << "," << st.motion_roi.y
                        << "," << st.motion_roi.width << "x" << st.motion_roi.height << "]\""
                        << ",\"image_path\":\"" << img_path << "\"}\n";
@@ -1153,12 +1194,25 @@ int main(int argc, char** argv) {
 
         double total_dt = std::chrono::duration<double>(now - t_start).count();
         double avg_fps = (total_dt > 0.0) ? (total_frames / total_dt) : 0.0;
-        double avg_mevs = (total_dt > 0.0) ? (total_filtered / total_dt / 1e6) : 0.0;
+
 
         {
             std::lock_guard<std::mutex> lk(telemetry.mu);
-            telemetry.fps = avg_fps;
-            telemetry.mevs = avg_mevs;
+            double elapsed=std::chrono::duration<double>(now-fps_start).count();
+            if (elapsed>=1.) {
+                current_fps=(total_frames-fps_base)/elapsed;
+                recent_mevs=(total_filtered-event_base)/elapsed/1e6;
+                event_base=total_filtered;
+                fps_start=now;
+                fps_base=total_frames;
+            }
+            telemetry.last_frame=now;
+            telemetry.fps = current_fps;
+            if (live && total_dt>0) {
+                telemetry.capture_fps=live->frames()/total_dt;
+                telemetry.skipped=live->skipped();
+            }
+            telemetry.mevs = recent_mevs;
             telemetry.activity_pct = activity_pct;
             telemetry.raw_events = st.raw_events;
             telemetry.filtered_events = st.filtered_events;
@@ -1178,6 +1232,11 @@ int main(int argc, char** argv) {
 
         if (server) {
             cv::Mat left_vis = color_bgr.clone();
+            if (!quiet.empty()) {
+                cv::Rect area(cvRound(quiet.x*cfg.width),cvRound(quiet.y*cfg.height),
+                              cvRound(quiet.width*cfg.width),cvRound(quiet.height*cfg.height));
+                cv::rectangle(left_vis,area,cv::Scalar(0,170,255),2);
+            }
             if (st.motion_roi.area() > 64 && activity_pct >= 0.3) {
                 cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
                 cv::rectangle(left_vis, st.motion_roi, box_color, 1);
@@ -1186,12 +1245,17 @@ int main(int argc, char** argv) {
                 cv::Scalar c = (d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50);
                 cv::rectangle(left_vis, d.box, c, 2);
                 std::ostringstream lbl;
-                lbl << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
+                const auto& track=tracker.get(d.track_id);
+                for (size_t i=1;i<track.trail.size();++i)
+                    cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
+                lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
                 int ty = std::max(18, d.box.y - 6);
-                cv::putText(left_vis, lbl.str(), cv::Point(d.box.x, ty),
+                int width=cv::getTextSize(lbl.str(),cv::FONT_HERSHEY_SIMPLEX,.55,2,nullptr).width;
+                int tx=std::clamp(d.box.x,0,std::max(0,left_vis.cols-width-2));
+                cv::putText(left_vis, lbl.str(), cv::Point(tx, ty),
                             cv::FONT_HERSHEY_SIMPLEX, 0.55, c, 2, cv::LINE_AA);
             }
-            if (trigger_active) {
+            if (trigger_active && cfg.export_triggers) {
                 cv::putText(left_vis, "TRIGGERED -> VLM GATE", cv::Point(12, 28),
                             cv::FONT_HERSHEY_SIMPLEX, 0.7, cv::Scalar(50, 60, 255), 2, cv::LINE_AA);
             }
@@ -1200,9 +1264,9 @@ int main(int argc, char** argv) {
             } else {
                 combined = event_bgr;
             }
-            server->update_frame(combined);
+            server->update_frame(combined, std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count(), st, polarity);
             if (use_synth) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(16));
+                std::this_thread::sleep_until(now + std::chrono::microseconds(1000000/std::max(1,cfg.fps)));
             }
         }
 
@@ -1221,6 +1285,7 @@ int main(int argc, char** argv) {
         }
     }
 
+    if (server) server->stop();
     auto t_end = std::chrono::steady_clock::now();
     double elapsed = std::chrono::duration<double>(t_end - t_start).count();
     if (elapsed > 0.0) {

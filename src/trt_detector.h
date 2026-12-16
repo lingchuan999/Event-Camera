@@ -9,6 +9,7 @@ struct Detection {
     std::string label;
     float confidence = 0.0f;
     cv::Rect box;
+    int track_id = 0;
 };
 
 class TrtYoloDetector {
