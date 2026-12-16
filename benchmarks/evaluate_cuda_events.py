@@ -90,10 +90,11 @@ def main():
                 continue
             seq = seqs[name]
             base_stats, base_pol = run_profile(args.bin, seq, 0, nframes, tmpdir)
-            opt_stats, opt_pol = run_profile(args.bin, seq, 1, nframes, tmpdir)
+            opt1_stats, _ = run_profile(args.bin, seq, 1, nframes, tmpdir)
+            opt_stats, opt_pol = run_profile(args.bin, seq, 2, nframes, tmpdir)
 
-            # Bit-exact check between OPT=0 and OPT=1
-            opt_match = (base_stats["polarity_sha256"] == opt_stats["polarity_sha256"])
+            # Bit-exact check between OPT=0, OPT=1, and OPT=2
+            opt_match = (base_stats["polarity_sha256"] == opt1_stats["polarity_sha256"] == opt_stats["polarity_sha256"])
 
             # CPU reference check
             cpu_pol = tmpdir / f"{name}_cpu.pol"
@@ -111,30 +112,33 @@ def main():
             report["scenes"][name] = {
                 "resolution": f"{seq['width']}x{seq['height']}",
                 "baseline_opt0": base_stats,
-                "optimized_opt1": opt_stats,
+                "phase3_opt1_pinned_copy": opt1_stats,
+                "phase3_5_opt2_zero_host_copy": opt_stats,
                 "speedup_ratio": speedup,
-                "opt0_vs_opt1_bit_exact": opt_match,
-                "cpu_vs_cuda_opt1_bit_exact": cpu_match,
+                "opt0_opt1_opt2_bit_exact": opt_match,
+                "cpu_vs_cuda_opt2_bit_exact": cpu_match,
             }
             print(f"[CUDA] {name} ({seq['width']}x{seq['height']}): "
-                  f"OPT=0 mean={base_stats['total_ms']['mean']:.3f}ms (P95={base_stats['total_ms']['p95']:.3f}ms) -> "
-                  f"OPT=1 mean={opt_stats['total_ms']['mean']:.3f}ms (P95={opt_stats['total_ms']['p95']:.3f}ms) "
-                  f"| speedup={speedup:.2f}x | CPU==CUDA_OPT1: {cpu_match}")
+                  f"OPT0 mean={base_stats['total_ms']['mean']:.3f}ms(P95={base_stats['total_ms']['p95']:.3f}) -> "
+                  f"OPT1 mean={opt1_stats['total_ms']['mean']:.3f}ms(P95={opt1_stats['total_ms']['p95']:.3f}) -> "
+                  f"OPT2 mean={opt_stats['total_ms']['mean']:.3f}ms(P95={opt_stats['total_ms']['p95']:.3f}) "
+                  f"| speedup={speedup:.2f}x | CPU==CUDA_OPT2: {cpu_match}")
 
         # 5x CUDA determinism check on real_person_720p (OPT=1)
         if "real_person_720p" in seqs:
             seq = seqs["real_person_720p"]
             hashes = []
             for i in range(5):
-                st, _ = run_profile(args.bin, seq, 1, 100, tmpdir)
+                st, _ = run_profile(args.bin, seq, 2, 100, tmpdir)
                 hashes.append(st["polarity_sha256"])
             report["determinism_5x"] = {
                 "sequence": "real_person_720p",
+                "opt_level": 2,
                 "frames": 100,
                 "hashes": hashes,
                 "all_identical": len(set(hashes)) == 1,
             }
-            print(f"[CUDA] 5x determinism (OPT=1): all_identical={len(set(hashes)) == 1}")
+            print(f"[CUDA] 5x determinism (OPT=2): all_identical={len(set(hashes)) == 1}")
 
             # Nsight Systems (nsys) kernel summary on real_person_720p OPT=1
             nsys_out = tmpdir / "event_opt1"

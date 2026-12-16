@@ -33,11 +33,28 @@ with tempfile.TemporaryDirectory() as td:
             raise AssertionError("Expected 401 without token")
         except urllib.error.HTTPError as e:
             assert e.code == 401
-        with urllib.request.urlopen("http://127.0.0.1:18199/api/config?threshold=0.25&token=secret123", timeout=2) as r:
+        try:
+            urllib.request.urlopen("http://127.0.0.1:18199/api/config?threshold=0.25&token=secret123", timeout=2)
+            raise AssertionError("Expected 401 for URL query token")
+        except urllib.error.HTTPError as e:
+            assert e.code == 401
+        try:
+            req_get = urllib.request.Request("http://127.0.0.1:18199/api/config?threshold=0.25", headers={"Authorization": "Bearer secret123"})
+            urllib.request.urlopen(req_get, timeout=2)
+            raise AssertionError("Expected 405 for GET config write")
+        except urllib.error.HTTPError as e:
+            assert e.code == 405
+        req_post = urllib.request.Request(
+            "http://127.0.0.1:18199/api/config",
+            data=b"threshold=0.25",
+            method="POST",
+            headers={"Authorization": "Bearer secret123", "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        with urllib.request.urlopen(req_post, timeout=2) as r:
             assert r.status == 200
         audit = open(os.path.join(td, "config_audit.log")).read()
-        assert "secret123" not in audit and "token=***" in audit, f"Token leaked in audit log: {audit}"
-        print("[PASS] Health check, 401 auth gate, and audit token redaction verified.")
+        assert "secret123" not in audit and "threshold=0.25" in audit, f"Bad audit log: {audit}"
+        print("[PASS] Health check, 401/405 auth gates, POST Bearer write, and audit safety verified.")
     finally:
         p.terminate()
         p.wait(5)

@@ -444,8 +444,10 @@ __global__ void dvs_stage2_filter_render_opt_kernel(
 CudaEventProcessor::CudaEventProcessor(int width, int height)
     : w_(width), h_(height) {
     const char* env_opt = std::getenv("EVENT_CUDA_OPT");
-    if (env_opt && std::strcmp(env_opt, "0") == 0) {
-        opt_enabled_ = false;
+    if (env_opt) {
+        if (std::strcmp(env_opt, "0") == 0) opt_level_ = 0;
+        else if (std::strcmp(env_opt, "1") == 0) opt_level_ = 1;
+        else opt_level_ = 2;
     }
 
     size_t n = static_cast<size_t>(w_) * static_cast<size_t>(h_);
@@ -486,7 +488,7 @@ CudaEventProcessor::CudaEventProcessor(int width, int height)
     cudaHostAlloc(&h_gray_pinned_, n, cudaHostAllocDefault);
     cudaHostAlloc(&h_pol_pinned_, n, cudaHostAllocDefault);
     cudaHostAlloc(&h_out_bgr_pinned_, n * 3, cudaHostAllocDefault);
-    cudaHostAlloc(&h_meta_pinned_, 13 * sizeof(int32_t), cudaHostAllocDefault);
+    cudaHostAlloc(&h_meta_pinned_, 13 * sizeof(int32_t), cudaHostAllocMapped);
 
     valid_ = true;
     reset();
@@ -546,12 +548,12 @@ CudaEventStats CudaEventProcessor::process(
     int baf_kernel_size) {
 
     CudaEventStats st{};
-    st.timings.optimized_path = opt_enabled_;
+    st.timings.optimized_path = (opt_level_ > 0);
     if (!valid_) return st;
 
     auto t_wall0 = std::chrono::steady_clock::now();
     size_t n = static_cast<size_t>(w_) * static_cast<size_t>(h_);
-    cudaStream_t s = opt_enabled_ ? static_cast<cudaStream_t>(stream_) : nullptr;
+    cudaStream_t s = (opt_level_ > 0) ? static_cast<cudaStream_t>(stream_) : nullptr;
     auto e0 = static_cast<cudaEvent_t>(ev_start_);
     auto e1 = static_cast<cudaEvent_t>(ev_h2d_);
     auto e2 = static_cast<cudaEvent_t>(ev_cand_);
@@ -577,7 +579,81 @@ CudaEventStats CudaEventProcessor::process(
 
     if (profile_enabled_) cudaEventRecord(e0, s);
 
-    if (opt_enabled_ && h_gray_pinned_ && h_meta_pinned_) {
+    if (opt_level_ >= 2 && h_meta_pinned_) {
+        // Phase 3.5 OPT=2: Keep d_meta_ in L2-cached device memory (avoid slow uncached mapped atomics)
+        // while eliminating the 3 redundant CPU std::memcpy calls via direct async stream transfers.
+        for (int i = 0; i < 9; ++i) h_meta_pinned_[i] = 0;
+        h_meta_pinned_[9] = w_;
+        h_meta_pinned_[10] = h_;
+        h_meta_pinned_[11] = -1;
+        h_meta_pinned_[12] = -1;
+
+        cudaMemcpyAsync(d_gray_, gray, n, cudaMemcpyHostToDevice, s);
+        cudaMemcpyAsync(d_meta_, h_meta_pinned_, 13 * sizeof(int32_t), cudaMemcpyHostToDevice, s);
+        if (view_mode == VIEW_COLOR_OVERLAY && color_bgr) {
+            cudaMemcpyAsync(d_color_, color_bgr, n * 3, cudaMemcpyHostToDevice, s);
+        }
+        if (profile_enabled_) cudaEventRecord(e1, s);
+
+        dvs_stage1_candidate_opt_kernel<<<grid, block, 0, s>>>(
+            d_gray_, d_ref_log_, d_last_ev_ts_, d_cand_pol_, d_meta_,
+            w_, h_, ts_ms, c_pos, c_neg, refractory_ms);
+        if (profile_enabled_) cudaEventRecord(e2, s);
+
+        dvs_stage2_filter_render_opt_kernel<<<grid, block, 0, s>>>(
+            d_gray_,
+            (view_mode == VIEW_COLOR_OVERLAY && color_bgr) ? d_color_ : nullptr,
+            d_cand_pol_,
+            d_last_ts_prev_,
+            d_last_ts_curr_,
+            d_last_ev_ts_,
+            d_last_pol_,
+            d_emit_pol_,
+            out_bgr ? d_out_bgr_ : nullptr,
+            d_meta_,
+            w_, h_,
+            ts_ms, baf_window_ms,
+            eff_mode, radius,
+            view_mode, tau_ms);
+        if (profile_enabled_) cudaEventRecord(e3, s);
+
+        std::swap(d_last_ts_prev_, d_last_ts_curr_);
+
+        if (polarity) {
+            cudaMemcpyAsync(polarity, d_emit_pol_, n, cudaMemcpyDeviceToHost, s);
+        }
+        if (out_bgr) {
+            cudaMemcpyAsync(out_bgr, d_out_bgr_, n * 3, cudaMemcpyDeviceToHost, s);
+        }
+        cudaMemcpyAsync(h_meta_pinned_, d_meta_, 13 * sizeof(int32_t), cudaMemcpyDeviceToHost, s);
+        if (profile_enabled_) cudaEventRecord(e4, s);
+
+        auto t_sync0 = std::chrono::steady_clock::now();
+        cudaStreamSynchronize(s);
+        auto t_sync1 = std::chrono::steady_clock::now();
+
+        st.raw_events = static_cast<uint32_t>(h_meta_pinned_[0]);
+        st.filtered_events = static_cast<uint32_t>(h_meta_pinned_[1]);
+        st.on_events = static_cast<uint32_t>(h_meta_pinned_[2]);
+        st.off_events = static_cast<uint32_t>(h_meta_pinned_[3]);
+        st.candidate_events = static_cast<uint32_t>(h_meta_pinned_[4]);
+        st.candidate_on = static_cast<uint32_t>(h_meta_pinned_[5]);
+        st.candidate_off = static_cast<uint32_t>(h_meta_pinned_[6]);
+        st.spatial_supported = static_cast<uint32_t>(h_meta_pinned_[7]);
+        st.temporal_supported = static_cast<uint32_t>(h_meta_pinned_[8]);
+        st.min_x = h_meta_pinned_[9];
+        st.min_y = h_meta_pinned_[10];
+        st.max_x = h_meta_pinned_[11];
+        st.max_y = h_meta_pinned_[12];
+
+        if (profile_enabled_) {
+            cudaEventElapsedTime(&st.timings.h2d_ms, e0, e1);
+            cudaEventElapsedTime(&st.timings.cand_ms, e1, e2);
+            cudaEventElapsedTime(&st.timings.baf_render_ms, e2, e3);
+            cudaEventElapsedTime(&st.timings.d2h_ms, e3, e4);
+            st.timings.sync_ms = std::chrono::duration<float, std::milli>(t_sync1 - t_sync0).count();
+        }
+    } else if (opt_level_ == 1 && h_gray_pinned_ && h_meta_pinned_) {
         // Optimized path: pinned async H2D + single merged meta buffer + block shared-memory reduction
         std::memcpy(h_gray_pinned_, gray, n);
         for (int i = 0; i < 9; ++i) h_meta_pinned_[i] = 0;

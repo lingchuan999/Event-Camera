@@ -168,9 +168,17 @@ async function get(url){
   if(!r.ok)throw Error('请求失败');
   return r.json();
 }
+async function postConfig(body){
+  const headers={'Content-Type':'application/x-www-form-urlencoded'};
+  const tok=sessionStorage.getItem('event_api_token')||'';
+  if(tok)headers['Authorization']='Bearer '+tok;
+  const r=await fetch('/api/config',{method:'POST',headers,body,cache:'no-store',signal:AbortSignal.timeout(4000)});
+  if(!r.ok)throw Error('请求失败');
+  return r.json();
+}
 function set(key,value){
   changed=performance.now()+600;
-  get('/api/config?'+key+'='+encodeURIComponent(value)).catch(offline);
+  postConfig(key+'='+encodeURIComponent(value)).catch(offline);
 }
 $('reset').onclick=()=>set('reset_zone',1);
 function offline(){$('state').className='off';$('state').textContent='● 连接中断'}
@@ -221,7 +229,7 @@ function render(){
       b.onclick=()=>{
         if(!confirm('在本次首个触发目标位置，将局部运动阈值从 1% 提至 5%，持续 60 秒。期间细微运动可能漏报。是否继续？'))return;
         const [x,y]=a.center;
-        get('/api/config?zone_x='+Number(x)+'&zone_y='+Number(y)).then(apply).catch(offline);
+        postConfig('zone_x='+Number(x)+'&zone_y='+Number(y)).then(apply).catch(offline);
       };
     }
     if(a.clip)add(item,'button','play','回放前后 5 秒').onclick=()=>play(a);

@@ -52,7 +52,8 @@ public:
     bool is_valid() const { return valid_; }
     void reset();
     void set_profiling(bool enabled) { profile_enabled_ = enabled; }
-    bool is_optimized_path() const { return opt_enabled_; }
+    bool is_optimized_path() const { return opt_level_ > 0; }
+    int opt_level() const { return opt_level_; }
 
     // Process one grayscale frame (plus optional BGR color frame for overlay mode)
     // and write BGR visualization into out_bgr (width * height * 3 bytes).
@@ -78,7 +79,7 @@ private:
     bool valid_ = false;
     bool initialized_ = false;
     bool profile_enabled_ = false;
-    bool opt_enabled_ = true;
+    int opt_level_ = 2;               // 0=baseline, 1=block_reduce+pinned_copy, 2=block_reduce+zero_host_memcpy_mapped_meta
 
     void* stream_ = nullptr;          // cudaStream_t
     void* ev_start_ = nullptr;        // cudaEvent_t

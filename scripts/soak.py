@@ -13,6 +13,14 @@ import urllib.request
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--seconds", type=int, default=1800)
+parser.add_argument("--source", default="synth", help="synth | /dev/video0 | tcp | video.mp4")
+parser.add_argument("--img-dir", default="", help="Optional image directory playback source")
+parser.add_argument("--source-fps", type=float, default=30.0)
+parser.add_argument("--pace", default="source", choices=["unlimited", "source"])
+parser.add_argument("--width", type=int, default=1280)
+parser.add_argument("--height", type=int, default=720)
+parser.add_argument("--engine", default="models/yolov8n_fp16.engine")
+parser.add_argument("--out-dir", default="", help="Optional fixed output directory")
 args = parser.parse_args()
 if args.seconds < 1:
     parser.error("Duration must be positive")
@@ -28,8 +36,20 @@ def shutdown(*_):
 
 signal.signal(signal.SIGTERM, shutdown)
 signal.signal(signal.SIGHUP, shutdown)
-out = Path(tempfile.mkdtemp(prefix="event-soak-"))
+out = Path(args.out_dir) if args.out_dir else Path(tempfile.mkdtemp(prefix="event-soak-"))
+out.mkdir(parents=True, exist_ok=True)
 print(out, flush=True)
+input_type = "img_dir_playback" if args.img_dir else ("v4l2_camera" if args.source.startswith("/dev/video") else ("synthetic" if args.source == "synth" else "video_or_tcp"))
+(out / "soak_meta.json").write_text(json.dumps({
+    "input_type": input_type,
+    "source": args.img_dir or args.source,
+    "source_fps": args.source_fps,
+    "pace": args.pace,
+    "width": args.width,
+    "height": args.height,
+    "engine": args.engine,
+    "target_seconds": args.seconds,
+}, ensure_ascii=False, indent=2), encoding="utf-8")
 os.environ.update(EVENT_RUNTIME=str(out/"run"), EVENT_LOGS=str(out/"logs"))
 children = []
 
@@ -70,8 +90,13 @@ try:
         raise RuntimeError("Model startup timeout")
     start("worker", ["python3", "src/vlm_worker.py", "--vlm-url", "http://127.0.0.1:18081",
                      "--stream-port", "18080", "--runtime-dir", out/"run", "--log-dir", out/"logs"])
-    start("fast", ["build/event_sim", "--source", "synth", "--fps", "60", "--port", "18080",
-                   "--trigger-pct", "0.4", "--cuda", "--engine", "models/yolov8n_fp16.engine"])
+    vision_cmd = ["build/event_sim", "--port", "18080", "--trigger-pct", "0.4",
+                  "--cuda", "--engine", args.engine, "--width", str(args.width), "--height", str(args.height)]
+    if args.img_dir:
+        vision_cmd += ["--img-dir", args.img_dir, "--source-fps", str(args.source_fps), "--pace", args.pace]
+    else:
+        vision_cmd += ["--source", args.source, "--fps", str(int(args.source_fps))]
+    start("vision", vision_cmd)
     time.sleep(3)
     begin = time.monotonic()
     with (out/"samples.jsonl").open("w") as f:

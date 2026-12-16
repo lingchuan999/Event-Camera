@@ -442,9 +442,9 @@ private:
         return (end == std::string::npos) ? path.substr(pos) : path.substr(pos, end - pos);
     }
 
-    static bool is_authorized(const std::string& req_str, const std::string& path) {
+    static bool is_authorized(const std::string& req_str, const std::string& /*path*/) {
         if (api_token.empty()) return true;
-        if (get_query_param(path, "token") == api_token) return true;
+        // Phase 3.5 P2: Strictly require Authorization: Bearer header; reject URL query tokens
         std::string needle = "Authorization: Bearer " + api_token;
         return req_str.find(needle) != std::string::npos;
     }
@@ -652,10 +652,12 @@ private:
         req[n] = '\0';
         std::string req_str(req);
 
-        // Extract HTTP path
+        // Extract HTTP method and path
+        std::string method = "GET";
         std::string path = "/";
         size_t sp1 = req_str.find(' ');
         if (sp1 != std::string::npos) {
+            method = req_str.substr(0, sp1);
             size_t sp2 = req_str.find(' ', sp1 + 1);
             if (sp2 != std::string::npos) {
                 path = req_str.substr(sp1 + 1, sp2 - sp1 - 1);
@@ -678,7 +680,21 @@ private:
                 send_all(fd, unauth.data(), unauth.size());
                 return;
             }
-            if (path.rfind("/api/config/reset", 0) == 0) {
+            bool is_reset = (path.rfind("/api/config/reset", 0) == 0);
+            bool has_query = (path.find('?') != std::string::npos);
+            // Extract POST body if present
+            std::string body_params;
+            size_t hdr_end = req_str.find("\r\n\r\n");
+            if (hdr_end != std::string::npos) {
+                body_params = req_str.substr(hdr_end + 4);
+            }
+            bool is_write = is_reset || has_query || !body_params.empty();
+            if (!api_token.empty() && is_write && method != "POST") {
+                std::string mna = "HTTP/1.1 405 Method Not Allowed\r\nAllow: POST\r\nConnection: close\r\n\r\n{\"error\":\"use POST for config writes\"}";
+                send_all(fd, mna.data(), mna.size());
+                return;
+            }
+            if (is_reset) {
                 std::lock_guard<std::mutex> lk(params_.mu);
                 params_.threshold = 0.20f;
                 params_.refractory_ms = 2.0;
@@ -696,8 +712,12 @@ private:
                 params_.preview_max_width = 1280;
                 params_.need_event_reset = true;
                 audit_config_change("/api/config/reset");
-            } else {
-                apply_config_query(path);
+            } else if (is_write) {
+                std::string effective = path;
+                if (!body_params.empty()) {
+                    effective = "/api/config?" + body_params;
+                }
+                apply_config_query(effective);
             }
             std::string body = build_stats_json();
             std::string resp =
