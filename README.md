@@ -21,9 +21,10 @@ bash scripts/start_vlm_event_camera.sh synth
 | `bash scripts/start_vlm_event_camera.sh synth` | Jetson 生成 640×400 合成画面 | 开启 |
 | `bash scripts/start_vlm_event_camera.sh laptop` | 笔记本 /dev/video0，MJPG 经 TCP 推流 | 开启 |
 | `bash scripts/start_laptop_cam_demo.sh /dev/video0` | 笔记本指定摄像头 | 关闭 |
-| `bash scripts/start_vlm_event_camera.sh ov9782` | Jetson /dev/video0，请求 640×400 MJPG 120 FPS | 开启 |
+| `bash scripts/start_vlm_event_camera.sh c922` | Jetson `/dev/video0`（罗技 C922 Pro，请求 1280×720 MJPG 60 FPS） | 开启 |
+| `bash scripts/start_vlm_event_camera.sh ov9782` | Jetson `/dev/video0`（备用 OV9782，请求 640×400 MJPG 120 FPS） | 开启 |
 
-使用其他 Jetson 设备节点时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py ov9782 --device /dev/video2`。支持 `--targets "person,car"`、`--fast-only` 和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
+使用其他 Jetson 设备节点或自定义分辨率时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py c922 --device /dev/video2 --width 1280 --height 720 --fps 60`。支持 `--targets "person,car"`、`--fast-only` 和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
 
 ## 触发和研判
 
@@ -78,4 +79,4 @@ python3 scripts/soak.py --seconds 1800
 
 集成测试用本地模拟模型返回 alert，验证实际 TCP 输入、抓拍、录像及回放接口。压测使用真实 CUDA、TensorRT 和 Qwen3.5-2B，监听 18080 和 18081，启动时打印独立输出目录。结束后用 `python3 scripts/report_soak.py 输出目录` 查看指标。
 
-OV9782 到货后，先停止占用设备的采集进程，在 Jetson 运行 `bash scripts/check_camera.sh /dev/video0 120`。该命令列出硬件格式与控制项，采集 1200 帧 MJPG，检查协商分辨率、实测帧率、驱动序号缺口和错误标志，不发送或保存图像。再按实际光照调节曝光和增益。正式运行时采集线程保留最新帧，网页显示应用跳过的帧数。驱动无丢帧和每帧都完成处理是两项独立指标。
+罗技 C922 Pro 到货后，先停止占用设备的采集进程，在 Jetson 运行 `bash scripts/check_camera.sh /dev/video0 60 1280 720`。该命令列出硬件格式与控制项，采集 600 帧 MJPG，检查协商分辨率、实测帧率、驱动序号缺口和错误标志，不发送或保存图像。接着运行 `bash scripts/tune_c922.sh /dev/video0` 关闭自动对焦与低光动态降帧，并按现场光线通过 `--exposure <值>` 固定曝光以减少假事件。正式运行时采集线程保留最新帧，网页显示应用跳过的帧数。驱动无丢帧和每帧都完成处理是两项独立指标。

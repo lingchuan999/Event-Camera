@@ -918,7 +918,9 @@ int main(int argc, char** argv) {
     } else if (!use_synth) {
         bool is_index = !cfg.source.empty() &&
                         std::all_of(cfg.source.begin(), cfg.source.end(), ::isdigit);
+        bool is_v4l2_dev = cfg.source.rfind("/dev/video", 0) == 0;
         if (is_index) cap.open(std::stoi(cfg.source), cv::CAP_V4L2);
+        else if (is_v4l2_dev) cap.open(cfg.source, cv::CAP_V4L2);
         else cap.open(cfg.source);
 
         if (!cap.isOpened()) {

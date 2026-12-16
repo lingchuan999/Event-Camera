@@ -6,7 +6,7 @@ StartLimitBurst=3
 [Service]
 Type=simple
 WorkingDirectory=%h/EventCamera
-ExecStart=/usr/bin/python3 %h/EventCamera/scripts/run_jetson.py ov9782
+ExecStart=/usr/bin/python3 %h/EventCamera/scripts/run_jetson.py c922
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=30

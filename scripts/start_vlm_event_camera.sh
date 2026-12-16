@@ -3,13 +3,13 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mode="${1:-laptop}"
 case "$mode" in
-    synth|ov9782)
+    synth|c922|ov9782)
         echo "http://192.168.55.1:8080/  (Ctrl+C to stop)"
         exec ssh -tt jetson "cd ~/EventCamera && exec python3 scripts/run_jetson.py $mode"
         ;;
     laptop) command="python3 scripts/run_jetson.py tcp" ;;
     fast) command="python3 scripts/run_jetson.py tcp --fast-only" ;;
-    *) echo "Usage: $0 [laptop|fast|synth|ov9782]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [laptop|fast|synth|c922|ov9782]" >&2; exit 2 ;;
 esac
 
 device="${2:-/dev/video0}"

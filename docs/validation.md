@@ -1,8 +1,8 @@
 # EventCamera 阶段验收记录（Milestone 3.5）
 
-本文档记录 **NVIDIA Jetson Orin Nano Developer Kit Super（JetPack 6.2.1 / CUDA 12.6 / TensorRT 10.3 / 7.4 GiB 统一内存）** 上在 OV9782 摄像头到货前完成的软件功能验证与 30 分钟满载压测结果。
+本文档记录 **NVIDIA Jetson Orin Nano Developer Kit Super（JetPack 6.2.1 / CUDA 12.6 / TensorRT 10.3 / 7.4 GiB 统一内存）** 上在罗技 C922 Pro 摄像头到货前完成的软件功能验证与 30 分钟满载压测结果。
 
-> **说明**：本次压测与演示采用 640×400 彩色合成场景与本地模拟告警测试，用于验证系统链路、内存稳定性、推理耗时与存证机制；合成图形不代表真实场景目标识别准确率。OV9782 120fps 实物接入与真实高速场景验收保留在 Milestone 4。
+> **说明**：本次压测与演示采用 640×400 彩色合成场景与本地模拟告警测试，用于验证系统链路、内存稳定性、推理耗时与存证机制；合成图形不代表真实场景目标识别准确率。罗技 C922 Pro 720p @ 60fps 实物接入与真实场景验收保留在 Milestone 4。
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 4. 待完成项（Milestone 4）
 
-- [ ] OV9782 接入 Jetson USB 3.2，运行 `bash scripts/check_camera.sh /dev/video0 120` 验收 120fps 无驱动丢帧
-- [ ] 关闭自动曝光/自动增益并完成实际光照标定
-- [ ] 真实高速运动场景端到端验收与实机演示录制
+- [ ] 罗技 C922 Pro 接入 Jetson USB 接口，运行 `bash scripts/check_camera.sh /dev/video0 60 1280 720` 验收 720p @ 60fps 无驱动丢帧
+- [ ] 运行 `bash scripts/tune_c922.sh /dev/video0` 关闭自动对焦与低光动态降帧，并按现场光照固定曝光
+- [ ] 真实运动场景端到端验收与实机演示录制
 - [ ] 按需配置并启用 `scripts/event-camera.service` 用户服务

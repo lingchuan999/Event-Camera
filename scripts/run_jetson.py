@@ -37,15 +37,19 @@ def stop(children):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('source', choices=['tcp', 'ov9782', 'synth'])
+    parser.add_argument('source', choices=['tcp', 'c922', 'ov9782', 'synth'])
     parser.add_argument('--device', default='/dev/video0')
+    parser.add_argument('--width', type=int, default=0)
+    parser.add_argument('--height', type=int, default=0)
+    parser.add_argument('--fps', type=int, default=0)
     parser.add_argument('--targets', default='')
     parser.add_argument('--port', type=int, default=8080)
     parser.add_argument('--model-port', type=int, default=8081)
     parser.add_argument('--tcp-port', type=int, default=9000)
     parser.add_argument('--fast-only', action='store_true')
     args = parser.parse_args()
-    if args.source == 'ov9782' and not Path(args.device).is_char_device():
+    is_camera = args.source in ('c922', 'ov9782')
+    if is_camera and not Path(args.device).is_char_device():
         parser.error(f'Camera unavailable: {args.device}')
     os.chdir(ROOT)
     weights = MODEL/'Qwen3.5-2B-Q4_K_M.gguf'
@@ -101,11 +105,28 @@ def main():
                     time.sleep(1)
                 else:
                     raise RuntimeError('Model startup timeout')
-            fast = ['build/event_sim', '--source', args.device if args.source == 'ov9782' else args.source,
+            fast = ['build/event_sim', '--source', args.device if is_camera else args.source,
                     '--port', str(args.port), '--tcp-port', str(args.tcp_port), '--cuda',
                     '--engine', 'models/yolov8n_fp16.engine']
-            if args.source == 'synth':
-                fast.extend(['--trigger-pct', '0.4', '--fps', '60'])
+            if args.source == 'c922':
+                fast.extend([
+                    '--width', str(args.width or 1280),
+                    '--height', str(args.height or 720),
+                    '--fps', str(args.fps or 60),
+                ])
+            elif args.source == 'ov9782':
+                if args.width:
+                    fast.extend(['--width', str(args.width)])
+                if args.height:
+                    fast.extend(['--height', str(args.height)])
+                if args.fps:
+                    fast.extend(['--fps', str(args.fps)])
+            elif args.source == 'synth':
+                fast.extend(['--trigger-pct', '0.4', '--fps', str(args.fps or 60)])
+                if args.width:
+                    fast.extend(['--width', str(args.width)])
+                if args.height:
+                    fast.extend(['--height', str(args.height)])
             if args.fast_only:
                 fast.append('--no-export')
             if args.targets:
