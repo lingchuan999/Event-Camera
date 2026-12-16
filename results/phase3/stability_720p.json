@@ -1,0 +1,471 @@
+{
+  "vlm_server_alive": true,
+  "cases": [
+    {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "case": "web0_vlm0",
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "frames": 300,
+      "elapsed_s": 9.06,
+      "fps_mean": 33.11,
+      "inst_fps_mean": 39.06,
+      "inst_fps_p5": 30.85,
+      "inst_fps_min": 10.13,
+      "below_30fps_pct": 0.67,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 18.33,
+      "web_rx_frames_per_client": [],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 42.03,
+          "p95": 75,
+          "max": 80
+        },
+        "ram_mib": {
+          "mean": 4445.46,
+          "p95": 4453,
+          "max": 4453
+        },
+        "power_w": {
+          "mean": 6.1,
+          "p95": 6.22,
+          "max": 6.27
+        },
+        "cpu_temp_c": {
+          "mean": 49.16,
+          "p95": 49.38,
+          "max": 49.5
+        },
+        "gpu_temp_c": {
+          "mean": 49.08,
+          "p95": 49.38,
+          "max": 49.44
+        }
+      }
+    },
+    {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "case": "web1_vlm0",
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "frames": 300,
+      "elapsed_s": 9.42,
+      "fps_mean": 31.84,
+      "inst_fps_mean": 36.59,
+      "inst_fps_p5": 28.64,
+      "inst_fps_min": 11.21,
+      "below_30fps_pct": 46.0,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 18.33,
+      "web_rx_frames_per_client": [
+        299
+      ],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 47.72,
+          "p95": 83,
+          "max": 85
+        },
+        "ram_mib": {
+          "mean": 4502.17,
+          "p95": 4506,
+          "max": 4506
+        },
+        "power_w": {
+          "mean": 6.33,
+          "p95": 6.42,
+          "max": 6.42
+        },
+        "cpu_temp_c": {
+          "mean": 49.43,
+          "p95": 49.62,
+          "max": 50.0
+        },
+        "gpu_temp_c": {
+          "mean": 49.21,
+          "p95": 49.5,
+          "max": 49.62
+        }
+      }
+    },
+    {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "case": "web3_vlm0",
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "frames": 300,
+      "elapsed_s": 9.57,
+      "fps_mean": 31.36,
+      "inst_fps_mean": 35.9,
+      "inst_fps_p5": 28.68,
+      "inst_fps_min": 10.72,
+      "below_30fps_pct": 54.33,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 18.33,
+      "web_rx_frames_per_client": [
+        299,
+        299,
+        299
+      ],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 46.95,
+          "p95": 86,
+          "max": 87
+        },
+        "ram_mib": {
+          "mean": 4501.46,
+          "p95": 4510,
+          "max": 4510
+        },
+        "power_w": {
+          "mean": 6.31,
+          "p95": 6.42,
+          "max": 6.46
+        },
+        "cpu_temp_c": {
+          "mean": 49.38,
+          "p95": 49.5,
+          "max": 49.59
+        },
+        "gpu_temp_c": {
+          "mean": 49.3,
+          "p95": 49.59,
+          "max": 49.66
+        }
+      }
+    },
+    {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "case": "web0_vlm1",
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "frames": 300,
+      "elapsed_s": 7.48,
+      "fps_mean": 40.12,
+      "inst_fps_mean": 49.35,
+      "inst_fps_p5": 28.45,
+      "inst_fps_min": 9.95,
+      "below_30fps_pct": 14.33,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 18.33,
+      "web_rx_frames_per_client": [],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 46.06,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4596.58,
+          "p95": 4645,
+          "max": 4646
+        },
+        "power_w": {
+          "mean": 9.91,
+          "p95": 18.75,
+          "max": 18.98
+        },
+        "cpu_temp_c": {
+          "mean": 50.75,
+          "p95": 52.03,
+          "max": 52.12
+        },
+        "gpu_temp_c": {
+          "mean": 50.92,
+          "p95": 53.09,
+          "max": 53.28
+        }
+      }
+    },
+    {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "case": "web1_vlm1",
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "frames": 300,
+      "elapsed_s": 7.91,
+      "fps_mean": 37.91,
+      "inst_fps_mean": 46.96,
+      "inst_fps_p5": 28.05,
+      "inst_fps_min": 11.54,
+      "below_30fps_pct": 26.33,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 18.33,
+      "web_rx_frames_per_client": [
+        299
+      ],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 43.89,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4629.18,
+          "p95": 4670,
+          "max": 4672
+        },
+        "power_w": {
+          "mean": 9.02,
+          "p95": 18.2,
+          "max": 18.63
+        },
+        "cpu_temp_c": {
+          "mean": 51.0,
+          "p95": 52.19,
+          "max": 52.41
+        },
+        "gpu_temp_c": {
+          "mean": 51.19,
+          "p95": 53.16,
+          "max": 53.72
+        }
+      }
+    },
+    {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "case": "web0_vlm0",
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "frames": 300,
+      "elapsed_s": 8.85,
+      "fps_mean": 33.88,
+      "inst_fps_mean": 40.07,
+      "inst_fps_p5": 24.83,
+      "inst_fps_min": 12.76,
+      "below_30fps_pct": 49.0,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 47.33,
+      "web_rx_frames_per_client": [],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 38.94,
+          "p95": 75,
+          "max": 85
+        },
+        "ram_mib": {
+          "mean": 4637.41,
+          "p95": 4640,
+          "max": 4640
+        },
+        "power_w": {
+          "mean": 5.91,
+          "p95": 6.02,
+          "max": 6.02
+        },
+        "cpu_temp_c": {
+          "mean": 50.47,
+          "p95": 50.75,
+          "max": 51.0
+        },
+        "gpu_temp_c": {
+          "mean": 50.25,
+          "p95": 50.53,
+          "max": 50.56
+        }
+      }
+    },
+    {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "case": "web1_vlm0",
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "frames": 300,
+      "elapsed_s": 9.86,
+      "fps_mean": 30.42,
+      "inst_fps_mean": 34.4,
+      "inst_fps_p5": 23.58,
+      "inst_fps_min": 11.09,
+      "below_30fps_pct": 52.67,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 47.33,
+      "web_rx_frames_per_client": [
+        299
+      ],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 35.29,
+          "p95": 82,
+          "max": 89
+        },
+        "ram_mib": {
+          "mean": 4645.58,
+          "p95": 4652,
+          "max": 4652
+        },
+        "power_w": {
+          "mean": 6.46,
+          "p95": 6.62,
+          "max": 6.66
+        },
+        "cpu_temp_c": {
+          "mean": 50.68,
+          "p95": 51.06,
+          "max": 51.25
+        },
+        "gpu_temp_c": {
+          "mean": 50.27,
+          "p95": 50.59,
+          "max": 50.69
+        }
+      }
+    },
+    {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "case": "web3_vlm0",
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "frames": 300,
+      "elapsed_s": 9.91,
+      "fps_mean": 30.27,
+      "inst_fps_mean": 34.25,
+      "inst_fps_p5": 23.67,
+      "inst_fps_min": 11.08,
+      "below_30fps_pct": 52.67,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 47.33,
+      "web_rx_frames_per_client": [
+        299,
+        299,
+        299
+      ],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 32.21,
+          "p95": 75,
+          "max": 85
+        },
+        "ram_mib": {
+          "mean": 4658.76,
+          "p95": 4663,
+          "max": 4663
+        },
+        "power_w": {
+          "mean": 6.51,
+          "p95": 6.66,
+          "max": 6.7
+        },
+        "cpu_temp_c": {
+          "mean": 50.61,
+          "p95": 50.81,
+          "max": 50.91
+        },
+        "gpu_temp_c": {
+          "mean": 50.29,
+          "p95": 50.59,
+          "max": 50.66
+        }
+      }
+    },
+    {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "case": "web0_vlm1",
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "frames": 300,
+      "elapsed_s": 8.29,
+      "fps_mean": 36.19,
+      "inst_fps_mean": 40.87,
+      "inst_fps_p5": 28.67,
+      "inst_fps_min": 12.93,
+      "below_30fps_pct": 15.0,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 47.33,
+      "web_rx_frames_per_client": [],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 85.15,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4797.8,
+          "p95": 4891,
+          "max": 4921
+        },
+        "power_w": {
+          "mean": 16.89,
+          "p95": 19.61,
+          "max": 19.73
+        },
+        "cpu_temp_c": {
+          "mean": 53.24,
+          "p95": 54.56,
+          "max": 54.94
+        },
+        "gpu_temp_c": {
+          "mean": 54.32,
+          "p95": 55.84,
+          "max": 56.38
+        }
+      }
+    },
+    {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "case": "web1_vlm1",
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "frames": 300,
+      "elapsed_s": 7.99,
+      "fps_mean": 37.56,
+      "inst_fps_mean": 41.77,
+      "inst_fps_p5": 29.23,
+      "inst_fps_min": 13.46,
+      "below_30fps_pct": 8.67,
+      "drop_rate_pct": 0.0,
+      "yolo_saving_pct": 47.33,
+      "web_rx_frames_per_client": [
+        299
+      ],
+      "hardware": {
+        "gpu_pct": {
+          "mean": 72.03,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4941.97,
+          "p95": 4985,
+          "max": 4989
+        },
+        "power_w": {
+          "mean": 16.34,
+          "p95": 19.38,
+          "max": 19.57
+        },
+        "cpu_temp_c": {
+          "mean": 55.02,
+          "p95": 55.75,
+          "max": 55.91
+        },
+        "gpu_temp_c": {
+          "mean": 55.92,
+          "p95": 57.09,
+          "max": 57.53
+        }
+      }
+    }
+  ]
+}

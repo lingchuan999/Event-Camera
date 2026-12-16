@@ -108,42 +108,71 @@ def load_kitti_gt(gt_path: Path, max_frame: int):
 
 def load_dets(dets_csv: Path, target_classes: set[str], only_new_infer: bool = False):
     dets_by_frame = defaultdict(list)
+    infer_frames = set()
     with open(dets_csv, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for r in reader:
-            if only_new_infer and int(r["is_new_infer"]) != 1:
+            fr = int(r["frame_idx"])
+            is_new = int(r.get("is_new_infer", 1)) == 1
+            if is_new:
+                infer_frames.add(fr)
+            if only_new_infer and not is_new:
                 continue
             lbl = r["label"]
             if lbl in ("truck", "bus") and "car" in target_classes:
                 lbl = "car"
             if lbl not in target_classes:
                 continue
-            fr = int(r["frame_idx"])
             dets_by_frame[fr].append({
                 "id": int(r["track_id"]),
                 "cls": lbl,
                 "conf": float(r["conf"]),
                 "box": (float(r["x"]), float(r["y"]), float(r["w"]), float(r["h"])),
+                "is_new_infer": is_new,
+                "is_predicted": int(r.get("is_predicted", 0)) == 1,
+                "is_cached": int(r.get("is_cached", 0)) == 1,
             })
     return dets_by_frame
 
 
-def compute_ap_at_iou(dets_by_frame, gt_by_frame, ignore_by_frame, cls_name: str, iou_thr: float):
+def compute_ap_at_iou(dets_by_frame, gt_by_frame, ignore_by_frame, cls_name: str, iou_thr: float,
+                      eval_frames: set[int] | None = None):
     all_dets = []
     gt_per_frame = {}
     total_gt = 0
     for fr, gts in gt_by_frame.items():
+        if eval_frames is not None and fr not in eval_frames:
+            continue
         c_gts = [g for g in gts if g["cls"] == cls_name]
         gt_per_frame[fr] = [{"box": g["box"], "matched": False} for g in c_gts]
         total_gt += len(c_gts)
 
     for fr, ds in dets_by_frame.items():
+        if eval_frames is not None and fr not in eval_frames:
+            continue
         for d in ds:
             if d["cls"] == cls_name:
                 all_dets.append((d["conf"], fr, d["box"]))
 
+    n_eval_frames = len(eval_frames) if eval_frames is not None else max(1, len(set(gt_by_frame.keys()) | set(dets_by_frame.keys())))
     if total_gt == 0:
-        return {"ap": None, "tp": 0, "fp": len(all_dets), "fn": 0, "precision": None, "recall": None, "f1": None}
+        fp_empty = 0
+        for _conf, fr, dbox in all_dets:
+            dx1, dy1, dw, dh = dbox
+            d_area = max(1.0, dw * dh)
+            ignored = any(
+                (max(0.0, min(dx1 + dw, ib[0] + ib[2]) - max(dx1, ib[0])) *
+                 max(0.0, min(dy1 + dh, ib[1] + ib[3]) - max(dy1, ib[1]))) / d_area >= 0.5
+                for ib in ignore_by_frame.get(fr, [])
+            )
+            if not ignored:
+                fp_empty += 1
+        return {
+            "ap": None, "tp": 0, "fp": fp_empty, "fn": 0, "total_gt": 0,
+            "precision": None, "recall": None, "f1": None,
+            "miss_rate": None, "false_discovery_rate": 1.0 if fp_empty > 0 else 0.0,
+            "fp_per_frame": round(fp_empty / max(1, n_eval_frames), 4),
+        }
 
     all_dets.sort(key=lambda x: -x[0])
     tps = np.zeros(len(all_dets), dtype=np.float64)
@@ -198,7 +227,8 @@ def compute_ap_at_iou(dets_by_frame, gt_by_frame, ignore_by_frame, cls_name: str
     r_fin = tp_tot / max(1, total_gt)
     f1 = (2 * p_fin * r_fin / (p_fin + r_fin)) if (p_fin + r_fin) > 0 else 0.0
     miss_rate = fn_tot / max(1, total_gt)
-    fp_rate = fp_tot / max(1, tp_tot + fp_tot)
+    fdr = fp_tot / max(1, tp_tot + fp_tot)
+    fppi = fp_tot / max(1, n_eval_frames)
 
     return {
         "ap": round(ap, 4),
@@ -210,11 +240,14 @@ def compute_ap_at_iou(dets_by_frame, gt_by_frame, ignore_by_frame, cls_name: str
         "recall": round(r_fin, 4),
         "f1": round(f1, 4),
         "miss_rate": round(miss_rate, 4),
-        "false_positive_rate": round(fp_rate, 4),
+        "false_discovery_rate": round(fdr, 4),
+        "fp_per_frame": round(fppi, 4),
+        "false_positive_rate": round(fdr, 4),  # legacy alias of FDR
     }
 
 
-def evaluate_detection_metrics(dets_csv: Path, seq: dict, only_new_infer: bool = False) -> dict:
+def evaluate_detection_metrics(dets_csv: Path, seq: dict, only_new_infer: bool = False,
+                               eval_frames: set[int] | None = None) -> dict:
     gt_path = Path(seq["gt_path"]) if seq.get("gt_path") else None
     if not gt_path or not gt_path.is_file():
         return {}
@@ -229,18 +262,21 @@ def evaluate_detection_metrics(dets_csv: Path, seq: dict, only_new_infer: bool =
         return {}
 
     dets_by_frame = load_dets(dets_csv, set(classes), only_new_infer=only_new_infer)
+    if only_new_infer and eval_frames is None:
+        # Synchronize GT frames to only the frames where real inference ran
+        eval_frames = set(dets_by_frame.keys())
     iou_thresholds = [round(0.50 + 0.05 * k, 2) for k in range(10)]
 
     per_class = {}
     map50_list = []
     map5095_list = []
     for cls in classes:
-        r50 = compute_ap_at_iou(dets_by_frame, gt_by_frame, ign_by_frame, cls, 0.50)
+        r50 = compute_ap_at_iou(dets_by_frame, gt_by_frame, ign_by_frame, cls, 0.50, eval_frames=eval_frames)
         if r50["ap"] is None:
             continue
         aps = [r50["ap"]]
         for thr in iou_thresholds[1:]:
-            rk = compute_ap_at_iou(dets_by_frame, gt_by_frame, ign_by_frame, cls, thr)
+            rk = compute_ap_at_iou(dets_by_frame, gt_by_frame, ign_by_frame, cls, thr, eval_frames=eval_frames)
             if rk["ap"] is not None:
                 aps.append(rk["ap"])
         map5095 = float(np.mean(aps))
@@ -259,6 +295,7 @@ def evaluate_detection_metrics(dets_csv: Path, seq: dict, only_new_infer: bool =
     p = tp / max(1, tp + fp)
     r = tp / max(1, tp + fn)
     f1 = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
+    n_fr = len(eval_frames) if eval_frames is not None else max(1, seq["frames"])
 
     return {
         "per_class": per_class,
@@ -268,6 +305,8 @@ def evaluate_detection_metrics(dets_csv: Path, seq: dict, only_new_infer: bool =
         "recall": round(r, 4),
         "f1": round(f1, 4),
         "miss_rate": round(fn / max(1, tp + fn), 4),
+        "false_discovery_rate": round(fp / max(1, tp + fp), 4),
+        "fp_per_frame": round(fp / max(1, n_fr), 4),
         "false_positive_rate": round(fp / max(1, tp + fp), 4),
         "tp": tp,
         "fp": fp,

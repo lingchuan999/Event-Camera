@@ -2,6 +2,16 @@
 
 #include <cstdint>
 
+struct CudaStageTimings {
+    float h2d_ms = 0.0f;
+    float cand_ms = 0.0f;
+    float baf_render_ms = 0.0f;
+    float d2h_ms = 0.0f;
+    float sync_ms = 0.0f;
+    float total_ms = 0.0f;
+    bool optimized_path = true;
+};
+
 struct CudaEventStats {
     uint32_t candidate_events = 0;  // Before refractory filter (|diff| >= C)
     uint32_t candidate_on = 0;
@@ -16,6 +26,7 @@ struct CudaEventStats {
     int32_t min_y = 0;
     int32_t max_x = -1;
     int32_t max_y = -1;
+    CudaStageTimings timings{};
 };
 
 // View mode constants shared between CPU and CUDA backends
@@ -40,6 +51,8 @@ public:
 
     bool is_valid() const { return valid_; }
     void reset();
+    void set_profiling(bool enabled) { profile_enabled_ = enabled; }
+    bool is_optimized_path() const { return opt_enabled_; }
 
     // Process one grayscale frame (plus optional BGR color frame for overlay mode)
     // and write BGR visualization into out_bgr (width * height * 3 bytes).
@@ -64,6 +77,20 @@ private:
     int h_ = 0;
     bool valid_ = false;
     bool initialized_ = false;
+    bool profile_enabled_ = false;
+    bool opt_enabled_ = true;
+
+    void* stream_ = nullptr;          // cudaStream_t
+    void* ev_start_ = nullptr;        // cudaEvent_t
+    void* ev_h2d_ = nullptr;
+    void* ev_cand_ = nullptr;
+    void* ev_baf_ = nullptr;
+    void* ev_d2h_ = nullptr;
+
+    uint8_t* h_gray_pinned_ = nullptr;
+    int8_t* h_pol_pinned_ = nullptr;
+    uint8_t* h_out_bgr_pinned_ = nullptr;
+    int32_t* h_meta_pinned_ = nullptr; // [9 counters + 4 bbox]
 
     uint8_t* d_gray_ = nullptr;
     uint8_t* d_color_ = nullptr;
@@ -77,4 +104,5 @@ private:
     int8_t* d_emit_pol_ = nullptr;
     uint32_t* d_counters_ = nullptr;  // [raw, filt, on, off, cand, cand_on, cand_off, spat, temp]
     int32_t* d_bbox_ = nullptr;       // [min_x, min_y, max_x, max_y]
+    int32_t* d_meta_ = nullptr;       // Combined [9 counters + 4 bbox] for single async transfer
 };

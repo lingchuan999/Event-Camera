@@ -1,0 +1,55 @@
+sequence,stratum,stage,samples,tp,fp,fn,precision,recall,ap50,ap50_95
+MOT17-02-FRCNN,<32px (tiny),filtered_nms,0,0,142,0,,,,
+MOT17-02-FRCNN,<32px (tiny),tracked_final,0,0,91,0,,,,
+MOT17-02-FRCNN,32-64px (small),filtered_nms,1049,40,146,1009,0.2151,0.0381,0.0083,0.0016
+MOT17-02-FRCNN,32-64px (small),tracked_final,1049,0,91,1049,0.0,0.0,0.0,0.0
+MOT17-02-FRCNN,64-128px (medium),filtered_nms,3372,996,204,2376,0.83,0.2954,0.2705,0.0862
+MOT17-02-FRCNN,64-128px (medium),tracked_final,3372,645,131,2727,0.8312,0.1913,0.1805,0.0579
+MOT17-02-FRCNN,>128px (large),filtered_nms,1602,1337,374,265,0.7814,0.8346,0.8243,0.5706
+MOT17-02-FRCNN,>128px (large),tracked_final,1602,1287,221,315,0.8534,0.8034,0.7972,0.5609
+MOT17-02-FRCNN,heavy_occ (<0.3),filtered_nms,1414,335,158,1079,0.6795,0.2369,0.2105,0.0635
+MOT17-02-FRCNN,heavy_occ (<0.3),tracked_final,1414,227,101,1187,0.6921,0.1605,0.1556,0.0496
+MOT17-02-FRCNN,partial_occ (0.3-0.7),filtered_nms,1697,462,195,1235,0.7032,0.2722,0.2348,0.0841
+MOT17-02-FRCNN,partial_occ (0.3-0.7),tracked_final,1697,299,126,1398,0.7035,0.1762,0.1616,0.0625
+MOT17-02-FRCNN,clear (>=0.7),filtered_nms,2912,1776,263,1136,0.871,0.6099,0.5974,0.366
+MOT17-02-FRCNN,clear (>=0.7),tracked_final,2912,1573,159,1339,0.9082,0.5402,0.5344,0.3403
+MOT17-02-FRCNN,near_edge (<5%),filtered_nms,108,96,162,12,0.3721,0.8889,0.8827,0.5665
+MOT17-02-FRCNN,near_edge (<5%),tracked_final,108,96,107,12,0.4729,0.8889,0.8827,0.5665
+MOT17-02-FRCNN,interior,filtered_nms,5915,2310,385,3605,0.8571,0.3905,0.3771,0.2067
+MOT17-02-FRCNN,interior,tracked_final,5915,1875,223,4040,0.8937,0.317,0.3117,0.1839
+MOT17-04-FRCNN,<32px (tiny),filtered_nms,0,0,127,0,,,,
+MOT17-04-FRCNN,<32px (tiny),tracked_final,0,0,27,0,,,,
+MOT17-04-FRCNN,32-64px (small),filtered_nms,0,0,127,0,,,,
+MOT17-04-FRCNN,32-64px (small),tracked_final,0,0,27,0,,,,
+MOT17-04-FRCNN,64-128px (medium),filtered_nms,435,0,130,435,0.0,0.0,0.0,0.0
+MOT17-04-FRCNN,64-128px (medium),tracked_final,435,0,27,435,0.0,0.0,0.0,0.0
+MOT17-04-FRCNN,>128px (large),filtered_nms,12050,6818,834,5232,0.891,0.5658,0.5412,0.3244
+MOT17-04-FRCNN,>128px (large),tracked_final,12050,5926,613,6124,0.9063,0.4918,0.4745,0.2935
+MOT17-04-FRCNN,heavy_occ (<0.3),filtered_nms,2219,397,139,1822,0.7407,0.1789,0.1618,0.0383
+MOT17-04-FRCNN,heavy_occ (<0.3),tracked_final,2219,317,31,1902,0.9109,0.1429,0.1388,0.0351
+MOT17-04-FRCNN,partial_occ (0.3-0.7),filtered_nms,3954,1354,563,2600,0.7063,0.3424,0.2683,0.069
+MOT17-04-FRCNN,partial_occ (0.3-0.7),tracked_final,3954,958,382,2996,0.7149,0.2423,0.1964,0.0464
+MOT17-04-FRCNN,clear (>=0.7),filtered_nms,6312,5540,375,772,0.9366,0.8777,0.8672,0.596
+MOT17-04-FRCNN,clear (>=0.7),tracked_final,6312,5050,251,1262,0.9527,0.8001,0.794,0.5536
+MOT17-04-FRCNN,near_edge (<5%),filtered_nms,3481,1163,326,2318,0.7811,0.3341,0.2942,0.1169
+MOT17-04-FRCNN,near_edge (<5%),tracked_final,3481,850,181,2631,0.8244,0.2442,0.2224,0.0824
+MOT17-04-FRCNN,interior,filtered_nms,9004,5663,637,3341,0.8989,0.6289,0.6142,0.4024
+MOT17-04-FRCNN,interior,tracked_final,9004,5083,458,3921,0.9173,0.5645,0.5556,0.3769
+MOT17-09-FRCNN,<32px (tiny),filtered_nms,0,0,185,0,,,,
+MOT17-09-FRCNN,<32px (tiny),tracked_final,0,0,105,0,,,,
+MOT17-09-FRCNN,32-64px (small),filtered_nms,0,0,185,0,,,,
+MOT17-09-FRCNN,32-64px (small),tracked_final,0,0,105,0,,,,
+MOT17-09-FRCNN,64-128px (medium),filtered_nms,13,11,185,2,0.0561,0.8462,0.2433,0.1294
+MOT17-09-FRCNN,64-128px (medium),tracked_final,13,10,105,3,0.087,0.7692,0.2407,0.1278
+MOT17-09-FRCNN,>128px (large),filtered_nms,2242,2028,653,214,0.7564,0.9045,0.8643,0.5339
+MOT17-09-FRCNN,>128px (large),tracked_final,2242,2004,409,238,0.8305,0.8938,0.8558,0.5304
+MOT17-09-FRCNN,heavy_occ (<0.3),filtered_nms,269,206,208,63,0.4976,0.7658,0.6823,0.3193
+MOT17-09-FRCNN,heavy_occ (<0.3),tracked_final,269,200,121,69,0.6231,0.7435,0.6702,0.315
+MOT17-09-FRCNN,partial_occ (0.3-0.7),filtered_nms,436,366,281,70,0.5657,0.8394,0.6961,0.3304
+MOT17-09-FRCNN,partial_occ (0.3-0.7),tracked_final,436,364,187,72,0.6606,0.8349,0.6928,0.3292
+MOT17-09-FRCNN,clear (>=0.7),filtered_nms,1550,1539,449,11,0.7741,0.9929,0.9814,0.6601
+MOT17-09-FRCNN,clear (>=0.7),tracked_final,1550,1522,275,28,0.847,0.9819,0.9722,0.6561
+MOT17-09-FRCNN,near_edge (<5%),filtered_nms,492,343,344,149,0.4993,0.6972,0.6392,0.337
+MOT17-09-FRCNN,near_edge (<5%),tracked_final,492,343,238,149,0.5904,0.6972,0.6394,0.337
+MOT17-09-FRCNN,interior,filtered_nms,1763,1696,472,67,0.7823,0.962,0.9521,0.6279
+MOT17-09-FRCNN,interior,tracked_final,1763,1671,265,92,0.8631,0.9478,0.9404,0.623

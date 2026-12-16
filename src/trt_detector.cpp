@@ -182,7 +182,9 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
                                                float conf_thresh,
                                                float nms_thresh,
                                                double* infer_ms,
-                                               DetectTimings* timings) {
+                                               DetectTimings* timings,
+                                               std::vector<Detection>* raw_out,
+                                               float raw_conf_floor) {
     std::vector<Detection> results;
     if (!impl_->loaded || bgr.empty()) return results;
 
@@ -304,7 +306,8 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
                 best_cls = c;
             }
         }
-        if (best_score < conf_thresh) continue;
+        float min_keep = raw_out ? std::min(conf_thresh, raw_conf_floor) : conf_thresh;
+        if (best_score < min_keep) continue;
 
         float cx = impl_->transposed_output ? out[i * num_attrs + 0] : out[0 * num_boxes + i];
         float cy = impl_->transposed_output ? out[i * num_attrs + 1] : out[1 * num_boxes + i];
@@ -321,6 +324,16 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
         int ix2 = std::clamp(static_cast<int>(x2), 0, src_w - 1);
         int iy2 = std::clamp(static_cast<int>(y2), 0, src_h - 1);
         if (ix2 <= ix1 || iy2 <= iy1) continue;
+
+        if (raw_out) {
+            Detection rd;
+            rd.class_id = best_cls;
+            rd.label = (best_cls >= 0 && best_cls < 80) ? kCocoNames[best_cls] : "obj";
+            rd.confidence = best_score;
+            rd.box = cv::Rect(ix1, iy1, ix2 - ix1, iy2 - iy1);
+            raw_out->push_back(rd);
+        }
+        if (best_score < conf_thresh) continue;
 
         boxes.emplace_back(ix1, iy1, ix2 - ix1, iy2 - iy1);
         scores.push_back(best_score);
@@ -360,6 +373,6 @@ bool TrtYoloDetector::load_engine(const std::string&) { return false; }
 bool TrtYoloDetector::is_loaded() const { return false; }
 void TrtYoloDetector::set_cuda_preprocess(bool) {}
 bool TrtYoloDetector::cuda_preprocess_enabled() const { return false; }
-std::vector<Detection> TrtYoloDetector::detect(const cv::Mat&, float, float, double*, DetectTimings*) { return {}; }
+std::vector<Detection> TrtYoloDetector::detect(const cv::Mat&, float, float, double*, DetectTimings*, std::vector<Detection>*, float) { return {}; }
 
 #endif

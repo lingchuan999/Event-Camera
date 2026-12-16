@@ -40,7 +40,9 @@ public:
                                   float conf_thresh,
                                   float nms_thresh,
                                   double* infer_ms = nullptr,
-                                  DetectTimings* timings = nullptr);
+                                  DetectTimings* timings = nullptr,
+                                  std::vector<Detection>* raw_out = nullptr,
+                                  float raw_conf_floor = 0.01f);
 
 private:
     struct Impl;

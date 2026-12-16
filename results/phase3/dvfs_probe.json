@@ -1,0 +1,30 @@
+{
+  "vlm_off_visual_only": {
+    "gpu_mhz": {
+      "mean": 306.0,
+      "max": 306.0
+    },
+    "cpu_mhz_mean": {
+      "mean": 1728.0,
+      "max": 1728.0
+    },
+    "cpu_mhz_max": {
+      "mean": 1728.0,
+      "max": 1728.0
+    }
+  },
+  "vlm_on_active": {
+    "gpu_mhz": {
+      "mean": 918.0,
+      "max": 1020.0
+    },
+    "cpu_mhz_mean": {
+      "mean": 743.1,
+      "max": 985.6
+    },
+    "cpu_mhz_max": {
+      "mean": 749.8,
+      "max": 1113.6
+    }
+  }
+}

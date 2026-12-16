@@ -130,6 +130,8 @@ struct Config {
     std::string baf_mode = "adaptive";    // fixed | adaptive | spatial3x3 | spatial5x5 | off
     std::string trace_csv;
     std::string dump_dets;
+    std::string dump_raw_dets;
+    std::string dump_filtered_dets;
     std::string dump_polarity;
     int width = 640;
     int height = 400;
@@ -138,6 +140,10 @@ struct Config {
     double baf_window_ms = 25.0;
     double refractory_ms = 2.0;
     int baf_kernel_size = 3;
+    float low_conf = 0.12f;
+    double max_pred_age = 0.35;
+    double max_gap_ms = 100.0;
+    std::string cuda_profile_csv;
     int port = 8080;
     int tcp_port = 9000;
     std::vector<std::string> targets;
@@ -148,6 +154,7 @@ struct Config {
     bool export_triggers = true;
     bool cuda_preprocess = true;
     bool async_preview = true;
+    bool roi_zoom = false;
 };
 
 struct EventStats {
@@ -442,12 +449,22 @@ private:
         return req_str.find(needle) != std::string::npos;
     }
 
+    static std::string redact_token(std::string path) {
+        size_t pos = path.find("token=");
+        if (pos != std::string::npos) {
+            size_t end = path.find('&', pos);
+            if (end == std::string::npos) path.replace(pos + 6, std::string::npos, "***");
+            else path.replace(pos + 6, end - (pos + 6), "***");
+        }
+        return path;
+    }
+
     void audit_config_change(const std::string& path) {
         std::ofstream af(runtime + "/config_audit.log", std::ios::app);
         if (af.is_open()) {
             auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::system_clock::now().time_since_epoch()).count();
-            af << ms << " " << path << "\n";
+            af << ms << " " << redact_token(path) << "\n";
         }
     }
 
@@ -1124,7 +1141,16 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--sync-preview") cfg.async_preview = false;
         else if (a == "--trace-csv") cfg.trace_csv = next_val(a);
         else if (a == "--dump-dets") cfg.dump_dets = next_val(a);
+        else if (a == "--dump-raw-dets") cfg.dump_raw_dets = next_val(a);
+        else if (a == "--dump-filtered-dets") cfg.dump_filtered_dets = next_val(a);
         else if (a == "--dump-polarity") cfg.dump_polarity = next_val(a);
+        else if (a == "--nms-thresh") rp.nms_thresh = std::clamp(std::stof(next_val(a)), 0.10f, 0.90f);
+        else if (a == "--low-conf") cfg.low_conf = std::clamp(std::stof(next_val(a)), 0.01f, 0.50f);
+        else if (a == "--max-pred-age") cfg.max_pred_age = std::clamp(std::stod(next_val(a)), 0.05, 2.0);
+        else if (a == "--max-gap-ms") cfg.max_gap_ms = std::clamp(std::stod(next_val(a)), 10.0, 2000.0);
+        else if (a == "--cuda-profile-csv") cfg.cuda_profile_csv = next_val(a);
+        else if (a == "--max-interval") rp.max_detection_interval = std::clamp(std::stoi(next_val(a)), 1, 30);
+        else if (a == "--roi-zoom") cfg.roi_zoom = (std::stoi(next_val(a)) != 0);
         else if (a == "--warmup") cfg.warmup_frames = std::stoi(next_val(a));
         else if (a == "--max-frames") cfg.max_frames = std::stoi(next_val(a));
         else if (a == "--refractory") { cfg.refractory_ms = std::stod(next_val(a)); rp.refractory_ms = cfg.refractory_ms; }
@@ -1309,6 +1335,13 @@ int main(int argc, char** argv) {
     auto t_trigger_badge_until = t_start - std::chrono::seconds(1);
 
     std::ofstream trace_out;
+    std::ofstream cuda_prof_out;
+    if (!cfg.cuda_profile_csv.empty()) {
+        cuda_prof_out.open(cfg.cuda_profile_csv);
+        if (cuda_prof_out.is_open()) {
+            cuda_prof_out << "frame_idx,opt_path,h2d_ms,cand_ms,baf_render_ms,d2h_ms,sync_ms,total_ms,raw_events,filtered_events\n";
+        }
+    }
     if (!cfg.trace_csv.empty()) {
         trace_out.open(cfg.trace_csv);
         if (!trace_out.is_open()) {
@@ -1318,7 +1351,7 @@ int main(int argc, char** argv) {
         trace_out << "frame_idx,ts_ms,candidate_events,candidate_on,candidate_off,"
                      "raw_events,filtered_events,on_events,off_events,activity_pct,"
                      "event_ms,det_action,det_total_ms,det_pre_ms,det_infer_ms,det_post_ms,"
-                     "track_ms,frame_total_ms,det_count,triggered\n";
+                     "track_ms,frame_total_ms,det_count,triggered,eff_baf_window_ms,baf_mode,baf_kernel\n";
     }
     std::ofstream dets_out;
     if (!cfg.dump_dets.empty()) {
@@ -1327,7 +1360,17 @@ int main(int argc, char** argv) {
             std::cerr << "[ERROR] Cannot open dets CSV: " << cfg.dump_dets << "\n";
             return 1;
         }
-        dets_out << "frame_idx,track_id,class_id,label,conf,x,y,w,h,is_new_infer\n";
+        dets_out << "frame_idx,ts_ms,track_id,class_id,label,conf,x,y,w,h,is_new_infer,is_predicted,is_cached\n";
+    }
+    std::ofstream raw_dets_out;
+    if (!cfg.dump_raw_dets.empty()) {
+        raw_dets_out.open(cfg.dump_raw_dets);
+        raw_dets_out << "frame_idx,ts_ms,track_id,class_id,label,conf,x,y,w,h,is_new_infer,is_predicted,is_cached\n";
+    }
+    std::ofstream filt_dets_out;
+    if (!cfg.dump_filtered_dets.empty()) {
+        filt_dets_out.open(cfg.dump_filtered_dets);
+        filt_dets_out << "frame_idx,ts_ms,track_id,class_id,label,conf,x,y,w,h,is_new_infer,is_predicted,is_cached\n";
     }
 
     // Optional warmup phase before resetting all state for clean measurement
@@ -1404,6 +1447,7 @@ int main(int argc, char** argv) {
             cpu_sim = std::make_unique<CpuEventSimulator>(cfg.width, cfg.height);
 #ifdef USE_CUDA
             cuda_sim = std::make_unique<CudaEventProcessor>(cfg.width, cfg.height);
+            if (!cfg.cuda_profile_csv.empty()) cuda_sim->set_profiling(true);
 #endif
             polarity.create(cfg.height,cfg.width,CV_8SC1);
             event_bgr.create(cfg.height, cfg.width, CV_8UC3);
@@ -1438,6 +1482,7 @@ int main(int argc, char** argv) {
             rp.need_event_reset = false;
         }
         scheduler.set_max_interval(max_det_iv);
+        scheduler.set_max_infer_gap_s(cfg.max_gap_ms / 1000.0);
         if (need_reset) {
             if (cpu_sim) cpu_sim->reset();
 #ifdef USE_CUDA
@@ -1483,6 +1528,19 @@ int main(int argc, char** argv) {
                 st.motion_roi = cv::Rect(cst.min_x, cst.min_y,
                                          cst.max_x - cst.min_x + 1,
                                          cst.max_y - cst.min_y + 1);
+            }
+            if (cuda_prof_out.is_open() && total_frames > 0) {
+                cuda_prof_out << total_frames << ","
+                              << (cst.timings.optimized_path ? 1 : 0) << ","
+                              << std::fixed << std::setprecision(4)
+                              << cst.timings.h2d_ms << ","
+                              << cst.timings.cand_ms << ","
+                              << cst.timings.baf_render_ms << ","
+                              << cst.timings.d2h_ms << ","
+                              << cst.timings.sync_ms << ","
+                              << cst.timings.total_ms << ","
+                              << cst.raw_events << ","
+                              << cst.filtered_events << "\n";
             }
         } else
 #endif
@@ -1569,6 +1627,7 @@ int main(int argc, char** argv) {
                 sig.min_conf = tracker.min_confidence();
                 sig.track_stability = tracker.stability_ratio();
                 sig.time_since_infer_s = std::max(0.0, now_s - last_infer_ts_s);
+                sig.frame_dt_s = frame_dt_ms / 1000.0;
                 sig.global_change_pct = global_change_pct;
                 sig.has_crossing = tracker.has_crossing();
                 sig.target_lost = tracker.consume_lost_flag();
@@ -1585,16 +1644,68 @@ int main(int argc, char** argv) {
                 }
             }
 
+            std::vector<Detection> raw_cands;
+            std::vector<Detection> filt_dets;
             if (run_det) {
                 is_new_infer = true;
                 last_infer_ts_s = now_s;
-                auto raw_dets = trt_det.detect(color_bgr, std::min(.12f, det_conf), nms_th, &last_det_ms, &dtim);
+                float low_thr = std::min(cfg.low_conf, det_conf);
+                filt_dets = trt_det.detect(color_bgr, low_thr, nms_th, &last_det_ms, &dtim,
+                                           raw_dets_out.is_open() ? &raw_cands : nullptr, 0.01f);
+                // Optional M6 mode: 640 full-frame + local motion ROI zoom second pass for small targets
+                if (cfg.roi_zoom && color_bgr.cols > 640 && st.motion_roi.area() > 64 * 64) {
+                    cv::Rect crop = st.motion_roi;
+                    int pad_w = std::max(64, crop.width / 8);
+                    int pad_h = std::max(64, crop.height / 8);
+                    crop = cv::Rect(crop.x - pad_w, crop.y - pad_h, crop.width + 2 * pad_w, crop.height + 2 * pad_h)
+                           & cv::Rect(0, 0, color_bgr.cols, color_bgr.rows);
+                    if (crop.width >= 128 && crop.height >= 128 && crop.area() < 0.75 * color_bgr.cols * color_bgr.rows) {
+                        DetectTimings rtim{};
+                        double r_ms = 0.0;
+                        auto roi_dets = trt_det.detect(color_bgr(crop).clone(), low_thr, nms_th, &r_ms, &rtim);
+                        dtim.preprocess_ms += rtim.preprocess_ms;
+                        dtim.infer_ms += rtim.infer_ms;
+                        dtim.postprocess_ms += rtim.postprocess_ms;
+                        dtim.total_ms += rtim.total_ms;
+                        last_det_ms += r_ms;
+                        for (auto& rd : roi_dets) {
+                            rd.box.x += crop.x;
+                            rd.box.y += crop.y;
+                            bool dup = false;
+                            for (const auto& fd : filt_dets) {
+                                if (fd.class_id != rd.class_id) continue;
+                                double inter = (fd.box & rd.box).area();
+                                double uni = fd.box.area() + rd.box.area() - inter;
+                                if (uni > 0.0 && inter / uni >= nms_th) { dup = true; break; }
+                            }
+                            if (!dup) filt_dets.push_back(rd);
+                        }
+                    }
+                }
+                if (raw_dets_out.is_open()) {
+                    for (const auto& d : raw_cands) {
+                        raw_dets_out << total_frames << "," << std::fixed << std::setprecision(3) << ts_ms
+                                     << ",0," << d.class_id << "," << d.label << ","
+                                     << std::setprecision(4) << d.confidence << ","
+                                     << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height
+                                     << ",1,0,0\n";
+                    }
+                }
+                if (filt_dets_out.is_open()) {
+                    for (const auto& d : filt_dets) {
+                        filt_dets_out << total_frames << "," << std::fixed << std::setprecision(3) << ts_ms
+                                      << ",0," << d.class_id << "," << d.label << ","
+                                      << std::setprecision(4) << d.confidence << ","
+                                      << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height
+                                      << ",1,0,0\n";
+                    }
+                }
                 auto tr_t0 = std::chrono::steady_clock::now();
-                last_dets = tracker.update(now_s, std::move(raw_dets), det_conf, color_bgr);
+                last_dets = tracker.update(now_s, std::move(filt_dets), det_conf, color_bgr);
                 track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
             } else if (cfg.tracker_mode == "kalman") {
                 auto tr_t0 = std::chrono::steady_clock::now();
-                last_dets = tracker.predict_only(now_s, cv::Size(cfg.width, cfg.height), 0.35);
+                last_dets = tracker.predict_only(now_s, cv::Size(cfg.width, cfg.height), cfg.max_pred_age);
                 track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
             }
         } else {
@@ -1787,14 +1898,18 @@ int main(int argc, char** argv) {
                       << std::setprecision(4) << dtim.total_ms << ","
                       << dtim.preprocess_ms << "," << dtim.infer_ms << "," << dtim.postprocess_ms << ","
                       << track_ms << "," << frame_total_ms << ","
-                      << last_dets.size() << "," << (frame_triggered ? 1 : 0) << "\n";
+                      << last_dets.size() << "," << (frame_triggered ? 1 : 0) << ","
+                      << std::setprecision(2) << eff_baf_window << "," << baf_mode << "," << baf_ksize << "\n";
         }
         if (dets_out.is_open()) {
             for (const auto& d : last_dets) {
-                dets_out << total_frames << "," << d.track_id << "," << d.class_id << ","
-                         << d.label << "," << std::fixed << std::setprecision(4) << d.confidence << ","
+                int is_pred = d.is_predicted ? 1 : 0;
+                int is_cached = (!is_new_infer && !d.is_predicted) ? 1 : 0;
+                dets_out << total_frames << "," << std::fixed << std::setprecision(3) << ts_ms << ","
+                         << d.track_id << "," << d.class_id << ","
+                         << d.label << "," << std::setprecision(4) << d.confidence << ","
                          << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height << ","
-                         << (is_new_infer ? 1 : 0) << "\n";
+                         << (is_new_infer ? 1 : 0) << "," << is_pred << "," << is_cached << "\n";
             }
         }
 

@@ -93,3 +93,16 @@ python3 benchmarks/evaluate_tracking.py --manifest ~/datasets/manifest.json --ou
 python3 benchmarks/evaluate_pipeline.py --manifest ~/datasets/manifest.json --groups A,B,C --repeats 3 --out results/pipeline_abc.json
 python3 benchmarks/generate_report.py --out-dir results --fig-dir docs/figures
 ```
+
+## Phase 3 评测可信度、视觉精度与泛化验证报告
+
+完整 Phase 3 实测数据位于 `results/phase3/`，核心技术报告如下：
+- [Phase 3 路线图与 Phase 2 105 次实验复盘](docs/phase3-roadmap.md)
+- [评测方法论与 10 项单元测试规范](docs/evaluation-methodology.md)
+- [小目标与密集行人分层误差分析](docs/detection-error-analysis.md)
+- [视觉检测模型与分辨率对照（M1–M6）](docs/model-comparison.md)
+- [低帧率自适应调度与目标追踪参数优化](docs/tracking-analysis.md)
+- [公开数据集扩充与划分规范](docs/dataset-expansion.md)
+- [多模态语义研判 v2 评测（120 独立样本）](docs/vlm-evaluation-v2.md)
+- [Logitech C922 Pro 实机采集与标注方案](docs/real-camera-validation.md)
+- [Phase 3 综合验证结论与验收总表](docs/phase3-conclusion.md)

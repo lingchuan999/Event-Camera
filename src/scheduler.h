@@ -37,6 +37,7 @@ struct SchedulerSignals {
     float min_conf = 1.0f;            // Minimum detection confidence among active tracks
     double track_stability = 1.0;     // Fraction of confirmed tracks (hits >= 3)
     double time_since_infer_s = 0.0;  // Elapsed seconds since last real YOLO inference
+    double frame_dt_s = 0.0333;       // Real inter-frame interval in seconds
     double global_change_pct = 0.0;   // Pixel intensity jump ratio (0..100%)
     bool has_crossing = false;        // True if any two tracks overlap / cross closely
     bool target_lost = false;         // True if a confirmed track was recently lost
@@ -56,7 +57,7 @@ public:
         double active_event_pct = 2.0;
         double roi_active_pct = 4.0;
         double light_flash_pct = 70.0;
-        double max_infer_gap_s = 0.25;
+        double max_infer_gap_s = 0.10; // Time-bounded max detection gap (100ms default)
         float low_conf_thresh = 0.22f;
     };
 
@@ -73,6 +74,12 @@ public:
     void set_max_interval(int max_iv) {
         cfg_.static_interval = std::clamp(max_iv, 2, 30);
     }
+
+    void set_max_infer_gap_s(double gap_s) {
+        cfg_.max_infer_gap_s = std::clamp(gap_s, 0.01, 2.0);
+    }
+
+    double max_infer_gap_s() const { return cfg_.max_infer_gap_s; }
 
     int max_interval() const { return cfg_.static_interval; }
     SchedState state() const { return state_; }
@@ -116,8 +123,9 @@ public:
         int target_iv = interval_for(state_);
         bool run = (frames_since_infer_ >= target_iv);
 
-        // Enforce maximum wall/source time gap when targets are present
-        if (!run && sig.target_count > 0 && sig.time_since_infer_s >= cfg_.max_infer_gap_s) {
+        // Enforce maximum wall/source time gap when targets or active motion are present
+        if (!run && (sig.target_count > 0 || sig.activity_pct >= 0.40) &&
+            (sig.time_since_infer_s + 1e-4 >= cfg_.max_infer_gap_s)) {
             run = true;
         }
 

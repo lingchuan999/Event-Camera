@@ -16,7 +16,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ make pkg-config libopencv-dev python3
+          sudo apt-get install -y g++ make pkg-config libopencv-dev python3 python3-opencv python3-numpy
 
       - name: Build CPU target and laptop sender
         run: |
@@ -33,4 +33,4 @@ jobs:
 
       - name: Terminology consistency check
         run: |
-          ! git grep -E "快系统|慢系统|快慢双系统|System 1|System 2"
+          ! git grep -E "快系统|慢系统|快慢双系统|System 1|System 2" -- ':!scripts/regression_test.sh' ':!.github/workflows/ci.yml'
