@@ -13,10 +13,10 @@ MODE="${1:-laptop}"
 echo "=== [1/4] Stopping any previous EventCamera / VLM processes on Jetson ==="
 ssh jetson "pkill -x event_sim 2>/dev/null || true; pkill -f '[v]lm_worker.py' 2>/dev/null || true; pkill -x llama-server 2>/dev/null || true; sleep 0.5"
 
-echo "=== [2/4] Starting Slow System: local llama-server (Qwen3.5-4B-Q4_K_M + mmproj-Q8_0 on CUDA 12.6) ==="
+echo "=== [2/4] Starting Slow System: local llama-server (Qwen3.5-2B-Q4_K_M + mmproj-F16 on CUDA 12.6) ==="
 ssh -f jetson "nohup ~/llama.cpp/build/bin/llama-server \
-  -m ~/EventCamera/models/vlm/Qwen3.5-4B-Q4_K_M.gguf \
-  --mmproj ~/EventCamera/models/vlm/mmproj-Qwen3.5-4B-Q8_0.gguf \
+  -m ~/EventCamera/models/vlm/Qwen3.5-2B-Q4_K_M.gguf \
+  --mmproj ~/EventCamera/models/vlm/mmproj-Qwen3.5-2B-F16.gguf \
   -ngl 99 -c 1024 --reasoning-budget 0 --port 8081 --host 127.0.0.1 \
   > /tmp/llama_server.log 2>&1 < /dev/null &"
 

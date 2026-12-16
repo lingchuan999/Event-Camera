@@ -2,7 +2,7 @@
 """
 Slow System (System 2) Asynchronous VLM Worker for EventCamera.
 - Consumes capacity=1 Drop-Oldest triggers from /tmp/event_camera/pending_trigger.json
-- Calls local llama-server (Qwen2.5-VL-3B-Instruct Q4_K_M / SmolVLM2) over HTTP
+- Calls local llama-server (Qwen3.5-2B Q4_K_M) over HTTP
 - Persists structured alerts + evidence snapshots to NVMe (~/EventCamera/logs/)
 - Publishes live alert feed to /tmp/event_camera/alerts.json for the Web Console
 """

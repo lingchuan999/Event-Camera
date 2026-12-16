@@ -22,9 +22,11 @@
 source ~/.bashrc
 ```
 
+首次部署时，在 Jetson 上运行 `bash ~/EventCamera/scripts/setup_vlm.sh`，安装 Qwen3.5-2B Q4_K_M 和配套的 F16 视觉投影文件，并构建 llama-server。
+
 ## 2. 摄像头到货前：一键启动完整“VLM 事件相机”（快慢双系统联调）
 
-在笔记本终端执行（自动拉起 Jetson 本地 `Qwen3.5-4B` VLM + TensorRT 10 快系统 + 笔记本摄像头推流）：
+在笔记本终端执行（自动拉起 Jetson 本地 `Qwen3.5-2B` VLM + TensorRT 10 快系统 + 笔记本摄像头推流）：
 
 ```bash
 bash scripts/start_vlm_event_camera.sh
@@ -33,7 +35,7 @@ bash scripts/start_vlm_event_camera.sh
 然后在笔记本浏览器打开：`http://192.168.55.1:8080/` 即可看到：
 - 左侧：彩色 RGB 原画 + TensorRT 10 目标检测框 + 运动 ROI
 - 中间：CUDA 12.6 DVS 事件流 / Time Surface
-- 右侧：**本地 `Qwen3.5-4B` 实时中文语义告警侧边栏与抓拍缩略图**
+- 右侧：**本地 `Qwen3.5-2B` 实时中文语义告警侧边栏与抓拍缩略图**
 
 如只需运行快系统（不加载本地 VLM）：
 
