@@ -1,0 +1,18 @@
+# Build outputs
+build/
+*.o
+*.so
+*.a
+
+# Editor & OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs & temporary recordings
+*.log
+*.mp4
+*.avi
+*.raw
+*.aedat4
