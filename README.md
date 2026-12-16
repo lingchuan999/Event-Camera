@@ -1,6 +1,8 @@
 # EventCamera (Jetson Orin Nano Super)
 
-基于 **NVIDIA Jetson Orin Nano Developer Kit Super (JetPack 6 / L4T R36.4.4)** 的实时事件相机模拟、去噪与流媒体可视化框架。
+基于 **NVIDIA Jetson Orin Nano Developer Kit Super (JetPack 6.2.1 / CUDA 12.6 / TensorRT 10.3)** 的事件驱动**“快慢双系统”多模态实时监测**框架（推荐搭配 **OV9782 彩色全局快门 120fps USB 摄像头**）。
+
+> 完整的总体技术路线、快慢双系统协作机制与分阶段实施规划请查看 [ROADMAP.md](ROADMAP.md)。
 
 ## 目录结构
 
