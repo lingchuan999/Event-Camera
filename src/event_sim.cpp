@@ -1,14 +1,17 @@
-// EventCamera: Real-time DVS Event Simulator, BAF Denoiser & MJPEG Streamer
-// Supports:
-//   - Synthetic high-speed scene (--source synth) for testing without hardware
-//   - Live USB/UVC high-FPS camera (--source 0, e.g. OV9281 120fps)
-//   - Offline video file (--source path/to/video.mp4)
+// EventCamera (Milestone 1): Dual-Modal Color RGB + DVS Event Frontend
+// Features:
+//   - Color RGB + Grayscale dual-modal pipeline (Synthetic / Laptop TCP / OV9782 USB / Video)
+//   - CUDA 12.6 GPU-accelerated & CPU fallback DVS log-diff + refractory + 8-neighbor BAF
+//   - 3 visualization modes: Event Frame, Time Surface, Color Overlay
+//   - Motion ROI bounding box + Event-Activity Cooldown Trigger Gate (hook for M2/M3)
+//   - Built-in Interactive Web Monitoring Console (http://192.168.55.1:8080/)
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -17,6 +20,7 @@
 #include <cstring>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -24,6 +28,14 @@
 #include <vector>
 
 #include <opencv2/opencv.hpp>
+
+#ifdef USE_CUDA
+#include "event_cuda.h"
+#else
+constexpr int VIEW_EVENT_FRAME = 0;
+constexpr int VIEW_TIME_SURFACE = 1;
+constexpr int VIEW_COLOR_OVERLAY = 2;
+#endif
 
 namespace {
 
@@ -33,23 +45,55 @@ void handle_signal(int) {
     g_running = false;
 }
 
+struct RuntimeParams {
+    std::mutex mu;
+    float threshold = 0.20f;
+    bool enable_baf = true;
+    int view_mode = VIEW_EVENT_FRAME;
+    double tau_ms = 120.0;
+    double trigger_pct = 2.0;      // Event activity % to trigger gate
+    double cooldown_sec = 3.0;     // Cooldown between Slow-System triggers
+    bool use_cuda = true;
+};
+
+struct TelemetrySnapshot {
+    std::mutex mu;
+    double fps = 0.0;
+    double mevs = 0.0;
+    double activity_pct = 0.0;
+    uint64_t raw_events = 0;
+    uint64_t filtered_events = 0;
+    uint64_t on_events = 0;
+    uint64_t off_events = 0;
+    bool triggered = false;
+    uint64_t trigger_count = 0;
+    std::string backend = "CPU";
+    int width = 0;
+    int height = 0;
+};
+
 struct Config {
     std::string source = "synth";
     int width = 640;
     int height = 400;
     int fps = 120;
-    float threshold_pos = 0.20f;   // Log-intensity contrast threshold C+
-    float threshold_neg = 0.20f;   // Log-intensity contrast threshold C-
-    double baf_window_ms = 25.0;   // Background Activity Filter correlation window
-    double refractory_ms = 2.0;    // Per-pixel refractory period
-    bool enable_baf = true;
+    double baf_window_ms = 25.0;
+    double refractory_ms = 2.0;
     int port = 8080;
-    int tcp_port = 9000;           // Port for --source tcp
-    int benchmark_frames = 0;      // >0: run N frames headlessly and exit
+    int tcp_port = 9000;
+    int benchmark_frames = 0;
     bool side_by_side = true;
 };
 
-// Length-prefixed JPEG-over-TCP receiver (for streaming from laptop /dev/video0)
+struct EventStats {
+    uint64_t raw_events = 0;
+    uint64_t filtered_events = 0;
+    uint64_t on_events = 0;
+    uint64_t off_events = 0;
+    cv::Rect motion_roi;
+};
+
+// Length-prefixed Color JPEG-over-TCP receiver (for laptop /dev/video0)
 class TcpJpegReceiver {
 public:
     explicit TcpJpegReceiver(int port) : port_(port) {}
@@ -87,17 +131,22 @@ public:
         }
     }
 
-    bool read_gray(cv::Mat& gray) {
+    bool read_bgr(cv::Mat& bgr) {
         while (g_running) {
             if (client_fd_ < 0) {
                 std::cout << "[INFO] Waiting for TCP camera sender on port " << port_ << "...\n";
-                sockaddr_in cli{};
-                socklen_t len = sizeof(cli);
-                client_fd_ = ::accept(listen_fd_, reinterpret_cast<sockaddr*>(&cli), &len);
-                if (client_fd_ < 0) {
-                    if (!g_running) return false;
-                    continue;
+                while (g_running && client_fd_ < 0) {
+                    fd_set fds;
+                    FD_ZERO(&fds);
+                    FD_SET(listen_fd_, &fds);
+                    timeval tv{0, 200000};
+                    int r = ::select(listen_fd_ + 1, &fds, nullptr, nullptr, &tv);
+                    if (r <= 0) continue;
+                    sockaddr_in cli{};
+                    socklen_t len = sizeof(cli);
+                    client_fd_ = ::accept(listen_fd_, reinterpret_cast<sockaddr*>(&cli), &len);
                 }
+                if (!g_running || client_fd_ < 0) return false;
                 std::cout << "[INFO] TCP camera sender connected.\n";
             }
 
@@ -116,8 +165,8 @@ public:
                 close_client();
                 continue;
             }
-            gray = cv::imdecode(buf_, cv::IMREAD_GRAYSCALE);
-            if (!gray.empty()) return true;
+            bgr = cv::imdecode(buf_, cv::IMREAD_COLOR);
+            if (!bgr.empty()) return true;
         }
         return false;
     }
@@ -148,18 +197,12 @@ private:
     std::vector<uchar> buf_;
 };
 
-struct EventStats {
-    uint64_t raw_events = 0;
-    uint64_t filtered_events = 0;
-    uint64_t on_events = 0;
-    uint64_t off_events = 0;
-};
-
-// Lightweight thread-safe MJPEG HTTP streamer (single/multi-client)
-class MjpegServer {
+// Interactive HTTP Monitoring Console + MJPEG Streamer + JSON API
+class WebConsoleServer {
 public:
-    explicit MjpegServer(int port) : port_(port) {}
-    ~MjpegServer() { stop(); }
+    WebConsoleServer(int port, RuntimeParams& params, TelemetrySnapshot& telemetry)
+        : port_(port), params_(params), telemetry_(telemetry) {}
+    ~WebConsoleServer() { stop(); }
 
     bool start() {
         server_fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
@@ -173,19 +216,15 @@ public:
         addr.sin_addr.s_addr = INADDR_ANY;
         addr.sin_port = htons(static_cast<uint16_t>(port_));
 
-        if (::bind(server_fd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
-            ::close(server_fd_);
-            server_fd_ = -1;
-            return false;
-        }
-        if (::listen(server_fd_, 8) < 0) {
+        if (::bind(server_fd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0 ||
+            ::listen(server_fd_, 16) < 0) {
             ::close(server_fd_);
             server_fd_ = -1;
             return false;
         }
 
         running_ = true;
-        accept_thread_ = std::thread(&MjpegServer::accept_loop, this);
+        accept_thread_ = std::thread(&WebConsoleServer::accept_loop, this);
         return true;
     }
 
@@ -196,15 +235,13 @@ public:
             ::close(server_fd_);
             server_fd_ = -1;
         }
-        if (accept_thread_.joinable()) {
-            accept_thread_.join();
-        }
+        if (accept_thread_.joinable()) accept_thread_.join();
     }
 
     void update_frame(const cv::Mat& bgr) {
         std::vector<uchar> buf;
-        std::vector<int> params = {cv::IMWRITE_JPEG_QUALITY, 80};
-        if (cv::imencode(".jpg", bgr, buf, params)) {
+        std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, 80};
+        if (cv::imencode(".jpg", bgr, buf, enc_params)) {
             std::lock_guard<std::mutex> lk(mu_);
             latest_jpeg_.swap(buf);
             ++frame_seq_;
@@ -214,16 +251,228 @@ public:
 private:
     void accept_loop() {
         while (running_ && g_running) {
+            fd_set fds;
+            FD_ZERO(&fds);
+            FD_SET(server_fd_, &fds);
+            timeval tv{0, 200000};
+            if (::select(server_fd_ + 1, &fds, nullptr, nullptr, &tv) <= 0) continue;
             sockaddr_in cli{};
             socklen_t len = sizeof(cli);
             int fd = ::accept(server_fd_, reinterpret_cast<sockaddr*>(&cli), &len);
             if (fd < 0) continue;
-            std::thread(&MjpegServer::serve_client, this, fd).detach();
+            std::thread(&WebConsoleServer::serve_client, this, fd).detach();
         }
     }
 
+    static std::string get_query_param(const std::string& path, const std::string& key) {
+        std::string needle = key + "=";
+        size_t pos = path.find(needle);
+        if (pos == std::string::npos) return "";
+        pos += needle.size();
+        size_t end = path.find('&', pos);
+        return (end == std::string::npos) ? path.substr(pos) : path.substr(pos, end - pos);
+    }
+
+    void apply_config_query(const std::string& path) {
+        std::lock_guard<std::mutex> lk(params_.mu);
+        try {
+            if (auto v = get_query_param(path, "threshold"); !v.empty()) {
+                params_.threshold = std::clamp(std::stof(v), 0.05f, 0.80f);
+            }
+            if (auto v = get_query_param(path, "baf"); !v.empty()) {
+                params_.enable_baf = (std::stoi(v) != 0);
+            }
+            if (auto v = get_query_param(path, "view"); !v.empty()) {
+                params_.view_mode = std::clamp(std::stoi(v), 0, 2);
+            }
+            if (auto v = get_query_param(path, "trigger_pct"); !v.empty()) {
+                params_.trigger_pct = std::clamp(std::stod(v), 0.2, 30.0);
+            }
+            if (auto v = get_query_param(path, "cuda"); !v.empty()) {
+                params_.use_cuda = (std::stoi(v) != 0);
+            }
+        } catch (...) {
+        }
+    }
+
+    std::string build_stats_json() {
+        TelemetrySnapshot t_copy;
+        {
+            std::lock_guard<std::mutex> lk(telemetry_.mu);
+            t_copy.fps = telemetry_.fps;
+            t_copy.mevs = telemetry_.mevs;
+            t_copy.activity_pct = telemetry_.activity_pct;
+            t_copy.raw_events = telemetry_.raw_events;
+            t_copy.filtered_events = telemetry_.filtered_events;
+            t_copy.on_events = telemetry_.on_events;
+            t_copy.off_events = telemetry_.off_events;
+            t_copy.triggered = telemetry_.triggered;
+            t_copy.trigger_count = telemetry_.trigger_count;
+            t_copy.backend = telemetry_.backend;
+            t_copy.width = telemetry_.width;
+            t_copy.height = telemetry_.height;
+        }
+        float th;
+        bool baf, cuda;
+        int view;
+        double trig_pct;
+        {
+            std::lock_guard<std::mutex> lk(params_.mu);
+            th = params_.threshold;
+            baf = params_.enable_baf;
+            view = params_.view_mode;
+            trig_pct = params_.trigger_pct;
+            cuda = params_.use_cuda;
+        }
+        std::ostringstream ss;
+        ss << std::fixed << std::setprecision(2)
+           << "{"
+           << "\"fps\":" << t_copy.fps << ","
+           << "\"mevs\":" << t_copy.mevs << ","
+           << "\"activity_pct\":" << t_copy.activity_pct << ","
+           << "\"raw_events\":" << t_copy.raw_events << ","
+           << "\"filtered_events\":" << t_copy.filtered_events << ","
+           << "\"on_events\":" << t_copy.on_events << ","
+           << "\"off_events\":" << t_copy.off_events << ","
+           << "\"triggered\":" << (t_copy.triggered ? "true" : "false") << ","
+           << "\"trigger_count\":" << t_copy.trigger_count << ","
+           << "\"backend\":\"" << t_copy.backend << "\","
+           << "\"width\":" << t_copy.width << ","
+           << "\"height\":" << t_copy.height << ","
+           << "\"threshold\":" << th << ","
+           << "\"baf\":" << (baf ? 1 : 0) << ","
+           << "\"view\":" << view << ","
+           << "\"trigger_pct\":" << trig_pct << ","
+           << "\"cuda\":" << (cuda ? 1 : 0)
+           << "}";
+        return ss.str();
+    }
+
+    static std::string build_dashboard_html() {
+        return R"HTML(<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>EventCamera — Jetson Orin Nano 双模态监控台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: #0d1117; color: #e6edf3; font-family: system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1360px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  .badge { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #1f2937; color: #9ca3af; border: 1px solid #30363d; }
+  .badge.trig { background: #7f1d1d; color: #fecaca; border-color: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.5); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; }
+  .card .k { font-size: 12px; color: #8b949e; }
+  .card .v { font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .video-box { background: #010409; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; text-align: center; margin-bottom: 14px; }
+  .video-box img { width: 100%; max-height: 68vh; object-fit: contain; display: block; margin: 0 auto; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: #c9d1d9; margin-bottom: 6px; }
+  input[type=range] { width: 100%; accent-color: #38bdf8; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  button.active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  footer { margin-top: 10px; font-size: 12px; color: #8b949e; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>EventCamera · 彩色 + 事件双模态实时监控台 (Jetson Orin Nano Super)</h1>
+    <div id="trigBadge" class="badge">GATE: IDLE (等待事件触发)</div>
+  </header>
+
+  <div class="stats">
+    <div class="card"><div class="k">处理帧率</div><div class="v" id="sFps">--</div></div>
+    <div class="card"><div class="k">事件吞吐</div><div class="v" id="sMevs">--</div></div>
+    <div class="card"><div class="k">事件活跃度</div><div class="v" id="sAct">--</div></div>
+    <div class="card"><div class="k">已触发次数 (慢系统门控)</div><div class="v" id="sTrigCnt">0</div></div>
+    <div class="card"><div class="k">计算后端</div><div class="v" id="sBackend">--</div></div>
+  </div>
+
+  <div class="video-box">
+    <img src="/stream" alt="Live Dual-Modal Stream" />
+  </div>
+
+  <div class="controls">
+    <div class="ctrl">
+      <label><span>对比度阈值 C</span><strong id="vTh">0.20</strong></label>
+      <input id="rTh" type="range" min="0.06" max="0.60" step="0.02" value="0.20" />
+    </div>
+    <div class="ctrl">
+      <label><span>慢系统触发活跃度阈值 (%)</span><strong id="vTrig">2.0%</strong></label>
+      <input id="rTrig" type="range" min="0.5" max="15.0" step="0.5" value="2.0" />
+    </div>
+    <div class="ctrl">
+      <label><span>右侧事件视图模式</span></label>
+      <div class="btns">
+        <button id="bView0" onclick="setCfg({view:0})">Event Frame</button>
+        <button id="bView1" onclick="setCfg({view:1})">Time Surface</button>
+        <button id="bView2" onclick="setCfg({view:2})">彩色叠加</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label><span>去噪与加速</span></label>
+      <div class="btns">
+        <button id="bBaf" onclick="toggleBaf()">BAF 去噪: ON</button>
+        <button id="bCuda" onclick="toggleCuda()">CUDA GPU: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>左侧：彩色 RGB 原画 + 运动 ROI 框 | 右侧：DVS 事件流（蓝=ON 变亮，红=OFF 变暗）</footer>
+</div>
+<script>
+let curCfg = { baf: 1, cuda: 1, view: 0 };
+function setCfg(obj) {
+  const qs = Object.entries(obj).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
+  fetch('/api/config?' + qs).then(r => r.json()).then(applyStats).catch(()=>{});
+}
+function toggleBaf() { setCfg({ baf: curCfg.baf ? 0 : 1 }); }
+function toggleCuda() { setCfg({ cuda: curCfg.cuda ? 0 : 1 }); }
+document.getElementById('rTh').addEventListener('input', e => {
+  document.getElementById('vTh').textContent = parseFloat(e.target.value).toFixed(2);
+  setCfg({ threshold: e.target.value });
+});
+document.getElementById('rTrig').addEventListener('input', e => {
+  document.getElementById('vTrig').textContent = parseFloat(e.target.value).toFixed(1) + '%';
+  setCfg({ trigger_pct: e.target.value });
+});
+function applyStats(d) {
+  document.getElementById('sFps').textContent = d.fps.toFixed(1) + ' FPS';
+  document.getElementById('sMevs').textContent = d.mevs.toFixed(2) + ' MEv/s';
+  document.getElementById('sAct').textContent = d.activity_pct.toFixed(2) + ' %';
+  document.getElementById('sTrigCnt').textContent = d.trigger_count;
+  document.getElementById('sBackend').textContent = d.backend;
+  const badge = document.getElementById('trigBadge');
+  if (d.triggered) {
+    badge.className = 'badge trig';
+    badge.textContent = 'GATE: TRIGGERED! (已触发慢系统信号)';
+  } else {
+    badge.className = 'badge';
+    badge.textContent = 'GATE: IDLE (正常巡航)';
+  }
+  curCfg.baf = d.baf; curCfg.cuda = d.cuda; curCfg.view = d.view;
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('bView' + i).className = (d.view === i) ? 'active' : '';
+  }
+  const bBaf = document.getElementById('bBaf');
+  bBaf.textContent = 'BAF 去噪: ' + (d.baf ? 'ON' : 'OFF');
+  bBaf.className = d.baf ? 'active' : '';
+  const bCuda = document.getElementById('bCuda');
+  bCuda.textContent = 'CUDA GPU: ' + (d.cuda ? 'ON' : 'OFF');
+  bCuda.className = d.cuda ? 'active' : '';
+}
+setInterval(() => fetch('/api/stats').then(r => r.json()).then(applyStats).catch(()=>{}), 400);
+</script>
+</body>
+</html>)HTML";
+    }
+
     void serve_client(int fd) {
-        char req[1024];
+        char req[2048];
         ssize_t n = ::recv(fd, req, sizeof(req) - 1, 0);
         if (n <= 0) {
             ::close(fd);
@@ -232,18 +481,43 @@ private:
         req[n] = '\0';
         std::string req_str(req);
 
-        if (req_str.rfind("GET /stream", 0) != 0) {
-            const std::string html =
-                "HTTP/1.1 200 OK\r\n"
-                "Content-Type: text/html; charset=utf-8\r\n"
-                "Connection: close\r\n\r\n"
-                "<!doctype html><html><head><title>EventCamera Live</title>"
-                "<style>body{background:#111;color:#eee;font-family:sans-serif;text-align:center;margin:20px;}"
-                "img{max-width:95vw;border:1px solid #444;border-radius:6px;}</style></head>"
-                "<body><h2>Jetson Orin Nano — EventCamera Live Stream</h2>"
-                "<p>Left: Grayscale Input | Right: DVS Event Frame (Blue=ON, Red=OFF)</p>"
-                "<img src=\"/stream\" /></body></html>";
-            (void)::send(fd, html.data(), html.size(), MSG_NOSIGNAL);
+        // Extract HTTP path
+        std::string path = "/";
+        size_t sp1 = req_str.find(' ');
+        if (sp1 != std::string::npos) {
+            size_t sp2 = req_str.find(' ', sp1 + 1);
+            if (sp2 != std::string::npos) {
+                path = req_str.substr(sp1 + 1, sp2 - sp1 - 1);
+            }
+        }
+
+        if (path.rfind("/api/config", 0) == 0) {
+            apply_config_query(path);
+            std::string body = build_stats_json();
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
+            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
+            ::close(fd);
+            return;
+        }
+
+        if (path.rfind("/api/stats", 0) == 0) {
+            std::string body = build_stats_json();
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
+            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
+            ::close(fd);
+            return;
+        }
+
+        if (path.rfind("/stream", 0) != 0) {
+            std::string html = build_dashboard_html();
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+                "Connection: close\r\n\r\n" + html;
+            (void)::send(fd, resp.data(), resp.size(), MSG_NOSIGNAL);
             ::close(fd);
             return;
         }
@@ -264,9 +538,7 @@ private:
             std::vector<uchar> jpg;
             {
                 std::lock_guard<std::mutex> lk(mu_);
-                if (frame_seq_ == last_seq || latest_jpeg_.empty()) {
-                    // Wait briefly for next frame
-                } else {
+                if (frame_seq_ != last_seq && !latest_jpeg_.empty()) {
                     jpg = latest_jpeg_;
                     last_seq = frame_seq_;
                 }
@@ -288,6 +560,8 @@ private:
     }
 
     int port_;
+    RuntimeParams& params_;
+    TelemetrySnapshot& telemetry_;
     int server_fd_ = -1;
     std::atomic<bool> running_{false};
     std::thread accept_thread_;
@@ -296,27 +570,36 @@ private:
     uint64_t frame_seq_ = 0;
 };
 
-// DVS Logarithmic Frame-Difference Simulator + Background Activity Filter (BAF)
-class EventSimulator {
+// CPU DVS Event Simulator + BAF + Time Surface + Color Overlay
+class CpuEventSimulator {
 public:
-    EventSimulator(int width, int height, const Config& cfg)
-        : w_(width), h_(height), cfg_(cfg) {
+    CpuEventSimulator(int width, int height) : w_(width), h_(height) {
         ref_log_ = cv::Mat::zeros(h_, w_, CV_32F);
         last_ts_ = cv::Mat::zeros(h_, w_, CV_64F);
         last_event_ts_ = cv::Mat::zeros(h_, w_, CV_64F);
+        last_pol_ = cv::Mat::zeros(h_, w_, CV_8SC1);
         log_lut_.resize(256);
         for (int i = 0; i < 256; ++i) {
-            // Standard DVS log-intensity mapping with small floor to avoid log(0)
             log_lut_[i] = std::log(static_cast<float>(i) + 1.0f);
         }
     }
 
-    EventStats process(const cv::Mat& gray, double ts_ms, cv::Mat& event_bgr) {
+    EventStats process(const cv::Mat& gray,
+                       const cv::Mat& color_bgr,
+                       double ts_ms,
+                       float c_pos,
+                       float c_neg,
+                       double baf_window_ms,
+                       double refractory_ms,
+                       bool enable_baf,
+                       int view_mode,
+                       double tau_ms,
+                       cv::Mat& out_bgr) {
         EventStats st{};
-        event_bgr.create(h_, w_, CV_8UC3);
-        event_bgr.setTo(cv::Scalar(18, 18, 18));  // Dark neutral background
+        out_bgr.create(h_, w_, CV_8UC3);
 
         if (!initialized_) {
+            out_bgr.setTo(cv::Scalar(18, 18, 18));
             for (int y = 0; y < h_; ++y) {
                 const uint8_t* src = gray.ptr<uint8_t>(y);
                 float* ref = ref_log_.ptr<float>(y);
@@ -328,129 +611,148 @@ public:
             return st;
         }
 
-        const float c_pos = cfg_.threshold_pos;
-        const float c_neg = cfg_.threshold_neg;
-        const double baf_win = cfg_.baf_window_ms;
-        const double refrac = cfg_.refractory_ms;
-        const bool use_baf = cfg_.enable_baf;
+        int min_x = w_, min_y = h_, max_x = -1, max_y = -1;
 
-        for (int y = 1; y < h_ - 1; ++y) {
+        for (int y = 0; y < h_; ++y) {
             const uint8_t* src = gray.ptr<uint8_t>(y);
+            const cv::Vec3b* col = color_bgr.empty() ? nullptr : color_bgr.ptr<cv::Vec3b>(y);
             float* ref = ref_log_.ptr<float>(y);
-            double* ts_prev_row = last_ts_.ptr<double>(y - 1);
-            double* ts_curr_row = last_ts_.ptr<double>(y);
-            double* ts_next_row = last_ts_.ptr<double>(y + 1);
-            double* ev_ts_row = last_event_ts_.ptr<double>(y);
-            cv::Vec3b* out = event_bgr.ptr<cv::Vec3b>(y);
+            double* ts_prev = (y > 0) ? last_ts_.ptr<double>(y - 1) : nullptr;
+            double* ts_curr = last_ts_.ptr<double>(y);
+            double* ts_next = (y < h_ - 1) ? last_ts_.ptr<double>(y + 1) : nullptr;
+            double* ev_ts = last_event_ts_.ptr<double>(y);
+            int8_t* pol_row = last_pol_.ptr<int8_t>(y);
+            cv::Vec3b* out = out_bgr.ptr<cv::Vec3b>(y);
 
-            for (int x = 1; x < w_ - 1; ++x) {
-                const float cur_log = log_lut_[src[x]];
-                const float diff = cur_log - ref[x];
+            for (int x = 0; x < w_; ++x) {
+                int8_t emitted = 0;
+                if (x >= 1 && x < w_ - 1 && y >= 1 && y < h_ - 1) {
+                    float cur_log = log_lut_[src[x]];
+                    float diff = cur_log - ref[x];
+                    int8_t pol = 0;
+                    if (diff >= c_pos) pol = 1;
+                    else if (diff <= -c_neg) pol = -1;
 
-                int8_t polarity = 0;
-                if (diff >= c_pos) {
-                    polarity = 1;
-                } else if (diff <= -c_neg) {
-                    polarity = -1;
+                    if (pol != 0 && (ts_ms - ev_ts[x] >= refractory_ms)) {
+                        ++st.raw_events;
+                        ref[x] = cur_log;
+                        bool supported = true;
+                        if (enable_baf) {
+                            supported =
+                                (ts_ms - ts_prev[x - 1] <= baf_window_ms) ||
+                                (ts_ms - ts_prev[x]     <= baf_window_ms) ||
+                                (ts_ms - ts_prev[x + 1] <= baf_window_ms) ||
+                                (ts_ms - ts_curr[x - 1] <= baf_window_ms) ||
+                                (ts_ms - ts_curr[x + 1] <= baf_window_ms) ||
+                                (ts_ms - ts_next[x - 1] <= baf_window_ms) ||
+                                (ts_ms - ts_next[x]     <= baf_window_ms) ||
+                                (ts_ms - ts_next[x + 1] <= baf_window_ms);
+                        }
+                        ts_curr[x] = ts_ms;
+                        if (supported) {
+                            ev_ts[x] = ts_ms;
+                            pol_row[x] = pol;
+                            emitted = pol;
+                            ++st.filtered_events;
+                            if (pol > 0) ++st.on_events;
+                            else ++st.off_events;
+                            if (x < min_x) min_x = x;
+                            if (y < min_y) min_y = y;
+                            if (x > max_x) max_x = x;
+                            if (y > max_y) max_y = y;
+                        }
+                    }
+                }
+
+                if (view_mode == VIEW_EVENT_FRAME) {
+                    if (emitted > 0) out[x] = cv::Vec3b(255, 175, 40);
+                    else if (emitted < 0) out[x] = cv::Vec3b(60, 70, 255);
+                    else out[x] = cv::Vec3b(18, 18, 18);
+                } else if (view_mode == VIEW_TIME_SURFACE) {
+                    double dt = ts_ms - ev_ts[x];
+                    int8_t lp = pol_row[x];
+                    if (lp != 0 && dt >= 0.0 && dt < tau_ms * 4.0) {
+                        float decay = std::exp(static_cast<float>(-dt / tau_ms));
+                        if (lp > 0) {
+                            out[x] = cv::Vec3b(
+                                static_cast<uint8_t>(18 + 237 * decay),
+                                static_cast<uint8_t>(18 + 190 * decay),
+                                static_cast<uint8_t>(18 + 30 * decay));
+                        } else {
+                            out[x] = cv::Vec3b(
+                                static_cast<uint8_t>(18 + 40 * decay),
+                                static_cast<uint8_t>(18 + 65 * decay),
+                                static_cast<uint8_t>(18 + 237 * decay));
+                        }
+                    } else {
+                        out[x] = cv::Vec3b(14, 14, 18);
+                    }
                 } else {
-                    continue;
-                }
-
-                // Refractory period check
-                if (ts_ms - ev_ts_row[x] < refrac) {
-                    continue;
-                }
-
-                ++st.raw_events;
-
-                // Update reference log intensity like DVS reset
-                ref[x] = cur_log;
-
-                // Background Activity Filter (8-neighbor spatio-temporal correlation)
-                bool supported = true;
-                if (use_baf) {
-                    supported =
-                        (ts_ms - ts_prev_row[x - 1] <= baf_win) ||
-                        (ts_ms - ts_prev_row[x]     <= baf_win) ||
-                        (ts_ms - ts_prev_row[x + 1] <= baf_win) ||
-                        (ts_ms - ts_curr_row[x - 1] <= baf_win) ||
-                        (ts_ms - ts_curr_row[x + 1] <= baf_win) ||
-                        (ts_ms - ts_next_row[x - 1] <= baf_win) ||
-                        (ts_ms - ts_next_row[x]     <= baf_win) ||
-                        (ts_ms - ts_next_row[x + 1] <= baf_win);
-                }
-
-                // Record activity timestamp for future neighbor support
-                ts_curr_row[x] = ts_ms;
-
-                if (!supported) {
-                    continue;
-                }
-
-                ev_ts_row[x] = ts_ms;
-                ++st.filtered_events;
-                if (polarity > 0) {
-                    ++st.on_events;
-                    out[x] = cv::Vec3b(255, 170, 40);  // BGR: bright cyan/blue for ON
-                } else {
-                    ++st.off_events;
-                    out[x] = cv::Vec3b(60, 70, 255);   // BGR: bright red for OFF
+                    cv::Vec3b c = col ? col[x] : cv::Vec3b(src[x], src[x], src[x]);
+                    if (emitted > 0) {
+                        out[x] = cv::Vec3b((c[0] + 510) / 3, (c[1] + 370) / 3, (c[2] + 80) / 3);
+                    } else if (emitted < 0) {
+                        out[x] = cv::Vec3b((c[0] + 120) / 3, (c[1] + 140) / 3, (c[2] + 510) / 3);
+                    } else {
+                        out[x] = cv::Vec3b(c[0] * 72 / 100, c[1] * 72 / 100, c[2] * 72 / 100);
+                    }
                 }
             }
+        }
+
+        if (max_x > min_x && max_y > min_y) {
+            st.motion_roi = cv::Rect(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1);
         }
         return st;
     }
 
 private:
     int w_, h_;
-    Config cfg_;
     bool initialized_ = false;
-    cv::Mat ref_log_;
-    cv::Mat last_ts_;
-    cv::Mat last_event_ts_;
+    cv::Mat ref_log_, last_ts_, last_event_ts_, last_pol_;
     std::vector<float> log_lut_;
 };
 
-// Synthetic high-speed scene generator for camera-less testing
-void render_synthetic_frame(cv::Mat& gray, int frame_idx) {
-    gray.setTo(cv::Scalar(30));
-    const int w = gray.cols;
-    const int h = gray.rows;
+// Colorful synthetic high-speed scene for camera-less dual-modal testing
+void render_synthetic_color_frame(cv::Mat& bgr, int frame_idx) {
+    bgr.setTo(cv::Scalar(32, 28, 24));
+    const int w = bgr.cols;
+    const int h = bgr.rows;
     const double t = frame_idx * 0.04;
 
-    // Fast orbiting bright disc
     int cx1 = static_cast<int>(w * 0.5 + std::cos(t * 2.2) * w * 0.30);
     int cy1 = static_cast<int>(h * 0.5 + std::sin(t * 2.2) * h * 0.30);
-    cv::circle(gray, cv::Point(cx1, cy1), 28, cv::Scalar(235), -1, cv::LINE_AA);
+    cv::circle(bgr, cv::Point(cx1, cy1), 28, cv::Scalar(70, 210, 250), -1, cv::LINE_AA);
 
-    // Rotating high-contrast bar
     double angle = t * 3.0;
     cv::Point p1(static_cast<int>(w * 0.5 - std::cos(angle) * 110),
                  static_cast<int>(h * 0.5 - std::sin(angle) * 110));
     cv::Point p2(static_cast<int>(w * 0.5 + std::cos(angle) * 110),
                  static_cast<int>(h * 0.5 + std::sin(angle) * 110));
-    cv::line(gray, p1, p2, cv::Scalar(210), 10, cv::LINE_AA);
+    cv::line(bgr, p1, p2, cv::Scalar(235, 190, 90), 10, cv::LINE_AA);
 
-    // Sweeping vertical edge
     int rx = (frame_idx * 7) % (w - 40);
-    cv::rectangle(gray, cv::Rect(rx, 25, 36, 55), cv::Scalar(180), -1);
+    cv::rectangle(bgr, cv::Rect(rx, 25, 36, 55), cv::Scalar(110, 230, 120), -1);
 }
 
 void print_usage(const char* prog) {
     std::cout
         << "Usage: " << prog << " [options]\n"
         << "  --source <synth|tcp|0|/dev/video0|video.mp4>  Input source (default: synth)\n"
-        << "  --tcp-port <int>    TCP receiver port when --source tcp (default: 9000)\n"
-        << "  --width <int>       Frame width (default: 640)\n"
-        << "  --height <int>      Frame height (default: 400)\n"
-        << "  --fps <int>         Target capture FPS (default: 120)\n"
-        << "  --threshold <float> Contrast threshold C (default: 0.20)\n"
-        << "  --no-baf            Disable Background Activity Filter\n"
-        << "  --port <int>        MJPEG HTTP stream port, 0 to disable (default: 8080)\n"
-        << "  --benchmark <N>     Run N frames headlessly and print throughput\n";
+        << "  --width <int>        Frame width (default: 640)\n"
+        << "  --height <int>       Frame height (default: 400)\n"
+        << "  --fps <int>          Target capture FPS (default: 120)\n"
+        << "  --threshold <float>  Contrast threshold C (default: 0.20)\n"
+        << "  --trigger-pct <f>    Event activity % threshold for Slow-System gate (default: 2.0)\n"
+        << "  --no-baf             Disable Background Activity Filter\n"
+        << "  --cpu                Force CPU backend (default: CUDA if compiled)\n"
+        << "  --cuda               Prefer CUDA GPU backend\n"
+        << "  --port <int>         Web console HTTP port, 0 to disable (default: 8080)\n"
+        << "  --tcp-port <int>     TCP receiver port when --source tcp (default: 9000)\n"
+        << "  --benchmark <N>      Run N frames headlessly and print throughput\n";
 }
 
-bool parse_args(int argc, char** argv, Config& cfg) {
+bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next_val = [&](const std::string& flag) -> std::string {
@@ -464,11 +766,11 @@ bool parse_args(int argc, char** argv, Config& cfg) {
         else if (a == "--width") cfg.width = std::stoi(next_val(a));
         else if (a == "--height") cfg.height = std::stoi(next_val(a));
         else if (a == "--fps") cfg.fps = std::stoi(next_val(a));
-        else if (a == "--threshold") {
-            float c = std::stof(next_val(a));
-            cfg.threshold_pos = c;
-            cfg.threshold_neg = c;
-        } else if (a == "--no-baf") cfg.enable_baf = false;
+        else if (a == "--threshold") rp.threshold = std::stof(next_val(a));
+        else if (a == "--trigger-pct") rp.trigger_pct = std::stod(next_val(a));
+        else if (a == "--no-baf") rp.enable_baf = false;
+        else if (a == "--cpu") rp.use_cuda = false;
+        else if (a == "--cuda") rp.use_cuda = true;
         else if (a == "--port") cfg.port = std::stoi(next_val(a));
         else if (a == "--tcp-port") cfg.tcp_port = std::stoi(next_val(a));
         else if (a == "--benchmark") cfg.benchmark_frames = std::stoi(next_val(a));
@@ -488,8 +790,11 @@ bool parse_args(int argc, char** argv, Config& cfg) {
 
 int main(int argc, char** argv) {
     Config cfg;
-    if (!parse_args(argc, argv, cfg)) return 0;
+    RuntimeParams rp;
+    TelemetrySnapshot telemetry;
+    if (!parse_args(argc, argv, cfg, rp)) return 0;
 
+    std::cout << std::unitbuf;
     std::signal(SIGINT, handle_signal);
     std::signal(SIGTERM, handle_signal);
 
@@ -501,19 +806,16 @@ int main(int argc, char** argv) {
     if (use_tcp) {
         tcp_rx = std::make_unique<TcpJpegReceiver>(cfg.tcp_port);
         if (!tcp_rx->start()) {
-            std::cerr << "[ERROR] Failed to bind TCP receiver port " << cfg.tcp_port << "\n";
+            std::cerr << "[ERROR] Failed to bind TCP port " << cfg.tcp_port << "\n";
             return 1;
         }
-        std::cout << "[INFO] Listening for laptop camera JPEG stream on TCP port "
-                  << cfg.tcp_port << "\n";
+        std::cout << "[INFO] Listening for Color JPEG stream on TCP port " << cfg.tcp_port << "\n";
     } else if (!use_synth) {
         bool is_index = !cfg.source.empty() &&
                         std::all_of(cfg.source.begin(), cfg.source.end(), ::isdigit);
-        if (is_index) {
-            cap.open(std::stoi(cfg.source), cv::CAP_V4L2);
-        } else {
-            cap.open(cfg.source);
-        }
+        if (is_index) cap.open(std::stoi(cfg.source), cv::CAP_V4L2);
+        else cap.open(cfg.source);
+
         if (!cap.isOpened()) {
             std::cerr << "[ERROR] Failed to open source: " << cfg.source << "\n";
             return 1;
@@ -530,15 +832,15 @@ int main(int argc, char** argv) {
                   << cfg.width << "x" << cfg.height
                   << " @ " << cap.get(cv::CAP_PROP_FPS) << " fps\n";
     } else {
-        std::cout << "[INFO] Using synthetic high-speed scene ("
+        std::cout << "[INFO] Using colorful synthetic high-speed scene ("
                   << cfg.width << "x" << cfg.height << ")\n";
     }
 
-    std::unique_ptr<MjpegServer> server;
+    std::unique_ptr<WebConsoleServer> server;
     if (cfg.port > 0 && cfg.benchmark_frames == 0) {
-        server = std::make_unique<MjpegServer>(cfg.port);
+        server = std::make_unique<WebConsoleServer>(cfg.port, rp, telemetry);
         if (server->start()) {
-            std::cout << "[INFO] Live stream available at http://192.168.55.1:"
+            std::cout << "[INFO] Monitoring Console ready at http://192.168.55.1:"
                       << cfg.port << "/\n";
         } else {
             std::cerr << "[WARN] Failed to bind HTTP port " << cfg.port << "\n";
@@ -546,54 +848,157 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::unique_ptr<EventSimulator> sim;
-    cv::Mat raw, gray(cfg.height, cfg.width, CV_8UC1), event_bgr, combined;
+    std::unique_ptr<CpuEventSimulator> cpu_sim;
+#ifdef USE_CUDA
+    std::unique_ptr<CudaEventProcessor> cuda_sim;
+#endif
+
+    cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, event_bgr, combined;
 
     auto t_start = std::chrono::steady_clock::now();
     auto t_last_log = t_start;
+    auto t_last_trigger = t_start - std::chrono::seconds(60);
+    auto t_trigger_badge_until = t_start - std::chrono::seconds(1);
+
     uint64_t total_frames = 0;
-    uint64_t total_filtered = 0;
     uint64_t total_raw = 0;
+    uint64_t total_filtered = 0;
+    uint64_t trigger_count = 0;
+    std::string active_backend = "CPU";
 
     while (g_running) {
         if (use_synth) {
-            render_synthetic_frame(gray, static_cast<int>(total_frames));
+            render_synthetic_color_frame(color_bgr, static_cast<int>(total_frames));
         } else if (use_tcp) {
-            if (!tcp_rx->read_gray(gray)) break;
+            if (!tcp_rx->read_bgr(color_bgr)) break;
         } else {
-            if (!cap.read(raw) || raw.empty()) {
+            if (!cap.read(color_bgr) || color_bgr.empty()) {
                 if (cfg.benchmark_frames > 0) break;
                 cap.set(cv::CAP_PROP_POS_FRAMES, 0);
                 continue;
             }
-            if (raw.channels() == 3) {
-                cv::cvtColor(raw, gray, cv::COLOR_BGR2GRAY);
-            } else {
-                gray = raw;
+            if (color_bgr.channels() == 1) {
+                cv::cvtColor(color_bgr, color_bgr, cv::COLOR_GRAY2BGR);
             }
         }
 
-        if (!sim || gray.cols != cfg.width || gray.rows != cfg.height) {
+        if (!color_bgr.isContinuous()) color_bgr = color_bgr.clone();
+        cv::cvtColor(color_bgr, gray, cv::COLOR_BGR2GRAY);
+        if (!gray.isContinuous()) gray = gray.clone();
+
+        if (!cpu_sim || gray.cols != cfg.width || gray.rows != cfg.height) {
             cfg.width = gray.cols;
             cfg.height = gray.rows;
-            sim = std::make_unique<EventSimulator>(cfg.width, cfg.height, cfg);
-            std::cout << "[INFO] Initialized EventSimulator for "
+            cpu_sim = std::make_unique<CpuEventSimulator>(cfg.width, cfg.height);
+#ifdef USE_CUDA
+            cuda_sim = std::make_unique<CudaEventProcessor>(cfg.width, cfg.height);
+#endif
+            event_bgr.create(cfg.height, cfg.width, CV_8UC3);
+            std::cout << "[INFO] Initialized Dual-Modal Event Frontend for "
                       << cfg.width << "x" << cfg.height << "\n";
+        }
+
+        float th;
+        bool baf, want_cuda;
+        int view_mode;
+        double tau_ms, trig_pct, cooldown_sec;
+        {
+            std::lock_guard<std::mutex> lk(rp.mu);
+            th = rp.threshold;
+            baf = rp.enable_baf;
+            view_mode = rp.view_mode;
+            tau_ms = rp.tau_ms;
+            trig_pct = rp.trigger_pct;
+            cooldown_sec = rp.cooldown_sec;
+            want_cuda = rp.use_cuda;
         }
 
         auto now = std::chrono::steady_clock::now();
         double ts_ms = std::chrono::duration<double, std::milli>(now - t_start).count();
 
-        EventStats st = sim->process(gray, ts_ms, event_bgr);
+        EventStats st{};
+#ifdef USE_CUDA
+        if (want_cuda && cuda_sim && cuda_sim->is_valid()) {
+            active_backend = "CUDA 12.6";
+            CudaEventStats cst = cuda_sim->process(
+                gray.data, color_bgr.data, ts_ms,
+                th, th, cfg.baf_window_ms, cfg.refractory_ms,
+                baf, view_mode, tau_ms, event_bgr.data);
+            st.raw_events = cst.raw_events;
+            st.filtered_events = cst.filtered_events;
+            st.on_events = cst.on_events;
+            st.off_events = cst.off_events;
+            if (cst.max_x > cst.min_x && cst.max_y > cst.min_y) {
+                st.motion_roi = cv::Rect(cst.min_x, cst.min_y,
+                                         cst.max_x - cst.min_x + 1,
+                                         cst.max_y - cst.min_y + 1);
+            }
+        } else
+#endif
+        {
+            (void)want_cuda;
+            active_backend = "CPU";
+            st = cpu_sim->process(
+                gray, color_bgr, ts_ms,
+                th, th, cfg.baf_window_ms, cfg.refractory_ms,
+                baf, view_mode, tau_ms, event_bgr);
+        }
+
         ++total_frames;
         total_raw += st.raw_events;
         total_filtered += st.filtered_events;
 
+        double total_pixels = static_cast<double>(cfg.width) * cfg.height;
+        double activity_pct = (total_pixels > 0.0) ? (100.0 * st.filtered_events / total_pixels) : 0.0;
+
+        // Triple-gate trigger check (Activity % + Cooldown; Semantic filter added in M2)
+        double since_last_trig = std::chrono::duration<double>(now - t_last_trigger).count();
+        if (activity_pct >= trig_pct && since_last_trig >= cooldown_sec) {
+            t_last_trigger = now;
+            t_trigger_badge_until = now + std::chrono::milliseconds(1500);
+            ++trigger_count;
+            if (cfg.benchmark_frames == 0) {
+                std::cout << std::fixed << std::setprecision(2)
+                          << "[TRIGGER #" << trigger_count << "] activity=" << activity_pct
+                          << "% (threshold=" << trig_pct << "%) ROI=["
+                          << st.motion_roi.x << "," << st.motion_roi.y << ","
+                          << st.motion_roi.width << "x" << st.motion_roi.height << "]\n";
+            }
+        }
+        bool trigger_active = (now <= t_trigger_badge_until);
+
+        double total_dt = std::chrono::duration<double>(now - t_start).count();
+        double avg_fps = (total_dt > 0.0) ? (total_frames / total_dt) : 0.0;
+        double avg_mevs = (total_dt > 0.0) ? (total_filtered / total_dt / 1e6) : 0.0;
+
+        {
+            std::lock_guard<std::mutex> lk(telemetry.mu);
+            telemetry.fps = avg_fps;
+            telemetry.mevs = avg_mevs;
+            telemetry.activity_pct = activity_pct;
+            telemetry.raw_events = st.raw_events;
+            telemetry.filtered_events = st.filtered_events;
+            telemetry.on_events = st.on_events;
+            telemetry.off_events = st.off_events;
+            telemetry.triggered = trigger_active;
+            telemetry.trigger_count = trigger_count;
+            telemetry.backend = active_backend;
+            telemetry.width = cfg.width;
+            telemetry.height = cfg.height;
+        }
+
         if (server) {
+            cv::Mat left_vis = color_bgr.clone();
+            if (st.motion_roi.area() > 64 && activity_pct >= 0.3) {
+                cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
+                cv::rectangle(left_vis, st.motion_roi, box_color, 2);
+                cv::putText(left_vis,
+                            trigger_active ? "TRIGGERED ROI" : "MOTION ROI",
+                            cv::Point(st.motion_roi.x, std::max(18, st.motion_roi.y - 6)),
+                            cv::FONT_HERSHEY_SIMPLEX, 0.5, box_color, 1, cv::LINE_AA);
+            }
             if (cfg.side_by_side) {
-                cv::Mat gray_bgr;
-                cv::cvtColor(gray, gray_bgr, cv::COLOR_GRAY2BGR);
-                cv::hconcat(gray_bgr, event_bgr, combined);
+                cv::hconcat(left_vis, event_bgr, combined);
             } else {
                 combined = event_bgr;
             }
@@ -608,12 +1013,10 @@ int main(int argc, char** argv) {
             break;
         }
 
-        double log_dt = std::chrono::duration<double>(now - t_last_log).count();
-        if (log_dt >= 2.0) {
-            double total_dt = std::chrono::duration<double>(now - t_start).count();
+        if (std::chrono::duration<double>(now - t_last_log).count() >= 2.0) {
             std::cout << std::fixed << std::setprecision(1)
-                      << "[STATS] FPS=" << (total_frames / total_dt)
-                      << " | raw_ev=" << st.raw_events
+                      << "[STATS][" << active_backend << "] FPS=" << avg_fps
+                      << " | act=" << std::setprecision(2) << activity_pct << "%"
                       << " | baf_ev=" << st.filtered_events
                       << " (ON=" << st.on_events << ", OFF=" << st.off_events << ")\n";
             t_last_log = now;
@@ -624,7 +1027,7 @@ int main(int argc, char** argv) {
     double elapsed = std::chrono::duration<double>(t_end - t_start).count();
     if (elapsed > 0.0) {
         std::cout << std::fixed << std::setprecision(2)
-                  << "[SUMMARY] Frames=" << total_frames
+                  << "[SUMMARY][" << active_backend << "] Frames=" << total_frames
                   << " | Elapsed=" << elapsed << "s"
                   << " | AvgFPS=" << (total_frames / elapsed)
                   << " | AvgEvents/s=" << (total_filtered / elapsed / 1e6) << " MEv/s"
