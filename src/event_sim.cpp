@@ -276,9 +276,16 @@ public:
     }
 
     void update_frame(const cv::Mat& bgr, int64_t ms, const EventStats& stats, const cv::Mat& polarity) {
+        cv::Mat preview;
+        const cv::Mat* src = &bgr;
+        if (bgr.cols > 1280) {
+            int out_h = std::max(2, (bgr.rows * 1280 + bgr.cols / 2) / bgr.cols);
+            cv::resize(bgr, preview, cv::Size(1280, out_h), 0, 0, cv::INTER_AREA);
+            src = &preview;
+        }
         std::vector<uchar> buf;
         std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, 80};
-        if (cv::imencode(".jpg", bgr, buf, enc_params)) {
+        if (cv::imencode(".jpg", *src, buf, enc_params)) {
             std::lock_guard<std::mutex> lk(mu_);
             meta_=std::to_string(ms)+","+std::to_string(stats.on_events)+","+std::to_string(stats.off_events);
             polarity.copyTo(latest_polarity_);

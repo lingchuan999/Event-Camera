@@ -47,6 +47,9 @@ def main():
     parser.add_argument('--model-port', type=int, default=8081)
     parser.add_argument('--tcp-port', type=int, default=9000)
     parser.add_argument('--fast-only', action='store_true')
+    parser.add_argument('--no-tune', action='store_true')
+    parser.add_argument('--exposure', type=int, default=None)
+    parser.add_argument('--focus', type=int, default=None)
     args = parser.parse_args()
     is_camera = args.source in ('c922', 'ov9782')
     if is_camera and not Path(args.device).is_char_device():
@@ -105,6 +108,16 @@ def main():
                     time.sleep(1)
                 else:
                     raise RuntimeError('Model startup timeout')
+            if args.source == 'c922' and not args.no_tune:
+                tune = ['bash', str(ROOT / 'scripts/tune_c922.sh'), args.device]
+                if args.exposure is not None:
+                    tune.extend(['--exposure', str(args.exposure)])
+                if args.focus is not None:
+                    tune.extend(['--focus', str(args.focus)])
+                res = subprocess.run(tune, check=False)
+                if res.returncode != 0:
+                    print('[WARN] tune_c922.sh exited non-zero; continuing with current camera controls',
+                          file=sys.stderr, flush=True)
             fast = ['build/event_sim', '--source', args.device if is_camera else args.source,
                     '--port', str(args.port), '--tcp-port', str(args.tcp_port), '--cuda',
                     '--engine', 'models/yolov8n_fp16.engine']
