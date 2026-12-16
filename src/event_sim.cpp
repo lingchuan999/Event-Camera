@@ -42,10 +42,16 @@
 constexpr int VIEW_EVENT_FRAME = 0;
 constexpr int VIEW_TIME_SURFACE = 1;
 constexpr int VIEW_COLOR_OVERLAY = 2;
+constexpr int BAF_MODE_FIXED = 0;
+constexpr int BAF_MODE_ADAPTIVE = 1;
+constexpr int BAF_MODE_SPATIAL_3X3 = 2;
+constexpr int BAF_MODE_SPATIAL_5X5 = 3;
+constexpr int BAF_MODE_OFF = 4;
 #endif
 
 #include "trigger_gate.h"
 #include "tracker.h"
+#include "scheduler.h"
 #include "live_capture.h"
 #include <cstdlib>
 
@@ -61,6 +67,11 @@ struct RuntimeParams {
     std::mutex mu;
     float threshold = 0.20f;
     bool enable_baf = true;
+    int baf_mode = BAF_MODE_ADAPTIVE;
+    int baf_kernel_size = 3;
+    double baf_window_ms = 25.0;
+    double refractory_ms = 2.0;
+    bool adaptive_baf = true;
     int view_mode = VIEW_EVENT_FRAME;
     double tau_ms = 120.0;
     double trigger_pct = 2.0;      // Event activity % to trigger gate
@@ -68,6 +79,11 @@ struct RuntimeParams {
     bool use_cuda = true;
     bool enable_trt = true;
     float det_conf = 0.35f;
+    float nms_thresh = 0.45f;
+    int max_detection_interval = 12;
+    int preview_quality = 80;
+    int preview_max_width = 1280;
+    bool need_event_reset = false;
     cv::Rect2d quiet_zone{};
     std::chrono::steady_clock::time_point quiet_until{};
 };
@@ -75,10 +91,12 @@ struct RuntimeParams {
 struct TelemetrySnapshot {
     std::mutex mu;
     std::chrono::steady_clock::time_point last_frame{};
-    double fps = 0.0, capture_fps = 0.0;
+    double fps = 0.0, capture_fps = 0.0, encoded_fps = 0.0;
     uint64_t skipped = 0;
+    int preview_clients = 0;
     double mevs = 0.0;
     double activity_pct = 0.0;
+    double eff_baf_window_ms = 25.0;
     uint64_t raw_events = 0;
     uint64_t filtered_events = 0;
     uint64_t on_events = 0;
@@ -86,6 +104,7 @@ struct TelemetrySnapshot {
     bool triggered = false;
     uint64_t trigger_count = 0;
     std::string backend = "CPU";
+    std::string sched_state = "STATIC_EMPTY";
     int width = 0;
     int height = 0;
     bool trt_loaded = false;
@@ -98,22 +117,27 @@ struct TelemetrySnapshot {
 const std::string runtime = std::getenv("EVENT_RUNTIME") ? std::getenv("EVENT_RUNTIME") : "/tmp/event_camera";
 const std::string archive = std::getenv("EVENT_LOGS") ? std::getenv("EVENT_LOGS") :
     std::string(std::getenv("HOME") ? std::getenv("HOME") : ".") + "/EventCamera/logs";
+const std::string api_token = std::getenv("EVENT_API_TOKEN") ? std::getenv("EVENT_API_TOKEN") : "";
 
 struct Config {
     std::string source = "synth";
     std::string img_dir;
     std::string engine_path = "models/yolov8n_fp16.engine";
     std::string runtime_dir = runtime;
-    std::string pace = "unlimited";     // unlimited | source
-    std::string schedule = "event";     // event | always
+    std::string pace = "unlimited";       // unlimited | source
+    std::string schedule = "adaptive";    // always | event | adaptive
+    std::string tracker_mode = "kalman";  // legacy | kalman
+    std::string baf_mode = "adaptive";    // fixed | adaptive | spatial3x3 | spatial5x5 | off
     std::string trace_csv;
     std::string dump_dets;
+    std::string dump_polarity;
     int width = 640;
     int height = 400;
     int fps = 120;
     double source_fps = 30.0;
     double baf_window_ms = 25.0;
     double refractory_ms = 2.0;
+    int baf_kernel_size = 3;
     int port = 8080;
     int tcp_port = 9000;
     std::vector<std::string> targets;
@@ -122,6 +146,8 @@ struct Config {
     int warmup_frames = 0;
     bool side_by_side = true;
     bool export_triggers = true;
+    bool cuda_preprocess = true;
+    bool async_preview = true;
 };
 
 struct EventStats {
@@ -132,6 +158,8 @@ struct EventStats {
     uint64_t filtered_events = 0;
     uint64_t on_events = 0;
     uint64_t off_events = 0;
+    uint64_t spatial_supported = 0;
+    uint64_t temporal_supported = 0;
     cv::Rect motion_roi;
 };
 
@@ -269,11 +297,14 @@ public:
 
         running_ = true;
         accept_thread_ = std::thread(&WebConsoleServer::accept_loop, this);
+        encode_thread_ = std::thread(&WebConsoleServer::encode_loop, this);
         return true;
     }
 
     void stop() {
         running_ = false;
+        encode_cv_.notify_all();
+        if (encode_thread_.joinable()) encode_thread_.join();
         if (server_fd_ >= 0) {
             ::shutdown(server_fd_, SHUT_RDWR);
         }
@@ -287,26 +318,81 @@ public:
         }
     }
 
-    void update_frame(const cv::Mat& bgr, int64_t ms, const EventStats& stats, const cv::Mat& polarity) {
-        cv::Mat preview;
-        const cv::Mat* src = &bgr;
-        if (bgr.cols > 1280) {
-            int out_h = std::max(2, (bgr.rows * 1280 + bgr.cols / 2) / bgr.cols);
-            cv::resize(bgr, preview, cv::Size(1280, out_h), 0, 0, cv::INTER_AREA);
-            src = &preview;
+    int active_stream_clients() const { return stream_clients_.load(); }
+    double encoded_fps() const { return encoded_fps_.load(); }
+
+    // Async capacity=1 Drop-Oldest preview submission. Skips encoding when no stream/evidence clients.
+    void update_frame(const cv::Mat& bgr, int64_t ms, const EventStats& stats, const cv::Mat& polarity, bool async_mode = true) {
+        if (stream_clients_.load() <= 0) return;
+        std::string meta = std::to_string(ms) + "," + std::to_string(stats.on_events) + "," + std::to_string(stats.off_events);
+        if (!async_mode) {
+            encode_and_publish(bgr, meta, polarity);
+            return;
         }
-        std::vector<uchar> buf;
-        std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, 80};
-        if (cv::imencode(".jpg", *src, buf, enc_params)) {
-            std::lock_guard<std::mutex> lk(mu_);
-            meta_=std::to_string(ms)+","+std::to_string(stats.on_events)+","+std::to_string(stats.off_events);
-            polarity.copyTo(latest_polarity_);
-            latest_jpeg_.swap(buf);
-            ++frame_seq_;
+        {
+            std::lock_guard<std::mutex> lk(enc_mu_);
+            bgr.copyTo(pending_bgr_);
+            polarity.copyTo(pending_polarity_);
+            pending_meta_ = std::move(meta);
+            has_pending_ = true;
         }
+        encode_cv_.notify_one();
     }
 
 private:
+    void encode_and_publish(const cv::Mat& bgr, const std::string& meta, const cv::Mat& polarity) {
+        int max_w = 1280, quality = 80;
+        {
+            std::lock_guard<std::mutex> lk(params_.mu);
+            max_w = std::clamp(params_.preview_max_width, 320, 1920);
+            quality = std::clamp(params_.preview_quality, 40, 95);
+        }
+        cv::Mat preview;
+        const cv::Mat* src = &bgr;
+        if (bgr.cols > max_w) {
+            int out_h = std::max(2, (bgr.rows * max_w + bgr.cols / 2) / bgr.cols);
+            cv::resize(bgr, preview, cv::Size(max_w, out_h), 0, 0, cv::INTER_AREA);
+            src = &preview;
+        }
+        std::vector<uchar> buf;
+        std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, quality};
+        if (cv::imencode(".jpg", *src, buf, enc_params)) {
+            std::lock_guard<std::mutex> lk(mu_);
+            meta_ = meta;
+            polarity.copyTo(latest_polarity_);
+            latest_jpeg_.swap(buf);
+            ++frame_seq_;
+            ++enc_count_;
+            auto now = std::chrono::steady_clock::now();
+            double dt = std::chrono::duration<double>(now - enc_fps_t0_).count();
+            if (dt >= 1.0) {
+                encoded_fps_.store((enc_count_ - enc_fps_base_) / dt);
+                enc_fps_base_ = enc_count_;
+                enc_fps_t0_ = now;
+            }
+        }
+    }
+
+    void encode_loop() {
+        enc_fps_t0_ = std::chrono::steady_clock::now();
+        while (running_ && g_running) {
+            cv::Mat bgr, pol;
+            std::string meta;
+            {
+                std::unique_lock<std::mutex> lk(enc_mu_);
+                encode_cv_.wait_for(lk, std::chrono::milliseconds(100), [&] { return !running_ || !g_running || has_pending_; });
+                if (!running_ || !g_running) break;
+                if (!has_pending_) continue;
+                std::swap(bgr, pending_bgr_);
+                std::swap(pol, pending_polarity_);
+                meta = std::move(pending_meta_);
+                has_pending_ = false;
+            }
+            if (!bgr.empty()) {
+                encode_and_publish(bgr, meta, pol);
+            }
+        }
+    }
     void accept_loop() {
         while (running_ && g_running) {
             fd_set fds;
@@ -349,6 +435,22 @@ private:
         return (end == std::string::npos) ? path.substr(pos) : path.substr(pos, end - pos);
     }
 
+    static bool is_authorized(const std::string& req_str, const std::string& path) {
+        if (api_token.empty()) return true;
+        if (get_query_param(path, "token") == api_token) return true;
+        std::string needle = "Authorization: Bearer " + api_token;
+        return req_str.find(needle) != std::string::npos;
+    }
+
+    void audit_config_change(const std::string& path) {
+        std::ofstream af(runtime + "/config_audit.log", std::ios::app);
+        if (af.is_open()) {
+            auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::system_clock::now().time_since_epoch()).count();
+            af << ms << " " << path << "\n";
+        }
+    }
+
     void apply_config_query(const std::string& path) {
         std::lock_guard<std::mutex> lk(params_.mu);
         try {
@@ -365,6 +467,39 @@ private:
             }
             if (auto v = get_query_param(path, "threshold"); !v.empty()) {
                 params_.threshold = std::clamp(std::stof(v), 0.05f, 0.80f);
+                params_.need_event_reset = true;
+            }
+            if (auto v = get_query_param(path, "refractory_ms"); !v.empty()) {
+                params_.refractory_ms = std::clamp(std::stod(v), 0.0, 100.0);
+                params_.need_event_reset = true;
+            }
+            if (auto v = get_query_param(path, "baf_window_ms"); !v.empty()) {
+                params_.baf_window_ms = std::clamp(std::stod(v), 1.0, 200.0);
+            }
+            if (auto v = get_query_param(path, "baf_kernel_size"); !v.empty()) {
+                params_.baf_kernel_size = (std::stoi(v) >= 5) ? 5 : 3;
+            }
+            if (auto v = get_query_param(path, "adaptive_baf"); !v.empty()) {
+                params_.adaptive_baf = (std::stoi(v) != 0);
+                params_.baf_mode = params_.adaptive_baf ? BAF_MODE_ADAPTIVE : BAF_MODE_FIXED;
+            }
+            if (auto v = get_query_param(path, "tau_ms"); !v.empty()) {
+                params_.tau_ms = std::clamp(std::stod(v), 20.0, 500.0);
+            }
+            if (auto v = get_query_param(path, "cooldown_sec"); !v.empty()) {
+                params_.cooldown_sec = std::clamp(std::stod(v), 0.5, 60.0);
+            }
+            if (auto v = get_query_param(path, "nms_threshold"); !v.empty()) {
+                params_.nms_thresh = std::clamp(std::stof(v), 0.10f, 0.90f);
+            }
+            if (auto v = get_query_param(path, "max_detection_interval"); !v.empty()) {
+                params_.max_detection_interval = std::clamp(std::stoi(v), 1, 30);
+            }
+            if (auto v = get_query_param(path, "preview_quality"); !v.empty()) {
+                params_.preview_quality = std::clamp(std::stoi(v), 40, 95);
+            }
+            if (auto v = get_query_param(path, "preview_width"); !v.empty()) {
+                params_.preview_max_width = std::clamp(std::stoi(v), 320, 1920);
             }
             if (auto v = get_query_param(path, "baf"); !v.empty()) {
                 params_.enable_baf = (std::stoi(v) != 0);
@@ -384,6 +519,7 @@ private:
             if (auto v = get_query_param(path, "conf"); !v.empty()) {
                 params_.det_conf = std::clamp(std::stof(v), 0.10f, 0.90f);
             }
+            audit_config_change(path);
         } catch (...) {
         }
     }
@@ -509,8 +645,43 @@ private:
             }
         }
 
+        if (path == "/health") {
+            std::string body = "{\"status\":\"ok\",\"preview_clients\":" +
+                std::to_string(stream_clients_.load()) + "}";
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
+            send_all(fd, resp.data(), resp.size());
+            return;
+        }
+
         if (path.rfind("/api/config", 0) == 0) {
-            apply_config_query(path);
+            if (!is_authorized(req_str, path)) {
+                std::string unauth = "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n{\"error\":\"unauthorized\"}";
+                send_all(fd, unauth.data(), unauth.size());
+                return;
+            }
+            if (path.rfind("/api/config/reset", 0) == 0) {
+                std::lock_guard<std::mutex> lk(params_.mu);
+                params_.threshold = 0.20f;
+                params_.refractory_ms = 2.0;
+                params_.baf_window_ms = 25.0;
+                params_.baf_kernel_size = 3;
+                params_.adaptive_baf = true;
+                params_.baf_mode = BAF_MODE_ADAPTIVE;
+                params_.tau_ms = 120.0;
+                params_.trigger_pct = 2.0;
+                params_.cooldown_sec = 3.0;
+                params_.det_conf = 0.35f;
+                params_.nms_thresh = 0.45f;
+                params_.max_detection_interval = 12;
+                params_.preview_quality = 80;
+                params_.preview_max_width = 1280;
+                params_.need_event_reset = true;
+                audit_config_change("/api/config/reset");
+            } else {
+                apply_config_query(path);
+            }
             std::string body = build_stats_json();
             std::string resp =
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
@@ -614,6 +785,12 @@ private:
             return;
         }
 
+        struct StreamGuard {
+            std::atomic<int>& c;
+            explicit StreamGuard(std::atomic<int>& x) : c(x) { ++c; }
+            ~StreamGuard() { --c; }
+        } guard(stream_clients_);
+
         uint64_t last_seq = 0;
         while (running_ && g_running) {
             cv::Mat polar;
@@ -654,7 +831,17 @@ private:
     TelemetrySnapshot& telemetry_;
     int server_fd_ = -1;
     std::atomic<bool> running_{false};
+    std::atomic<int> stream_clients_{0};
+    std::atomic<double> encoded_fps_{0.0};
     std::thread accept_thread_;
+    std::thread encode_thread_;
+    std::mutex enc_mu_;
+    std::condition_variable encode_cv_;
+    cv::Mat pending_bgr_, pending_polarity_;
+    std::string pending_meta_;
+    bool has_pending_ = false;
+    uint64_t enc_count_ = 0, enc_fps_base_ = 0;
+    std::chrono::steady_clock::time_point enc_fps_t0_{};
     std::mutex clients_mu_;
     std::condition_variable finished_;
     std::set<int> clients_;
@@ -665,18 +852,25 @@ private:
     uint64_t frame_seq_ = 0;
 };
 
-// CPU DVS Event Simulator + BAF + Time Surface + Color Overlay
+// CPU DVS Event Simulator + Double-Buffered Deterministic BAF + Time Surface + Color Overlay
 class CpuEventSimulator {
 public:
     CpuEventSimulator(int width, int height) : w_(width), h_(height) {
         ref_log_ = cv::Mat::zeros(h_, w_, CV_32F);
-        last_ts_ = cv::Mat::zeros(h_, w_, CV_64F);
-        last_event_ts_ = cv::Mat::zeros(h_, w_, CV_64F);
+        last_ts_prev_ = cv::Mat(h_, w_, CV_64F, cv::Scalar(-1e9));
+        last_ts_curr_ = cv::Mat(h_, w_, CV_64F, cv::Scalar(-1e9));
+        last_event_ts_ = cv::Mat(h_, w_, CV_64F, cv::Scalar(-1e9));
         last_pol_ = cv::Mat::zeros(h_, w_, CV_8SC1);
-        log_lut_.resize(256);
-        for (int i = 0; i < 256; ++i) {
-            log_lut_[i] = std::log(static_cast<float>(i) + 1.0f);
-        }
+        cand_pol_ = cv::Mat::zeros(h_, w_, CV_8SC1);
+    }
+
+    void reset() {
+        last_ts_prev_.setTo(cv::Scalar(-1e9));
+        last_ts_curr_.setTo(cv::Scalar(-1e9));
+        last_event_ts_.setTo(cv::Scalar(-1e9));
+        last_pol_.setTo(0);
+        cand_pol_.setTo(0);
+        initialized_ = false;
     }
 
     EventStats process(const cv::Mat& gray,
@@ -689,7 +883,10 @@ public:
                        bool enable_baf,
                        int view_mode,
                        double tau_ms,
-                       cv::Mat& out_bgr, cv::Mat& polarity) {
+                       cv::Mat& out_bgr,
+                       cv::Mat& polarity,
+                       int baf_mode = BAF_MODE_FIXED,
+                       int baf_kernel_size = 3) {
         EventStats st{};
         out_bgr.create(h_, w_, CV_8UC3);
 
@@ -700,72 +897,107 @@ public:
                 const uint8_t* src = gray.ptr<uint8_t>(y);
                 float* ref = ref_log_.ptr<float>(y);
                 for (int x = 0; x < w_; ++x) {
-                    ref[x] = log_lut_[src[x]];
+                    ref[x] = std::log(static_cast<float>(src[x]) + 1.0f);
                 }
             }
             initialized_ = true;
             return st;
         }
 
+        // Stage 1: Per-pixel candidate generation & refractory check (immutable last_ts_prev_)
+        cand_pol_.setTo(0);
+        for (int y = 1; y < h_ - 1; ++y) {
+            const uint8_t* src = gray.ptr<uint8_t>(y);
+            float* ref = ref_log_.ptr<float>(y);
+            const double* ev_ts = last_event_ts_.ptr<double>(y);
+            int8_t* cpol = cand_pol_.ptr<int8_t>(y);
+            for (int x = 1; x < w_ - 1; ++x) {
+                float cur_log = std::log(static_cast<float>(src[x]) + 1.0f);
+                float diff = cur_log - ref[x];
+                int8_t pol = 0;
+                if (diff >= c_pos) pol = 1;
+                else if (diff <= -c_neg) pol = -1;
+
+                if (pol != 0) {
+                    ++st.candidate_events;
+                    if (pol > 0) ++st.candidate_on;
+                    else ++st.candidate_off;
+
+                    if (ts_ms - ev_ts[x] >= refractory_ms) {
+                        ++st.raw_events;
+                        ref[x] = cur_log;
+                        cpol[x] = pol;
+                    }
+                }
+            }
+        }
+
+        // Stage 2 + 3: Race-free neighborhood check reading immutable cand_pol_ & last_ts_prev_
+        int eff_mode = enable_baf ? baf_mode : BAF_MODE_OFF;
+        int radius = (eff_mode == BAF_MODE_SPATIAL_5X5 || baf_kernel_size >= 5) ? 2 : 1;
+        bool check_temporal = (eff_mode == BAF_MODE_FIXED || eff_mode == BAF_MODE_ADAPTIVE);
+
         int min_x = w_, min_y = h_, max_x = -1, max_y = -1;
 
         for (int y = 0; y < h_; ++y) {
             const uint8_t* src = gray.ptr<uint8_t>(y);
             const cv::Vec3b* col = color_bgr.empty() ? nullptr : color_bgr.ptr<cv::Vec3b>(y);
-            float* ref = ref_log_.ptr<float>(y);
-            double* ts_prev = (y > 0) ? last_ts_.ptr<double>(y - 1) : nullptr;
-            double* ts_curr = last_ts_.ptr<double>(y);
-            double* ts_next = (y < h_ - 1) ? last_ts_.ptr<double>(y + 1) : nullptr;
+            const int8_t* cpol_row = cand_pol_.ptr<int8_t>(y);
+            const double* ts_prev_row = last_ts_prev_.ptr<double>(y);
+            double* ts_curr_row = last_ts_curr_.ptr<double>(y);
             double* ev_ts = last_event_ts_.ptr<double>(y);
             int8_t* pol_row = last_pol_.ptr<int8_t>(y);
+            int8_t* emit_row = polarity.ptr<int8_t>(y);
             cv::Vec3b* out = out_bgr.ptr<cv::Vec3b>(y);
 
             for (int x = 0; x < w_; ++x) {
+                int8_t pol = cpol_row[x];
                 int8_t emitted = 0;
-                if (x >= 1 && x < w_ - 1 && y >= 1 && y < h_ - 1) {
-                    float cur_log = log_lut_[src[x]];
-                    float diff = cur_log - ref[x];
-                    int8_t pol = 0;
-                    if (diff >= c_pos) pol = 1;
-                    else if (diff <= -c_neg) pol = -1;
+                ts_curr_row[x] = (pol != 0) ? ts_ms : ts_prev_row[x];
 
-                    if (pol != 0) {
-                        ++st.candidate_events;
-                        if (pol > 0) ++st.candidate_on;
-                        else ++st.candidate_off;
+                if (pol != 0) {
+                    bool supported = false;
+                    bool spatial_ok = false;
+                    bool temporal_ok = false;
+
+                    if (eff_mode == BAF_MODE_OFF) {
+                        supported = true;
+                    } else {
+                        int y0 = std::max(0, y - radius);
+                        int y1 = std::min(h_ - 1, y + radius);
+                        int x0 = std::max(0, x - radius);
+                        int x1 = std::min(w_ - 1, x + radius);
+                        for (int ny = y0; ny <= y1; ++ny) {
+                            const int8_t* nc = cand_pol_.ptr<int8_t>(ny);
+                            const double* nt = last_ts_prev_.ptr<double>(ny);
+                            for (int nx = x0; nx <= x1; ++nx) {
+                                if (nx == x && ny == y) continue;
+                                if (nc[nx] != 0) spatial_ok = true;
+                                if (check_temporal && nt[nx] > -1e8 && (ts_ms - nt[nx] <= baf_window_ms)) {
+                                    temporal_ok = true;
+                                }
+                            }
+                        }
+                        supported = check_temporal ? (spatial_ok || temporal_ok) : spatial_ok;
                     }
-                    if (pol != 0 && (ts_ms - ev_ts[x] >= refractory_ms)) {
-                        ++st.raw_events;
-                        ref[x] = cur_log;
-                        bool supported = true;
-                        if (enable_baf) {
-                            supported =
-                                (ts_ms - ts_prev[x - 1] <= baf_window_ms) ||
-                                (ts_ms - ts_prev[x]     <= baf_window_ms) ||
-                                (ts_ms - ts_prev[x + 1] <= baf_window_ms) ||
-                                (ts_ms - ts_curr[x - 1] <= baf_window_ms) ||
-                                (ts_ms - ts_curr[x + 1] <= baf_window_ms) ||
-                                (ts_ms - ts_next[x - 1] <= baf_window_ms) ||
-                                (ts_ms - ts_next[x]     <= baf_window_ms) ||
-                                (ts_ms - ts_next[x + 1] <= baf_window_ms);
-                        }
-                        ts_curr[x] = ts_ms;
-                        if (supported) {
-                            ev_ts[x] = ts_ms;
-                            pol_row[x] = pol;
-                            emitted = pol;
-                            ++st.filtered_events;
-                            if (pol > 0) ++st.on_events;
-                            else ++st.off_events;
-                            if (x < min_x) min_x = x;
-                            if (y < min_y) min_y = y;
-                            if (x > max_x) max_x = x;
-                            if (y > max_y) max_y = y;
-                        }
+
+                    if (supported) {
+                        ev_ts[x] = ts_ms;
+                        pol_row[x] = pol;
+                        emitted = pol;
+                        ++st.filtered_events;
+                        if (pol > 0) ++st.on_events;
+                        else ++st.off_events;
+                        if (spatial_ok) ++st.spatial_supported;
+                        if (temporal_ok) ++st.temporal_supported;
+                        if (x < min_x) min_x = x;
+                        if (y < min_y) min_y = y;
+                        if (x > max_x) max_x = x;
+                        if (y > max_y) max_y = y;
                     }
                 }
 
-                polarity.ptr<int8_t>(y)[x]=emitted;
+                emit_row[x] = emitted;
                 if (view_mode == VIEW_EVENT_FRAME) {
                     if (emitted > 0) out[x] = cv::Vec3b(255, 175, 40);
                     else if (emitted < 0) out[x] = cv::Vec3b(60, 70, 255);
@@ -802,6 +1034,8 @@ public:
             }
         }
 
+        cv::swap(last_ts_prev_, last_ts_curr_);
+
         if (max_x > min_x && max_y > min_y) {
             st.motion_roi = cv::Rect(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1);
         }
@@ -811,8 +1045,7 @@ public:
 private:
     int w_, h_;
     bool initialized_ = false;
-    cv::Mat ref_log_, last_ts_, last_event_ts_, last_pol_;
-    std::vector<float> log_lut_;
+    cv::Mat ref_log_, last_ts_prev_, last_ts_curr_, last_event_ts_, last_pol_, cand_pol_;
 };
 
 // Colorful synthetic high-speed scene for camera-less dual-modal testing
@@ -884,12 +1117,18 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--source-fps") cfg.source_fps = std::stod(next_val(a));
         else if (a == "--pace") cfg.pace = next_val(a);
         else if (a == "--schedule") cfg.schedule = next_val(a);
+        else if (a == "--tracker-mode") cfg.tracker_mode = next_val(a);
+        else if (a == "--baf-mode") cfg.baf_mode = next_val(a);
+        else if (a == "--baf-kernel") { cfg.baf_kernel_size = std::stoi(next_val(a)); rp.baf_kernel_size = cfg.baf_kernel_size; }
+        else if (a == "--cuda-pre") cfg.cuda_preprocess = (std::stoi(next_val(a)) != 0);
+        else if (a == "--sync-preview") cfg.async_preview = false;
         else if (a == "--trace-csv") cfg.trace_csv = next_val(a);
         else if (a == "--dump-dets") cfg.dump_dets = next_val(a);
+        else if (a == "--dump-polarity") cfg.dump_polarity = next_val(a);
         else if (a == "--warmup") cfg.warmup_frames = std::stoi(next_val(a));
         else if (a == "--max-frames") cfg.max_frames = std::stoi(next_val(a));
-        else if (a == "--refractory") cfg.refractory_ms = std::stod(next_val(a));
-        else if (a == "--baf-window") cfg.baf_window_ms = std::stod(next_val(a));
+        else if (a == "--refractory") { cfg.refractory_ms = std::stod(next_val(a)); rp.refractory_ms = cfg.refractory_ms; }
+        else if (a == "--baf-window") { cfg.baf_window_ms = std::stod(next_val(a)); rp.baf_window_ms = cfg.baf_window_ms; }
         else if (a == "--width") cfg.width = std::stoi(next_val(a));
         else if (a == "--height") cfg.height = std::stoi(next_val(a));
         else if (a == "--fps") cfg.fps = std::stoi(next_val(a));
@@ -1038,20 +1277,29 @@ int main(int argc, char** argv) {
     std::unique_ptr<CudaEventProcessor> cuda_sim;
 #endif
     TrtYoloDetector trt_det;
+    trt_det.set_cuda_preprocess(cfg.cuda_preprocess);
     if (rp.enable_trt && !cfg.engine_path.empty()) {
         trt_det.load_engine(cfg.engine_path);
     }
 
-    cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, event_bgr, combined, polarity;
+    // Apply CLI baf_mode to RuntimeParams
+    if (cfg.baf_mode == "fixed") { rp.baf_mode = BAF_MODE_FIXED; rp.adaptive_baf = false; }
+    else if (cfg.baf_mode == "adaptive") { rp.baf_mode = BAF_MODE_ADAPTIVE; rp.adaptive_baf = true; }
+    else if (cfg.baf_mode == "spatial3x3") { rp.baf_mode = BAF_MODE_SPATIAL_3X3; rp.baf_kernel_size = 3; rp.adaptive_baf = false; }
+    else if (cfg.baf_mode == "spatial5x5") { rp.baf_mode = BAF_MODE_SPATIAL_5X5; rp.baf_kernel_size = 5; rp.adaptive_baf = false; }
+    else if (cfg.baf_mode == "off") { rp.baf_mode = BAF_MODE_OFF; rp.enable_baf = false; }
+
+    cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, prev_gray, event_bgr, combined, polarity;
     std::vector<Detection> last_dets;
     double last_det_ms = 0.0;
     std::string det_mode = trt_det.is_loaded() ? "CRUISE" : "OFF";
 
-    if (camera) live=std::make_unique<LiveCapture>(cap);
+    if (camera) live=std::make_unique<LiveCapture>(cap, cfg.source, cfg.width, cfg.height, cfg.fps);
     auto t_start = std::chrono::steady_clock::now();
     auto t_last_log = t_start;
     TriggerGate gate;
     Tracker tracker;
+    AdaptiveScheduler scheduler;
     std::deque<std::pair<double,cv::Mat>> history;
     const auto session = std::chrono::system_clock::now().time_since_epoch().count();
     auto fps_start=t_start;
@@ -1099,6 +1347,12 @@ int main(int argc, char** argv) {
         std::cout << "[INFO] Warmup done, starting clean run.\n";
     }
 
+    std::ofstream pol_out;
+    if (!cfg.dump_polarity.empty()) {
+        pol_out.open(cfg.dump_polarity, std::ios::binary);
+    }
+    double prev_ts_ms = -1.0;
+    double last_infer_ts_s = 0.0;
     uint64_t total_frames = 0;
     uint64_t total_candidate = 0;
     uint64_t total_raw = 0;
@@ -1157,16 +1411,20 @@ int main(int argc, char** argv) {
                       << cfg.width << "x" << cfg.height << "\n";
         }
 
-        float th, det_conf;
+        float th, det_conf, nms_th;
         cv::Rect2d quiet;
-        bool baf, want_cuda, want_trt;
-        int view_mode;
-        double tau_ms, trig_pct, cooldown_sec;
+        bool baf, want_cuda, want_trt, need_reset = false;
+        int view_mode, baf_mode, baf_ksize, max_det_iv;
+        double tau_ms, trig_pct, cooldown_sec, baf_win_base, refrac_ms;
         {
             std::lock_guard<std::mutex> lk(rp.mu);
             if (std::chrono::steady_clock::now() < rp.quiet_until) quiet=rp.quiet_zone;
             th = rp.threshold;
             baf = rp.enable_baf;
+            baf_mode = rp.baf_mode;
+            baf_ksize = rp.baf_kernel_size;
+            baf_win_base = rp.baf_window_ms;
+            refrac_ms = rp.refractory_ms;
             view_mode = rp.view_mode;
             tau_ms = rp.tau_ms;
             trig_pct = rp.trigger_pct;
@@ -1174,6 +1432,17 @@ int main(int argc, char** argv) {
             want_cuda = rp.use_cuda;
             want_trt = rp.enable_trt;
             det_conf = rp.det_conf;
+            nms_th = rp.nms_thresh;
+            max_det_iv = rp.max_detection_interval;
+            need_reset = rp.need_event_reset;
+            rp.need_event_reset = false;
+        }
+        scheduler.set_max_interval(max_det_iv);
+        if (need_reset) {
+            if (cpu_sim) cpu_sim->reset();
+#ifdef USE_CUDA
+            if (cuda_sim) cuda_sim->reset();
+#endif
         }
 
         auto now = std::chrono::steady_clock::now();
@@ -1181,9 +1450,15 @@ int main(int argc, char** argv) {
             ? (static_cast<double>(total_frames) * (1000.0 / std::max(1.0, cfg.source_fps)))
             : std::chrono::duration<double, std::milli>(now - t_start).count();
 
-        double eff_baf_window = use_img_dir
-            ? std::max(cfg.baf_window_ms, 1.25 * (1000.0 / std::max(1.0, cfg.source_fps)))
-            : cfg.baf_window_ms;
+        double frame_dt_ms = (prev_ts_ms >= 0.0)
+            ? std::max(0.5, ts_ms - prev_ts_ms)
+            : (1000.0 / std::max(1.0, use_img_dir ? cfg.source_fps : static_cast<double>(cfg.fps)));
+        prev_ts_ms = ts_ms;
+
+        // Unified adaptive BAF temporal window for all sources (CPU & CUDA, offline, USB, TCP, synth)
+        double eff_baf_window = (baf_mode == BAF_MODE_ADAPTIVE)
+            ? std::max(baf_win_base, 1.25 * frame_dt_ms)
+            : baf_win_base;
 
         auto ev_t0 = std::chrono::steady_clock::now();
         EventStats st{};
@@ -1192,8 +1467,9 @@ int main(int argc, char** argv) {
             active_backend = "CUDA 12.6";
             CudaEventStats cst = cuda_sim->process(
                 gray.data, color_bgr.data, ts_ms,
-                th, th, eff_baf_window, cfg.refractory_ms,
-                baf, view_mode, tau_ms, event_bgr.data, polarity.ptr<int8_t>());
+                th, th, eff_baf_window, refrac_ms,
+                baf, view_mode, tau_ms, event_bgr.data, polarity.ptr<int8_t>(),
+                baf_mode, baf_ksize);
             st.candidate_events = cst.candidate_events;
             st.candidate_on = cst.candidate_on;
             st.candidate_off = cst.candidate_off;
@@ -1201,6 +1477,8 @@ int main(int argc, char** argv) {
             st.filtered_events = cst.filtered_events;
             st.on_events = cst.on_events;
             st.off_events = cst.off_events;
+            st.spatial_supported = cst.spatial_supported;
+            st.temporal_supported = cst.temporal_supported;
             if (cst.max_x > cst.min_x && cst.max_y > cst.min_y) {
                 st.motion_roi = cv::Rect(cst.min_x, cst.min_y,
                                          cst.max_x - cst.min_x + 1,
@@ -1213,11 +1491,26 @@ int main(int argc, char** argv) {
             active_backend = "CPU";
             st = cpu_sim->process(
                 gray, color_bgr, ts_ms,
-                th, th, cfg.baf_window_ms, cfg.refractory_ms,
-                baf, view_mode, tau_ms, event_bgr, polarity);
+                th, th, eff_baf_window, refrac_ms,
+                baf, view_mode, tau_ms, event_bgr, polarity,
+                baf_mode, baf_ksize);
         }
         auto ev_t1 = std::chrono::steady_clock::now();
         double event_ms = std::chrono::duration<double, std::milli>(ev_t1 - ev_t0).count();
+
+        if (pol_out.is_open()) {
+            pol_out.write(reinterpret_cast<const char*>(polarity.data), polarity.total());
+        }
+
+        // Compute global intensity change % for lighting-flash detection
+        double global_change_pct = 0.0;
+        if (!prev_gray.empty() && prev_gray.size() == gray.size()) {
+            cv::Mat gdiff;
+            cv::absdiff(gray, prev_gray, gdiff);
+            cv::threshold(gdiff, gdiff, 15, 255, cv::THRESH_BINARY);
+            global_change_pct = 100.0 * cv::countNonZero(gdiff) / std::max<size_t>(1, gray.total());
+        }
+        gray.copyTo(prev_gray);
 
         ++total_frames;
         total_candidate += st.candidate_events;
@@ -1227,34 +1520,82 @@ int main(int argc, char** argv) {
         double total_pixels = static_cast<double>(cfg.width) * cfg.height;
         double activity_pct = (total_pixels > 0.0) ? (100.0 * st.filtered_events / total_pixels) : 0.0;
 
-        // Event-Driven Visual Detection Module TensorRT 10 Scheduling:
-        // always -> run every frame; event -> active motion runs full rate, static cruises 1/10
+        // Compute max ROI event density across active tracked targets
+        double roi_event_density = 0.0;
+        if (!last_dets.empty() && st.filtered_events > 0) {
+            cv::Rect img_rect(0, 0, cfg.width, cfg.height);
+            for (const auto& d : last_dets) {
+                cv::Rect r = d.box & img_rect;
+                if (r.area() < 16) continue;
+                int ev_cnt = cv::countNonZero(polarity(r));
+                roi_event_density = std::max(roi_event_density, 100.0 * ev_cnt / static_cast<double>(r.area()));
+            }
+        }
+
+        // Visual Detection Module Scheduling (always | event [phase1] | adaptive [phase2])
         std::string det_action = "OFF";
         DetectTimings dtim{};
         double track_ms = 0.0;
         bool is_new_infer = false;
+        double now_s = ts_ms / 1000.0;
+
         if (want_trt && trt_det.is_loaded()) {
-            bool force_always = (cfg.schedule == "always") || (cfg.benchmark_frames > 0);
-            bool motion_active = (activity_pct >= std::min(0.40, trig_pct));
-            if (force_always || motion_active) {
-                det_action = force_always ? "ALWAYS" : "MOTION";
+            bool run_det = false;
+            if (cfg.schedule == "always" || cfg.benchmark_frames > 0) {
+                run_det = true;
+                det_action = "ALWAYS";
                 det_mode = "ACTIVE (Full)";
-                is_new_infer = true;
-                auto raw_dets = trt_det.detect(color_bgr, std::min(.12f, det_conf), .45f, &last_det_ms, &dtim);
-                auto tr_t0 = std::chrono::steady_clock::now();
-                last_dets = tracker.update(ts_ms / 1000.0, std::move(raw_dets), det_conf, color_bgr);
-                track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
-            } else if (total_frames % 10 == 1) {
-                det_action = "CRUISE";
-                det_mode = "CRUISE (1/10)";
-                is_new_infer = true;
-                auto raw_dets = trt_det.detect(color_bgr, std::min(.12f, det_conf), .45f, &last_det_ms, &dtim);
-                auto tr_t0 = std::chrono::steady_clock::now();
-                last_dets = tracker.update(ts_ms / 1000.0, std::move(raw_dets), det_conf, color_bgr);
-                track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
+            } else if (cfg.schedule == "event") {
+                bool motion_active = (activity_pct >= std::min(0.40, trig_pct));
+                if (motion_active) {
+                    run_det = true;
+                    det_action = "MOTION";
+                    det_mode = "ACTIVE (Full)";
+                } else if (total_frames % 10 == 1) {
+                    run_det = true;
+                    det_action = "CRUISE";
+                    det_mode = "CRUISE (1/10)";
+                } else {
+                    det_action = "CACHE";
+                    det_mode = "CRUISE (Cached)";
+                }
             } else {
-                det_action = "CACHE";
-                det_mode = "CRUISE (Cached)";
+                // Phase 2 Adaptive Multi-Dimensional Scheduler
+                SchedulerSignals sig;
+                sig.activity_pct = activity_pct;
+                sig.roi_event_density = roi_event_density;
+                sig.target_count = tracker.confirmed_count();
+                sig.max_speed_px_s = tracker.max_speed();
+                sig.min_conf = tracker.min_confidence();
+                sig.track_stability = tracker.stability_ratio();
+                sig.time_since_infer_s = std::max(0.0, now_s - last_infer_ts_s);
+                sig.global_change_pct = global_change_pct;
+                sig.has_crossing = tracker.has_crossing();
+                sig.target_lost = tracker.consume_lost_flag();
+                run_det = scheduler.should_detect(sig, total_frames);
+                if (run_det) {
+                    det_action = (scheduler.state() == SchedState::STATIC_EMPTY ||
+                                  scheduler.state() == SchedState::GLOBAL_LIGHT_CHANGE)
+                                     ? "CRUISE"
+                                     : "MOTION";
+                    det_mode = std::string("ADAPT:") + sched_state_name(scheduler.state());
+                } else {
+                    det_action = "CACHE";
+                    det_mode = std::string("PRED:") + sched_state_name(scheduler.state());
+                }
+            }
+
+            if (run_det) {
+                is_new_infer = true;
+                last_infer_ts_s = now_s;
+                auto raw_dets = trt_det.detect(color_bgr, std::min(.12f, det_conf), nms_th, &last_det_ms, &dtim);
+                auto tr_t0 = std::chrono::steady_clock::now();
+                last_dets = tracker.update(now_s, std::move(raw_dets), det_conf, color_bgr);
+                track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
+            } else if (cfg.tracker_mode == "kalman") {
+                auto tr_t0 = std::chrono::steady_clock::now();
+                last_dets = tracker.predict_only(now_s, cv::Size(cfg.width, cfg.height), 0.35);
+                track_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr_t0).count();
             }
         } else {
             det_action = "OFF";
@@ -1285,8 +1626,10 @@ int main(int argc, char** argv) {
         while (!history.empty() && ts_ms-history.front().first>1000) history.pop_front();
         // Triple-gate trigger check (Activity % + Semantic detections + Cooldown)
         std::vector<Detection> confirmed;
-        for (const auto& d:last_dets) {
-            if (tracker.get(d.track_id).hits>=3) confirmed.push_back(d);
+        for (const auto& d : last_dets) {
+            if (!d.is_predicted && tracker.has(d.track_id) && tracker.get(d.track_id).hits >= 3) {
+                confirmed.push_back(d);
+            }
         }
         bool frame_triggered = false;
         if (gate.update(ts_ms / 1000.0, activity_pct, trig_pct, cooldown_sec,
@@ -1387,7 +1730,7 @@ int main(int argc, char** argv) {
             telemetry.det_summary = det_summary;
         }
 
-        if (server) {
+        if (server && server->active_stream_clients() > 0) {
             cv::Mat left_vis = color_bgr.clone();
             if (!quiet.empty()) {
                 cv::Rect area(cvRound(quiet.x*cfg.width),cvRound(quiet.y*cfg.height),
@@ -1399,7 +1742,9 @@ int main(int argc, char** argv) {
                 cv::rectangle(left_vis, st.motion_roi, box_color, 1);
             }
             for (const auto& d : last_dets) {
-                cv::Scalar c = (d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50);
+                if (!tracker.has(d.track_id)) continue;
+                cv::Scalar c = d.is_predicted ? cv::Scalar(180, 180, 180)
+                    : ((d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50));
                 cv::rectangle(left_vis, d.box, c, 2);
                 std::ostringstream lbl;
                 const auto& track=tracker.get(d.track_id);
@@ -1421,10 +1766,10 @@ int main(int argc, char** argv) {
             } else {
                 combined = event_bgr;
             }
-            server->update_frame(combined, std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count(), st, polarity);
-            if (use_synth) {
-                std::this_thread::sleep_until(now + std::chrono::microseconds(1000000/std::max(1,cfg.fps)));
-            }
+            server->update_frame(combined, std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count(), st, polarity, cfg.async_preview);
+        }
+        if (server && use_synth) {
+            std::this_thread::sleep_until(now + std::chrono::microseconds(1000000/std::max(1,cfg.fps)));
         }
 
         double frame_total_ms = std::chrono::duration<double, std::milli>(

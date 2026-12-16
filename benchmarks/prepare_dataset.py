@@ -387,6 +387,9 @@ def main():
                 "MOT17/train/MOT17-04-FRCNN/seqinfo.ini",
                 "MOT17/train/MOT17-04-FRCNN/gt/gt.txt",
                 "MOT17/train/MOT17-04-FRCNN/img1/",
+                "MOT17/train/MOT17-09-FRCNN/seqinfo.ini",
+                "MOT17/train/MOT17-09-FRCNN/gt/gt.txt",
+                "MOT17/train/MOT17-09-FRCNN/img1/",
             ],
             out_root,
             max_frames=args.mot_max_frames,
@@ -411,8 +414,12 @@ def main():
 
     manifest = {"root": str(out_root), "sequences": []}
 
-    # Register MOT17 sequences
-    for seq_name, scenario in [("MOT17-02-FRCNN", "plaza_pedestrians"), ("MOT17-04-FRCNN", "night_street_dense")]:
+    # Register MOT17 sequences (including independent holdout validation MOT17-09-FRCNN)
+    for seq_name, scenario in [
+        ("MOT17-02-FRCNN", "plaza_pedestrians"),
+        ("MOT17-04-FRCNN", "night_street_dense"),
+        ("MOT17-09-FRCNN", "independent_validation_street"),
+    ]:
         seq_dir = out_root / "MOT17" / "train" / seq_name
         ini_path = seq_dir / "seqinfo.ini"
         gt_path = seq_dir / "gt" / "gt.txt"
@@ -432,6 +439,30 @@ def main():
                 "fps": float(info.get("frameRate", 30.0)),
                 "frames": len(imgs),
             })
+
+    # Derive a 720p real-person sequence from MOT17-09-FRCNN for 720p real-person & VLM trigger evaluation
+    mot09_img_dir = out_root / "MOT17" / "train" / "MOT17-09-FRCNN" / "img1"
+    real720_dir = out_root / "derived" / "real_person_720p" / "img1"
+    if mot09_img_dir.is_dir():
+        real720_dir.mkdir(parents=True, exist_ok=True)
+        src_imgs = sorted(mot09_img_dir.glob("*.jpg"))[:300]
+        for idx, sp in enumerate(src_imgs, 1):
+            dp = real720_dir / f"{idx:06d}.jpg"
+            if not dp.exists():
+                im = cv2.imread(str(sp))
+                if im is not None:
+                    cv2.imwrite(str(dp), cv2.resize(im, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        manifest["sequences"].append({
+            "name": "real_person_720p",
+            "dataset": "public_mot17_720p",
+            "scenario": "real_person_720p_vlm",
+            "img_dir": str(real720_dir),
+            "gt_path": None,
+            "width": 1280,
+            "height": 720,
+            "fps": 30.0,
+            "frames": len(list(real720_dir.glob("*.jpg"))),
+        })
 
     # Register KITTI Tracking sequences
     for seq_id, scenario in [("0000", "moving_cam_vehicles_peds"), ("0001", "moving_cam_highway_vehicles")]:

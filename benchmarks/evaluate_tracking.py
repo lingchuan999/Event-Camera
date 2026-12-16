@@ -22,10 +22,16 @@ from evaluate_yolo import iou_xywh, load_dets, load_kitti_gt, load_mot17_gt
 
 
 def linear_sum_assignment_max(score_mat: np.ndarray):
-    """Simple Kuhn-Munkres / Hungarian algorithm for maximizing total score (zero external deps)."""
+    """Hungarian algorithm for maximizing total score (uses C-accelerated scipy if available)."""
     n, m = score_mat.shape
     if n == 0 or m == 0:
         return []
+    try:
+        from scipy.optimize import linear_sum_assignment
+        row_ind, col_ind = linear_sum_assignment(-score_mat)
+        return [(int(r), int(c)) for r, c in zip(row_ind, col_ind)]
+    except ImportError:
+        pass
     transposed = False
     if n > m:
         score_mat = score_mat.T

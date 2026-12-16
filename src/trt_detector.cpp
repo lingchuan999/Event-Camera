@@ -41,6 +41,21 @@ static const char* kCocoNames[80] = {
 
 }  // namespace
 
+#ifdef USE_CUDA
+extern "C" void launch_yolo_preprocess_cuda(
+    const uint8_t* d_src_bgr,
+    int src_w,
+    int src_h,
+    float* d_dst_nchw,
+    int dst_w,
+    int dst_h,
+    int new_w,
+    int new_h,
+    int pad_x,
+    int pad_y,
+    cudaStream_t stream);
+#endif
+
 struct TrtYoloDetector::Impl {
     TrtLogger logger;
     std::unique_ptr<nvinfer1::IRuntime> runtime;
@@ -60,13 +75,17 @@ struct TrtYoloDetector::Impl {
     float* d_output = nullptr;
     float* h_input = nullptr;
     float* h_output = nullptr;
+    uint8_t* d_src_bgr = nullptr;
+    size_t d_src_cap = 0;
     size_t in_elems = 0;
     size_t out_elems = 0;
+    bool use_cuda_pre = true;
     bool loaded = false;
 
     ~Impl() {
         if (d_input) cudaFree(d_input);
         if (d_output) cudaFree(d_output);
+        if (d_src_bgr) cudaFree(d_src_bgr);
         if (h_input) cudaFreeHost(h_input);
         if (h_output) cudaFreeHost(h_output);
         if (stream) cudaStreamDestroy(stream);
@@ -78,6 +97,14 @@ TrtYoloDetector::~TrtYoloDetector() { delete impl_; }
 
 bool TrtYoloDetector::is_loaded() const {
     return impl_ && impl_->loaded;
+}
+
+void TrtYoloDetector::set_cuda_preprocess(bool enable) {
+    if (impl_) impl_->use_cuda_pre = enable;
+}
+
+bool TrtYoloDetector::cuda_preprocess_enabled() const {
+    return impl_ && impl_->use_cuda_pre;
 }
 
 bool TrtYoloDetector::load_engine(const std::string& engine_path) {
@@ -174,40 +201,83 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
     int pad_x = (dst_w - new_w) / 2;
     int pad_y = (dst_h - new_h) / 2;
 
-    cv::Mat resized;
-    cv::resize(bgr, resized, cv::Size(new_w, new_h));
-    cv::Mat canvas(dst_h, dst_w, CV_8UC3, cv::Scalar(114, 114, 114));
-    resized.copyTo(canvas(cv::Rect(pad_x, pad_y, new_w, new_h)));
-
-    // HWC BGR uint8 -> NCHW RGB float32 [0, 1]
-    const int plane = dst_w * dst_h;
-    float* r_ptr = impl_->h_input;
-    float* g_ptr = r_ptr + plane;
-    float* b_ptr = g_ptr + plane;
-    constexpr float inv255 = 1.0f / 255.0f;
-
-    for (int y = 0; y < dst_h; ++y) {
-        const cv::Vec3b* row = canvas.ptr<cv::Vec3b>(y);
-        int base = y * dst_w;
-        for (int x = 0; x < dst_w; ++x) {
-            b_ptr[base + x] = row[x][0] * inv255;
-            g_ptr[base + x] = row[x][1] * inv255;
-            r_ptr[base + x] = row[x][2] * inv255;
+#ifdef USE_CUDA
+    if (impl_->use_cuda_pre) {
+        size_t src_bytes = static_cast<size_t>(src_w) * src_h * 3;
+        if (src_bytes > impl_->d_src_cap) {
+            if (impl_->d_src_bgr) cudaFree(impl_->d_src_bgr);
+            if (cudaMalloc(&impl_->d_src_bgr, src_bytes) == cudaSuccess) {
+                impl_->d_src_cap = src_bytes;
+            } else {
+                impl_->d_src_bgr = nullptr;
+                impl_->d_src_cap = 0;
+            }
         }
     }
+    if (impl_->use_cuda_pre && impl_->d_src_bgr && bgr.isContinuous()) {
+        size_t src_bytes = static_cast<size_t>(src_w) * src_h * 3;
+        cudaMemcpyAsync(impl_->d_src_bgr, bgr.data, src_bytes,
+                        cudaMemcpyHostToDevice, impl_->stream);
+        launch_yolo_preprocess_cuda(impl_->d_src_bgr, src_w, src_h,
+                                    impl_->d_input, dst_w, dst_h,
+                                    new_w, new_h, pad_x, pad_y, impl_->stream);
+        cudaStreamSynchronize(impl_->stream);
+        auto t_pre_end = std::chrono::steady_clock::now();
 
-    auto t_pre_end = std::chrono::steady_clock::now();
+        impl_->context->enqueueV3(impl_->stream);
+        cudaMemcpyAsync(impl_->h_output, impl_->d_output,
+                        impl_->out_elems * sizeof(float),
+                        cudaMemcpyDeviceToHost, impl_->stream);
+        cudaStreamSynchronize(impl_->stream);
 
-    cudaMemcpyAsync(impl_->d_input, impl_->h_input,
-                    impl_->in_elems * sizeof(float),
-                    cudaMemcpyHostToDevice, impl_->stream);
-    impl_->context->enqueueV3(impl_->stream);
-    cudaMemcpyAsync(impl_->h_output, impl_->d_output,
-                    impl_->out_elems * sizeof(float),
-                    cudaMemcpyDeviceToHost, impl_->stream);
-    cudaStreamSynchronize(impl_->stream);
+        auto t_inf_end = std::chrono::steady_clock::now();
+        if (timings) {
+            timings->preprocess_ms = std::chrono::duration<double, std::milli>(t_pre_end - t0).count();
+            timings->infer_ms = std::chrono::duration<double, std::milli>(t_inf_end - t_pre_end).count();
+        }
+    } else
+#endif
+    {
+        cv::Mat resized;
+        cv::resize(bgr, resized, cv::Size(new_w, new_h));
+        cv::Mat canvas(dst_h, dst_w, CV_8UC3, cv::Scalar(114, 114, 114));
+        resized.copyTo(canvas(cv::Rect(pad_x, pad_y, new_w, new_h)));
 
-    auto t_inf_end = std::chrono::steady_clock::now();
+        // HWC BGR uint8 -> NCHW RGB float32 [0, 1]
+        const int plane = dst_w * dst_h;
+        float* r_ptr = impl_->h_input;
+        float* g_ptr = r_ptr + plane;
+        float* b_ptr = g_ptr + plane;
+        constexpr float inv255 = 1.0f / 255.0f;
+
+        for (int y = 0; y < dst_h; ++y) {
+            const cv::Vec3b* row = canvas.ptr<cv::Vec3b>(y);
+            int base = y * dst_w;
+            for (int x = 0; x < dst_w; ++x) {
+                b_ptr[base + x] = row[x][0] * inv255;
+                g_ptr[base + x] = row[x][1] * inv255;
+                r_ptr[base + x] = row[x][2] * inv255;
+            }
+        }
+
+        auto t_pre_end = std::chrono::steady_clock::now();
+
+        cudaMemcpyAsync(impl_->d_input, impl_->h_input,
+                        impl_->in_elems * sizeof(float),
+                        cudaMemcpyHostToDevice, impl_->stream);
+        impl_->context->enqueueV3(impl_->stream);
+        cudaMemcpyAsync(impl_->h_output, impl_->d_output,
+                        impl_->out_elems * sizeof(float),
+                        cudaMemcpyDeviceToHost, impl_->stream);
+        cudaStreamSynchronize(impl_->stream);
+
+        auto t_inf_end = std::chrono::steady_clock::now();
+        if (timings) {
+            timings->preprocess_ms = std::chrono::duration<double, std::milli>(t_pre_end - t0).count();
+            timings->infer_ms = std::chrono::duration<double, std::milli>(t_inf_end - t_pre_end).count();
+        }
+    }
+    auto t_post_start = std::chrono::steady_clock::now();
 
     // Decode YOLOv8 output: [1, 84, 8400] (or transposed [1, 8400, 84])
     const int num_attrs = impl_->transposed_output ? impl_->out_dim2 : impl_->out_dim1;
@@ -275,9 +345,7 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
         *infer_ms = total;
     }
     if (timings) {
-        timings->preprocess_ms = std::chrono::duration<double, std::milli>(t_pre_end - t0).count();
-        timings->infer_ms = std::chrono::duration<double, std::milli>(t_inf_end - t_pre_end).count();
-        timings->postprocess_ms = std::chrono::duration<double, std::milli>(t1 - t_inf_end).count();
+        timings->postprocess_ms = std::chrono::duration<double, std::milli>(t1 - t_post_start).count();
         timings->total_ms = total;
     }
     return results;
@@ -290,6 +358,8 @@ TrtYoloDetector::TrtYoloDetector() : impl_(nullptr) {}
 TrtYoloDetector::~TrtYoloDetector() {}
 bool TrtYoloDetector::load_engine(const std::string&) { return false; }
 bool TrtYoloDetector::is_loaded() const { return false; }
+void TrtYoloDetector::set_cuda_preprocess(bool) {}
+bool TrtYoloDetector::cuda_preprocess_enabled() const { return false; }
 std::vector<Detection> TrtYoloDetector::detect(const cv::Mat&, float, float, double*, DetectTimings*) { return {}; }
 
 #endif

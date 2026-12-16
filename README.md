@@ -2,7 +2,7 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [事件分析](docs/event-analysis.md) · [YOLO 分析](docs/yolo-analysis.md) · [接口参考](docs/api-reference.md) · [性能报告](docs/performance-report.md) · [数据集验证](docs/dataset-validation.md) · [优化对照](docs/optimization.md) · [验收记录](docs/validation.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段路线](docs/phase2-roadmap.md) · [BAF 一致性](docs/baf-consistency.md) · [自适应调度](docs/adaptive-scheduling.md) · [追踪优化](docs/tracking-optimization.md) · [CUDA 与异步预览](docs/cuda-optimization.md) · [VLM 评测](docs/vlm-evaluation.md) · [第二阶段性能报告](docs/phase2-performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [总体技术路线](ROADMAP.md)
 
 ![Jetson 合成输入下的监控台](docs/dashboard.png)
 

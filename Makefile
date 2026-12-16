@@ -10,7 +10,7 @@ LAPTOP_TARGET := build/laptop_cam_sender
 
 ifneq ($(NVCC),)
   CXXFLAGS += -DUSE_CUDA -I/usr/local/cuda/include
-  CUDA_OBJ := build/event_cuda.o
+  CUDA_OBJ := build/event_cuda.o build/yolo_preprocess.o
   CUDA_LDFLAGS := -L/usr/local/cuda/lib64 -lcudart
 else
   CUDA_OBJ :=
@@ -30,6 +30,10 @@ build/event_cuda.o: src/event_cuda.cu src/event_cuda.h
 	@mkdir -p build
 	$(NVCC) -O3 -std=c++17 -arch=sm_87 -c src/event_cuda.cu -o $@
 
+build/yolo_preprocess.o: src/yolo_preprocess.cu
+	@mkdir -p build
+	$(NVCC) -O3 -std=c++17 -arch=sm_87 -c src/yolo_preprocess.cu -o $@
+
 build/trt_detector.o: src/trt_detector.cpp src/trt_detector.h
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c src/trt_detector.cpp -o $@
@@ -38,7 +42,7 @@ build/dashboard.inc: src/dashboard.html
 	@mkdir -p build
 	@{ echo 'R"HTML('; cat $<; echo ')HTML"'; } > $@
 
-$(TARGET): src/event_sim.cpp build/dashboard.inc src/trigger_gate.h src/tracker.h src/live_capture.h $(CUDA_OBJ) build/trt_detector.o
+$(TARGET): src/event_sim.cpp build/dashboard.inc src/trigger_gate.h src/tracker.h src/scheduler.h src/live_capture.h $(CUDA_OBJ) build/trt_detector.o
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -Ibuild -o $@ src/event_sim.cpp $(CUDA_OBJ) build/trt_detector.o $(LDFLAGS) $(CUDA_LDFLAGS) $(TRT_LDFLAGS)
 

@@ -1,0 +1,428 @@
+{
+  "modes": {
+    "A": {
+      "samples": 12,
+      "accuracy": 0.8333,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "request_success_rate": 1.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "mean": 1.64,
+        "min": 1.36,
+        "max": 2.033,
+        "p50": 1.599,
+        "p95": 1.876,
+        "p99": 2.002
+      },
+      "records": [
+        {
+          "sample_id": "MOT17-02-FRCNN_40",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "行人沿街道行走",
+          "latency_s": 2.033
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "街道上有行人行走，画面右下角显示运动轨迹",
+          "latency_s": 1.597
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_200",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "行人沿街道行走，画面显示其轮廓与运动轨迹。",
+          "latency_s": 1.668
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人夜间在街道行走",
+          "latency_s": 1.573
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人从左侧人群向右侧街道行走",
+          "latency_s": 1.567
+        },
+        {
+          "sample_id": "KITTI-0000_30",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者在街道上骑行，周围有车辆和行人。",
+          "latency_s": 1.747
+        },
+        {
+          "sample_id": "KITTI-0000_80",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "车辆沿街道向右移动",
+          "latency_s": 1.574
+        },
+        {
+          "sample_id": "KITTI-0000_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "行人沿街道行走",
+          "latency_s": 1.55
+        },
+        {
+          "sample_id": "synth_static_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色运动器材在深色背景中静止不动",
+          "latency_s": 1.687
+        },
+        {
+          "sample_id": "synth_static_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色运动器材在深色背景中静止不动",
+          "latency_s": 1.36
+        },
+        {
+          "sample_id": "synth_fire_1",
+          "expected": "hazard",
+          "predicted_level": "normal",
+          "description": "街道左侧出现橙色火焰，烟雾向右上方扩散。",
+          "latency_s": 1.726
+        },
+        {
+          "sample_id": "synth_fire_2",
+          "expected": "hazard",
+          "predicted_level": "normal",
+          "description": "街道左侧出现火焰，烟雾向右上方扩散。",
+          "latency_s": 1.602
+        }
+      ]
+    },
+    "B": {
+      "samples": 12,
+      "accuracy": 0.8333,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "request_success_rate": 1.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "mean": 1.696,
+        "min": 1.24,
+        "max": 2.293,
+        "p50": 1.616,
+        "p95": 2.283,
+        "p99": 2.291
+      },
+      "records": [
+        {
+          "sample_id": "MOT17-02-FRCNN_40",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人沿街道行走，画面右侧一人穿黄色上衣。",
+          "latency_s": 1.758
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人走在石板路上",
+          "latency_s": 1.468
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_200",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人在石板路上行走",
+          "latency_s": 1.497
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人沿街道行走，车辆停于路边。",
+          "latency_s": 1.589
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人沿街道左侧人行道行走，画面清晰可见。",
+          "latency_s": 1.822
+        },
+        {
+          "sample_id": "KITTI-0000_30",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者正沿街道右侧骑行",
+          "latency_s": 1.644
+        },
+        {
+          "sample_id": "KITTI-0000_80",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者在街道右侧骑行",
+          "latency_s": 1.489
+        },
+        {
+          "sample_id": "KITTI-0000_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者在街道右侧骑行",
+          "latency_s": 1.705
+        },
+        {
+          "sample_id": "synth_static_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色矩形目标静止不动",
+          "latency_s": 1.575
+        },
+        {
+          "sample_id": "synth_static_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色矩形目标静止不动",
+          "latency_s": 1.24
+        },
+        {
+          "sample_id": "synth_fire_1",
+          "expected": "hazard",
+          "predicted_level": "normal",
+          "description": "火焰烟雾在街道中央扩散，呈橙黄色圆形扩散状。",
+          "latency_s": 2.274
+        },
+        {
+          "sample_id": "synth_fire_2",
+          "expected": "hazard",
+          "predicted_level": "normal",
+          "description": "火焰烟雾在街道中央扩散，呈橙黄色圆形扩散状。",
+          "latency_s": 2.293
+        }
+      ]
+    },
+    "C": {
+      "samples": 12,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "request_success_rate": 1.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "mean": 1.632,
+        "min": 1.332,
+        "max": 1.96,
+        "p50": 1.617,
+        "p95": 1.837,
+        "p99": 1.936
+      },
+      "records": [
+        {
+          "sample_id": "MOT17-02-FRCNN_40",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人在石板路上行走",
+          "latency_s": 1.608
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人沿石板路行走",
+          "latency_s": 1.587
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_200",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人走在石板路上",
+          "latency_s": 1.57
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "行人从画面左侧向右侧行走",
+          "latency_s": 1.612
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人从画面左上方沿人行道向右下方行走。",
+          "latency_s": 1.737
+        },
+        {
+          "sample_id": "KITTI-0000_30",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者正在街道上骑行自行车",
+          "latency_s": 1.622
+        },
+        {
+          "sample_id": "KITTI-0000_80",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者正在街道上骑行",
+          "latency_s": 1.6
+        },
+        {
+          "sample_id": "KITTI-0000_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者在街道上骑行，周围停有车辆。",
+          "latency_s": 1.96
+        },
+        {
+          "sample_id": "synth_static_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色矩形物体静止在深色背景上",
+          "latency_s": 1.675
+        },
+        {
+          "sample_id": "synth_static_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色矩形物体静止在深色背景上",
+          "latency_s": 1.332
+        },
+        {
+          "sample_id": "synth_fire_1",
+          "expected": "hazard",
+          "predicted_level": "alert",
+          "description": "画面中心出现红色火焰图标，周围有橙色和黄色烟雾扩散。",
+          "latency_s": 1.658
+        },
+        {
+          "sample_id": "synth_fire_2",
+          "expected": "hazard",
+          "predicted_level": "alert",
+          "description": "画面显示街道上有明显的红色火焰，烟雾正在向四周扩散。",
+          "latency_s": 1.629
+        }
+      ]
+    },
+    "D": {
+      "samples": 12,
+      "accuracy": 0.9167,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.5,
+      "request_success_rate": 1.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "mean": 1.581,
+        "min": 1.36,
+        "max": 1.71,
+        "p50": 1.594,
+        "p95": 1.697,
+        "p99": 1.707
+      },
+      "records": [
+        {
+          "sample_id": "MOT17-02-FRCNN_40",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人在石板路上行走",
+          "latency_s": 1.588
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人在石板路上行走",
+          "latency_s": 1.586
+        },
+        {
+          "sample_id": "MOT17-02-FRCNN_200",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人在街道行走，画面右下角显示运动轨迹",
+          "latency_s": 1.71
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人夜间在街道行走",
+          "latency_s": 1.498
+        },
+        {
+          "sample_id": "MOT17-04-FRCNN_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "多名行人夜间在街道行走",
+          "latency_s": 1.496
+        },
+        {
+          "sample_id": "KITTI-0000_30",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "一名骑行者在街道右侧骑行，前方有白色车辆。",
+          "latency_s": 1.652
+        },
+        {
+          "sample_id": "KITTI-0000_80",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "行人沿街道行走",
+          "latency_s": 1.548
+        },
+        {
+          "sample_id": "KITTI-0000_120",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "街道右侧有一名行人正在骑行",
+          "latency_s": 1.599
+        },
+        {
+          "sample_id": "synth_static_50",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色运动器材在深色背景上静止不动",
+          "latency_s": 1.687
+        },
+        {
+          "sample_id": "synth_static_150",
+          "expected": "normal",
+          "predicted_level": "normal",
+          "description": "棕色运动器材在深色背景上静止不动",
+          "latency_s": 1.36
+        },
+        {
+          "sample_id": "synth_fire_1",
+          "expected": "hazard",
+          "predicted_level": "alert",
+          "description": "街道左侧出现橙色火焰，烟雾向右上方扩散。",
+          "latency_s": 1.629
+        },
+        {
+          "sample_id": "synth_fire_2",
+          "expected": "hazard",
+          "predicted_level": "normal",
+          "description": "街道左侧出现橙色火焰，烟雾向右上方扩散。",
+          "latency_s": 1.626
+        }
+      ]
+    }
+  },
+  "ram_mib": {
+    "mean": 4600.355,
+    "min": 2627.0,
+    "max": 4707.0,
+    "p50": 4672.0,
+    "p95": 4678.0,
+    "p99": 4687.67
+  },
+  "swap_mib": {
+    "mean": 779.0,
+    "min": 779.0,
+    "max": 779.0,
+    "p50": 779.0,
+    "p95": 779.0,
+    "p99": 779.0
+  }
+}

@@ -10,6 +10,7 @@ struct Detection {
     float confidence = 0.0f;
     cv::Rect box;
     int track_id = 0;
+    bool is_predicted = false;
 };
 
 struct DetectTimings {
@@ -29,6 +30,8 @@ public:
 
     bool load_engine(const std::string& engine_path);
     bool is_loaded() const;
+    void set_cuda_preprocess(bool enable);
+    bool cuda_preprocess_enabled() const;
 
     // Run FP16 TensorRT 10 inference on a BGR image and return NMS-filtered boxes.
     // infer_ms receives the total detect() latency in milliseconds.

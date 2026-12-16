@@ -127,7 +127,7 @@
 
 - 已实现按 ID 管理运动状态、两阶段目标匹配、三帧彩色画面与事件轮廓联合输入。速度为像素速度。
 - 已实现结构化研判、按等级触发的录像与逐像素事件存证、监控台历史筛选和时间轴回放。局部降敏由操作员确认，60 秒自动解除。
-- 已完成 MOT17（02/04）、KITTI Tracking（0000/0001）与 6 组可控场景在 Jetson Orin Nano Super 上的全面性能与准确率实测，以及 A/B/C 三组对照实验与 Pinned Memory / 自适应 BAF 优化复测。详见 [系统架构](docs/architecture.md)、[事件分析](docs/event-analysis.md)、[YOLO 分析](docs/yolo-analysis.md)、[接口参考](docs/api-reference.md)、[性能与对照报告](docs/performance-report.md)、[数据集验证](docs/dataset-validation.md) 和 [优化对照](docs/optimization.md)。
+- 已完成第一阶段基准验证（归档至 `results/phase1/`）及第二阶段核心算法优化（分支 `feat/phase2-optimization`，结果位于 `results/phase2/`）：实现 CPU/CUDA 100.0000% 逐像素一致的双缓冲 BAF、9 维自适应视觉调度（MOT17-02/04/09 节省 40.8%–52.1% YOLO 推理且 Recall 降幅 ≤0.7 pp）、每帧卡尔曼预测追踪与 HOTA 评测、CUDA YOLO 预处理 Kernel、异步 Web 预览、VLM A/B/C/D 输入对比与 YOLOv8s 模型升级对照。详见 [第二阶段总结](docs/phase2-conclusion.md) 与 [第二阶段性能报告](docs/phase2-performance-report.md)。
 - 未完成罗技 C922 Pro 实物验收（测试期间物理摄像头未接入 Jetson）。以下 M4 清单仍按实机标准验收。
 
 ### Milestone 4：罗技 C922 Pro 60fps 实物接入、整机封装与最终验收（摄像头到货后）
