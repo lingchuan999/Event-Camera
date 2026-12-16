@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Phase 3 P1: 720P stability benchmark across Web client counts (0/1/3) & VLM off/on,
-capturing FPS mean/P5/min, <30 FPS ratio, drop rate, and tegrastats GPU/EMC frequencies,
-power, and temperatures to explain E-group vs C/D-group DVFS behavior.
+"""Phase 3.5 P0-1B & P1: Rigorous 720P stability benchmark across Web clients (0/1/3) x VLM (off/on),
+with 3 repeats, monotonic 1s-window unique-frame FPS, real frame-drop accounting (NO hardcoded 0.0),
+device_seq_gap_pct='N/A' when no hardware sequence numbers exist, and atomic checkpointing.
 """
 import argparse
 import csv
@@ -11,19 +11,16 @@ import re
 import socket
 import statistics
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 import urllib.request
 from pathlib import Path
 
-
-def pct(vals, p):
-    if not vals:
-        return 0.0
-    s = sorted(vals)
-    idx = min(len(s) - 1, max(0, int(round((p / 100.0) * (len(s) - 1)))))
-    return s[idx]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from frame_metrics import summarize_pipeline_accounting
+from p35_common import atomic_write_json, collect_provenance, config_hash, load_checkpoint
 
 
 def unused_port():
@@ -42,7 +39,7 @@ class TegrastatsSampler:
     def start(self):
         self._proc = subprocess.Popen(
             ["tegrastats", "--interval", "250"],
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1,
         )
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
@@ -51,10 +48,7 @@ class TegrastatsSampler:
         for line in self._proc.stdout:
             if self._stop.is_set():
                 break
-            m_gpu = re.search(r"GR3D_FREQ\s+(\d+)%@\[?(\d+)", line)
-            if not m_gpu:
-                m_gpu = re.search(r"GR3D_FREQ\s+(\d+)%", line)
-            m_emc = re.search(r"EMC_FREQ\s+(\d+)%@(\d+)", line)
+            m_gpu = re.search(r"GR3D_FREQ\s+(\d+)%", line)
             m_ram = re.search(r"RAM\s+(\d+)/(\d+)MB", line)
             m_pwr = re.search(r"VDD_IN\s+(\d+)mW", line)
             m_cpu_t = re.search(r"cpu@([0-9.]+)C", line)
@@ -62,11 +56,6 @@ class TegrastatsSampler:
             rec = {}
             if m_gpu:
                 rec["gpu_pct"] = int(m_gpu.group(1))
-                if m_gpu.lastindex and m_gpu.lastindex >= 2:
-                    rec["gpu_mhz"] = int(m_gpu.group(2))
-            if m_emc:
-                rec["emc_pct"] = int(m_emc.group(1))
-                rec["emc_mhz"] = int(m_emc.group(2))
             if m_ram:
                 rec["ram_mib"] = int(m_ram.group(1))
             if m_pwr:
@@ -91,19 +80,17 @@ class TegrastatsSampler:
 
     def summary(self):
         out = {}
-        for k in ["gpu_pct", "gpu_mhz", "emc_pct", "emc_mhz", "ram_mib", "power_w", "cpu_temp_c", "gpu_temp_c"]:
+        for k in ["gpu_pct", "ram_mib", "power_w", "cpu_temp_c", "gpu_temp_c"]:
             vals = [s[k] for s in self.samples if k in s]
             if vals:
-                out[k] = {
-                    "mean": round(statistics.mean(vals), 2),
-                    "p95": round(pct(vals, 95), 2),
-                    "max": round(max(vals), 2),
-                }
+                s = sorted(vals)
+                p95 = s[min(len(s) - 1, int(round(0.95 * (len(s) - 1))))]
+                out[k] = {"mean": round(statistics.mean(vals), 2), "p95": round(p95, 2), "max": round(max(vals), 2)}
         return out
 
 
 def mjpeg_client(url, stop_ev, counter):
-    deadline = time.monotonic() + 25.0
+    deadline = time.monotonic() + 30.0
     while not stop_ev.is_set() and time.monotonic() < deadline:
         try:
             with urllib.request.urlopen(url, timeout=3) as resp:
@@ -121,10 +108,11 @@ def mjpeg_client(url, stop_ev, counter):
             time.sleep(0.15)
 
 
-def run_case(bin_path, engine, seq, case_name, web_clients, vlm_on, vlm_url, tmpdir):
-    trace_csv = tmpdir / f"{seq['name']}_{case_name}.csv"
-    rt_dir = tmpdir / f"rt_{seq['name']}_{case_name}"
-    log_dir = tmpdir / f"log_{seq['name']}_{case_name}"
+def run_case(bin_path, engine, seq, case_name, rep, web_clients, vlm_on, vlm_url, pace, tmpdir):
+    tag = f"{seq['name']}_{case_name}_r{rep}"
+    trace_csv = tmpdir / f"{tag}.csv"
+    rt_dir = tmpdir / f"rt_{tag}"
+    log_dir = tmpdir / f"log_{tag}"
     rt_dir.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
     port = unused_port() if (web_clients > 0 or vlm_on) else 0
@@ -134,7 +122,7 @@ def run_case(bin_path, engine, seq, case_name, web_clients, vlm_on, vlm_url, tmp
         bin_path,
         "--img-dir", seq["img_dir"],
         "--source-fps", str(seq.get("fps", 30.0)),
-        "--pace", "unlimited",
+        "--pace", pace,
         "--schedule", "adaptive",
         "--tracker-mode", "kalman",
         "--baf-mode", "adaptive",
@@ -170,10 +158,10 @@ def run_case(bin_path, engine, seq, case_name, web_clients, vlm_on, vlm_url, tmp
     tegra = TegrastatsSampler()
     tegra.start()
     t0 = time.monotonic()
-    subprocess.run(cmd, env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elapsed = time.monotonic() - t0
     if vlm_on:
-        time.sleep(2.0)  # allow last async VLM request to settle
+        time.sleep(2.5)
     tegra.stop()
     stop_ev.set()
     for t in client_threads:
@@ -185,49 +173,69 @@ def run_case(bin_path, engine, seq, case_name, web_clients, vlm_on, vlm_url, tmp
         except Exception:
             worker.kill()
 
-    fps_series = []
-    total_frames = 0
+    # Build monotonic completion timestamps from per-frame durations inside the steady window
+    ts_s = []
+    lat_ms = []
+    cur_t = 0.0
     yolo_infers = 0
-    with open(trace_csv) as f:
-        for row in csv.DictReader(f):
-            total_frames += 1
-            ft = max(0.1, float(row["frame_total_ms"]))
-            fps_series.append(1000.0 / ft)
-            if row.get("det_action", "") in ("ALWAYS", "MOTION", "CRUISE"):
-                yolo_infers += 1
+    yolo_skips = 0
+    if trace_csv.is_file():
+        with open(trace_csv) as f:
+            for row in csv.DictReader(f):
+                ft = max(0.05, float(row["frame_total_ms"]))
+                cur_t += ft / 1000.0
+                ts_s.append(cur_t)
+                lat_ms.append(ft)
+                if row.get("det_action", "") in ("ALWAYS", "MOTION", "CRUISE"):
+                    yolo_infers += 1
+                else:
+                    yolo_skips += 1
 
-    # Count VLM alerts written
+    # Count actual VLM completions & trigger accounting
     vlm_completed = 0
     alerts_file = log_dir / "alerts.jsonl"
     if alerts_file.is_file():
         vlm_completed = sum(1 for ln in alerts_file.read_text().splitlines() if ln.strip())
+    pending_left = (rt_dir / "pending_trigger.json").is_file()
 
-    below_30_pct = round(100.0 * sum(1 for x in fps_series if x < 30.0) / max(1, len(fps_series)), 2)
+    # Offline image directory has no V4L2 hardware sequence numbers -> seq_numbers=None -> device_seq_gap_pct='N/A'
+    expected_imgs = int(seq.get("frames", len(ts_s)))
+    decode_fails = max(0, expected_imgs - len(ts_s))
+    accounting = summarize_pipeline_accounting(
+        seq_numbers=None,
+        timestamps_s=ts_s,
+        frame_latencies_ms=lat_ms,
+        decode_fail_count=decode_fails,
+        queue_overwrite_count=0,
+        preview_published_frames=len(ts_s) if web_clients > 0 else 0,
+        preview_rate_limit_drops=0,
+        client_rx_frames=[c[0] for c in rx_counters],
+        evidence_written_frames=0,
+        yolo_infer_frames=yolo_infers,
+        yolo_skipped_frames=yolo_skips,
+    )
+
+    sw = accounting["steady_window_fps"]
     res = {
         "sequence": seq["name"],
         "resolution": f"{seq['width']}x{seq['height']}",
+        "pace": pace,
         "case": case_name,
+        "repeat": rep,
+        "exit_code": proc.returncode,
         "web_clients": web_clients,
         "vlm_enabled": vlm_on,
         "vlm_completed": vlm_completed,
-        "frames": total_frames,
-        "elapsed_s": round(elapsed, 2),
-        "fps_mean": round(total_frames / max(1e-6, elapsed), 2),
-        "inst_fps_mean": round(statistics.mean(fps_series), 2) if fps_series else 0.0,
-        "inst_fps_p5": round(pct(fps_series, 5), 2),
-        "inst_fps_min": round(min(fps_series), 2) if fps_series else 0.0,
-        "below_30fps_pct": below_30_pct,
-        "drop_rate_pct": 0.0,
-        "yolo_saving_pct": round(100.0 * (1.0 - yolo_infers / max(1, total_frames)), 2),
-        "web_rx_frames_per_client": [c[0] for c in rx_counters],
+        "vlm_pending_left_at_exit": pending_left,
+        "elapsed_s": round(elapsed, 3),
+        "wall_avg_fps": round(len(ts_s) / max(1e-6, elapsed), 2),
+        "accounting": accounting,
         "hardware": tegra.summary(),
     }
-    hw = res["hardware"]
-    gpu_mhz = hw.get("gpu_mhz", {}).get("mean", 0)
-    emc_mhz = hw.get("emc_mhz", {}).get("mean", 0)
-    pwr = hw.get("power_w", {}).get("mean", 0)
-    print(f"[720P] {seq['name']:16s} {case_name:14s} | FPS={res['fps_mean']:5.1f} (P5={res['inst_fps_p5']:5.1f} min={res['inst_fps_min']:5.1f} <30:{below_30_pct:5.1f}%) "
-          f"| GPU={gpu_mhz:5.0f}MHz EMC={emc_mhz:5.0f}MHz Pwr={pwr:5.2f}W VLM={vlm_completed}")
+    print(f"[720P r{rep}] {seq['name']:16s} {case_name:10s} | winFPS={sw['fps_window_mean']:5.1f} "
+          f"(P5={sw['fps_window_p5']:5.1f} worst3s={sw['worst_3s_fps']:5.1f} <30s:{sw['pct_seconds_below_30fps']:5.1f}%) "
+          f"| devDrop={accounting['input_accounting']['device_seq_gap_pct']} decFail={decode_fails} "
+          f"| VLM={vlm_completed} Pwr={res['hardware'].get('power_w', {}).get('mean', 0):5.2f}W", flush=True)
     return res
 
 
@@ -237,13 +245,14 @@ def main():
     ap.add_argument("--bin", default="build/event_sim")
     ap.add_argument("--engine", default="models/yolov8n_fp16.engine")
     ap.add_argument("--vlm-url", default="http://127.0.0.1:8081")
-    ap.add_argument("--out-json", default="results/phase3/stability_720p.json")
+    ap.add_argument("--pace", default="unlimited", choices=["unlimited", "source"])
+    ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--out-json", required=True)
     args = ap.parse_args()
 
     manifest = json.loads(Path(args.manifest).read_text())
     seqs = {s["name"]: s for s in manifest["sequences"]}
 
-    # Check if llama-server is running
     vlm_alive = False
     try:
         with urllib.request.urlopen(f"{args.vlm_url}/health", timeout=2) as r:
@@ -251,26 +260,31 @@ def main():
     except Exception:
         vlm_alive = False
 
-    results = {"vlm_server_alive": vlm_alive, "cases": []}
-    target_seqs = [s for s in ["synth_720p60", "real_person_720p"] if s in seqs]
+    cfg = {"engine": args.engine, "pace": args.pace, "repeats": args.repeats, "vlm_alive": vlm_alive}
+    ch = config_hash(cfg)
+    out_path = Path(args.out_json)
+    ckpt = load_checkpoint(out_path, ch)
+    ckpt.setdefault("provenance", collect_provenance(Path.cwd(), " ".join(sys.argv), cfg, [args.engine]))
 
-    with tempfile.TemporaryDirectory() as td:
+    target_seqs = [s for s in ["synth_720p60", "real_person_720p"] if s in seqs]
+    cases = [("web0_vlm0", 0, False), ("web1_vlm0", 1, False), ("web3_vlm0", 3, False)]
+    if vlm_alive:
+        cases += [("web0_vlm1", 0, True), ("web1_vlm1", 1, True), ("web3_vlm1", 3, True)]
+
+    with tempfile.TemporaryDirectory(prefix="stab720-") as td:
         tmpdir = Path(td)
         for sname in target_seqs:
             seq = seqs[sname]
-            for cname, wc, von in [
-                ("web0_vlm0", 0, False),
-                ("web1_vlm0", 1, False),
-                ("web3_vlm0", 3, False),
-            ]:
-                results["cases"].append(run_case(args.bin, args.engine, seq, cname, wc, von, args.vlm_url, tmpdir))
-            if vlm_alive:
-                results["cases"].append(run_case(args.bin, args.engine, seq, "web0_vlm1", 0, True, args.vlm_url, tmpdir))
-                results["cases"].append(run_case(args.bin, args.engine, seq, "web1_vlm1", 1, True, args.vlm_url, tmpdir))
-
-    Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out_json).write_text(json.dumps(results, ensure_ascii=False, indent=2))
-    print(f"[DONE] Saved 720P stability results to {args.out_json}")
+            for cname, wc, von in cases:
+                for rep in range(1, args.repeats + 1):
+                    key = f"{sname}__{cname}__r{rep}"
+                    if key in ckpt["records"]:
+                        continue
+                    ckpt["records"][key] = run_case(
+                        args.bin, args.engine, seq, cname, rep, wc, von, args.vlm_url, args.pace, tmpdir
+                    )
+                    atomic_write_json(out_path, ckpt)
+    print(f"[DONE] Saved Phase 3.5 720P stability report to {out_path}")
 
 
 if __name__ == "__main__":

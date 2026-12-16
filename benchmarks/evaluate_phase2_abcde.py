@@ -349,7 +349,7 @@ def main():
                         grp, rep, seq, args.bin, args.engine, root,
                         args.port, args.vlm_port, args.pace, args.conf,
                         args.threshold, args.trigger_pct, args.warmup,
-                        dump_eval=(rep == 1),
+                        dump_eval=True,
                     )
                     trials.append(t)
                     tr = t["tracking_accuracy"]
