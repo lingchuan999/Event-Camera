@@ -1,5 +1,8 @@
 # EventCamera Phase 3 综合验证结论与验收总表
 
+> [!WARNING]
+> **Phase 3.5 勘误说明**：本报告保留作历史存档。经 Phase 3.5 复核：（1）本报告引用的旧 VLM v2 准确率（89.2%）存在 Prompt/图像标签泄露与 ROI 回退真值框问题；（2）`stability_720p.json` 中的 `drop_rate_pct` 为硬编码 `0.0`；（3）旧 Phase 2 A–E 精度仅记录首次重复。上述问题已在 Phase 3.5 全部修复并重测，最新结论见 [phase3-5-conclusion.md](phase3-5-conclusion.md)。
+
 > **分支**：`feat/phase3-validation-accuracy`（基于 Phase 2 `f7ff376` 开发）  
 > **汇总数据**：[results/phase3/performance_summary.json](../results/phase3/performance_summary.json)  
 > **硬件平台**：NVIDIA Jetson Orin Nano Developer Kit Super（7.4 GiB 统一内存，`MAXN_SUPER`，JetPack 6.2.1 / CUDA 12.6 / TensorRT 10.3.0）

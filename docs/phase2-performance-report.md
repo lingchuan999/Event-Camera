@@ -1,5 +1,8 @@
 # EventCamera 第二阶段五组对照实验与性能报告（A / B / C / D / E）
 
+> [!WARNING]
+> **Phase 3.5 勘误说明**：本报告保留作历史存档。经 Phase 3.5 复核，第二阶段 A–E 实验脚本（`benchmarks/evaluate_phase2_abcde.py`）仅在 `rep == 1` 时导出检测与追踪精度，未对全部 3 次重复分别保存精度；相关局限已在 Phase 3.5 修复并重测，见 [phase3-5-conclusion.md](phase3-5-conclusion.md)。
+
 本文档基于 **NVIDIA Jetson Orin Nano Super（MAXN_SUPER / JetPack 6.2.1 / CUDA 12.6 / TensorRT 10.3.0 / 7.4 GiB 统一内存）** 上 `benchmarks/evaluate_phase2_abcde.py` 的 **105 次真实硬件试验**（7 个完整序列 × 5 个实验组 × 3 次独立重复），汇总全部帧率、延迟、功耗、能耗、内存与 VLM 研判指标（原始数据见 [`results/phase2/comparison.csv`](../results/phase2/comparison.csv) 与 [`results/phase2/hardware_metrics.csv`](../results/phase2/hardware_metrics.csv)）。
 
 > **测试口径说明**：

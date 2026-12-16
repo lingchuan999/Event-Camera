@@ -1,4 +1,10 @@
-# EventCamera · Jetson 双模态监控台
+# EventCamera
+
+> [!WARNING]
+> **Phase 3.5 历史数据更正说明**：为保证科研与工程可信度，特此标注以下旧阶段（Phase 2 / Phase 3）已知评测局限（原始历史文件均保留只读存档，新修复实测见 `results/phase3_5/` 与 [docs/phase3-5-conclusion.md](docs/phase3-5-conclusion.md)）：
+> 1. 旧版 VLM v2 评测数值（`docs/vlm-evaluation-v2.md`）受 Prompt 类别描述泄露、合成图文字标记及自动 ROI 真值回退影响，不可作为严格盲测准确率结论；
+> 2. 旧版 720P 稳定性报告（`results/phase3/stability_720p.json`）中的 `drop_rate_pct` 为硬编码常量 `0.0`；
+> 3. 旧版 Phase 2 A–E 实验（`results/phase2/pipeline_abcde.json`）仅对 `rep == 1` 记录检测与追踪精度。 · Jetson 双模态监控台
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
@@ -106,3 +112,9 @@ python3 benchmarks/generate_report.py --out-dir results --fig-dir docs/figures
 - [多模态语义研判 v2 评测（120 独立样本）](docs/vlm-evaluation-v2.md)
 - [Logitech C922 Pro 实机采集与标注方案](docs/real-camera-validation.md)
 - [Phase 3 综合验证结论与验收总表](docs/phase3-conclusion.md)
+
+## Phase 3.5 评测可信度修复与盲测验收报告
+
+针对旧阶段评测缺陷（VLM 标签泄露、硬编码丢帧率、仅首次重复记录精度），Phase 3.5 完成了物理隔离盲测、标准库（`pycocotools`/`motmetrics`）交叉核对、真实 1 秒窗口丢帧口径、CUDA 单因素优化及 `POST /api/config` Bearer 鉴权加固（原始数据隔离于 `results/phase3_5/20261216_p35/`）：
+- [Phase 3.5 执行路线图与复现规范](docs/phase3-5-roadmap.md)
+- [Phase 3.5 评测可信度修复与四类验收结论](docs/phase3-5-conclusion.md)

@@ -1,5 +1,8 @@
 # 多模态语义研判 v2 评测报告（120 独立样本，Phase 3）
 
+> [!WARNING]
+> **Phase 3.5 勘误说明**：经 Phase 3.5 严格盲测审计，本报告对应的 `benchmarks/evaluate_vlm_v2.py` 存在输入 Prompt 含类别描述、合成图绘制类别提示文本以及 `detect_auto_roi` 失败回退真实框等标签泄露问题，因此本报告中的 81.7%–89.2% 准确率**不可作为严格盲测分类指标**。本文件仅作历史追溯保留，严格盲测结果请以 `benchmarks/evaluate_vlm_v3.py` 及 `docs/phase3-5-conclusion.md` 为准。
+
 > **评测脚本**：[benchmarks/evaluate_vlm_v2.py](../benchmarks/evaluate_vlm_v2.py)  
 > **原始数据**：[results/phase3/vlm_v2_results.json](../results/phase3/vlm_v2_results.json)、[results/phase3/vlm_confusion_matrix.csv](../results/phase3/vlm_confusion_matrix.csv)  
 > **模型配置**：`Qwen3.5-2B-Q4_K_M.gguf` + `mmproj-Qwen3.5-2B-F16.gguf`，`ctx=1024`，`max_tokens=160`，沿用现有严格 JSON Schema 结构化输出（`target`, `action`, `description`, `level`），总计完成 **600 次真实本地 Jetson 推理（120 样本 × 5 模式）**。
