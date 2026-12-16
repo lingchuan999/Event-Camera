@@ -16,3 +16,10 @@ build/
 *.avi
 *.raw
 *.aedat4
+
+# Large model weights & TensorRT engines
+models/*.onnx
+models/*.engine
+models/*.pt
+models/*.gguf
+models/*.bin

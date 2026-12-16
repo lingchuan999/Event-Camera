@@ -8,9 +8,9 @@ DEVICE="${1:-/dev/video0}"
 echo "=== Building laptop camera sender ==="
 make -C "$ROOT_DIR" laptop
 
-echo "=== Starting Jetson event_sim (--source tcp --port 8080) ==="
-ssh jetson "pkill -x event_sim 2>/dev/null || true"
-ssh -f jetson "nohup ~/EventCamera/build/event_sim --source tcp --tcp-port 9000 --port 8080 > /tmp/event_sim.log 2>&1 &"
+echo "=== Starting Jetson event_sim (--source tcp --cuda + TensorRT 10 FP16 --port 8080) ==="
+ssh jetson "pkill -x event_sim 2>/dev/null || true; sleep 0.3"
+ssh -f jetson "cd ~/EventCamera && nohup ./build/event_sim --source tcp --tcp-port 9000 --port 8080 --cuda --engine models/yolov8n_fp16.engine > /tmp/event_sim.log 2>&1 < /dev/null &"
 sleep 1
 
 echo ""

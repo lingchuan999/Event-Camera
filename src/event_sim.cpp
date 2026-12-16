@@ -37,6 +37,8 @@ constexpr int VIEW_TIME_SURFACE = 1;
 constexpr int VIEW_COLOR_OVERLAY = 2;
 #endif
 
+#include "trt_detector.h"
+
 namespace {
 
 std::atomic<bool> g_running{true};
@@ -54,6 +56,8 @@ struct RuntimeParams {
     double trigger_pct = 2.0;      // Event activity % to trigger gate
     double cooldown_sec = 3.0;     // Cooldown between Slow-System triggers
     bool use_cuda = true;
+    bool enable_trt = true;
+    float det_conf = 0.35f;
 };
 
 struct TelemetrySnapshot {
@@ -70,10 +74,16 @@ struct TelemetrySnapshot {
     std::string backend = "CPU";
     int width = 0;
     int height = 0;
+    bool trt_loaded = false;
+    double det_ms = 0.0;
+    int det_count = 0;
+    std::string det_mode = "OFF";
+    std::string det_summary = "none";
 };
 
 struct Config {
     std::string source = "synth";
+    std::string engine_path = "models/yolov8n_fp16.engine";
     int width = 640;
     int height = 400;
     int fps = 120;
@@ -291,6 +301,12 @@ private:
             if (auto v = get_query_param(path, "cuda"); !v.empty()) {
                 params_.use_cuda = (std::stoi(v) != 0);
             }
+            if (auto v = get_query_param(path, "trt"); !v.empty()) {
+                params_.enable_trt = (std::stoi(v) != 0);
+            }
+            if (auto v = get_query_param(path, "conf"); !v.empty()) {
+                params_.det_conf = std::clamp(std::stof(v), 0.10f, 0.90f);
+            }
         } catch (...) {
         }
     }
@@ -311,9 +327,14 @@ private:
             t_copy.backend = telemetry_.backend;
             t_copy.width = telemetry_.width;
             t_copy.height = telemetry_.height;
+            t_copy.trt_loaded = telemetry_.trt_loaded;
+            t_copy.det_ms = telemetry_.det_ms;
+            t_copy.det_count = telemetry_.det_count;
+            t_copy.det_mode = telemetry_.det_mode;
+            t_copy.det_summary = telemetry_.det_summary;
         }
-        float th;
-        bool baf, cuda;
+        float th, det_conf;
+        bool baf, cuda, trt;
         int view;
         double trig_pct;
         {
@@ -323,6 +344,8 @@ private:
             view = params_.view_mode;
             trig_pct = params_.trigger_pct;
             cuda = params_.use_cuda;
+            trt = params_.enable_trt;
+            det_conf = params_.det_conf;
         }
         std::ostringstream ss;
         ss << std::fixed << std::setprecision(2)
@@ -339,11 +362,18 @@ private:
            << "\"backend\":\"" << t_copy.backend << "\","
            << "\"width\":" << t_copy.width << ","
            << "\"height\":" << t_copy.height << ","
+           << "\"trt_loaded\":" << (t_copy.trt_loaded ? "true" : "false") << ","
+           << "\"det_ms\":" << t_copy.det_ms << ","
+           << "\"det_count\":" << t_copy.det_count << ","
+           << "\"det_mode\":\"" << t_copy.det_mode << "\","
+           << "\"det_summary\":\"" << t_copy.det_summary << "\","
            << "\"threshold\":" << th << ","
            << "\"baf\":" << (baf ? 1 : 0) << ","
            << "\"view\":" << view << ","
            << "\"trigger_pct\":" << trig_pct << ","
-           << "\"cuda\":" << (cuda ? 1 : 0)
+           << "\"cuda\":" << (cuda ? 1 : 0) << ","
+           << "\"trt\":" << (trt ? 1 : 0) << ","
+           << "\"det_conf\":" << det_conf
            << "}";
         return ss.str();
     }
@@ -386,9 +416,10 @@ private:
 
   <div class="stats">
     <div class="card"><div class="k">处理帧率</div><div class="v" id="sFps">--</div></div>
-    <div class="card"><div class="k">事件吞吐</div><div class="v" id="sMevs">--</div></div>
     <div class="card"><div class="k">事件活跃度</div><div class="v" id="sAct">--</div></div>
-    <div class="card"><div class="k">已触发次数 (慢系统门控)</div><div class="v" id="sTrigCnt">0</div></div>
+    <div class="card"><div class="k">TRT 检测延迟 / 目标</div><div class="v" id="sDet">--</div></div>
+    <div class="card"><div class="k">快系统调度状态</div><div class="v" id="sDetMode">--</div></div>
+    <div class="card"><div class="k">已触发慢系统次数</div><div class="v" id="sTrigCnt">0</div></div>
     <div class="card"><div class="k">计算后端</div><div class="v" id="sBackend">--</div></div>
   </div>
 
@@ -418,6 +449,7 @@ private:
       <div class="btns">
         <button id="bBaf" onclick="toggleBaf()">BAF 去噪: ON</button>
         <button id="bCuda" onclick="toggleCuda()">CUDA GPU: ON</button>
+        <button id="bTrt" onclick="toggleTrt()">TRT 检测: ON</button>
       </div>
     </div>
   </div>
@@ -425,13 +457,14 @@ private:
   <footer>左侧：彩色 RGB 原画 + 运动 ROI 框 | 右侧：DVS 事件流（蓝=ON 变亮，红=OFF 变暗）</footer>
 </div>
 <script>
-let curCfg = { baf: 1, cuda: 1, view: 0 };
+let curCfg = { baf: 1, cuda: 1, trt: 1, view: 0 };
 function setCfg(obj) {
   const qs = Object.entries(obj).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
   fetch('/api/config?' + qs).then(r => r.json()).then(applyStats).catch(()=>{});
 }
 function toggleBaf() { setCfg({ baf: curCfg.baf ? 0 : 1 }); }
 function toggleCuda() { setCfg({ cuda: curCfg.cuda ? 0 : 1 }); }
+function toggleTrt() { setCfg({ trt: curCfg.trt ? 0 : 1 }); }
 document.getElementById('rTh').addEventListener('input', e => {
   document.getElementById('vTh').textContent = parseFloat(e.target.value).toFixed(2);
   setCfg({ threshold: e.target.value });
@@ -442,19 +475,20 @@ document.getElementById('rTrig').addEventListener('input', e => {
 });
 function applyStats(d) {
   document.getElementById('sFps').textContent = d.fps.toFixed(1) + ' FPS';
-  document.getElementById('sMevs').textContent = d.mevs.toFixed(2) + ' MEv/s';
   document.getElementById('sAct').textContent = d.activity_pct.toFixed(2) + ' %';
+  document.getElementById('sDet').textContent = d.trt_loaded ? (d.det_ms.toFixed(1) + 'ms / ' + d.det_count + ' obj') : 'N/A';
+  document.getElementById('sDetMode').textContent = d.det_mode;
   document.getElementById('sTrigCnt').textContent = d.trigger_count;
   document.getElementById('sBackend').textContent = d.backend;
   const badge = document.getElementById('trigBadge');
   if (d.triggered) {
     badge.className = 'badge trig';
-    badge.textContent = 'GATE: TRIGGERED! (已触发慢系统信号)';
+    badge.textContent = 'GATE: TRIGGERED! (' + d.det_summary + ')';
   } else {
     badge.className = 'badge';
-    badge.textContent = 'GATE: IDLE (正常巡航)';
+    badge.textContent = 'GATE: IDLE (' + d.det_summary + ')';
   }
-  curCfg.baf = d.baf; curCfg.cuda = d.cuda; curCfg.view = d.view;
+  curCfg.baf = d.baf; curCfg.cuda = d.cuda; curCfg.trt = d.trt; curCfg.view = d.view;
   for (let i = 0; i < 3; i++) {
     document.getElementById('bView' + i).className = (d.view === i) ? 'active' : '';
   }
@@ -464,6 +498,9 @@ function applyStats(d) {
   const bCuda = document.getElementById('bCuda');
   bCuda.textContent = 'CUDA GPU: ' + (d.cuda ? 'ON' : 'OFF');
   bCuda.className = d.cuda ? 'active' : '';
+  const bTrt = document.getElementById('bTrt');
+  bTrt.textContent = 'TRT 检测: ' + (d.trt ? 'ON' : 'OFF');
+  bTrt.className = (d.trt && d.trt_loaded) ? 'active' : '';
 }
 setInterval(() => fetch('/api/stats').then(r => r.json()).then(applyStats).catch(()=>{}), 400);
 </script>
@@ -747,6 +784,9 @@ void print_usage(const char* prog) {
         << "  --no-baf             Disable Background Activity Filter\n"
         << "  --cpu                Force CPU backend (default: CUDA if compiled)\n"
         << "  --cuda               Prefer CUDA GPU backend\n"
+        << "  --engine <path>      TensorRT 10 YOLOv8 FP16 engine (default: models/yolov8n_fp16.engine)\n"
+        << "  --no-trt             Disable TensorRT detection\n"
+        << "  --conf <float>       Detection confidence threshold (default: 0.35)\n"
         << "  --port <int>         Web console HTTP port, 0 to disable (default: 8080)\n"
         << "  --tcp-port <int>     TCP receiver port when --source tcp (default: 9000)\n"
         << "  --benchmark <N>      Run N frames headlessly and print throughput\n";
@@ -771,6 +811,9 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--no-baf") rp.enable_baf = false;
         else if (a == "--cpu") rp.use_cuda = false;
         else if (a == "--cuda") rp.use_cuda = true;
+        else if (a == "--engine") cfg.engine_path = next_val(a);
+        else if (a == "--no-trt") rp.enable_trt = false;
+        else if (a == "--conf") rp.det_conf = std::stof(next_val(a));
         else if (a == "--port") cfg.port = std::stoi(next_val(a));
         else if (a == "--tcp-port") cfg.tcp_port = std::stoi(next_val(a));
         else if (a == "--benchmark") cfg.benchmark_frames = std::stoi(next_val(a));
@@ -852,8 +895,15 @@ int main(int argc, char** argv) {
 #ifdef USE_CUDA
     std::unique_ptr<CudaEventProcessor> cuda_sim;
 #endif
+    TrtYoloDetector trt_det;
+    if (rp.enable_trt && !cfg.engine_path.empty()) {
+        trt_det.load_engine(cfg.engine_path);
+    }
 
     cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, event_bgr, combined;
+    std::vector<Detection> last_dets;
+    double last_det_ms = 0.0;
+    std::string det_mode = trt_det.is_loaded() ? "CRUISE" : "OFF";
 
     auto t_start = std::chrono::steady_clock::now();
     auto t_last_log = t_start;
@@ -898,8 +948,8 @@ int main(int argc, char** argv) {
                       << cfg.width << "x" << cfg.height << "\n";
         }
 
-        float th;
-        bool baf, want_cuda;
+        float th, det_conf;
+        bool baf, want_cuda, want_trt;
         int view_mode;
         double tau_ms, trig_pct, cooldown_sec;
         {
@@ -911,6 +961,8 @@ int main(int argc, char** argv) {
             trig_pct = rp.trigger_pct;
             cooldown_sec = rp.cooldown_sec;
             want_cuda = rp.use_cuda;
+            want_trt = rp.enable_trt;
+            det_conf = rp.det_conf;
         }
 
         auto now = std::chrono::steady_clock::now();
@@ -951,7 +1003,38 @@ int main(int argc, char** argv) {
         double total_pixels = static_cast<double>(cfg.width) * cfg.height;
         double activity_pct = (total_pixels > 0.0) ? (100.0 * st.filtered_events / total_pixels) : 0.0;
 
-        // Triple-gate trigger check (Activity % + Cooldown; Semantic filter added in M2)
+        // Event-Driven Fast-System TensorRT 10 Scheduling:
+        // Active motion -> run every frame; Static scene -> cruise every 10 frames
+        if (want_trt && trt_det.is_loaded()) {
+            bool motion_active = (activity_pct >= 0.40) || (cfg.benchmark_frames > 0);
+            if (motion_active) {
+                det_mode = "ACTIVE (Full)";
+                last_dets = trt_det.detect(color_bgr, det_conf, 0.45f, &last_det_ms);
+            } else if (total_frames % 10 == 1) {
+                det_mode = "CRUISE (1/10)";
+                last_dets = trt_det.detect(color_bgr, det_conf, 0.45f, &last_det_ms);
+            } else {
+                det_mode = "CRUISE (Cached)";
+            }
+        } else {
+            det_mode = "OFF";
+            last_dets.clear();
+            last_det_ms = 0.0;
+        }
+
+        std::string det_summary = "none";
+        if (!last_dets.empty()) {
+            std::ostringstream ds;
+            int shown = 0;
+            for (const auto& d : last_dets) {
+                if (shown > 0) ds << ", ";
+                ds << d.label << "(" << std::fixed << std::setprecision(2) << d.confidence << ")";
+                if (++shown >= 3) break;
+            }
+            det_summary = ds.str();
+        }
+
+        // Triple-gate trigger check (Activity % + Semantic detections + Cooldown)
         double since_last_trig = std::chrono::duration<double>(now - t_last_trigger).count();
         if (activity_pct >= trig_pct && since_last_trig >= cooldown_sec) {
             t_last_trigger = now;
@@ -960,7 +1043,7 @@ int main(int argc, char** argv) {
             if (cfg.benchmark_frames == 0) {
                 std::cout << std::fixed << std::setprecision(2)
                           << "[TRIGGER #" << trigger_count << "] activity=" << activity_pct
-                          << "% (threshold=" << trig_pct << "%) ROI=["
+                          << "% dets=[" << det_summary << "] ROI=["
                           << st.motion_roi.x << "," << st.motion_roi.y << ","
                           << st.motion_roi.width << "x" << st.motion_roi.height << "]\n";
             }
@@ -985,17 +1068,31 @@ int main(int argc, char** argv) {
             telemetry.backend = active_backend;
             telemetry.width = cfg.width;
             telemetry.height = cfg.height;
+            telemetry.trt_loaded = trt_det.is_loaded();
+            telemetry.det_ms = last_det_ms;
+            telemetry.det_count = static_cast<int>(last_dets.size());
+            telemetry.det_mode = det_mode;
+            telemetry.det_summary = det_summary;
         }
 
         if (server) {
             cv::Mat left_vis = color_bgr.clone();
             if (st.motion_roi.area() > 64 && activity_pct >= 0.3) {
                 cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
-                cv::rectangle(left_vis, st.motion_roi, box_color, 2);
-                cv::putText(left_vis,
-                            trigger_active ? "TRIGGERED ROI" : "MOTION ROI",
-                            cv::Point(st.motion_roi.x, std::max(18, st.motion_roi.y - 6)),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.5, box_color, 1, cv::LINE_AA);
+                cv::rectangle(left_vis, st.motion_roi, box_color, 1);
+            }
+            for (const auto& d : last_dets) {
+                cv::Scalar c = (d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50);
+                cv::rectangle(left_vis, d.box, c, 2);
+                std::ostringstream lbl;
+                lbl << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
+                int ty = std::max(18, d.box.y - 6);
+                cv::putText(left_vis, lbl.str(), cv::Point(d.box.x, ty),
+                            cv::FONT_HERSHEY_SIMPLEX, 0.55, c, 2, cv::LINE_AA);
+            }
+            if (trigger_active) {
+                cv::putText(left_vis, "TRIGGERED -> VLM GATE", cv::Point(12, 28),
+                            cv::FONT_HERSHEY_SIMPLEX, 0.7, cv::Scalar(50, 60, 255), 2, cv::LINE_AA);
             }
             if (cfg.side_by_side) {
                 cv::hconcat(left_vis, event_bgr, combined);

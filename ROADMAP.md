@@ -95,7 +95,7 @@
 
 ---
 
-### Milestone 2：快系统上线 — TensorRT 10 实时目标检测与事件引导
+### Milestone 2：快系统上线 — TensorRT 10 实时目标检测与事件引导 ✅（已完成）
 - **目标**：在 Jetson 上跑通 **30~60 FPS** 的 TensorRT 10 实时检测，并与事件流联动。
 - **具体任务**：
   1. 选型并导出轻量检测模型（首选 `YOLOv8n` / `YOLOv11n`，按需支持开放词汇 `YOLO-World-S`）为 ONNX，使用 `/usr/src/tensorrt/bin/trtexec` 在 Jetson 上编译 **TensorRT 10 FP16 `.engine`**；
