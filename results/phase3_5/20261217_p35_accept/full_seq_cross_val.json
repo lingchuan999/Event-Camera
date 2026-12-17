@@ -1,0 +1,315 @@
+{
+  "toy_self_test": {
+    "ours": {
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1
+    },
+    "motmetrics": {
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1
+    },
+    "trackeval": {
+      "hota": 0.6547,
+      "deta": 0.7143,
+      "assa": 0.6,
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1,
+      "tp": 5,
+      "fp": 1,
+      "fn": 1
+    }
+  },
+  "sequences": {
+    "MOT17-02-FRCNN": {
+      "sequence": "MOT17-02-FRCNN",
+      "frames": 600,
+      "target_class": "person",
+      "ours": {
+        "ap50": 0.3934,
+        "ap50_95": 0.2382,
+        "recall": 0.4087,
+        "mota": 0.3355,
+        "idf1": 0.4219,
+        "hota": 0.0,
+        "id_switch": 35,
+        "tp": 4493,
+        "fp": 770,
+        "fn": 6500
+      },
+      "pycocotools": {
+        "ap50_95": 0.2392,
+        "ap50": 0.3913
+      },
+      "motmetrics_same_rule": {
+        "mota": 0.3355,
+        "idf1": 0.4277,
+        "id_switch": 31,
+        "tp": 4462,
+        "fp": 774,
+        "fn": 6500
+      },
+      "trackeval_same_rule": {
+        "hota": 0.3691,
+        "deta": 0.3199,
+        "assa": 0.4301,
+        "mota": 0.3355,
+        "idf1": 0.4277,
+        "id_switch": 31,
+        "tp": 4493,
+        "fp": 774,
+        "fn": 6500
+      },
+      "delta_ours_vs_trackeval_pp": {
+        "mota_pp": 0.0,
+        "idf1_pp": 0.58,
+        "id_switch_diff": 4,
+        "tp_diff": 0,
+        "fp_diff": -4,
+        "fn_diff": 0
+      },
+      "delta_ours_vs_coco_pp": {
+        "ap50_pp": 0.21,
+        "ap50_95_pp": 0.098
+      },
+      "delta_trackeval_vs_motmetrics_pp": {
+        "mota_pp": 0.0,
+        "idf1_pp": 0.0,
+        "id_switch_diff": 0
+      }
+    },
+    "MOT17-04-FRCNN": {
+      "sequence": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "target_class": "person",
+      "ours": {
+        "ap50": 0.3497,
+        "ap50_95": 0.2092,
+        "recall": 0.3658,
+        "mota": 0.3375,
+        "idf1": 0.3997,
+        "hota": 0.0,
+        "id_switch": 67,
+        "tp": 16560,
+        "fp": 1214,
+        "fn": 28710
+      },
+      "pycocotools": {
+        "ap50_95": 0.2106,
+        "ap50": 0.3504
+      },
+      "motmetrics_same_rule": {
+        "mota": 0.3378,
+        "idf1": 0.4047,
+        "id_switch": 50,
+        "tp": 16509,
+        "fp": 1215,
+        "fn": 28711
+      },
+      "trackeval_same_rule": {
+        "hota": 0.3671,
+        "deta": 0.3015,
+        "assa": 0.4499,
+        "mota": 0.3378,
+        "idf1": 0.4047,
+        "id_switch": 53,
+        "tp": 16560,
+        "fp": 1214,
+        "fn": 28710
+      },
+      "delta_ours_vs_trackeval_pp": {
+        "mota_pp": 0.03,
+        "idf1_pp": 0.5,
+        "id_switch_diff": 14,
+        "tp_diff": 0,
+        "fp_diff": 0,
+        "fn_diff": 0
+      },
+      "delta_ours_vs_coco_pp": {
+        "ap50_pp": 0.07,
+        "ap50_95_pp": 0.141
+      },
+      "delta_trackeval_vs_motmetrics_pp": {
+        "mota_pp": 0.0,
+        "idf1_pp": 0.0,
+        "id_switch_diff": 3
+      }
+    },
+    "MOT17-09-FRCNN": {
+      "sequence": "MOT17-09-FRCNN",
+      "frames": 525,
+      "target_class": "person",
+      "ours": {
+        "ap50": 0.8183,
+        "ap50_95": 0.4773,
+        "recall": 0.8584,
+        "mota": 0.6152,
+        "idf1": 0.5567,
+        "hota": 0.0,
+        "id_switch": 72,
+        "tp": 3498,
+        "fp": 924,
+        "fn": 569
+      },
+      "pycocotools": {
+        "ap50_95": 0.476,
+        "ap50": 0.8125
+      },
+      "motmetrics_same_rule": {
+        "mota": 0.6177,
+        "idf1": 0.5694,
+        "id_switch": 54,
+        "tp": 3440,
+        "fp": 928,
+        "fn": 573
+      },
+      "trackeval_same_rule": {
+        "hota": 0.4905,
+        "deta": 0.5689,
+        "assa": 0.4254,
+        "mota": 0.6174,
+        "idf1": 0.5694,
+        "id_switch": 55,
+        "tp": 3494,
+        "fp": 928,
+        "fn": 573
+      },
+      "delta_ours_vs_trackeval_pp": {
+        "mota_pp": 0.22,
+        "idf1_pp": 1.27,
+        "id_switch_diff": 17,
+        "tp_diff": 4,
+        "fp_diff": -4,
+        "fn_diff": -4
+      },
+      "delta_ours_vs_coco_pp": {
+        "ap50_pp": 0.58,
+        "ap50_95_pp": 0.131
+      },
+      "delta_trackeval_vs_motmetrics_pp": {
+        "mota_pp": 0.03,
+        "idf1_pp": 0.0,
+        "id_switch_diff": 1
+      }
+    },
+    "KITTI-0000": {
+      "sequence": "KITTI-0000",
+      "frames": 154,
+      "target_class": "car",
+      "ours": {
+        "ap50": 0.7759,
+        "ap50_95": 0.4285,
+        "recall": 0.7981,
+        "mota": 0.5664,
+        "idf1": 0.5906,
+        "hota": 0.0,
+        "id_switch": 28,
+        "tp": 428,
+        "fp": 97,
+        "fn": 107
+      },
+      "pycocotools": {
+        "ap50_95": 0.4277,
+        "ap50": 0.7706
+      },
+      "motmetrics_same_rule": {
+        "mota": 0.5776,
+        "idf1": 0.5925,
+        "id_switch": 22,
+        "tp": 406,
+        "fp": 97,
+        "fn": 107
+      },
+      "trackeval_same_rule": {
+        "hota": 0.5078,
+        "deta": 0.5638,
+        "assa": 0.4665,
+        "mota": 0.572,
+        "idf1": 0.5925,
+        "id_switch": 21,
+        "tp": 426,
+        "fp": 99,
+        "fn": 109
+      },
+      "delta_ours_vs_trackeval_pp": {
+        "mota_pp": 0.56,
+        "idf1_pp": 0.19,
+        "id_switch_diff": 7,
+        "tp_diff": 2,
+        "fp_diff": -2,
+        "fn_diff": -2
+      },
+      "delta_ours_vs_coco_pp": {
+        "ap50_pp": 0.53,
+        "ap50_95_pp": 0.083
+      },
+      "delta_trackeval_vs_motmetrics_pp": {
+        "mota_pp": 0.56,
+        "idf1_pp": 0.0,
+        "id_switch_diff": -1
+      }
+    },
+    "KITTI-0001": {
+      "sequence": "KITTI-0001",
+      "frames": 155,
+      "target_class": "car",
+      "ours": {
+        "ap50": 0.6974,
+        "ap50_95": 0.4032,
+        "recall": 0.7093,
+        "mota": 0.6343,
+        "idf1": 0.7814,
+        "hota": 0.0,
+        "id_switch": 8,
+        "tp": 927,
+        "fp": 90,
+        "fn": 380
+      },
+      "pycocotools": {
+        "ap50_95": 0.4021,
+        "ap50": 0.6917
+      },
+      "motmetrics_same_rule": {
+        "mota": 0.6343,
+        "idf1": 0.784,
+        "id_switch": 8,
+        "tp": 919,
+        "fp": 90,
+        "fn": 380
+      },
+      "trackeval_same_rule": {
+        "hota": 0.5841,
+        "deta": 0.5318,
+        "assa": 0.6458,
+        "mota": 0.6343,
+        "idf1": 0.784,
+        "id_switch": 8,
+        "tp": 927,
+        "fp": 90,
+        "fn": 380
+      },
+      "delta_ours_vs_trackeval_pp": {
+        "mota_pp": 0.0,
+        "idf1_pp": 0.26,
+        "id_switch_diff": 0,
+        "tp_diff": 0,
+        "fp_diff": 0,
+        "fn_diff": 0
+      },
+      "delta_ours_vs_coco_pp": {
+        "ap50_pp": 0.57,
+        "ap50_95_pp": 0.113
+      },
+      "delta_trackeval_vs_motmetrics_pp": {
+        "mota_pp": 0.0,
+        "idf1_pp": 0.0,
+        "id_switch_diff": 0
+      }
+    }
+  }
+}

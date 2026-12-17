@@ -8,7 +8,13 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段路线](docs/phase2-roadmap.md) · [BAF 一致性](docs/baf-consistency.md) · [自适应调度](docs/adaptive-scheduling.md) · [追踪优化](docs/tracking-optimization.md) · [CUDA 与异步预览](docs/cuda-optimization.md) · [VLM 评测](docs/vlm-evaluation.md) · [第二阶段性能报告](docs/phase2-performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [总体技术路线](ROADMAP.md)
+
+> [!TIP]
+> **阶段 3.5 最终补验实测亮点（2026-12-17，Jetson Orin Nano Super，`YOLO11n-640` FP16 + `Qwen3.5-2B` + Web 1 客户端，详见 [docs/phase3-5-acceptance.md](docs/phase3-5-acceptance.md)）**：
+> - **2 小时（7200.48 s）连续稳定性压测 6/6 全达标**：272,839 帧 / 909 轮，窗口均值 **37.89 FPS**（`≥30 FPS` 完整秒占比 **99.53%**），YOLO P95 **16.17 ms**，VLM 端到端 P95 **2.453 s**（`wait_claim` P95 经实时冷却修复由 1799 ms 降至 **45.5 ms**），峰值统一内存 **4999 MiB**（前后 10% 仅 `+11.5 MiB` 零泄漏），跨进程 `flock` 逐条触发对账 `2377 = 2373 + 2 + 2 + 0`（**0 无法解释缺口**）；
+> - **完整 5 序列标准工具交叉验证**：`TrackEval` 与 `motmetrics` 在 `MOT17-02/04/09`、`KITTI-0000/0001`（2,484 帧）IDF1 差 `0.00 pp`，`pycocotools` AP50:95 差 `0.08–0.14 pp`；
+> - **实机状态声明**：Logitech C922 Pro 当前未接入（硬件阻塞待验证），真实异常独立视频样本数 `normal=18 / warn=0 / alert=15`（缺口 `22 / 40 / 25`）。
 
 ![Jetson 合成输入下的监控台](docs/dashboard.png)
 
