@@ -1,0 +1,1285 @@
+{
+  "5": {
+    "total_occurrences": 46,
+    "level_counts": {
+      "normal": 45,
+      "warn": 1
+    },
+    "unique_prompt_hashes": 46,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      1
+    ],
+    "keyword_hazard_mentions": 0,
+    "non_normal_examples": [
+      {
+        "trigger_id": 896,
+        "frame_idx": 103205,
+        "loop_idx": 344,
+        "level": "warn",
+        "past_frames": 1,
+        "activity_pct": 3.7,
+        "dets": "#17889 person dx=65 dy=-229 px/s; #17890 person dx=43 dy=10 px/s; #17891 person dx=-2 dy=34 px/s; #17892 person dx=-19 dy=0 px/s; #17896 person dx=-5 dy=-58 px/s; #17894 person dx=478 dy=-224 px/s; #17895 person dx=0 dy=39 px/s; ",
+        "prompt_hash": "c59502673e05864a",
+        "snapshot_sha16": "d5534096d7a11360",
+        "description": "商场内行人走动，画面右下角显示异常数据"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 1,
+        "frame_idx": 5,
+        "loop_idx": 0,
+        "level": "normal",
+        "past_frames": 1,
+        "activity_pct": 3.7,
+        "dets": "#1 person dx=65 dy=-229 px/s; #2 person dx=43 dy=10 px/s; #3 person dx=-2 dy=34 px/s; #4 person dx=-19 dy=0 px/s; #8 person dx=-5 dy=-58 px/s; #6 person dx=478 dy=-224 px/s; #7 person dx=0 dy=39 px/s; ",
+        "prompt_hash": "17399cced02d7213",
+        "snapshot_sha16": "d5534096d7a11360",
+        "description": "商场内多名行人正常移动，无危险事件。"
+      },
+      {
+        "trigger_id": 37,
+        "frame_idx": 4205,
+        "loop_idx": 14,
+        "level": "normal",
+        "past_frames": 1,
+        "activity_pct": 3.7,
+        "dets": "#729 person dx=65 dy=-229 px/s; #730 person dx=43 dy=10 px/s; #731 person dx=-2 dy=34 px/s; #732 person dx=-19 dy=0 px/s; #736 person dx=-5 dy=-58 px/s; #734 person dx=478 dy=-224 px/s; #735 person dx=0 dy=39 px/s; ",
+        "prompt_hash": "3e0175882de5aa1e",
+        "snapshot_sha16": "d5534096d7a11360",
+        "description": "商场内多名行人正常行走"
+      },
+      {
+        "trigger_id": 151,
+        "frame_idx": 17405,
+        "loop_idx": 58,
+        "level": "normal",
+        "past_frames": 1,
+        "activity_pct": 3.7,
+        "dets": "#3017 person dx=65 dy=-229 px/s; #3018 person dx=43 dy=10 px/s; #3019 person dx=-2 dy=34 px/s; #3020 person dx=-19 dy=0 px/s; #3024 person dx=-5 dy=-58 px/s; #3022 person dx=478 dy=-224 px/s; #3023 person dx=0 dy=39 px/s; ",
+        "prompt_hash": "649b15d78c8ea022",
+        "snapshot_sha16": "d5534096d7a11360",
+        "description": "商场内多名行人正常行走"
+      }
+    ]
+  },
+  "33": {
+    "total_occurrences": 21,
+    "level_counts": {
+      "normal": 20,
+      "alert": 1
+    },
+    "unique_prompt_hashes": 21,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 1,
+    "non_normal_examples": [
+      {
+        "trigger_id": 933,
+        "frame_idx": 107433,
+        "loop_idx": 358,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 6.27,
+        "dets": "#18617 person dx=117 dy=16 px/s; #18624 person dx=-37 dy=3 px/s; #18618 person dx=-37 dy=-7 px/s; #18620 person dx=-36 dy=31 px/s; #18625 person dx=27 dy=0 px/s; ",
+        "prompt_hash": "dfaa03aa4e895768",
+        "snapshot_sha16": "7c45a17a8feabf1f",
+        "description": "商场内人员移动，部分人员倒地疑似危险"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 94,
+        "frame_idx": 10833,
+        "loop_idx": 36,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.27,
+        "dets": "#1873 person dx=117 dy=16 px/s; #1880 person dx=-37 dy=3 px/s; #1874 person dx=-37 dy=-7 px/s; #1876 person dx=-36 dy=31 px/s; #1881 person dx=27 dy=0 px/s; ",
+        "prompt_hash": "0f731255e6c86eb0",
+        "snapshot_sha16": "7c45a17a8feabf1f",
+        "description": "多名行人从商店门口走出，其中一人向左移动，一人向右移动。"
+      },
+      {
+        "trigger_id": 107,
+        "frame_idx": 12333,
+        "loop_idx": 41,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.27,
+        "dets": "#2133 person dx=117 dy=16 px/s; #2140 person dx=-37 dy=3 px/s; #2134 person dx=-37 dy=-7 px/s; #2136 person dx=-36 dy=31 px/s; #2141 person dx=27 dy=0 px/s; ",
+        "prompt_hash": "badaa90002efa050",
+        "snapshot_sha16": "7c45a17a8feabf1f",
+        "description": "多名行人从商店门口走出，画面右下角显示行人轨迹数据"
+      },
+      {
+        "trigger_id": 159,
+        "frame_idx": 18333,
+        "loop_idx": 61,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.27,
+        "dets": "#3173 person dx=117 dy=16 px/s; #3180 person dx=-37 dy=3 px/s; #3174 person dx=-37 dy=-7 px/s; #3176 person dx=-36 dy=31 px/s; #3181 person dx=27 dy=0 px/s; ",
+        "prompt_hash": "fcf47d155009a307",
+        "snapshot_sha16": "7c45a17a8feabf1f",
+        "description": "多名行人从商店门口走出，其中一人向左前方移动。"
+      }
+    ]
+  },
+  "45": {
+    "total_occurrences": 11,
+    "level_counts": {
+      "normal": 9,
+      "alert": 2
+    },
+    "unique_prompt_hashes": 11,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 2,
+    "non_normal_examples": [
+      {
+        "trigger_id": 675,
+        "frame_idx": 77745,
+        "loop_idx": 259,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 6.48,
+        "dets": "#13476 person dx=-2 dy=22 px/s; #13469 person dx=571 dy=-43 px/s; #13470 person dx=1 dy=-22 px/s; #13474 person dx=18 dy=14 px/s; #13480 person dx=80 dy=207 px/s; #13477 person dx=10 dy=-13 px/s; #13472 person dx=10 dy=8 px/s; #13479 person dx=0 dy=-3 px/s; ",
+        "prompt_hash": "12aae37b8ccbfc7f",
+        "snapshot_sha16": "8eb7a4dc1b1f637c",
+        "description": "商场内人员倒地，疑似危险。"
+      },
+      {
+        "trigger_id": 1004,
+        "frame_idx": 115545,
+        "loop_idx": 385,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 6.48,
+        "dets": "#20028 person dx=-2 dy=22 px/s; #20021 person dx=571 dy=-43 px/s; #20022 person dx=1 dy=-22 px/s; #20026 person dx=18 dy=14 px/s; #20032 person dx=80 dy=207 px/s; #20029 person dx=10 dy=-13 px/s; #20024 person dx=10 dy=8 px/s; #20031 person dx=0 dy=-3 px/s; ",
+        "prompt_hash": "e70ee3d15ae2f58a",
+        "snapshot_sha16": "8eb7a4dc1b1f637c",
+        "description": "商场内人员倒地，疑似危险。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 120,
+        "frame_idx": 13845,
+        "loop_idx": 46,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.48,
+        "dets": "#2400 person dx=-2 dy=22 px/s; #2393 person dx=571 dy=-43 px/s; #2394 person dx=1 dy=-22 px/s; #2398 person dx=18 dy=14 px/s; #2404 person dx=80 dy=207 px/s; #2401 person dx=10 dy=-13 px/s; #2396 person dx=10 dy=8 px/s; #2403 person dx=0 dy=-3 px/s; ",
+        "prompt_hash": "2788ffb571d7d7f7",
+        "snapshot_sha16": "8eb7a4dc1b1f637c",
+        "description": "多名行人从商店门口走过"
+      },
+      {
+        "trigger_id": 250,
+        "frame_idx": 28845,
+        "loop_idx": 96,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.48,
+        "dets": "#5000 person dx=-2 dy=22 px/s; #4993 person dx=571 dy=-43 px/s; #4994 person dx=1 dy=-22 px/s; #4998 person dx=18 dy=14 px/s; #5004 person dx=80 dy=207 px/s; #5001 person dx=10 dy=-13 px/s; #4996 person dx=10 dy=8 px/s; #5003 person dx=0 dy=-3 px/s; ",
+        "prompt_hash": "03df2a08c91b7f2e",
+        "snapshot_sha16": "8eb7a4dc1b1f637c",
+        "description": "多名人员快速奔跑，画面右下角显示红色轨迹"
+      },
+      {
+        "trigger_id": 524,
+        "frame_idx": 60345,
+        "loop_idx": 201,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.48,
+        "dets": "#10460 person dx=-2 dy=22 px/s; #10453 person dx=571 dy=-43 px/s; #10454 person dx=1 dy=-22 px/s; #10458 person dx=18 dy=14 px/s; #10464 person dx=80 dy=207 px/s; #10461 person dx=10 dy=-13 px/s; #10456 person dx=10 dy=8 px/s; #10463 person dx=0 dy=-3 px/s; ",
+        "prompt_hash": "7ba99c664cfb5ff7",
+        "snapshot_sha16": "8eb7a4dc1b1f637c",
+        "description": "多人商场内移动目标"
+      }
+    ]
+  },
+  "59": {
+    "total_occurrences": 11,
+    "level_counts": {
+      "normal": 10,
+      "warn": 1
+    },
+    "unique_prompt_hashes": 11,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 0,
+    "non_normal_examples": [
+      {
+        "trigger_id": 323,
+        "frame_idx": 37259,
+        "loop_idx": 124,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 6.01,
+        "dets": "#6456 person dx=-39 dy=10 px/s; #6449 person dx=321 dy=-62 px/s; #6462 person dx=-84 dy=53 px/s; #6450 person dx=-57 dy=20 px/s; #6454 person dx=-7 dy=0 px/s; #6457 person dx=-8 dy=-10 px/s; #6460 person dx=10 dy=-14 px/s; #6452 person dx=0 dy=0 px/s; ",
+        "prompt_hash": "1066cc5edfafec68",
+        "snapshot_sha16": "c540162c9a93ebeb",
+        "description": "多名行人从商店门口走出，画面右下角显示速度异常"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 102,
+        "frame_idx": 11759,
+        "loop_idx": 39,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.01,
+        "dets": "#2036 person dx=-39 dy=10 px/s; #2029 person dx=321 dy=-62 px/s; #2042 person dx=-84 dy=53 px/s; #2030 person dx=-57 dy=20 px/s; #2034 person dx=-7 dy=0 px/s; #2037 person dx=-8 dy=-10 px/s; #2040 person dx=10 dy=-14 px/s; #2032 person dx=0 dy=0 px/s; ",
+        "prompt_hash": "07e6e71c602c4428",
+        "snapshot_sha16": "c540162c9a93ebeb",
+        "description": "商场内多名行人正常行走"
+      },
+      {
+        "trigger_id": 422,
+        "frame_idx": 48659,
+        "loop_idx": 162,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.01,
+        "dets": "#8432 person dx=-39 dy=10 px/s; #8425 person dx=321 dy=-62 px/s; #8438 person dx=-84 dy=53 px/s; #8426 person dx=-57 dy=20 px/s; #8430 person dx=-7 dy=0 px/s; #8433 person dx=-8 dy=-10 px/s; #8436 person dx=10 dy=-14 px/s; #8428 person dx=0 dy=0 px/s; ",
+        "prompt_hash": "fcb5e9f8bcfef435",
+        "snapshot_sha16": "c540162c9a93ebeb",
+        "description": "商场内多名行人正常行走"
+      },
+      {
+        "trigger_id": 610,
+        "frame_idx": 70259,
+        "loop_idx": 234,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 6.01,
+        "dets": "#12176 person dx=-39 dy=10 px/s; #12169 person dx=321 dy=-62 px/s; #12182 person dx=-84 dy=53 px/s; #12170 person dx=-57 dy=20 px/s; #12174 person dx=-7 dy=0 px/s; #12177 person dx=-8 dy=-10 px/s; #12180 person dx=10 dy=-14 px/s; #12172 person dx=0 dy=0 px/s; ",
+        "prompt_hash": "d3f2c55d820120de",
+        "snapshot_sha16": "c540162c9a93ebeb",
+        "description": "商场内多名行人正常行走"
+      }
+    ]
+  },
+  "69": {
+    "total_occurrences": 15,
+    "level_counts": {
+      "normal": 14,
+      "warn": 1
+    },
+    "unique_prompt_hashes": 15,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 0,
+    "non_normal_examples": [
+      {
+        "trigger_id": 2168,
+        "frame_idx": 248769,
+        "loop_idx": 829,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.81,
+        "dets": "#43116 person dx=-44 dy=-3 px/s; #43109 person dx=172 dy=9 px/s; #43122 person dx=96 dy=6 px/s; #43110 person dx=8 dy=36 px/s; #43121 person dx=92 dy=372 px/s; #43117 person dx=-3 dy=10 px/s; #43112 person dx=0 dy=4 px/s; ",
+        "prompt_hash": "52e4d976dde750a2",
+        "snapshot_sha16": "08527d1d46d210b0",
+        "description": "多名行人从商店前走过，右下角显示速度异常高的行人"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 430,
+        "frame_idx": 49569,
+        "loop_idx": 165,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 5.81,
+        "dets": "#8588 person dx=-44 dy=-3 px/s; #8581 person dx=172 dy=9 px/s; #8594 person dx=96 dy=6 px/s; #8582 person dx=8 dy=36 px/s; #8593 person dx=92 dy=372 px/s; #8589 person dx=-3 dy=10 px/s; #8584 person dx=0 dy=4 px/s; ",
+        "prompt_hash": "d2197d121387534c",
+        "snapshot_sha16": "08527d1d46d210b0",
+        "description": "商场内行人正常行走移动"
+      },
+      {
+        "trigger_id": 519,
+        "frame_idx": 59769,
+        "loop_idx": 199,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 5.81,
+        "dets": "#10356 person dx=-44 dy=-3 px/s; #10349 person dx=172 dy=9 px/s; #10362 person dx=96 dy=6 px/s; #10350 person dx=8 dy=36 px/s; #10361 person dx=92 dy=372 px/s; #10357 person dx=-3 dy=10 px/s; #10352 person dx=0 dy=4 px/s; ",
+        "prompt_hash": "e6af9345e8049f72",
+        "snapshot_sha16": "08527d1d46d210b0",
+        "description": "商场内多名行人正常行走"
+      },
+      {
+        "trigger_id": 657,
+        "frame_idx": 75669,
+        "loop_idx": 252,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 5.81,
+        "dets": "#13112 person dx=-44 dy=-3 px/s; #13105 person dx=172 dy=9 px/s; #13118 person dx=96 dy=6 px/s; #13106 person dx=8 dy=36 px/s; #13117 person dx=92 dy=372 px/s; #13113 person dx=-3 dy=10 px/s; #13108 person dx=0 dy=4 px/s; ",
+        "prompt_hash": "53d2f2d403f00846",
+        "snapshot_sha16": "08527d1d46d210b0",
+        "description": "商场内多名行人正常行走"
+      }
+    ]
+  },
+  "103": {
+    "total_occurrences": 18,
+    "level_counts": {
+      "normal": 17,
+      "alert": 1
+    },
+    "unique_prompt_hashes": 18,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 1,
+    "non_normal_examples": [
+      {
+        "trigger_id": 1718,
+        "frame_idx": 197203,
+        "loop_idx": 657,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 8.03,
+        "dets": "#34172 person dx=-113 dy=-30 px/s; #34165 person dx=282 dy=-18 px/s; #34178 person dx=13 dy=-4 px/s; #34166 person dx=-52 dy=41 px/s; #34177 person dx=30 dy=-4 px/s; #34176 person dx=4 dy=-3 px/s; #34173 person dx=-2 dy=-5 px/s; ",
+        "prompt_hash": "b2e0a353a0726e4a",
+        "snapshot_sha16": "95caee94e4b9096a",
+        "description": "多组行人于商场内行走，部分人员倒地疑似危险。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 105,
+        "frame_idx": 12103,
+        "loop_idx": 40,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 8.03,
+        "dets": "#2088 person dx=-113 dy=-30 px/s; #2081 person dx=282 dy=-18 px/s; #2094 person dx=13 dy=-4 px/s; #2082 person dx=-52 dy=41 px/s; #2093 person dx=30 dy=-4 px/s; #2092 person dx=4 dy=-3 px/s; #2089 person dx=-2 dy=-5 px/s; ",
+        "prompt_hash": "7428dc2a432f303f",
+        "snapshot_sha16": "95caee94e4b9096a",
+        "description": "多名行人从商店门口走出，画面右下角显示行人轨迹分析图。"
+      },
+      {
+        "trigger_id": 196,
+        "frame_idx": 22603,
+        "loop_idx": 75,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 8.03,
+        "dets": "#3908 person dx=-113 dy=-30 px/s; #3901 person dx=282 dy=-18 px/s; #3914 person dx=13 dy=-4 px/s; #3902 person dx=-52 dy=41 px/s; #3913 person dx=30 dy=-4 px/s; #3912 person dx=4 dy=-3 px/s; #3909 person dx=-2 dy=-5 px/s; ",
+        "prompt_hash": "ec0928d053f8169c",
+        "snapshot_sha16": "95caee94e4b9096a",
+        "description": "多名行人从商店门口走出，画面右下角显示行人轨迹分析图。"
+      },
+      {
+        "trigger_id": 266,
+        "frame_idx": 30703,
+        "loop_idx": 102,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 8.03,
+        "dets": "#5312 person dx=-113 dy=-30 px/s; #5305 person dx=282 dy=-18 px/s; #5318 person dx=13 dy=-4 px/s; #5306 person dx=-52 dy=41 px/s; #5317 person dx=30 dy=-4 px/s; #5316 person dx=4 dy=-3 px/s; #5313 person dx=-2 dy=-5 px/s; ",
+        "prompt_hash": "dd66fd878ecc59ac",
+        "snapshot_sha16": "95caee94e4b9096a",
+        "description": "多名行人从商店门口走出，画面右下角显示行人轨迹分析图。"
+      }
+    ]
+  },
+  "151": {
+    "total_occurrences": 24,
+    "level_counts": {
+      "normal": 23,
+      "alert": 1
+    },
+    "unique_prompt_hashes": 24,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 1,
+    "non_normal_examples": [
+      {
+        "trigger_id": 1789,
+        "frame_idx": 205351,
+        "loop_idx": 684,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 16.08,
+        "dets": "#35582 person dx=13 dy=-23 px/s; #35586 person dx=492 dy=-2 px/s; #35581 person dx=5 dy=-22 px/s; #35589 person dx=375 dy=167 px/s; #35585 person dx=5 dy=-1 px/s; #35584 handbag dx=-287 dy=94 px/s; ",
+        "prompt_hash": "672a520b500d9dc2",
+        "snapshot_sha16": "7abdc047e7e1ebfe",
+        "description": "行人行走中有人倒地疑似危险"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 147,
+        "frame_idx": 16951,
+        "loop_idx": 56,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 16.08,
+        "dets": "#2926 person dx=13 dy=-23 px/s; #2930 person dx=492 dy=-2 px/s; #2925 person dx=5 dy=-22 px/s; #2933 person dx=375 dy=167 px/s; #2929 person dx=5 dy=-1 px/s; #2928 handbag dx=-287 dy=94 px/s; ",
+        "prompt_hash": "1868199a69719aa5",
+        "snapshot_sha16": "7abdc047e7e1ebfe",
+        "description": "多名行人沿商店入口区域行走，画面含动态轨迹分析"
+      },
+      {
+        "trigger_id": 256,
+        "frame_idx": 29551,
+        "loop_idx": 98,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 16.08,
+        "dets": "#5110 person dx=13 dy=-23 px/s; #5114 person dx=492 dy=-2 px/s; #5109 person dx=5 dy=-22 px/s; #5117 person dx=375 dy=167 px/s; #5113 person dx=5 dy=-1 px/s; #5112 handbag dx=-287 dy=94 px/s; ",
+        "prompt_hash": "c44a4b2f832e7061",
+        "snapshot_sha16": "7abdc047e7e1ebfe",
+        "description": "多名行人沿人行道行走，画面含运动轨迹分析"
+      },
+      {
+        "trigger_id": 381,
+        "frame_idx": 43951,
+        "loop_idx": 146,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 16.08,
+        "dets": "#7606 person dx=13 dy=-23 px/s; #7610 person dx=492 dy=-2 px/s; #7605 person dx=5 dy=-22 px/s; #7613 person dx=375 dy=167 px/s; #7609 person dx=5 dy=-1 px/s; #7608 handbag dx=-287 dy=94 px/s; ",
+        "prompt_hash": "6f1853bb1ceaf6b1",
+        "snapshot_sha16": "7abdc047e7e1ebfe",
+        "description": "多名行人沿商店入口区域行走，其中一人速度较快。"
+      }
+    ]
+  },
+  "173": {
+    "total_occurrences": 21,
+    "level_counts": {
+      "normal": 19,
+      "alert": 2
+    },
+    "unique_prompt_hashes": 21,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 2,
+    "non_normal_examples": [
+      {
+        "trigger_id": 624,
+        "frame_idx": 71873,
+        "loop_idx": 239,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 20.97,
+        "dets": "#12450 person dx=57 dy=-24 px/s; #12449 person dx=257 dy=11 px/s; #12446 person dx=218 dy=-77 px/s; #12442 person dx=-178 dy=236 px/s; #12455 person dx=31 dy=-5 px/s; #12453 backpack dx=-400 dy=-24 px/s; #12452 person dx=14 dy=18 px/s; ",
+        "prompt_hash": "9f08e154ca65d7f4",
+        "snapshot_sha16": "a4ffe6b99feb7eaa",
+        "description": "行人行走中有人倒地疑似危险"
+      },
+      {
+        "trigger_id": 754,
+        "frame_idx": 86873,
+        "loop_idx": 289,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 20.97,
+        "dets": "#15050 person dx=57 dy=-24 px/s; #15049 person dx=257 dy=11 px/s; #15046 person dx=218 dy=-77 px/s; #15042 person dx=-178 dy=236 px/s; #15055 person dx=31 dy=-5 px/s; #15053 backpack dx=-400 dy=-24 px/s; #15052 person dx=14 dy=18 px/s; ",
+        "prompt_hash": "8517d8df0bb072cd",
+        "snapshot_sha16": "a4ffe6b99feb7eaa",
+        "description": "行人行走中有人倒地疑似危险"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 207,
+        "frame_idx": 23873,
+        "loop_idx": 79,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 20.97,
+        "dets": "#4130 person dx=57 dy=-24 px/s; #4129 person dx=257 dy=11 px/s; #4126 person dx=218 dy=-77 px/s; #4122 person dx=-178 dy=236 px/s; #4135 person dx=31 dy=-5 px/s; #4133 backpack dx=-400 dy=-24 px/s; #4132 person dx=14 dy=18 px/s; ",
+        "prompt_hash": "40c63eb7823a74c4",
+        "snapshot_sha16": "a4ffe6b99feb7eaa",
+        "description": "行人移动观察可见事实"
+      },
+      {
+        "trigger_id": 264,
+        "frame_idx": 30473,
+        "loop_idx": 101,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 20.97,
+        "dets": "#5274 person dx=57 dy=-24 px/s; #5273 person dx=257 dy=11 px/s; #5270 person dx=218 dy=-77 px/s; #5266 person dx=-178 dy=236 px/s; #5279 person dx=31 dy=-5 px/s; #5277 backpack dx=-400 dy=-24 px/s; #5276 person dx=14 dy=18 px/s; ",
+        "prompt_hash": "e40b945971bd38dd",
+        "snapshot_sha16": "a4ffe6b99feb7eaa",
+        "description": "多名行人商场内行走，右下角显示红色蓝色点阵轨迹"
+      },
+      {
+        "trigger_id": 290,
+        "frame_idx": 33473,
+        "loop_idx": 111,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 20.97,
+        "dets": "#5794 person dx=57 dy=-24 px/s; #5793 person dx=257 dy=11 px/s; #5790 person dx=218 dy=-77 px/s; #5786 person dx=-178 dy=236 px/s; #5799 person dx=31 dy=-5 px/s; #5797 backpack dx=-400 dy=-24 px/s; #5796 person dx=14 dy=18 px/s; ",
+        "prompt_hash": "d9f88e3194f48870",
+        "snapshot_sha16": "a4ffe6b99feb7eaa",
+        "description": "多名行人商场内行走，右下角显示红色蓝色点阵轨迹"
+      }
+    ]
+  },
+  "175": {
+    "total_occurrences": 12,
+    "level_counts": {
+      "normal": 9,
+      "warn": 2,
+      "alert": 1
+    },
+    "unique_prompt_hashes": 12,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 1,
+    "non_normal_examples": [
+      {
+        "trigger_id": 324,
+        "frame_idx": 37375,
+        "loop_idx": 124,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 17.39,
+        "dets": "#6469 person dx=206 dy=-35 px/s; #6470 person dx=62 dy=-2 px/s; #6475 person dx=26 dy=67 px/s; #6474 person dx=-450 dy=278 px/s; #6472 person dx=14 dy=-4 px/s; #6464 handbag dx=-388 dy=5 px/s; ",
+        "prompt_hash": "385804e346625201",
+        "snapshot_sha16": "dbb6fced2dfbaa8b",
+        "description": "行人快速移动与缓慢移动对比"
+      },
+      {
+        "trigger_id": 423,
+        "frame_idx": 48775,
+        "loop_idx": 162,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 17.39,
+        "dets": "#8445 person dx=206 dy=-35 px/s; #8446 person dx=62 dy=-2 px/s; #8451 person dx=26 dy=67 px/s; #8450 person dx=-450 dy=278 px/s; #8448 person dx=14 dy=-4 px/s; #8440 handbag dx=-388 dy=5 px/s; ",
+        "prompt_hash": "0977c266b148a8c8",
+        "snapshot_sha16": "dbb6fced2dfbaa8b",
+        "description": "行人快速移动与缓慢移动对比"
+      },
+      {
+        "trigger_id": 1385,
+        "frame_idx": 159175,
+        "loop_idx": 530,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 17.39,
+        "dets": "#27581 person dx=206 dy=-35 px/s; #27582 person dx=62 dy=-2 px/s; #27587 person dx=26 dy=67 px/s; #27586 person dx=-450 dy=278 px/s; #27584 person dx=14 dy=-4 px/s; #27576 handbag dx=-388 dy=5 px/s; ",
+        "prompt_hash": "08486443b407ec6d",
+        "snapshot_sha16": "dbb6fced2dfbaa8b",
+        "description": "行人行走中有人倒地"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 90,
+        "frame_idx": 10375,
+        "loop_idx": 34,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 17.39,
+        "dets": "#1782 person dx=60 dy=116 px/s; #1789 person dx=206 dy=-35 px/s; #1790 person dx=62 dy=-2 px/s; #1795 person dx=26 dy=67 px/s; #1794 person dx=-450 dy=278 px/s; #1792 person dx=14 dy=-4 px/s; #1784 handbag dx=-388 dy=5 px/s; ",
+        "prompt_hash": "6e79063a6f2436f8",
+        "snapshot_sha16": "dbb6fced2dfbaa8b",
+        "description": "多名行人商场内行走，右下角显示红色蓝色轨迹图"
+      },
+      {
+        "trigger_id": 363,
+        "frame_idx": 41875,
+        "loop_idx": 139,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 17.39,
+        "dets": "#7242 person dx=60 dy=116 px/s; #7249 person dx=206 dy=-35 px/s; #7250 person dx=62 dy=-2 px/s; #7255 person dx=26 dy=67 px/s; #7254 person dx=-450 dy=278 px/s; #7252 person dx=14 dy=-4 px/s; #7244 handbag dx=-388 dy=5 px/s; ",
+        "prompt_hash": "960320f4ffc4c48d",
+        "snapshot_sha16": "dbb6fced2dfbaa8b",
+        "description": "多名行人商场内行走，右下角显示红色蓝色轨迹图"
+      },
+      {
+        "trigger_id": 507,
+        "frame_idx": 58375,
+        "loop_idx": 194,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 17.39,
+        "dets": "#10109 person dx=206 dy=-35 px/s; #10110 person dx=62 dy=-2 px/s; #10115 person dx=26 dy=67 px/s; #10114 person dx=-450 dy=278 px/s; #10112 person dx=14 dy=-4 px/s; #10104 handbag dx=-388 dy=5 px/s; ",
+        "prompt_hash": "96c07bfc1d87f861",
+        "snapshot_sha16": "dbb6fced2dfbaa8b",
+        "description": "多名行人正在商场内行走，右下角显示红色蓝色轨迹图"
+      }
+    ]
+  },
+  "196": {
+    "total_occurrences": 20,
+    "level_counts": {
+      "normal": 19,
+      "warn": 1
+    },
+    "unique_prompt_hashes": 20,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 0,
+    "non_normal_examples": [
+      {
+        "trigger_id": 1750,
+        "frame_idx": 200896,
+        "loop_idx": 669,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 25.2,
+        "dets": "#34821 person dx=1589 dy=-129 px/s; #34810 person dx=58 dy=-6 px/s; #34822 person dx=58 dy=-17 px/s; #34816 person dx=-32 dy=52 px/s; #34819 tv dx=1 dy=3 px/s; #34814 person dx=91 dy=-1 px/s; #34823 person dx=-32 dy=-236 px/s; ",
+        "prompt_hash": "2ee939cfb68d49d1",
+        "snapshot_sha16": "e0474ce762898c3e",
+        "description": "多名行人快速在商场内行走，画面右下角显示红色行人轨迹异常。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 150,
+        "frame_idx": 17296,
+        "loop_idx": 57,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 25.2,
+        "dets": "#2997 person dx=1589 dy=-129 px/s; #2986 person dx=58 dy=-6 px/s; #2998 person dx=58 dy=-17 px/s; #2992 person dx=-32 dy=52 px/s; #2995 tv dx=1 dy=3 px/s; #2990 person dx=91 dy=-1 px/s; #2999 person dx=-32 dy=-236 px/s; ",
+        "prompt_hash": "44a9a27f6acde488",
+        "snapshot_sha16": "e0474ce762898c3e",
+        "description": "行人正常行走，无危险事件。"
+      },
+      {
+        "trigger_id": 259,
+        "frame_idx": 29896,
+        "loop_idx": 99,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 25.2,
+        "dets": "#5181 person dx=1589 dy=-129 px/s; #5170 person dx=58 dy=-6 px/s; #5182 person dx=58 dy=-17 px/s; #5176 person dx=-32 dy=52 px/s; #5179 tv dx=1 dy=3 px/s; #5174 person dx=91 dy=-1 px/s; #5183 person dx=-32 dy=-236 px/s; ",
+        "prompt_hash": "47c50b7ac04ed0f3",
+        "snapshot_sha16": "e0474ce762898c3e",
+        "description": "行人快速移动，背景模糊，显示动态效果。"
+      },
+      {
+        "trigger_id": 285,
+        "frame_idx": 32896,
+        "loop_idx": 109,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 25.2,
+        "dets": "#5701 person dx=1589 dy=-129 px/s; #5690 person dx=58 dy=-6 px/s; #5702 person dx=58 dy=-17 px/s; #5696 person dx=-32 dy=52 px/s; #5699 tv dx=1 dy=3 px/s; #5694 person dx=91 dy=-1 px/s; #5703 person dx=-32 dy=-236 px/s; ",
+        "prompt_hash": "c9c4483a393bb196",
+        "snapshot_sha16": "e0474ce762898c3e",
+        "description": "行人快速移动，背景静止。"
+      }
+    ]
+  },
+  "202": {
+    "total_occurrences": 16,
+    "level_counts": {
+      "normal": 14,
+      "alert": 2
+    },
+    "unique_prompt_hashes": 16,
+    "unique_snapshot_hashes": 2,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 2,
+    "non_normal_examples": [
+      {
+        "trigger_id": 632,
+        "frame_idx": 72802,
+        "loop_idx": 242,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 19.58,
+        "dets": "#12620 person dx=331 dy=-350 px/s; #12606 person dx=79 dy=2 px/s; #12621 person dx=400 dy=211 px/s; #12617 person dx=49 dy=33 px/s; #12610 person dx=86 dy=-66 px/s; #12615 tv dx=0 dy=6 px/s; #12618 person dx=94 dy=2 px/s; #12612 person dx=144 dy=-16 px/s; ",
+        "prompt_hash": "c34ccf1e81cb8878",
+        "snapshot_sha16": "5727aa31cbc5ef96",
+        "description": "行人快速移动，有人倒地疑似危险"
+      },
+      {
+        "trigger_id": 1235,
+        "frame_idx": 142102,
+        "loop_idx": 473,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 19.58,
+        "dets": "#24632 person dx=331 dy=-350 px/s; #24618 person dx=79 dy=2 px/s; #24633 person dx=400 dy=211 px/s; #24629 person dx=49 dy=33 px/s; #24622 person dx=86 dy=-66 px/s; #24627 tv dx=0 dy=6 px/s; #24630 person dx=94 dy=2 px/s; #24624 person dx=144 dy=-16 px/s; ",
+        "prompt_hash": "073d6057e9bffd50",
+        "snapshot_sha16": "5727aa31cbc5ef96",
+        "description": "行人快速移动，有人倒地疑似危险"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 111,
+        "frame_idx": 12802,
+        "loop_idx": 42,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 19.58,
+        "dets": "#2220 person dx=331 dy=-350 px/s; #2206 person dx=79 dy=2 px/s; #2221 person dx=400 dy=211 px/s; #2217 person dx=49 dy=33 px/s; #2210 person dx=86 dy=-66 px/s; #2215 tv dx=0 dy=6 px/s; #2218 person dx=94 dy=2 px/s; #2212 person dx=144 dy=-16 px/s; ",
+        "prompt_hash": "e647f801188a16ff",
+        "snapshot_sha16": "5727aa31cbc5ef96",
+        "description": "多名行人快速在商场内行走"
+      },
+      {
+        "trigger_id": 137,
+        "frame_idx": 15802,
+        "loop_idx": 52,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 19.58,
+        "dets": "#2740 person dx=331 dy=-350 px/s; #2726 person dx=79 dy=2 px/s; #2741 person dx=400 dy=211 px/s; #2737 person dx=49 dy=33 px/s; #2730 person dx=86 dy=-66 px/s; #2735 tv dx=0 dy=6 px/s; #2738 person dx=94 dy=2 px/s; #2732 person dx=144 dy=-16 px/s; ",
+        "prompt_hash": "843260d5b176d6d6",
+        "snapshot_sha16": "58cf93deca8afa06",
+        "description": "多名行人快速在商场内穿行"
+      },
+      {
+        "trigger_id": 215,
+        "frame_idx": 24802,
+        "loop_idx": 82,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 19.58,
+        "dets": "#4300 person dx=331 dy=-350 px/s; #4286 person dx=79 dy=2 px/s; #4301 person dx=400 dy=211 px/s; #4297 person dx=49 dy=33 px/s; #4290 person dx=86 dy=-66 px/s; #4295 tv dx=0 dy=6 px/s; #4298 person dx=94 dy=2 px/s; #4292 person dx=144 dy=-16 px/s; ",
+        "prompt_hash": "bf429cc5ab8cf1ce",
+        "snapshot_sha16": "5727aa31cbc5ef96",
+        "description": "多名行人快速在商场内移动"
+      }
+    ]
+  },
+  "208": {
+    "total_occurrences": 15,
+    "level_counts": {
+      "warn": 5,
+      "normal": 8,
+      "alert": 2
+    },
+    "unique_prompt_hashes": 15,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 2,
+    "non_normal_examples": [
+      {
+        "trigger_id": 13,
+        "frame_idx": 1408,
+        "loop_idx": 4,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#246 person dx=132 dy=86 px/s; #245 person dx=-1286 dy=231 px/s; #230 person dx=55 dy=14 px/s; #244 person dx=145 dy=-64 px/s; #236 person dx=420 dy=-116 px/s; #235 person dx=76 dy=-12 px/s; #234 person dx=41 dy=111 px/s; #239 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "6c0430b7c438703c",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      },
+      {
+        "trigger_id": 731,
+        "frame_idx": 84208,
+        "loop_idx": 280,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#14598 person dx=132 dy=86 px/s; #14597 person dx=-1286 dy=231 px/s; #14582 person dx=55 dy=14 px/s; #14596 person dx=145 dy=-64 px/s; #14588 person dx=420 dy=-116 px/s; #14587 person dx=76 dy=-12 px/s; #14586 person dx=41 dy=111 px/s; #14591 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "fd155e7cee7ce7ae",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "行人快速移动，有人倒地疑似危险"
+      },
+      {
+        "trigger_id": 1008,
+        "frame_idx": 116008,
+        "loop_idx": 386,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#20110 person dx=132 dy=86 px/s; #20109 person dx=-1286 dy=231 px/s; #20094 person dx=55 dy=14 px/s; #20108 person dx=145 dy=-64 px/s; #20100 person dx=420 dy=-116 px/s; #20099 person dx=76 dy=-12 px/s; #20098 person dx=41 dy=111 px/s; #20103 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "53fbc63967d1d196",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "行人快速移动，有人倒地，疑似危险。"
+      },
+      {
+        "trigger_id": 1401,
+        "frame_idx": 161008,
+        "loop_idx": 536,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#27910 person dx=132 dy=86 px/s; #27909 person dx=-1286 dy=231 px/s; #27894 person dx=55 dy=14 px/s; #27908 person dx=145 dy=-64 px/s; #27900 person dx=420 dy=-116 px/s; #27899 person dx=76 dy=-12 px/s; #27898 person dx=41 dy=111 px/s; #27903 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "dc57c749ec537bcb",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      },
+      {
+        "trigger_id": 1635,
+        "frame_idx": 187708,
+        "loop_idx": 625,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#32538 person dx=132 dy=86 px/s; #32537 person dx=-1286 dy=231 px/s; #32522 person dx=55 dy=14 px/s; #32536 person dx=145 dy=-64 px/s; #32528 person dx=420 dy=-116 px/s; #32527 person dx=76 dy=-12 px/s; #32526 person dx=41 dy=111 px/s; #32531 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "ad371e2ddca1b192",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      },
+      {
+        "trigger_id": 1656,
+        "frame_idx": 190108,
+        "loop_idx": 633,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#32954 person dx=132 dy=86 px/s; #32953 person dx=-1286 dy=231 px/s; #32938 person dx=55 dy=14 px/s; #32952 person dx=145 dy=-64 px/s; #32944 person dx=420 dy=-116 px/s; #32943 person dx=76 dy=-12 px/s; #32942 person dx=41 dy=111 px/s; #32947 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "b0aab5a41869c579",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      },
+      {
+        "trigger_id": 1677,
+        "frame_idx": 192508,
+        "loop_idx": 641,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#33370 person dx=132 dy=86 px/s; #33369 person dx=-1286 dy=231 px/s; #33354 person dx=55 dy=14 px/s; #33368 person dx=145 dy=-64 px/s; #33360 person dx=420 dy=-116 px/s; #33359 person dx=76 dy=-12 px/s; #33358 person dx=41 dy=111 px/s; #33363 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "1dd8dbb9417e9a5a",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 80,
+        "frame_idx": 9208,
+        "loop_idx": 30,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#1598 person dx=132 dy=86 px/s; #1597 person dx=-1286 dy=231 px/s; #1582 person dx=55 dy=14 px/s; #1596 person dx=145 dy=-64 px/s; #1588 person dx=420 dy=-116 px/s; #1587 person dx=76 dy=-12 px/s; #1586 person dx=41 dy=111 px/s; #1591 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "85c93b092e89b1c5",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      },
+      {
+        "trigger_id": 515,
+        "frame_idx": 59308,
+        "loop_idx": 197,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#10282 person dx=132 dy=86 px/s; #10281 person dx=-1286 dy=231 px/s; #10266 person dx=55 dy=14 px/s; #10280 person dx=145 dy=-64 px/s; #10272 person dx=420 dy=-116 px/s; #10271 person dx=76 dy=-12 px/s; #10270 person dx=41 dy=111 px/s; #10275 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "1c0edfdcd76a372e",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条标记的行人区域。"
+      },
+      {
+        "trigger_id": 562,
+        "frame_idx": 64708,
+        "loop_idx": 215,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 20.41,
+        "dets": "#11218 person dx=132 dy=86 px/s; #11217 person dx=-1286 dy=231 px/s; #11202 person dx=55 dy=14 px/s; #11216 person dx=145 dy=-64 px/s; #11208 person dx=420 dy=-116 px/s; #11207 person dx=76 dy=-12 px/s; #11206 person dx=41 dy=111 px/s; #11211 tv dx=0 dy=-6 px/s; ",
+        "prompt_hash": "3ce2a6b386910076",
+        "snapshot_sha16": "c1ac55a8f24a6eda",
+        "description": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效"
+      }
+    ]
+  },
+  "219": {
+    "total_occurrences": 20,
+    "level_counts": {
+      "normal": 19,
+      "alert": 1
+    },
+    "unique_prompt_hashes": 20,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 1,
+    "non_normal_examples": [
+      {
+        "trigger_id": 497,
+        "frame_idx": 57219,
+        "loop_idx": 190,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 19.42,
+        "dets": "#9916 person dx=141 dy=7 px/s; #9920 person dx=288 dy=-55 px/s; #9918 person dx=204 dy=-5 px/s; #9913 person dx=317 dy=-116 px/s; #9902 person dx=42 dy=17 px/s; #9919 person dx=130 dy=-22 px/s; #9908 person dx=130 dy=-16 px/s; #9907 person dx=87 dy=12 px/s; ",
+        "prompt_hash": "50146c3fa02bc085",
+        "snapshot_sha16": "b65b4661222464f6",
+        "description": "多名行人快速移动，部分行人倒地。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 62,
+        "frame_idx": 7119,
+        "loop_idx": 23,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 19.42,
+        "dets": "#1232 person dx=141 dy=7 px/s; #1236 person dx=288 dy=-55 px/s; #1234 person dx=204 dy=-5 px/s; #1229 person dx=317 dy=-116 px/s; #1218 person dx=42 dy=17 px/s; #1235 person dx=130 dy=-22 px/s; #1224 person dx=130 dy=-16 px/s; #1223 person dx=87 dy=12 px/s; ",
+        "prompt_hash": "4c246f93a809ecfc",
+        "snapshot_sha16": "b65b4661222464f6",
+        "description": "多名行人正在商场内行走，画面右下角显示行人三维轮廓"
+      },
+      {
+        "trigger_id": 93,
+        "frame_idx": 10719,
+        "loop_idx": 35,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 19.42,
+        "dets": "#1856 person dx=141 dy=7 px/s; #1860 person dx=288 dy=-55 px/s; #1858 person dx=204 dy=-5 px/s; #1853 person dx=317 dy=-116 px/s; #1842 person dx=42 dy=17 px/s; #1859 person dx=130 dy=-22 px/s; #1848 person dx=130 dy=-16 px/s; #1847 person dx=87 dy=12 px/s; ",
+        "prompt_hash": "fe1015d018101d15",
+        "snapshot_sha16": "b65b4661222464f6",
+        "description": "多名行人快速在商场内移动"
+      },
+      {
+        "trigger_id": 267,
+        "frame_idx": 30819,
+        "loop_idx": 102,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 19.42,
+        "dets": "#5340 person dx=141 dy=7 px/s; #5344 person dx=288 dy=-55 px/s; #5342 person dx=204 dy=-5 px/s; #5337 person dx=317 dy=-116 px/s; #5326 person dx=42 dy=17 px/s; #5343 person dx=130 dy=-22 px/s; #5332 person dx=130 dy=-16 px/s; #5331 person dx=87 dy=12 px/s; ",
+        "prompt_hash": "49b3fdbcdab6728d",
+        "snapshot_sha16": "b65b4661222464f6",
+        "description": "多名行人正在商场内行走，其中一人携带绿色包。"
+      }
+    ]
+  },
+  "221": {
+    "total_occurrences": 25,
+    "level_counts": {
+      "normal": 24,
+      "warn": 1
+    },
+    "unique_prompt_hashes": 25,
+    "unique_snapshot_hashes": 2,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 0,
+    "non_normal_examples": [
+      {
+        "trigger_id": 2185,
+        "frame_idx": 250721,
+        "loop_idx": 835,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 18.02,
+        "dets": "#43456 person dx=127 dy=-49 px/s; #43462 person dx=406 dy=-874 px/s; #43460 person dx=476 dy=-8 px/s; #43458 person dx=197 dy=-29 px/s; #43453 person dx=486 dy=-29 px/s; #43448 person dx=131 dy=-6 px/s; #43442 person dx=50 dy=-7 px/s; #43447 person dx=139 dy=-21 px/s; #43459 person dx=204 dy=-44 px/s; ",
+        "prompt_hash": "34591eaaf4ff59d8",
+        "snapshot_sha16": "e7e9c6cda69fbda9",
+        "description": "多名行人正在商场内行走，画面右下角显示行人轨迹异常。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 223,
+        "frame_idx": 25721,
+        "loop_idx": 85,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 18.02,
+        "dets": "#4456 person dx=127 dy=-49 px/s; #4462 person dx=406 dy=-874 px/s; #4460 person dx=476 dy=-8 px/s; #4458 person dx=197 dy=-29 px/s; #4453 person dx=486 dy=-29 px/s; #4448 person dx=131 dy=-6 px/s; #4442 person dx=50 dy=-7 px/s; #4447 person dx=139 dy=-21 px/s; #4459 person dx=204 dy=-44 px/s; ",
+        "prompt_hash": "b4eecd1caee264ff",
+        "snapshot_sha16": "e7e9c6cda69fbda9",
+        "description": "多名行人正在商场内行走，右下角显示行人运动轨迹分析图。"
+      },
+      {
+        "trigger_id": 348,
+        "frame_idx": 40121,
+        "loop_idx": 133,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 18.02,
+        "dets": "#6952 person dx=127 dy=-49 px/s; #6958 person dx=406 dy=-874 px/s; #6956 person dx=476 dy=-8 px/s; #6954 person dx=197 dy=-29 px/s; #6949 person dx=486 dy=-29 px/s; #6944 person dx=131 dy=-6 px/s; #6938 person dx=50 dy=-7 px/s; #6943 person dx=139 dy=-21 px/s; #6955 person dx=204 dy=-44 px/s; ",
+        "prompt_hash": "22edb818f64b68eb",
+        "snapshot_sha16": "e7e9c6cda69fbda9",
+        "description": "多名行人正在商场内行走，其中一人速度较快。"
+      },
+      {
+        "trigger_id": 366,
+        "frame_idx": 42221,
+        "loop_idx": 140,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 18.02,
+        "dets": "#7316 person dx=127 dy=-49 px/s; #7322 person dx=406 dy=-874 px/s; #7320 person dx=476 dy=-8 px/s; #7318 person dx=197 dy=-29 px/s; #7313 person dx=486 dy=-29 px/s; #7308 person dx=131 dy=-6 px/s; #7302 person dx=50 dy=-7 px/s; #7307 person dx=139 dy=-21 px/s; #7319 person dx=204 dy=-44 px/s; ",
+        "prompt_hash": "ff59290fd8a3cb85",
+        "snapshot_sha16": "e7e9c6cda69fbda9",
+        "description": "多名行人正在商场内行走，画面右下角显示行人轨迹分析图。"
+      }
+    ]
+  },
+  "275": {
+    "total_occurrences": 21,
+    "level_counts": {
+      "normal": 11,
+      "warn": 9,
+      "alert": 1
+    },
+    "unique_prompt_hashes": 21,
+    "unique_snapshot_hashes": 2,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 11,
+    "non_normal_examples": [
+      {
+        "trigger_id": 47,
+        "frame_idx": 5375,
+        "loop_idx": 17,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#926 person dx=238 dy=-28 px/s; #910 fire hydrant dx=57 dy=70 px/s; #911 person dx=55 dy=10 px/s; #920 person dx=34 dy=-25 px/s; #924 person dx=198 dy=-17 px/s; #912 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "69dc5dcabe97c7a6",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体"
+      },
+      {
+        "trigger_id": 78,
+        "frame_idx": 8975,
+        "loop_idx": 29,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#1550 person dx=238 dy=-28 px/s; #1534 fire hydrant dx=57 dy=70 px/s; #1535 person dx=55 dy=10 px/s; #1544 person dx=34 dy=-25 px/s; #1548 person dx=198 dy=-17 px/s; #1536 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "c2ae045f4a0bde9b",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰特效"
+      },
+      {
+        "trigger_id": 239,
+        "frame_idx": 27575,
+        "loop_idx": 91,
+        "level": "alert",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#4774 person dx=238 dy=-28 px/s; #4758 fire hydrant dx=57 dy=70 px/s; #4759 person dx=55 dy=10 px/s; #4768 person dx=34 dy=-25 px/s; #4772 person dx=198 dy=-17 px/s; #4760 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "a6fa2d0d47ae5c43",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "商场内行人行走，右下角显示红色火焰状物体，疑似火情。"
+      },
+      {
+        "trigger_id": 252,
+        "frame_idx": 29075,
+        "loop_idx": 96,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#5034 person dx=238 dy=-28 px/s; #5018 fire hydrant dx=57 dy=70 px/s; #5019 person dx=55 dy=10 px/s; #5028 person dx=34 dy=-25 px/s; #5032 person dx=198 dy=-17 px/s; #5020 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "cccbc322ad1245fc",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体疑似火情。"
+      },
+      {
+        "trigger_id": 338,
+        "frame_idx": 38975,
+        "loop_idx": 129,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#6750 person dx=238 dy=-28 px/s; #6734 fire hydrant dx=57 dy=70 px/s; #6735 person dx=55 dy=10 px/s; #6744 person dx=34 dy=-25 px/s; #6748 person dx=198 dy=-17 px/s; #6736 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "2daa9b632c827055",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体。"
+      },
+      {
+        "trigger_id": 416,
+        "frame_idx": 47975,
+        "loop_idx": 159,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#8310 person dx=238 dy=-28 px/s; #8294 fire hydrant dx=57 dy=70 px/s; #8295 person dx=55 dy=10 px/s; #8304 person dx=34 dy=-25 px/s; #8308 person dx=198 dy=-17 px/s; #8296 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "83cce14e1b573c9c",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体。"
+      },
+      {
+        "trigger_id": 1473,
+        "frame_idx": 169175,
+        "loop_idx": 563,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#29318 person dx=238 dy=-28 px/s; #29302 fire hydrant dx=57 dy=70 px/s; #29303 person dx=55 dy=10 px/s; #29312 person dx=34 dy=-25 px/s; #29316 person dx=198 dy=-17 px/s; #29304 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "08d8f918c3ee89d4",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体"
+      },
+      {
+        "trigger_id": 1515,
+        "frame_idx": 173975,
+        "loop_idx": 579,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#30150 person dx=238 dy=-28 px/s; #30134 fire hydrant dx=57 dy=70 px/s; #30135 person dx=55 dy=10 px/s; #30144 person dx=34 dy=-25 px/s; #30148 person dx=198 dy=-17 px/s; #30136 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "b1bf848b29081110",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体。"
+      },
+      {
+        "trigger_id": 1777,
+        "frame_idx": 203975,
+        "loop_idx": 679,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#35350 person dx=238 dy=-28 px/s; #35334 fire hydrant dx=57 dy=70 px/s; #35335 person dx=55 dy=10 px/s; #35344 person dx=34 dy=-25 px/s; #35348 person dx=198 dy=-17 px/s; #35336 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "599bdf7730e00333",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体疑似火情。"
+      },
+      {
+        "trigger_id": 1924,
+        "frame_idx": 220775,
+        "loop_idx": 735,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#38262 person dx=238 dy=-28 px/s; #38246 fire hydrant dx=57 dy=70 px/s; #38247 person dx=55 dy=10 px/s; #38256 person dx=34 dy=-25 px/s; #38260 person dx=198 dy=-17 px/s; #38248 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "eefd8b3637493e2e",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体疑似火情。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 29,
+        "frame_idx": 3275,
+        "loop_idx": 10,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#562 person dx=238 dy=-28 px/s; #546 fire hydrant dx=57 dy=70 px/s; #547 person dx=55 dy=10 px/s; #556 person dx=34 dy=-25 px/s; #560 person dx=198 dy=-17 px/s; #548 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "e372e3250fb3e8e1",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人从商店门口走过"
+      },
+      {
+        "trigger_id": 122,
+        "frame_idx": 14075,
+        "loop_idx": 46,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#2434 person dx=238 dy=-28 px/s; #2418 fire hydrant dx=57 dy=70 px/s; #2419 person dx=55 dy=10 px/s; #2428 person dx=34 dy=-25 px/s; #2432 person dx=198 dy=-17 px/s; #2420 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "1b50be6289e2cc44",
+        "snapshot_sha16": "acdeb916299c10b0",
+        "description": "多名行人正在商场内行走，右下角显示红色火焰状物体。"
+      },
+      {
+        "trigger_id": 547,
+        "frame_idx": 62975,
+        "loop_idx": 209,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 5.96,
+        "dets": "#10910 person dx=238 dy=-28 px/s; #10894 fire hydrant dx=57 dy=70 px/s; #10895 person dx=55 dy=10 px/s; #10904 person dx=34 dy=-25 px/s; #10908 person dx=198 dy=-17 px/s; #10896 person dx=30 dy=13 px/s; ",
+        "prompt_hash": "53df8520aa184451",
+        "snapshot_sha16": "539aaac5a79c165d",
+        "description": "商场内行人正常行走，无危险事件。"
+      }
+    ]
+  },
+  "295": {
+    "total_occurrences": 11,
+    "level_counts": {
+      "normal": 10,
+      "warn": 1
+    },
+    "unique_prompt_hashes": 11,
+    "unique_snapshot_hashes": 1,
+    "past_frames_values": [
+      2
+    ],
+    "keyword_hazard_mentions": 0,
+    "non_normal_examples": [
+      {
+        "trigger_id": 980,
+        "frame_idx": 112795,
+        "loop_idx": 375,
+        "level": "warn",
+        "past_frames": 2,
+        "activity_pct": 4.61,
+        "dets": "#19542 person dx=167 dy=40 px/s; #19551 person dx=158 dy=-4 px/s; #19536 person dx=164 dy=-7 px/s; #19552 person dx=-41 dy=-1 px/s; #19540 person dx=108 dy=-10 px/s; ",
+        "prompt_hash": "eae55dcd7801b813",
+        "snapshot_sha16": "1cec2fcc173b0eda",
+        "description": "商场内多名行人正在行走，画面右下角显示疑似危险区域，有红色和蓝色光点闪烁。"
+      }
+    ],
+    "normal_sample": [
+      {
+        "trigger_id": 86,
+        "frame_idx": 9895,
+        "loop_idx": 32,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 4.61,
+        "dets": "#1706 person dx=167 dy=40 px/s; #1715 person dx=158 dy=-4 px/s; #1700 person dx=164 dy=-7 px/s; #1716 person dx=-41 dy=-1 px/s; #1704 person dx=108 dy=-10 px/s; ",
+        "prompt_hash": "4e786da976afb61c",
+        "snapshot_sha16": "1cec2fcc173b0eda",
+        "description": "商场内多名行人正常行走"
+      },
+      {
+        "trigger_id": 117,
+        "frame_idx": 13495,
+        "loop_idx": 44,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 4.61,
+        "dets": "#2330 person dx=167 dy=40 px/s; #2339 person dx=158 dy=-4 px/s; #2324 person dx=164 dy=-7 px/s; #2340 person dx=-41 dy=-1 px/s; #2328 person dx=108 dy=-10 px/s; ",
+        "prompt_hash": "683e2e9c3cba2e7d",
+        "snapshot_sha16": "1cec2fcc173b0eda",
+        "description": "商场内多名行人正常行走"
+      },
+      {
+        "trigger_id": 474,
+        "frame_idx": 54595,
+        "loop_idx": 181,
+        "level": "normal",
+        "past_frames": 2,
+        "activity_pct": 4.61,
+        "dets": "#9454 person dx=167 dy=40 px/s; #9463 person dx=158 dy=-4 px/s; #9448 person dx=164 dy=-7 px/s; #9464 person dx=-41 dy=-1 px/s; #9452 person dx=108 dy=-10 px/s; ",
+        "prompt_hash": "320f6267fc877ff9",
+        "snapshot_sha16": "1cec2fcc173b0eda",
+        "description": "商场内多名行人正常行走"
+      }
+    ]
+  }
+}

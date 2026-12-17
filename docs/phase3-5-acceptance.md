@@ -15,12 +15,12 @@
 
 | 编号 | 验收项 | 验收目标 | 实测结果 | 证据文件 |
 |---|---|---|---|---|
-| **P0-1** | 跨进程锁逐条触发对账修复 | `written = succeeded ∪ overwritten ∪ failed ∪ incomplete` 互斥完备，0 无法解释缺口，1000×3 并发压测通过 | `flock(LOCK_EX)` + `(run_id, trigger_id)`；25/25 Python 单测 + 2 C++ 单测 + 1000×3 并发压测 `partition_valid=true`；30m 实测 `595 = 592 + 1 + 2 + 0`（0 缺口） | [trigger_reconcile.py](file:///home/cuizhekai/Projects/EventCamera/benchmarks/trigger_reconcile.py), [test_trigger_accounting.py](file:///home/cuizhekai/Projects/EventCamera/tests/test_trigger_accounting.py) |
-| **P0-2** | 语义研判端到端 P95 延迟优化 | `VLM E2E P95 ≤ 3.0 s` | 定位排队瓶颈并修复真实单调时钟冷却后，`wait_claim_ms` P95 从 **1798.9 ms** 降至 **42.1 ms**（降 **42×**）；`YOLO11n-640` 2m 为 **2.345 s**，30m 长测（`max_tokens=160`）为 **2.423 s** | [latency_ablation.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/latency_ablation.json) |
-| **P0-2** | 视觉候选引擎系统选型 | 综合精度、延迟、内存、功耗选定单一引擎 | 选定 **`YOLO11n-640` FP16**：MOT17-04 Recall `+3.77 pp`、mAP50 `+4.32 pp`、小目标 AP50 `+4.06 pp`、IDF1 `+2.47 pp`；30m 全系统 `37.86 FPS`、`YOLO P95 = 16.14 ms`、峰值内存 `5032 MiB` | [latency_ablation.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/latency_ablation.json) |
-| **P0-3 (30m)** | 30 分钟完整系统稳定性压测 | `≥1800 s`，均值 `≥30 FPS`，`≥95%` 完整秒达标，`YOLO P95 ≤ 20 ms`，`VLM P95 ≤ 3 s`，`RAM ≤ 5632 MiB`，0 异常退出，0 缺口 | **6/6 全达标**：`1800.89 s`（68,181 帧 / 227 轮），`winFPS = 37.86`，`≥30 FPS` 占比 **`99.44%`**，`YOLO P95 = 16.14 ms`，`VLM P95 = 2.423 s`，`RAM 峰值 = 5032 MiB`（前/后 10% 仅差 +45.8 MiB），`partition_valid = true` | [soak_1800/soak_summary.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/soak_1800/soak_summary.json) |
-| **P0-3 (2h)** | 2 小时完整系统验收压测 | `≥7200 s`，上述 6 项全达标 | **6/6 全达标**：`7200.48 s`（272,839 帧 / 909 轮），`winFPS = 37.89`，`≥30 FPS` 占比 **`99.53%`**，`YOLO P95 = 16.17 ms`，`VLM P95 = 2.453 s`（P99 = `2.582 s`），`RAM 峰值 = 4999 MiB`（前/后 10% 仅 `+11.5 MiB`，零泄漏），对账 `2377 = 2373 + 2 + 2 + 0`（0 缺口） | [soak_7200/soak_summary.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/soak_7200/soak_summary.json) |
-| **P1-5** | 完整 5 序列标准工具交叉验证 | 在全长 `MOT17-02/04/09`、`KITTI-0000/0001`（2,484 帧）运行 `TrackEval` + `pycocotools` + `motmetrics` | 全部 5 序列 `TrackEval` 与 `motmetrics` 的 IDF1 差 **`0.00 pp`**，`ours` 与 `pycocotools` 的 AP50:95 差 **`0.08–0.14 pp`**；定位自定义脚本 IDSW 偏高原因（贪心匹配 vs CLEAR MOT 帧间粘滞匹配），正式采用 `TrackEval` 为权威口径 | [full_seq_cross_val.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/full_seq_cross_val.json) |
+| **P0-1** | 跨进程锁逐条触发对账修复 | `written = succeeded ∪ overwritten ∪ failed ∪ incomplete` 互斥完备，0 无法解释缺口，1000×3 并发压测通过 | `flock(LOCK_EX)` + `(run_id, trigger_id)`；25/25 Python 单测 + 2 C++ 单测 + 1000×3 并发压测 `partition_valid=true`；30m 实测 `595 = 592 + 1 + 2 + 0`（0 缺口） | [trigger_reconcile.py](../benchmarks/trigger_reconcile.py), [test_trigger_accounting.py](../tests/test_trigger_accounting.py) |
+| **P0-2** | 语义研判端到端 P95 延迟优化 | `VLM E2E P95 ≤ 3.0 s` | 定位排队瓶颈并修复真实单调时钟冷却后，`wait_claim_ms` P95 从 **1798.9 ms** 降至 **42.1 ms**（降 **42×**）；`YOLO11n-640` 2m 为 **2.345 s**，30m 长测（`max_tokens=160`）为 **2.423 s** | [latency_ablation.json](../results/phase3_5/20261217_p35_accept/latency_ablation.json) |
+| **P0-2** | 视觉候选引擎系统选型 | 综合精度、延迟、内存、功耗选定单一引擎 | 选定 **`YOLO11n-640` FP16**：MOT17-04 Recall `+3.77 pp`、mAP50 `+4.32 pp`、小目标 AP50 `+4.06 pp`、IDF1 `+2.47 pp`；30m 全系统 `37.86 FPS`、`YOLO P95 = 16.14 ms`、峰值内存 `5032 MiB` | [latency_ablation.json](../results/phase3_5/20261217_p35_accept/latency_ablation.json) |
+| **P0-3 (30m)** | 30 分钟完整系统稳定性压测 | `≥1800 s`，均值 `≥30 FPS`，`≥95%` 完整秒达标，`YOLO P95 ≤ 20 ms`，`VLM P95 ≤ 3 s`，`RAM ≤ 5632 MiB`，0 异常退出，0 缺口 | **6/6 全达标**：`1800.89 s`（68,181 帧 / 227 轮），`winFPS = 37.86`，`≥30 FPS` 占比 **`99.44%`**，`YOLO P95 = 16.14 ms`，`VLM P95 = 2.423 s`，`RAM 峰值 = 5032 MiB`（前/后 10% 仅差 +45.8 MiB），`partition_valid = true` | [soak_1800/soak_summary.json](../results/phase3_5/20261217_p35_accept/soak_1800/soak_summary.json) |
+| **P0-3 (2h)** | 2 小时完整系统验收压测 | `≥7200 s`，上述 6 项全达标 | **6/6 全达标**：`7200.48 s`（272,839 帧 / 909 轮），`winFPS = 37.89`，`≥30 FPS` 占比 **`99.53%`**，`YOLO P95 = 16.17 ms`，`VLM P95 = 2.453 s`（P99 = `2.582 s`），`RAM 峰值 = 4999 MiB`（前/后 10% 仅 `+11.5 MiB`，零泄漏），对账 `2377 = 2373 + 2 + 2 + 0`（0 缺口） | [soak_7200/soak_summary.json](../results/phase3_5/20261217_p35_accept/soak_7200/soak_summary.json) |
+| **P1-5** | 完整 5 序列标准工具交叉验证 | 在全长 `MOT17-02/04/09`、`KITTI-0000/0001`（2,484 帧）运行 `TrackEval` + `pycocotools` + `motmetrics` | 全部 5 序列 `TrackEval` 与 `motmetrics` 的 IDF1 差 **`0.00 pp`**，`ours` 与 `pycocotools` 的 AP50:95 差 **`0.08–0.14 pp`**；定位自定义脚本 IDSW 偏高原因（贪心匹配 vs CLEAR MOT 帧间粘滞匹配），正式采用 `TrackEval` 为权威口径 | [full_seq_cross_val.json](../results/phase3_5/20261217_p35_accept/full_seq_cross_val.json) |
 
 ### 2. 未达标项（实测记录，不修改口径）
 
@@ -45,13 +45,13 @@
 
 ## 二、P0-1 触发对账跨进程锁修复与历史复算
 
-1. **历史 30 分钟日志只读复算**（[l2_history_readonly_audit.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/l2_history_readonly_audit.json)）：
+1. **历史 30 分钟日志只读复算**（[l2_history_readonly_audit.json](../results/phase3_5/20261217_p35_accept/l2_history_readonly_audit.json)）：
    - 证实阶段 3.5 `soak_L2_30m` 写入 919 条、领取完成 907 条、覆盖 12 条，但旧代码在 `overwritten_prev` 事件中误写入了**新触发 ID**（`[13, 21, ..., 873]`），实际被覆盖且未被领取的旧 ID 为 `[12, 20, ..., 872]`。
 2. **根治实现**：
-   - 在 [event_sim.cpp](file:///home/cuizhekai/Projects/EventCamera/src/event_sim.cpp) 与 [vlm_worker.py](file:///home/cuizhekai/Projects/EventCamera/src/vlm_worker.py) 之间引入 `trigger.lock` 跨进程文件锁（`flock(LOCK_EX)`）。
+   - 在 [event_sim.cpp](../src/event_sim.cpp) 与 [vlm_worker.py](../src/vlm_worker.py) 之间引入 `trigger.lock` 跨进程文件锁（`flock(LOCK_EX)`）。
    - 生产者先在锁外写好 `pending_trigger.tmp`（含 `(run_id, trigger_id)`），仅在持锁临界区内读取既有 `pending_trigger.json` 中的真实 `old_id`，原子 `rename` 成功后才记录 `overwritten(trigger_id=old_id, replaced_by=new_id)` 与 `written`；失败则独立记入 `write_failed`。
    - 消费者在持锁临界区内原子领取后释放锁，并严格区分 `vlm_succeeded`、`vlm_failed` 与 `evidence_written`，绝不将解析失败的错误存证误计为成功研判。
-   - [trigger_reconcile.py](file:///home/cuizhekai/Projects/EventCamera/benchmarks/trigger_reconcile.py) 强校验互斥终态划分 `written == succeeded ∪ overwritten ∪ failed ∪ incomplete_at_exit`；[test_trigger_accounting.py](file:///home/cuizhekai/Projects/EventCamera/tests/test_trigger_accounting.py) 通过含 **1,000 次高频写入 × 3 轮真实跨进程 `flock` 并发压测**在内的全部 25 项单元测试。
+   - [trigger_reconcile.py](../benchmarks/trigger_reconcile.py) 强校验互斥终态划分 `written == succeeded ∪ overwritten ∪ failed ∪ incomplete_at_exit`；[test_trigger_accounting.py](../tests/test_trigger_accounting.py) 通过含 **1,000 次高频写入 × 3 轮真实跨进程 `flock` 并发压测**在内的全部 25 项单元测试。
 
 ---
 
@@ -70,7 +70,7 @@
 
 **关键工程发现**：
 1. 预处理编码、JSON 解析与数据存证三阶段合计 P95 不足 `2.5 ms`；单次 `llama-server` 往返 P95 本身已稳定在 `2.19–2.38 s`。
-2. 此前 P95 突破 `3.5 s` 的真正根因是 [event_sim.cpp](file:///home/cuizhekai/Projects/EventCamera/src/event_sim.cpp) 使用模拟帧时间戳计算冷却（在 38.5 FPS 不限速回放中 3 秒冷却被压缩至 2.33 秒），且循环边界 `gate = TriggerGate{}` 清零冷却导致每次循环切换立刻产生背靠背触发。改用真实单调时钟冷却并调用 `TriggerGate::reset_scene_keep_cooldown()` 后，`wait_claim_ms` P95 骤降 **42 倍**。
+2. 此前 P95 突破 `3.5 s` 的真正根因是 [event_sim.cpp](../src/event_sim.cpp) 使用模拟帧时间戳计算冷却（在 38.5 FPS 不限速回放中 3 秒冷却被压缩至 2.33 秒），且循环边界 `gate = TriggerGate{}` 清零冷却导致每次循环切换立刻产生背靠背触发。改用真实单调时钟冷却并调用 `TriggerGate::reset_scene_keep_cooldown()` 后，`wait_claim_ms` P95 骤降 **42 倍**。
 3. 发现 `max_tokens=96` 会引发偶发中文 JSON 字符串截断（`p02_v8n_rtcd_2m` 中 1/40），而 `max_tokens=160` 仅增加约 `70 ms` 且无截断风险，因此正式长测采用 **`YOLO11n-640` + `max_tokens=160`**。
 
 ![阶段 3.5 语义研判端到端延迟拆解与优化对比](figures/p35_accept_vlm_latency_breakdown.png)
@@ -95,7 +95,7 @@
 
 ## 五、P1-5 完整序列标准评测工具交叉验证
 
-在笔记本独立虚拟环境使用官方 `TrackEval`、`pycocotools` 与 `motmetrics` 对全部 5 条完整序列（2,484 帧，`YOLO11n-640` 自适应调度 + 改进卡尔曼追踪）执行统一忽略区/DontCare 过滤规则下的交叉验证（原始数据见 [full_seq_cross_val.json](file:///home/cuizhekai/Projects/EventCamera/results/phase3_5/20261217_p35_accept/full_seq_cross_val.json)）：
+在笔记本独立虚拟环境使用官方 `TrackEval`、`pycocotools` 与 `motmetrics` 对全部 5 条完整序列（2,484 帧，`YOLO11n-640` 自适应调度 + 改进卡尔曼追踪）执行统一忽略区/DontCare 过滤规则下的交叉验证（原始数据见 [full_seq_cross_val.json](../results/phase3_5/20261217_p35_accept/full_seq_cross_val.json)）：
 
 | 序列（完整帧数） | 类别 | TrackEval HOTA | TrackEval MOTA | TrackEval IDF1 | motmetrics IDF1 | TrackEval IDSW | pycocotools AP50 | pycocotools AP50:95 | `Δ(TE-MM)` IDF1 | `Δ(ours-COCO)` AP50:95 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

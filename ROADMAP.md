@@ -147,6 +147,15 @@
   - 全 5 条完整序列（2,484 帧）完成官方 `TrackEval` + `pycocotools` + `motmetrics` 交叉验证；
   - 如实披露真实异常独立来源缺口（`normal 22 / warn 40 / alert 25`）与 C922 硬件阻塞状态。
 
+### Phase 4：告警复核、软件补验与 C922 Pro 实机验证 🔄（软件侧与 210 组合全完成；C922 Pro 硬件阻塞待接入）
+- **已完成交付**（详见 [docs/phase4-report.md](docs/phase4-report.md) 与 [docs/phase4-alert-review.md](docs/phase4-alert-review.md)）：
+  - 完成 2 小时压测 36 条非正常输出与 2 次 JSON 失败全量复核（14/14 录像三件套校验通过，因果链 100% 闭合）；
+  - 统一 `scripts/run_jetson.py` 与 `scripts/soak.py` 为 `YOLO11n-640` FP16，缺引擎严禁静默回退并落盘 `runtime_manifest.json`；
+  - 完成 30 FPS 原速回放 5 分钟 × 3 次跟随与 29/31 帧窗口边界定量分析（跟随均值 `30.004 FPS`，滞后 P95 `≤25.8 ms`）；
+  - 扩充 40 条全新未见独立留出集视频（15 `alert` + 25 `hard_negative`）并完成 A–G 七组严格盲测（280/280 零失败，Mode E 0.0% 证实零泄露）；
+  - 完成 **210/210** 组合完整 A–E 对照实验（`YOLO11n-640`，105 `unlimited` + 105 `source`），全部 GT 序列 Recall 降幅 `≤0.57 pp`、IDF1 降幅 `≤1.00 pp`。
+- **待硬件到位执行**：Logitech C922 Pro 实机采集、12 段场景数据集构建、断流重连与 2 小时实机验收。
+
 - **最终整机验收清单（Done Criteria）**：
   - [ ] 罗技 C922 Pro 720p @ 60fps 彩色+事件双模态稳定采集无驱动丢帧（⛔ 硬件未接入，待实机验证）
   - [x] 视觉检测模块 TensorRT 10 实时监测 ≥ 30 FPS，单次检测 P95 < 20 ms（离线 2h 实测 `37.89 FPS` / `16.17 ms`）

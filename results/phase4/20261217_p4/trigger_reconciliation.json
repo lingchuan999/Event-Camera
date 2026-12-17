@@ -1,0 +1,392 @@
+{
+  "soak_dir": "results/phase3_5/20261217_p35_accept/soak_7200",
+  "trigger_accounting": {
+    "written_count": 2377,
+    "succeeded_count": 2373,
+    "overwritten_count": 2,
+    "failed_count": 2,
+    "incomplete_at_exit_count": 0,
+    "claimed_count": 2375,
+    "evidence_written_count": 2375,
+    "mutually_exclusive": true,
+    "complete_partition": true,
+    "partition_valid": true,
+    "overwritten_pairs": [
+      {
+        "run_id": "soak_7200",
+        "old_id": 23,
+        "replaced_by": 24,
+        "ts_mono_ms": 13930423
+      },
+      {
+        "run_id": "soak_7200",
+        "old_id": 337,
+        "replaced_by": 338,
+        "ts_mono_ms": 14881641
+      }
+    ],
+    "failed_ids": [
+      22,
+      336
+    ]
+  },
+  "alerts_jsonl_total": 2375,
+  "alerts_level_counts": {
+    "normal": 2337,
+    "warn": 22,
+    "error": 2,
+    "alert": 14
+  },
+  "alert_clip_checks": {
+    "total_alerts": 14,
+    "all_bundles_ok": true,
+    "details": [
+      {
+        "trigger_id": 239,
+        "clip": "trig_1797482710029996956_239",
+        "stem": "trig_1797482710029996956_239",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 390,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 390,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 390,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 497,
+        "clip": "trig_1797482710029996956_497",
+        "stem": "trig_1797482710029996956_497",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 373,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 373,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 373,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 624,
+        "clip": "trig_1797482710029996956_624",
+        "stem": "trig_1797482710029996956_624",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 388,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 388,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 388,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 632,
+        "clip": "trig_1797482710029996956_632",
+        "stem": "trig_1797482710029996956_632",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 383,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 383,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 383,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 675,
+        "clip": "trig_1797482710029996956_675",
+        "stem": "trig_1797482710029996956_675",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 384,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 384,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 384,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 731,
+        "clip": "trig_1797482710029996956_731",
+        "stem": "trig_1797482710029996956_731",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 385,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 385,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 385,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 754,
+        "clip": "trig_1797482710029996956_754",
+        "stem": "trig_1797482710029996956_754",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 387,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 387,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 387,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 933,
+        "clip": "trig_1797482710029996956_933",
+        "stem": "trig_1797482710029996956_933",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 372,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 372,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 372,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 1004,
+        "clip": "trig_1797482710029996956_1004",
+        "stem": "trig_1797482710029996956_1004",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 378,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 378,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 378,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 1008,
+        "clip": "trig_1797482710029996956_1008",
+        "stem": "trig_1797482710029996956_1008",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 386,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 386,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 386,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 1235,
+        "clip": "trig_1797482710029996956_1235",
+        "stem": "trig_1797482710029996956_1235",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 379,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 379,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 379,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 1385,
+        "clip": "trig_1797482710029996956_1385",
+        "stem": "trig_1797482710029996956_1385",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 383,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 383,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 383,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 1718,
+        "clip": "trig_1797482710029996956_1718",
+        "stem": "trig_1797482710029996956_1718",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 377,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 377,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 377,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      },
+      {
+        "trigger_id": 1789,
+        "clip": "trig_1797482710029996956_1789",
+        "stem": "trig_1797482710029996956_1789",
+        "mjpg_exists": true,
+        "csv_exists": true,
+        "events_exists": true,
+        "csv_rows": 376,
+        "ts_monotonic": true,
+        "seq_contiguous": true,
+        "mjpg_frames_verified": 376,
+        "mjpg_decode_errors": 0,
+        "events_frames_verified": 376,
+        "events_decode_errors": 0,
+        "bundle_ok": true
+      }
+    ]
+  },
+  "warn_snapshot_checks": {
+    "total_warns": 22,
+    "snapshots_ok": 22,
+    "snapshots_missing": 0
+  },
+  "source_frame_summary": {
+    "loop_len": 300,
+    "alert_unique_src_frames": [
+      33,
+      45,
+      103,
+      151,
+      173,
+      175,
+      202,
+      208,
+      219,
+      275
+    ],
+    "warn_unique_src_frames": [
+      5,
+      59,
+      69,
+      175,
+      196,
+      208,
+      221,
+      275,
+      295
+    ],
+    "union_unique_src_frames": [
+      5,
+      33,
+      45,
+      59,
+      69,
+      103,
+      151,
+      173,
+      175,
+      196,
+      202,
+      208,
+      219,
+      221,
+      275,
+      295
+    ],
+    "both_alert_and_warn_src_frames": [
+      175,
+      208,
+      275
+    ],
+    "dedup_src_frame_intervals_gap5": [
+      [
+        5,
+        5
+      ],
+      [
+        33,
+        33
+      ],
+      [
+        45,
+        45
+      ],
+      [
+        59,
+        59
+      ],
+      [
+        69,
+        69
+      ],
+      [
+        103,
+        103
+      ],
+      [
+        151,
+        151
+      ],
+      [
+        173,
+        175
+      ],
+      [
+        196,
+        196
+      ],
+      [
+        202,
+        202
+      ],
+      [
+        208,
+        208
+      ],
+      [
+        219,
+        221
+      ],
+      [
+        275,
+        275
+      ],
+      [
+        295,
+        295
+      ]
+    ]
+  },
+  "model_log_error_evidence": {
+    "model_log_exists": true,
+    "http_200_count": 0,
+    "http_non200_lines": [],
+    "max_token_hits_160": 2,
+    "error_related_snippets": [
+      "1.15.114.722 I slot print_timing: id  0 | task 841 |        eval time =    5584.27 ms /   160 tokens (   35.12 ms per token,    28.47 tokens per second)",
+      "17.07.246.694 I slot print_timing: id  0 | task 13600 |        eval time =    6507.80 ms /   160 tokens (   40.93 ms per token,    24.43 tokens per second)"
+    ]
+  }
+}

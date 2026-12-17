@@ -1,0 +1,273 @@
+{
+  "split": "heldout_test_unseen",
+  "total_independent_videos": 40,
+  "modes": {
+    "A": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.4667,
+      "strict_alert_recall_ci95": [
+        0.2481,
+        0.6988
+      ],
+      "binary_anomaly_recall_incl_warn": 0.5333,
+      "binary_anomaly_recall_ci95": [
+        0.3012,
+        0.7519
+      ],
+      "hard_neg_fpr_any_non_normal": 0.04,
+      "hard_neg_fpr_any_ci95": [
+        0.0071,
+        0.1954
+      ],
+      "hard_neg_fpr_strict_alert": 0.0,
+      "binary_accuracy": 0.8,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->alert": 7,
+        "alert->normal": 7,
+        "alert->warn": 1,
+        "normal->normal": 24,
+        "normal->warn": 1
+      },
+      "latency_ms": {
+        "p50": 1951.8,
+        "p95": 2242.6,
+        "p99": 2425.9
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    },
+    "B": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.0667,
+      "strict_alert_recall_ci95": [
+        0.0119,
+        0.2982
+      ],
+      "binary_anomaly_recall_incl_warn": 0.3333,
+      "binary_anomaly_recall_ci95": [
+        0.1518,
+        0.5829
+      ],
+      "hard_neg_fpr_any_non_normal": 0.04,
+      "hard_neg_fpr_any_ci95": [
+        0.0071,
+        0.1954
+      ],
+      "hard_neg_fpr_strict_alert": 0.04,
+      "binary_accuracy": 0.725,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->alert": 1,
+        "alert->normal": 10,
+        "alert->warn": 4,
+        "normal->alert": 1,
+        "normal->normal": 24
+      },
+      "latency_ms": {
+        "p50": 2017.0,
+        "p95": 2262.1,
+        "p99": 2383.0
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    },
+    "C": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.2667,
+      "strict_alert_recall_ci95": [
+        0.109,
+        0.5195
+      ],
+      "binary_anomaly_recall_incl_warn": 0.5333,
+      "binary_anomaly_recall_ci95": [
+        0.3012,
+        0.7519
+      ],
+      "hard_neg_fpr_any_non_normal": 0.16,
+      "hard_neg_fpr_any_ci95": [
+        0.064,
+        0.3465
+      ],
+      "hard_neg_fpr_strict_alert": 0.08,
+      "binary_accuracy": 0.725,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->alert": 4,
+        "alert->normal": 7,
+        "alert->warn": 4,
+        "normal->alert": 2,
+        "normal->normal": 21,
+        "normal->warn": 2
+      },
+      "latency_ms": {
+        "p50": 1869.7,
+        "p95": 2117.8,
+        "p99": 2191.0
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    },
+    "D": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.2667,
+      "strict_alert_recall_ci95": [
+        0.109,
+        0.5195
+      ],
+      "binary_anomaly_recall_incl_warn": 0.6667,
+      "binary_anomaly_recall_ci95": [
+        0.4171,
+        0.8482
+      ],
+      "hard_neg_fpr_any_non_normal": 0.2,
+      "hard_neg_fpr_any_ci95": [
+        0.0886,
+        0.3913
+      ],
+      "hard_neg_fpr_strict_alert": 0.08,
+      "binary_accuracy": 0.75,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->alert": 4,
+        "alert->normal": 5,
+        "alert->warn": 6,
+        "normal->alert": 2,
+        "normal->normal": 20,
+        "normal->warn": 3
+      },
+      "latency_ms": {
+        "p50": 1880.6,
+        "p95": 2218.6,
+        "p99": 2267.0
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    },
+    "E": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.0,
+      "strict_alert_recall_ci95": [
+        0.0,
+        0.2039
+      ],
+      "binary_anomaly_recall_incl_warn": 0.0,
+      "binary_anomaly_recall_ci95": [
+        0.0,
+        0.2039
+      ],
+      "hard_neg_fpr_any_non_normal": 0.0,
+      "hard_neg_fpr_any_ci95": [
+        0.0,
+        0.1332
+      ],
+      "hard_neg_fpr_strict_alert": 0.0,
+      "binary_accuracy": 0.625,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->normal": 15,
+        "normal->normal": 25
+      },
+      "latency_ms": {
+        "p50": 1676.5,
+        "p95": 1720.6,
+        "p99": 2445.1
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    },
+    "F": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.4,
+      "strict_alert_recall_ci95": [
+        0.1982,
+        0.6425
+      ],
+      "binary_anomaly_recall_incl_warn": 0.5333,
+      "binary_anomaly_recall_ci95": [
+        0.3012,
+        0.7519
+      ],
+      "hard_neg_fpr_any_non_normal": 0.2,
+      "hard_neg_fpr_any_ci95": [
+        0.0886,
+        0.3913
+      ],
+      "hard_neg_fpr_strict_alert": 0.12,
+      "binary_accuracy": 0.7,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->alert": 6,
+        "alert->normal": 7,
+        "alert->warn": 2,
+        "normal->alert": 3,
+        "normal->normal": 20,
+        "normal->warn": 2
+      },
+      "latency_ms": {
+        "p50": 1932.0,
+        "p95": 2254.9,
+        "p99": 2478.4
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    },
+    "G": {
+      "total": 40,
+      "n_alert_gt": 15,
+      "n_normal_gt": 25,
+      "n_warn_gt": 0,
+      "strict_alert_recall": 0.4,
+      "strict_alert_recall_ci95": [
+        0.1982,
+        0.6425
+      ],
+      "binary_anomaly_recall_incl_warn": 0.6,
+      "binary_anomaly_recall_ci95": [
+        0.3575,
+        0.8018
+      ],
+      "hard_neg_fpr_any_non_normal": 0.2,
+      "hard_neg_fpr_any_ci95": [
+        0.0886,
+        0.3913
+      ],
+      "hard_neg_fpr_strict_alert": 0.08,
+      "binary_accuracy": 0.725,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "confusion_matrix": {
+        "alert->alert": 6,
+        "alert->normal": 6,
+        "alert->warn": 3,
+        "normal->alert": 2,
+        "normal->normal": 20,
+        "normal->warn": 3
+      },
+      "latency_ms": {
+        "p50": 1911.1,
+        "p95": 2210.8,
+        "p99": 2273.7
+      },
+      "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+    }
+  }
+}
