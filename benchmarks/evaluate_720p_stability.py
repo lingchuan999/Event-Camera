@@ -173,18 +173,19 @@ def run_case(bin_path, engine, seq, case_name, rep, web_clients, vlm_on, vlm_url
         except Exception:
             worker.kill()
 
-    # Build monotonic completion timestamps from per-frame durations inside the steady window
+    # Use real monotonic wall_ts_ms from trace_csv (NEVER reconstruct timeline from cumulative frame_total_ms)
     ts_s = []
     lat_ms = []
-    cur_t = 0.0
     yolo_infers = 0
     yolo_skips = 0
+    last_row = {}
     if trace_csv.is_file():
         with open(trace_csv) as f:
             for row in csv.DictReader(f):
+                last_row = row
                 ft = max(0.05, float(row["frame_total_ms"]))
-                cur_t += ft / 1000.0
-                ts_s.append(cur_t)
+                wt = float(row["wall_ts_ms"]) / 1000.0 if "wall_ts_ms" in row else (ts_s[-1] + ft / 1000.0 if ts_s else ft / 1000.0)
+                ts_s.append(wt)
                 lat_ms.append(ft)
                 if row.get("det_action", "") in ("ALWAYS", "MOTION", "CRUISE"):
                     yolo_infers += 1
@@ -198,19 +199,21 @@ def run_case(bin_path, engine, seq, case_name, rep, web_clients, vlm_on, vlm_url
         vlm_completed = sum(1 for ln in alerts_file.read_text().splitlines() if ln.strip())
     pending_left = (rt_dir / "pending_trigger.json").is_file()
 
-    # Offline image directory has no V4L2 hardware sequence numbers -> seq_numbers=None -> device_seq_gap_pct='N/A'
-    expected_imgs = int(seq.get("frames", len(ts_s)))
-    decode_fails = max(0, expected_imgs - len(ts_s))
+    # Read real runtime counters from trace_csv (no hardcoded 0)
+    decode_fails = int(last_row.get("decode_fails", 0)) if last_row else 0
+    preview_pub = int(last_row.get("preview_published", 0)) if last_row else 0
+    preview_ovw = int(last_row.get("preview_overwrites", 0)) if last_row else 0
+    trig_ovw = int(last_row.get("trigger_overwrites", 0)) if last_row else 0
     accounting = summarize_pipeline_accounting(
         seq_numbers=None,
         timestamps_s=ts_s,
         frame_latencies_ms=lat_ms,
         decode_fail_count=decode_fails,
-        queue_overwrite_count=0,
-        preview_published_frames=len(ts_s) if web_clients > 0 else 0,
-        preview_rate_limit_drops=0,
+        queue_overwrite_count=trig_ovw,
+        preview_published_frames=preview_pub,
+        preview_rate_limit_drops=preview_ovw,
         client_rx_frames=[c[0] for c in rx_counters],
-        evidence_written_frames=0,
+        evidence_written_frames=vlm_completed,
         yolo_infer_frames=yolo_infers,
         yolo_skipped_frames=yolo_skips,
     )

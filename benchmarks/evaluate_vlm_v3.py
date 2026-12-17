@@ -410,35 +410,23 @@ def infer_blind(blind_manifest_path: Path, vlm_port: int, modes: list[str], out_
                     status = "error"
                     try:
                         if mode == "text_only":
-                            # Text-only control (no image sent)
-                            payload = json.dumps({
-                                "model": "qwen3.5-2b",
-                                "messages": [{"role": "user", "content": it["prompt"] + " 仅输出JSON: {\"level\":\"normal|warn|alert\"}"}],
-                                "max_tokens": 160,
-                                "temperature": 0.0,
-                            }).encode("utf-8")
-                            req = urllib.request.Request(f"{vlm_url}/v1/chat/completions", data=payload,
-                                                         headers={"Content-Type": "application/json"})
-                            with urllib.request.urlopen(req, timeout=30) as resp:
-                                body = json.loads(resp.read().decode("utf-8"))
-                            raw = body["choices"][0]["message"]["content"]
-                            pred = parse_alert(raw)["level"]
-                            status = "ok"
+                            # T3.1: Identical JSON Schema, max_tokens=160, temperature=0.0, parse_alert; only remove image
+                            raw = call_local_vlm(vlm_url, None, it["prompt"], max_tokens=160, timeout=30.0)
+                        elif mode == "image_only":
+                            raw = call_local_vlm(vlm_url, it["images"]["B"], "请仅根据图像判断安全等级（normal/warn/alert）。", max_tokens=160, timeout=30.0)
+                        elif mode == "shuffled_pair":
+                            raw = call_local_vlm(vlm_url, shuffled_imgs[idx], it["prompt"], max_tokens=160, timeout=30.0)
                         else:
-                            if mode == "image_only":
-                                img_path = it["images"]["B"]
-                                prompt_txt = "请仅根据图像判断安全等级（normal/warn/alert）。"
-                            elif mode == "shuffled_pair":
-                                img_path = shuffled_imgs[idx]
-                                prompt_txt = it["prompt"]
-                            else:
-                                img_path = it["images"][mode]
-                                prompt_txt = it["prompt"]
-                            raw = call_local_vlm(vlm_url, img_path, prompt_txt, max_tokens=160, timeout=30.0)
+                            raw = call_local_vlm(vlm_url, it["images"][mode], it["prompt"], max_tokens=160, timeout=30.0)
+                        try:
                             pred = parse_alert(raw)["level"]
                             status = "ok"
+                        except Exception as pe:
+                            err_msg = f"json_parse_error: {str(pe)[:100]}"
+                            status = "json_error"
                     except Exception as e:
-                        err_msg = str(e)[:120]
+                        err_msg = f"http_error: {str(e)[:100]}"
+                        status = "http_error"
                     lat = round(time.monotonic() - t0, 3)
                     m_recs[uid] = {"predicted": pred, "status": status, "latency_s": lat, "error": err_msg}
                     if (idx + 1) % 20 == 0 or (idx + 1) == len(items):
@@ -495,18 +483,34 @@ def score_predictions(preds_path: Path, gt_path: Path, out_score_path: Path):
 
         n_tot = len(uids)
         correct = sum(cm[c][c] for c in classes)
+        # Binary anomaly detection: (warn | alert) vs normal
+        bin_gt_pos = sum(cm["warn"].values()) + sum(cm["alert"].values())
+        bin_tp = cm["warn"]["warn"] + cm["warn"]["alert"] + cm["alert"]["warn"] + cm["alert"]["alert"]
+        bin_fp = cm["normal"]["warn"] + cm["normal"]["alert"]
+        bin_recall = round(bin_tp / max(1, bin_gt_pos), 4) if bin_gt_pos > 0 else None
+        http_err_cnt = sum(1 for u in uids if mode_recs.get(u, {}).get("status") == "http_error")
+        json_err_cnt = sum(1 for u in uids if mode_recs.get(u, {}).get("status") == "json_error")
         lats_s = sorted(lats)
         def pct(p):
             return round(lats_s[min(len(lats_s) - 1, int(round((p / 100.0) * (len(lats_s) - 1))))], 3) if lats_s else 0.0
 
         return {
             "samples": n_tot,
+            "accuracy_3class": round(correct / max(1, n_tot), 4),
             "accuracy": round(correct / max(1, n_tot), 4),
             "accuracy_ci95": wilson_ci(correct, n_tot),
             "macro_f1": round(sum(f1s) / max(1, len(f1s)), 4),
+            "binary_anomaly_recall": bin_recall,
+            "binary_anomaly_tp": bin_tp,
+            "binary_anomaly_fp": bin_fp,
+            "warn_recall": per_cls["warn"]["recall"],
+            "alert_recall": per_cls["alert"]["recall"],
+            "warn_escalated_to_alert": cm["warn"]["alert"],
             "alert_downgraded_to_warn": cm["alert"]["warn"],
             "alert_missed_to_normal": cm["alert"]["normal"],
-            "request_fail_rate": round(fail_cnt / max(1, n_tot), 4),
+            "request_fail_rate": round(http_err_cnt / max(1, n_tot), 4),
+            "json_parse_fail_rate": round(json_err_cnt / max(1, n_tot), 4),
+            "total_error_rate": round(fail_cnt / max(1, n_tot), 4),
             "latency_s": {"p50": pct(50), "p95": pct(95), "p99": pct(99)},
             "confusion_matrix": cm,
             "per_class": per_cls,
