@@ -53,9 +53,16 @@ def parse_alert(text: str) -> dict:
     return result
 
 
-def call_local_vlm(vlm_url: str, image_path: str, prompt: str, max_tokens: int, timeout: float) -> str:
-    with open(image_path, "rb") as f:
-        img_b64 = base64.b64encode(f.read()).decode("ascii")
+def call_local_vlm(vlm_url: str, image_path: str | None, prompt: str, max_tokens: int = 160, timeout: float = 30.0) -> str:
+    if image_path:
+        with open(image_path, "rb") as f:
+            img_b64 = base64.b64encode(f.read()).decode("ascii")
+        user_content = [
+            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"}},
+            {"type": "text", "text": prompt},
+        ]
+    else:
+        user_content = prompt
 
     payload = {
         "model": "local-vlm",
@@ -68,18 +75,15 @@ def call_local_vlm(vlm_url: str, image_path: str, prompt: str, max_tokens: int, 
             {
                 "role": "system",
                 "content": (
-                    "四格按从左到右、从上到下，前三格是从早到晚的彩色画面，末格是当前运动轮廓。只输出JSON。"
-                    "先描述再定级。普通运动、速度快、轨迹变化、运动器材均属normal。仅明确可见危险如人员倒地、碰撞或火情选alert，疑似危险选warn。"
+                    "只输出JSON。先描述再定级。普通运动、速度快、轨迹变化、运动器材均属normal。"
+                    "仅明确可见危险如人员倒地、碰撞或火情选alert，疑似危险选warn。"
                     "target目标、action动作各限6个汉字，description用15字以内中文描述可见事实。"
                     "不确定时写未知，不要臆测。"
                 ),
             },
             {
                 "role": "user",
-                "content": [
-                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"}},
-                    {"type": "text", "text": prompt},
-                ],
+                "content": user_content,
             },
         ],
     }
@@ -102,12 +106,25 @@ def atomic_write_json(path: Path, obj):
     os.replace(tmp, path)
 
 
+def log_trigger_stage(runtime_dir: Path, trig_id: int, stage: str, detail: str = ""):
+    try:
+        with open(runtime_dir / "trigger_accounting.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({
+                "ts_mono_ms": round(time.monotonic() * 1000.0, 2),
+                "trigger_id": trig_id,
+                "stage": stage,
+                "detail": detail[:160],
+            }, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description="EventCamera Local VLM Worker")
     parser.add_argument("--vlm-url", default="http://127.0.0.1:8081", help="Local llama-server base URL")
     parser.add_argument("--runtime-dir", default="/tmp/event_camera", help="Shared runtime IPC directory")
     parser.add_argument("--log-dir", default=os.path.expanduser("~/EventCamera/logs"), help="Persistent NVMe log dir")
-    parser.add_argument("--max-tokens", type=int, default=64, help="Max VLM output tokens")
+    parser.add_argument("--max-tokens", type=int, default=160, help="Max VLM output tokens")
     parser.add_argument("--timeout", type=float, default=30.0, help="HTTP timeout in seconds")
     parser.add_argument("--max-alerts", type=int, default=200, help="Max alerts kept in web UI feed")
     parser.add_argument("--stream-port", type=int, default=8080, help="Local preview port, 0 disables clips")
@@ -168,6 +185,7 @@ def main():
             continue
 
         trig_id = trig.get("trigger_id", 0)
+        log_trigger_stage(runtime_dir, trig_id, "claimed")
         act_pct = trig.get("activity_pct", 0.0)
         dets = trig.get("dets", "none")
 
@@ -177,10 +195,19 @@ def main():
         if not past:
             prompt += "缺少历史，不推断运动方向。"
         t0 = time.monotonic()
+        log_trigger_stage(runtime_dir, trig_id, "http_sent")
         try:
             raw = call_local_vlm(args.vlm_url, img_path, prompt, args.max_tokens, args.timeout)
-            alert = parse_alert(raw)
+            log_trigger_stage(runtime_dir, trig_id, "vlm_returned")
+            try:
+                alert = parse_alert(raw)
+                log_trigger_stage(runtime_dir, trig_id, "parsed_ok", alert.get("level", ""))
+            except Exception as pe:
+                log_trigger_stage(runtime_dir, trig_id, "json_parse_error", str(pe))
+                alert = {"level": "error", "target": "", "action": "",
+                         "description": f"本地 VLM JSON 解析失败: {pe}"}
         except Exception as e:
+            log_trigger_stage(runtime_dir, trig_id, "http_error", str(e))
             alert = {"level": "error", "target": "", "action": "",
                      "description": f"本地 VLM 研判失败: {e}"}
         vlm_text = alert["description"]
@@ -224,6 +251,7 @@ def main():
 
         with open(jsonl_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        log_trigger_stage(runtime_dir, trig_id, "evidence_done", f"level={record['level']},clip={clip or 'none'}")
 
         print(
             f"[VLM-ALERT #{trig_id}] ({latency_s:.2f}s) [{record['level']}] {vlm_text}",

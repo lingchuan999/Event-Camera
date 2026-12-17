@@ -103,6 +103,11 @@ struct TelemetrySnapshot {
     uint64_t off_events = 0;
     bool triggered = false;
     uint64_t trigger_count = 0;
+    uint64_t loop_count = 0;
+    uint64_t decode_fails = 0;
+    uint64_t preview_published = 0;
+    uint64_t preview_overwrites = 0;
+    uint64_t trigger_overwrites = 0;
     std::string backend = "CPU";
     std::string sched_state = "STATIC_EMPTY";
     int width = 0;
@@ -155,6 +160,9 @@ struct Config {
     bool cuda_preprocess = true;
     bool async_preview = true;
     bool roi_zoom = false;
+    bool loop_playback = false;
+    bool loop_reset_state = true;
+    double duration_sec = 0.0;
 };
 
 struct EventStats {
@@ -327,6 +335,8 @@ public:
 
     int active_stream_clients() const { return stream_clients_.load(); }
     double encoded_fps() const { return encoded_fps_.load(); }
+    uint64_t preview_published() const { return preview_published_.load(); }
+    uint64_t preview_overwrites() const { return preview_overwrites_.load(); }
 
     // Async capacity=1 Drop-Oldest preview submission. Skips encoding when no stream/evidence clients.
     void update_frame(const cv::Mat& bgr, int64_t ms, const EventStats& stats, const cv::Mat& polarity, bool async_mode = true) {
@@ -338,6 +348,7 @@ public:
         }
         {
             std::lock_guard<std::mutex> lk(enc_mu_);
+            if (has_pending_) ++preview_overwrites_;
             bgr.copyTo(pending_bgr_);
             polarity.copyTo(pending_polarity_);
             pending_meta_ = std::move(meta);
@@ -370,6 +381,7 @@ private:
             latest_jpeg_.swap(buf);
             ++frame_seq_;
             ++enc_count_;
+            ++preview_published_;
             auto now = std::chrono::steady_clock::now();
             double dt = std::chrono::duration<double>(now - enc_fps_t0_).count();
             if (dt >= 1.0) {
@@ -557,6 +569,11 @@ private:
             t_copy.off_events = telemetry_.off_events;
             t_copy.triggered = telemetry_.triggered;
             t_copy.trigger_count = telemetry_.trigger_count;
+            t_copy.loop_count = telemetry_.loop_count;
+            t_copy.decode_fails = telemetry_.decode_fails;
+            t_copy.preview_published = telemetry_.preview_published;
+            t_copy.preview_overwrites = telemetry_.preview_overwrites;
+            t_copy.trigger_overwrites = telemetry_.trigger_overwrites;
             t_copy.backend = telemetry_.backend;
             t_copy.width = telemetry_.width;
             t_copy.height = telemetry_.height;
@@ -604,6 +621,11 @@ private:
            << "\"off_events\":" << t_copy.off_events << ","
            << "\"triggered\":" << (t_copy.triggered ? "true" : "false") << ","
            << "\"trigger_count\":" << t_copy.trigger_count << ","
+           << "\"loop_count\":" << t_copy.loop_count << ","
+           << "\"decode_fails\":" << t_copy.decode_fails << ","
+           << "\"preview_published\":" << t_copy.preview_published << ","
+           << "\"preview_overwrites\":" << t_copy.preview_overwrites << ","
+           << "\"trigger_overwrites\":" << t_copy.trigger_overwrites << ","
            << "\"backend\":\"" << t_copy.backend << "\","
            << "\"width\":" << t_copy.width << ","
            << "\"height\":" << t_copy.height << ","
@@ -870,6 +892,8 @@ private:
     std::atomic<bool> running_{false};
     std::atomic<int> stream_clients_{0};
     std::atomic<double> encoded_fps_{0.0};
+    std::atomic<uint64_t> preview_published_{0};
+    std::atomic<uint64_t> preview_overwrites_{0};
     std::thread accept_thread_;
     std::thread encode_thread_;
     std::mutex enc_mu_;
@@ -1171,6 +1195,9 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--cuda-profile-csv") cfg.cuda_profile_csv = next_val(a);
         else if (a == "--max-interval") rp.max_detection_interval = std::clamp(std::stoi(next_val(a)), 1, 30);
         else if (a == "--roi-zoom") cfg.roi_zoom = (std::stoi(next_val(a)) != 0);
+        else if (a == "--loop") cfg.loop_playback = true;
+        else if (a == "--loop-reset-state") cfg.loop_reset_state = (std::stoi(next_val(a)) != 0);
+        else if (a == "--duration-sec") cfg.duration_sec = std::max(0.0, std::stod(next_val(a)));
         else if (a == "--warmup") cfg.warmup_frames = std::stoi(next_val(a));
         else if (a == "--max-frames") cfg.max_frames = std::stoi(next_val(a));
         else if (a == "--refractory") { cfg.refractory_ms = std::stod(next_val(a)); rp.refractory_ms = cfg.refractory_ms; }
@@ -1371,7 +1398,8 @@ int main(int argc, char** argv) {
         trace_out << "frame_idx,ts_ms,candidate_events,candidate_on,candidate_off,"
                      "raw_events,filtered_events,on_events,off_events,activity_pct,"
                      "event_ms,det_action,det_total_ms,det_pre_ms,det_infer_ms,det_post_ms,"
-                     "track_ms,frame_total_ms,det_count,triggered,eff_baf_window_ms,baf_mode,baf_kernel\n";
+                     "track_ms,frame_total_ms,det_count,triggered,eff_baf_window_ms,baf_mode,baf_kernel,"
+                     "wall_ts_ms,loop_idx,is_loop_boundary,preview_published,preview_overwrites,trigger_overwrites,decode_fails,roi_infers\n";
     }
     std::ofstream dets_out;
     if (!cfg.dump_dets.empty()) {
@@ -1421,6 +1449,9 @@ int main(int argc, char** argv) {
     uint64_t total_raw = 0;
     uint64_t total_filtered = 0;
     uint64_t trigger_count = 0;
+    uint64_t loop_count = 0;
+    uint64_t decode_fails = 0;
+    uint64_t trigger_overwrites = 0;
     std::string active_backend = "CPU";
     t_start = std::chrono::steady_clock::now();
     t_last_log = t_start;
@@ -1428,10 +1459,34 @@ int main(int argc, char** argv) {
 
     while (g_running) {
         auto frame_t0 = std::chrono::steady_clock::now();
+        if (cfg.duration_sec > 0.0 &&
+            std::chrono::duration<double>(frame_t0 - t_start).count() >= cfg.duration_sec) {
+            break;
+        }
+        bool is_loop_boundary = false;
         if (use_img_dir) {
-            if (img_cursor >= img_files.size()) break;
+            if (img_cursor >= img_files.size()) {
+                if (!cfg.loop_playback) break;
+                img_cursor = 0;
+                ++loop_count;
+                is_loop_boundary = true;
+                if (cfg.loop_reset_state) {
+                    if (cpu_sim) cpu_sim->reset();
+#ifdef USE_CUDA
+                    if (cuda_sim) cuda_sim->reset();
+#endif
+                    tracker.clear();
+                    last_dets.clear();
+                    gate = TriggerGate{};
+                    history.clear();
+                    prev_gray.release();
+                }
+            }
             color_bgr = cv::imread(img_files[img_cursor++], cv::IMREAD_COLOR);
-            if (color_bgr.empty()) continue;
+            if (color_bgr.empty()) {
+                ++decode_fails;
+                continue;
+            }
         } else if (use_synth) {
             render_synthetic_color_frame(color_bgr, static_cast<int>(total_frames));
         } else if (use_tcp) {
@@ -1615,6 +1670,7 @@ int main(int argc, char** argv) {
         DetectTimings dtim{};
         double track_ms = 0.0;
         bool is_new_infer = false;
+        int frame_roi_infers = 0;
         double now_s = ts_ms / 1000.0;
 
         if (want_trt && trt_det.is_loaded()) {
@@ -1672,17 +1728,54 @@ int main(int argc, char** argv) {
                 float low_thr = std::min(cfg.low_conf, det_conf);
                 filt_dets = trt_det.detect(color_bgr, low_thr, nms_th, &last_det_ms, &dtim,
                                            raw_dets_out.is_open() ? &raw_cands : nullptr, 0.01f);
-                // Optional M6 mode: 640 full-frame + local motion ROI zoom second pass for small targets
-                if (cfg.roi_zoom && color_bgr.cols > 640 && st.motion_roi.area() > 64 * 64) {
-                    cv::Rect crop = st.motion_roi;
-                    int pad_w = std::max(64, crop.width / 8);
-                    int pad_h = std::max(64, crop.height / 8);
-                    crop = cv::Rect(crop.x - pad_w, crop.y - pad_h, crop.width + 2 * pad_w, crop.height + 2 * pad_h)
-                           & cv::Rect(0, 0, color_bgr.cols, color_bgr.rows);
-                    if (crop.width >= 128 && crop.height >= 128 && crop.area() < 0.75 * color_bgr.cols * color_bgr.rows) {
+                // T8: Connected-component local motion ROI zoom (up to 2 non-overlapping ROIs/frame)
+                if (cfg.roi_zoom && color_bgr.cols > 640 && st.filtered_events > 200) {
+                    const int ds = 8;
+                    int dw = std::max(16, color_bgr.cols / ds);
+                    int dh = std::max(16, color_bgr.rows / ds);
+                    cv::Mat ev_bin, ev_small, labels, stats, centroids;
+                    cv::compare(cv::abs(polarity), 0, ev_bin, cv::CMP_GT);
+                    cv::resize(ev_bin, ev_small, cv::Size(dw, dh), 0, 0, cv::INTER_AREA);
+                    cv::threshold(ev_small, ev_small, 12, 255, cv::THRESH_BINARY);
+                    cv::Mat k3 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
+                    cv::dilate(ev_small, ev_small, k3);
+                    int ncomp = cv::connectedComponentsWithStats(ev_small, labels, stats, centroids, 8, CV_32S);
+                    struct RoiCand { cv::Rect box; int score; };
+                    std::vector<RoiCand> cands;
+                    double img_area = static_cast<double>(color_bgr.cols) * color_bgr.rows;
+                    for (int ci = 1; ci < ncomp; ++ci) {
+                        int area_s = stats.at<int>(ci, cv::CC_STAT_AREA);
+                        if (area_s < 12) continue;
+                        int x = stats.at<int>(ci, cv::CC_STAT_LEFT) * ds;
+                        int y = stats.at<int>(ci, cv::CC_STAT_TOP) * ds;
+                        int w = stats.at<int>(ci, cv::CC_STAT_WIDTH) * ds;
+                        int h = stats.at<int>(ci, cv::CC_STAT_HEIGHT) * ds;
+                        int pad_w = std::max(48, w / 6);
+                        int pad_h = std::max(48, h / 6);
+                        cv::Rect r(x - pad_w, y - pad_h, w + 2 * pad_w, h + 2 * pad_h);
+                        r &= cv::Rect(0, 0, color_bgr.cols, color_bgr.rows);
+                        if (r.width < 128 || r.height < 128) continue;
+                        if (r.area() > 0.45 * img_area) continue;
+                        cands.push_back({r, area_s});
+                    }
+                    std::sort(cands.begin(), cands.end(), [](const RoiCand& a, const RoiCand& b) { return a.score > b.score; });
+                    std::vector<cv::Rect> picked;
+                    for (const auto& rc : cands) {
+                        bool overlap = false;
+                        for (const auto& pr : picked) {
+                            double inter = (pr & rc.box).area();
+                            double uni = pr.area() + rc.box.area() - inter;
+                            if (uni > 0.0 && inter / uni >= 0.30) { overlap = true; break; }
+                        }
+                        if (overlap) continue;
+                        picked.push_back(rc.box);
+                        if (picked.size() >= 2) break;
+                    }
+                    for (const auto& crop : picked) {
                         DetectTimings rtim{};
                         double r_ms = 0.0;
                         auto roi_dets = trt_det.detect(color_bgr(crop).clone(), low_thr, nms_th, &r_ms, &rtim);
+                        ++frame_roi_infers;
                         dtim.preprocess_ms += rtim.preprocess_ms;
                         dtim.infer_ms += rtim.infer_ms;
                         dtim.postprocess_ms += rtim.postprocess_ms;
@@ -1803,21 +1896,40 @@ int main(int argc, char** argv) {
 
                 std::string tmp_json = cfg.runtime_dir + "/pending_trigger.tmp";
                 std::string final_json = cfg.runtime_dir + "/pending_trigger.json";
+                std::string acct_path = cfg.runtime_dir + "/trigger_accounting.jsonl";
+                auto mono_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+                {
+                    std::ifstream old_f(final_json);
+                    if (old_f.is_open()) {
+                        ++trigger_overwrites;
+                        std::ofstream af(acct_path, std::ios::app);
+                        if (af.is_open()) {
+                            af << "{\"ts_mono_ms\":" << mono_ms << ",\"trigger_id\":" << trigger_count
+                               << ",\"stage\":\"overwritten_prev\",\"detail\":\"pending_trigger_replaced\"}\n";
+                        }
+                    }
+                }
                 std::ofstream jf(tmp_json);
                 if (jf.is_open()) {
                     jf << std::fixed << std::setprecision(2)
                        << "{\"trigger_id\":" << trigger_count
+                       << ",\"frame_idx\":" << total_frames
                        << ",\"activity_pct\":" << activity_pct
                        << ",\"dets\":\"" << motion.str() << "\""
                        << ",\"center\":[" << (primary.x+.5*primary.width)/cfg.width
                        << "," << (primary.y+.5*primary.height)/cfg.height << "]"
                        << ",\"past_frames\":" << past
-                       << ",\"trigger_ms\":" << std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count()
+                       << ",\"trigger_ms\":" << mono_ms
                        << ",\"roi\":\"[" << st.motion_roi.x << "," << st.motion_roi.y
                        << "," << st.motion_roi.width << "x" << st.motion_roi.height << "]\""
                        << ",\"image_path\":\"" << img_path << "\"}\n";
                     jf.close();
                     std::rename(tmp_json.c_str(), final_json.c_str());
+                    std::ofstream af(acct_path, std::ios::app);
+                    if (af.is_open()) {
+                        af << "{\"ts_mono_ms\":" << mono_ms << ",\"trigger_id\":" << trigger_count
+                           << ",\"frame_idx\":" << total_frames << ",\"stage\":\"written\"}\n";
+                    }
                 }
             }
         }
@@ -1851,6 +1963,11 @@ int main(int argc, char** argv) {
             telemetry.off_events = st.off_events;
             telemetry.triggered = trigger_active;
             telemetry.trigger_count = trigger_count;
+            telemetry.loop_count = loop_count;
+            telemetry.decode_fails = decode_fails;
+            telemetry.preview_published = server ? server->preview_published() : 0;
+            telemetry.preview_overwrites = server ? server->preview_overwrites() : 0;
+            telemetry.trigger_overwrites = trigger_overwrites;
             telemetry.backend = active_backend;
             telemetry.width = cfg.width;
             telemetry.height = cfg.height;
@@ -1903,10 +2020,13 @@ int main(int argc, char** argv) {
             std::this_thread::sleep_until(now + std::chrono::microseconds(1000000/std::max(1,cfg.fps)));
         }
 
-        double frame_total_ms = std::chrono::duration<double, std::milli>(
-            std::chrono::steady_clock::now() - frame_t0).count();
+        auto frame_t1 = std::chrono::steady_clock::now();
+        double frame_total_ms = std::chrono::duration<double, std::milli>(frame_t1 - frame_t0).count();
+        double wall_ts_ms = std::chrono::duration<double, std::milli>(frame_t1 - t_start).count();
 
         if (trace_out.is_open()) {
+            uint64_t p_pub = server ? server->preview_published() : 0;
+            uint64_t p_ovw = server ? server->preview_overwrites() : 0;
             trace_out << total_frames << ","
                       << std::fixed << std::setprecision(3) << ts_ms << ","
                       << st.candidate_events << "," << st.candidate_on << "," << st.candidate_off << ","
@@ -1919,7 +2039,10 @@ int main(int argc, char** argv) {
                       << dtim.preprocess_ms << "," << dtim.infer_ms << "," << dtim.postprocess_ms << ","
                       << track_ms << "," << frame_total_ms << ","
                       << last_dets.size() << "," << (frame_triggered ? 1 : 0) << ","
-                      << std::setprecision(2) << eff_baf_window << "," << baf_mode << "," << baf_ksize << "\n";
+                      << std::setprecision(2) << eff_baf_window << "," << baf_mode << "," << baf_ksize << ","
+                      << std::setprecision(3) << wall_ts_ms << ","
+                      << loop_count << "," << (is_loop_boundary ? 1 : 0) << ","
+                      << p_pub << "," << p_ovw << "," << trigger_overwrites << "," << decode_fails << "," << frame_roi_infers << "\n";
         }
         if (dets_out.is_open()) {
             for (const auto& d : last_dets) {
