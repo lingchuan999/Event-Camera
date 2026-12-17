@@ -13,6 +13,11 @@ class TriggerGate {
     double last_fire_ = -1e9;
 public:
     std::vector<int> ids;
+    void reset_scene_keep_cooldown() {
+        episodes_.clear();
+        previous_.release();
+        ids.clear();
+    }
     // Batch simultaneous targets into one inference. Pending tracks remain
     // eligible at the next global slot if still moving.
     bool update(double now, double activity, double threshold, double cooldown,

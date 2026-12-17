@@ -22,6 +22,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 from frame_metrics import compute_windowed_fps, percentile
+from trigger_reconcile import reconcile_trigger_log
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--seconds", type=int, default=1800)
@@ -35,6 +36,9 @@ parser.add_argument("--web-clients", type=int, default=1, help="Number of concur
 parser.add_argument("--width", type=int, default=1280)
 parser.add_argument("--height", type=int, default=720)
 parser.add_argument("--engine", default="models/yolov8n_fp16.engine")
+parser.add_argument("--trigger-pct", type=float, default=0.5)
+parser.add_argument("--vlm-max-tokens", type=int, default=160)
+parser.add_argument("--vlm-poll-ms", type=float, default=20.0)
 parser.add_argument("--out-dir", default="", help="Optional fixed output directory")
 parser.add_argument("--no-vlm", action="store_true", help="Disable llama-server & vlm_worker (for L0 loop check)")
 args = parser.parse_args()
@@ -81,7 +85,7 @@ meta = {
 }
 (out / "soak_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
-os.environ.update(EVENT_RUNTIME=str(out / "run"), EVENT_LOGS=str(out / "logs"))
+os.environ.update(EVENT_RUNTIME=str(out / "run"), EVENT_LOGS=str(out / "logs"), EVENT_RUN_ID=out.name)
 children: list[tuple[str, sp.Popen]] = []
 
 
@@ -156,13 +160,14 @@ try:
             "python3", "src/vlm_worker.py",
             "--vlm-url", "http://127.0.0.1:18081",
             "--stream-port", "18080",
-            "--max-tokens", "160",
+            "--max-tokens", str(args.vlm_max_tokens),
+            "--poll-ms", str(args.vlm_poll_ms),
             "--runtime-dir", str(out / "run"),
             "--log-dir", str(out / "logs"),
         ])
 
     vision_cmd = [
-        "build/event_sim", "--port", "18080", "--trigger-pct", "0.5",
+        "build/event_sim", "--port", "18080", "--trigger-pct", str(args.trigger_pct),
         "--cuda", "--engine", args.engine,
         "--width", str(args.width), "--height", str(args.height),
         "--schedule", "adaptive", "--tracker-mode", "kalman", "--baf-mode", "adaptive",
@@ -273,31 +278,63 @@ finally:
             m = re.search(r"gpu@([0-9.]+)C", line)
             if m: gpu_ts.append(float(m.group(1)))
 
-    # Trigger accounting reconciliation
-    stage_counts = Counter()
+    # Strict per-ID trigger accounting reconciliation (P0-1) + stage latency breakdown (P0-2)
     acct_file = out / "run" / "trigger_accounting.jsonl"
-    if acct_file.is_file():
-        for ln in acct_file.read_text(errors="ignore").splitlines():
-            if ln.strip():
-                try:
-                    stage_counts[json.loads(ln)["stage"]] += 1
-                except Exception:
-                    pass
+    reconciled = reconcile_trigger_log(acct_file)
 
     vlm_e2e = []
+    stage_ms = {k: [] for k in ("wait_claim_ms", "prep_encode_ms", "http_roundtrip_ms", "parse_ms", "evidence_ms", "e2e_total_ms")}
+    vlm_ok_cnt = 0
+    vlm_err_cnt = 0
     alerts_file = out / "logs" / "alerts.jsonl"
     if alerts_file.is_file():
         for ln in alerts_file.read_text(errors="ignore").splitlines():
             if ln.strip():
                 try:
                     rec = json.loads(ln)
+                    if rec.get("vlm_succeeded", rec.get("level") != "error"):
+                        vlm_ok_cnt += 1
+                    else:
+                        vlm_err_cnt += 1
                     if rec.get("end_to_end_s") is not None:
                         vlm_e2e.append(float(rec["end_to_end_s"]))
+                    tm = rec.get("timings_ms") or {}
+                    for k in stage_ms:
+                        if tm.get(k) is not None:
+                            stage_ms[k].append(float(tm[k]))
                 except Exception:
                     pass
 
+    stage_summary = {}
+    for k, vals in stage_ms.items():
+        if vals:
+            stage_summary[k] = {
+                "mean": round(statistics.mean(vals), 2),
+                "p50": round(percentile(vals, 50), 2),
+                "p95": round(percentile(vals, 95), 2),
+                "p99": round(percentile(vals, 99), 2),
+            }
+    over_3s = sum(1 for x in vlm_e2e if x > 3.0)
+
+    script_ok = (not failure_reason)
+    vlm_p95 = round(percentile(vlm_e2e, 95), 3) if vlm_e2e else None
+    yolo_p95 = round(percentile(det_lats, 95), 2) if det_lats else 0.0
+    ram_max = max(rams) if rams else None
+    criteria_checks = {
+        "fps_mean_ge_30": win_fps["fps_window_mean"] >= 30.0,
+        "sec_ge_30_at_least_95pct": (100.0 - win_fps["pct_seconds_below_30fps"]) >= 95.0,
+        "yolo_p95_le_20ms": yolo_p95 <= 20.0,
+        "vlm_p95_le_3s": (vlm_p95 <= 3.0) if (vlm_p95 is not None) else None,
+        "ram_max_le_5632mib": (ram_max <= 5632) if (ram_max is not None) else None,
+        "trigger_partition_valid": reconciled["partition_valid"],
+    }
+    all_criteria_pass = script_ok and all(v is True for v in criteria_checks.values() if v is not None)
+
     summary = {
-        "status": "FAIL" if failure_reason else "PASS",
+        "script_status": "PASS" if script_ok else "FAIL",
+        "criteria_passed": all_criteria_pass,
+        "criteria_checks": criteria_checks,
+        "status": "PASS" if script_ok else "FAIL",
         "failure_reason": failure_reason,
         "meta": meta,
         "actual_elapsed_s": round(elapsed_actual, 2),
@@ -310,7 +347,7 @@ finally:
             "timestamp_regressions": ts_regressions,
             "boundary_false_triggers": boundary_false_triggers,
         },
-        "yolo_det_p95_ms": round(percentile(det_lats, 95), 2) if det_lats else 0.0,
+        "yolo_det_p95_ms": yolo_p95,
         "preview_and_drops": {
             "device_seq_gap_pct": "N/A",
             "decode_fails": int(last_row.get("decode_fails", 0)) if last_row else 0,
@@ -319,16 +356,19 @@ finally:
             "client_rx_frames": [c[0] for c in client_rx],
         },
         "trigger_accounting": {
-            "stage_counts": dict(stage_counts),
-            "trigger_overwrites": int(last_row.get("trigger_overwrites", 0)) if last_row else 0,
+            **reconciled,
             "pending_left_at_exit": (out / "run" / "pending_trigger.json").is_file(),
-            "vlm_completed_alerts": len(vlm_e2e),
+            "vlm_succeeded_alerts": vlm_ok_cnt,
+            "vlm_error_alerts": vlm_err_cnt,
+            "vlm_over_3s_count": over_3s,
             "vlm_e2e_p50_s": round(percentile(vlm_e2e, 50), 3) if vlm_e2e else None,
-            "vlm_e2e_p95_s": round(percentile(vlm_e2e, 95), 3) if vlm_e2e else None,
+            "vlm_e2e_p95_s": vlm_p95,
             "vlm_e2e_p99_s": round(percentile(vlm_e2e, 99), 3) if vlm_e2e else None,
+            "stage_latency_ms": stage_summary,
+            "overlap_note": "http_roundtrip_ms includes llama-server inference time; do NOT add server time separately.",
         },
         "hardware": {
-            "ram_mib_max": max(rams) if rams else None,
+            "ram_mib_max": ram_max,
             "ram_mib_first_10pct_mean": round(statistics.mean(rams[:max(1, len(rams)//10)]), 1) if rams else None,
             "ram_mib_last_10pct_mean": round(statistics.mean(rams[-max(1, len(rams)//10):]), 1) if rams else None,
             "swap_mib_max": max(swaps) if swaps else None,

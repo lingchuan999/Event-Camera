@@ -11,8 +11,10 @@
 #include <condition_variable>
 #include <set>
 #include <netinet/in.h>
+#include <sys/file.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <fcntl.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -1477,7 +1479,7 @@ int main(int argc, char** argv) {
 #endif
                     tracker.clear();
                     last_dets.clear();
-                    gate = TriggerGate{};
+                    gate.reset_scene_keep_cooldown();
                     history.clear();
                     prev_gray.release();
                 }
@@ -1856,7 +1858,8 @@ int main(int argc, char** argv) {
             }
         }
         bool frame_triggered = false;
-        if (gate.update(ts_ms / 1000.0, activity_pct, trig_pct, cooldown_sec,
+        double gate_wall_sec = std::chrono::duration<double>(now - t_start).count();
+        if (gate.update(gate_wall_sec, activity_pct, trig_pct, cooldown_sec,
                         gray, confirmed, cfg.targets, det_conf, quiet)) {
             frame_triggered = true;
             t_trigger_badge_until = now + std::chrono::milliseconds(1500);
@@ -1896,40 +1899,93 @@ int main(int argc, char** argv) {
 
                 std::string tmp_json = cfg.runtime_dir + "/pending_trigger.tmp";
                 std::string final_json = cfg.runtime_dir + "/pending_trigger.json";
+                std::string lock_path = cfg.runtime_dir + "/trigger.lock";
                 std::string acct_path = cfg.runtime_dir + "/trigger_accounting.jsonl";
+                const char* env_run = std::getenv("EVENT_RUN_ID");
+                std::string run_id = (env_run && *env_run) ? std::string(env_run) : ("run_" + std::to_string(session));
                 auto mono_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+
+                // 1. Prepare complete temp file OUTSIDE cross-process lock
+                bool tmp_ok = false;
                 {
-                    std::ifstream old_f(final_json);
-                    if (old_f.is_open()) {
-                        ++trigger_overwrites;
+                    std::ofstream jf(tmp_json);
+                    if (jf.is_open()) {
+                        jf << std::fixed << std::setprecision(2)
+                           << "{\"run_id\":\"" << run_id << "\""
+                           << ",\"trigger_id\":" << trigger_count
+                           << ",\"frame_idx\":" << total_frames
+                           << ",\"activity_pct\":" << activity_pct
+                           << ",\"dets\":\"" << motion.str() << "\""
+                           << ",\"center\":[" << (primary.x+.5*primary.width)/cfg.width
+                           << "," << (primary.y+.5*primary.height)/cfg.height << "]"
+                           << ",\"past_frames\":" << past
+                           << ",\"trigger_ms\":" << mono_ms
+                           << ",\"roi\":\"[" << st.motion_roi.x << "," << st.motion_roi.y
+                           << "," << st.motion_roi.width << "x" << st.motion_roi.height << "]\""
+                           << ",\"image_path\":\"" << img_path << "\"}\n";
+                        jf.flush();
+                        tmp_ok = jf.good();
+                    }
+                }
+
+                // 2. Critical section under flock(LOCK_EX): read real old trigger_id, rename, and log
+                int lfd = ::open(lock_path.c_str(), O_CREAT | O_RDWR, 0666);
+                if (lfd >= 0) ::flock(lfd, LOCK_EX);
+                if (!tmp_ok) {
+                    std::ofstream af(acct_path, std::ios::app);
+                    if (af.is_open()) {
+                        af << "{\"ts_mono_ms\":" << mono_ms << ",\"run_id\":\"" << run_id
+                           << "\",\"trigger_id\":" << trigger_count << ",\"stage\":\"write_failed\",\"detail\":\"tmp_write_error\"}\n";
+                    }
+                } else {
+                    uint64_t old_id = 0;
+                    std::string old_run = run_id;
+                    {
+                        std::ifstream old_f(final_json);
+                        if (old_f.is_open()) {
+                            std::ostringstream oss;
+                            oss << old_f.rdbuf();
+                            std::string s = oss.str();
+                            auto pos = s.find("\"trigger_id\":");
+                            if (pos != std::string::npos) {
+                                pos += 13;
+                                while (pos < s.size() && (s[pos] == ' ' || s[pos] == '\t')) ++pos;
+                                size_t end = pos;
+                                while (end < s.size() && s[end] >= '0' && s[end] <= '9') ++end;
+                                if (end > pos) old_id = std::stoull(s.substr(pos, end - pos));
+                            }
+                            auto rpos = s.find("\"run_id\":\"");
+                            if (rpos != std::string::npos) {
+                                rpos += 10;
+                                auto rend = s.find('"', rpos);
+                                if (rend != std::string::npos) old_run = s.substr(rpos, rend - rpos);
+                            }
+                        }
+                    }
+                    if (std::rename(tmp_json.c_str(), final_json.c_str()) == 0) {
                         std::ofstream af(acct_path, std::ios::app);
                         if (af.is_open()) {
-                            af << "{\"ts_mono_ms\":" << mono_ms << ",\"trigger_id\":" << trigger_count
-                               << ",\"stage\":\"overwritten_prev\",\"detail\":\"pending_trigger_replaced\"}\n";
+                            if (old_id > 0) {
+                                ++trigger_overwrites;
+                                af << "{\"ts_mono_ms\":" << mono_ms << ",\"run_id\":\"" << old_run
+                                   << "\",\"trigger_id\":" << old_id << ",\"replaced_by\":" << trigger_count
+                                   << ",\"stage\":\"overwritten\"}\n";
+                            }
+                            af << "{\"ts_mono_ms\":" << mono_ms << ",\"run_id\":\"" << run_id
+                               << "\",\"trigger_id\":" << trigger_count << ",\"frame_idx\":" << total_frames
+                               << ",\"stage\":\"written\"}\n";
+                        }
+                    } else {
+                        std::ofstream af(acct_path, std::ios::app);
+                        if (af.is_open()) {
+                            af << "{\"ts_mono_ms\":" << mono_ms << ",\"run_id\":\"" << run_id
+                               << "\",\"trigger_id\":" << trigger_count << ",\"stage\":\"write_failed\",\"detail\":\"rename_failed\"}\n";
                         }
                     }
                 }
-                std::ofstream jf(tmp_json);
-                if (jf.is_open()) {
-                    jf << std::fixed << std::setprecision(2)
-                       << "{\"trigger_id\":" << trigger_count
-                       << ",\"frame_idx\":" << total_frames
-                       << ",\"activity_pct\":" << activity_pct
-                       << ",\"dets\":\"" << motion.str() << "\""
-                       << ",\"center\":[" << (primary.x+.5*primary.width)/cfg.width
-                       << "," << (primary.y+.5*primary.height)/cfg.height << "]"
-                       << ",\"past_frames\":" << past
-                       << ",\"trigger_ms\":" << mono_ms
-                       << ",\"roi\":\"[" << st.motion_roi.x << "," << st.motion_roi.y
-                       << "," << st.motion_roi.width << "x" << st.motion_roi.height << "]\""
-                       << ",\"image_path\":\"" << img_path << "\"}\n";
-                    jf.close();
-                    std::rename(tmp_json.c_str(), final_json.c_str());
-                    std::ofstream af(acct_path, std::ios::app);
-                    if (af.is_open()) {
-                        af << "{\"ts_mono_ms\":" << mono_ms << ",\"trigger_id\":" << trigger_count
-                           << ",\"frame_idx\":" << total_frames << ",\"stage\":\"written\"}\n";
-                    }
+                if (lfd >= 0) {
+                    ::flock(lfd, LOCK_UN);
+                    ::close(lfd);
                 }
             }
         }
