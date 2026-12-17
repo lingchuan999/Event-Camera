@@ -118,3 +118,10 @@ python3 benchmarks/generate_report.py --out-dir results --fig-dir docs/figures
 针对旧阶段评测缺陷（VLM 标签泄露、硬编码丢帧率、仅首次重复记录精度），Phase 3.5 完成了物理隔离盲测、标准库（`pycocotools`/`motmetrics`）交叉核对、真实 1 秒窗口丢帧口径、CUDA 单因素优化及 `POST /api/config` Bearer 鉴权加固（原始数据隔离于 `results/phase3_5/20261216_p35/`）：
 - [Phase 3.5 执行路线图与复现规范](docs/phase3-5-roadmap.md)
 - [Phase 3.5 评测可信度修复与四类验收结论](docs/phase3-5-conclusion.md)
+- [Phase 3.5 收官总结（T1–T12 四类验收）](docs/phase3-5-final.md)
+- [100% 真实视频 7 组盲测报告（T3 + T4）](docs/vlm-real-blind-test.md)
+- [循环回放、帧率完整性与触发对账报告（T1 + T2）](docs/frame-integrity.md)
+- [640 与 960 分辨率模型对照（T7）](docs/model-960-comparison.md)
+- [标准评测工具全 5 序列核对（T5）](docs/metric-cross-validation.md)
+- [连通域多 ROI 小目标实测（T8）](docs/roi-small-object.md)
+- [L0/L1/L2 长时间稳定性压测报告（T6）](docs/stability-2h.md)

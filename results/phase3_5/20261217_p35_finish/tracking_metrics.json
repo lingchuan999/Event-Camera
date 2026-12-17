@@ -1,0 +1,233 @@
+{
+  "toy_example": {
+    "ours": {
+      "ap50": 0.8333,
+      "ap50_95": 0.8333,
+      "recall": 0.8333,
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1
+    },
+    "pycocotools": {
+      "ap50_95": 0.8317,
+      "ap50": 0.8317
+    },
+    "motmetrics": {
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1
+    },
+    "delta_pp": {
+      "ap50_pp": 0.16,
+      "ap50_95_pp": 0.16,
+      "mota_pp": 0.0,
+      "idf1_pp": 0.0,
+      "id_switch_diff": 0
+    }
+  },
+  "sequences": {
+    "MOT17-02-FRCNN": {
+      "sequence": "MOT17-02-FRCNN",
+      "frames": 300,
+      "ours": {
+        "ap50": 0.3324,
+        "ap50_95": 0.1985,
+        "recall": 0.3405,
+        "mota": 0.2908,
+        "idf1": 0.4494,
+        "id_switch": 10
+      },
+      "pycocotools": {
+        "ap50_95": 0.2021,
+        "ap50": 0.3379
+      },
+      "motmetrics_same_ignore_rule": {
+        "mota": 0.2908,
+        "idf1": 0.452,
+        "id_switch": 10,
+        "tp": 1912,
+        "fp": 271,
+        "fn": 3722
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.1905,
+        "idf1": 0.4215,
+        "id_switch": 10,
+        "tp": 1912,
+        "fp": 837,
+        "fn": 3722
+      },
+      "delta_pp_same_rule": {
+        "ap50_pp": 0.55,
+        "ap50_95_pp": 0.362,
+        "mota_pp": 0.0,
+        "idf1_pp": 0.26,
+        "id_switch_diff": 0
+      },
+      "rule_note": "motmetrics_same_ignore_rule applies identical MOTChallenge/KITTI ignore & DontCare filtering prior to accumulation; remaining minor IDSW differences stem from greedy vs Hungarian tie-breaking on equal-IoU edge frames."
+    },
+    "MOT17-04-FRCNN": {
+      "sequence": "MOT17-04-FRCNN",
+      "frames": 300,
+      "ours": {
+        "ap50": 0.4751,
+        "ap50_95": 0.2939,
+        "recall": 0.4928,
+        "mota": 0.4391,
+        "idf1": 0.6024,
+        "id_switch": 20
+      },
+      "pycocotools": {
+        "ap50_95": 0.2962,
+        "ap50": 0.4773
+      },
+      "motmetrics_same_ignore_rule": {
+        "mota": 0.4397,
+        "idf1": 0.6091,
+        "id_switch": 13,
+        "tp": 5902,
+        "fp": 624,
+        "fn": 6088
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.4317,
+        "idf1": 0.606,
+        "id_switch": 13,
+        "tp": 5902,
+        "fp": 720,
+        "fn": 6088
+      },
+      "delta_pp_same_rule": {
+        "ap50_pp": 0.22,
+        "ap50_95_pp": 0.227,
+        "mota_pp": 0.06,
+        "idf1_pp": 0.67,
+        "id_switch_diff": 7
+      },
+      "rule_note": "motmetrics_same_ignore_rule applies identical MOTChallenge/KITTI ignore & DontCare filtering prior to accumulation; remaining minor IDSW differences stem from greedy vs Hungarian tie-breaking on equal-IoU edge frames."
+    },
+    "MOT17-09-FRCNN": {
+      "sequence": "MOT17-09-FRCNN",
+      "frames": 300,
+      "ours": {
+        "ap50": 0.8629,
+        "ap50_95": 0.5356,
+        "recall": 0.9054,
+        "mota": 0.6976,
+        "idf1": 0.6384,
+        "id_switch": 26
+      },
+      "pycocotools": {
+        "ap50_95": 0.5329,
+        "ap50": 0.8589
+      },
+      "motmetrics_same_ignore_rule": {
+        "mota": 0.6985,
+        "idf1": 0.6457,
+        "id_switch": 24,
+        "tp": 1967,
+        "fp": 431,
+        "fn": 208
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.5148,
+        "idf1": 0.5938,
+        "id_switch": 24,
+        "tp": 1967,
+        "fp": 835,
+        "fn": 208
+      },
+      "delta_pp_same_rule": {
+        "ap50_pp": 0.4,
+        "ap50_95_pp": 0.27,
+        "mota_pp": 0.09,
+        "idf1_pp": 0.73,
+        "id_switch_diff": 2
+      },
+      "rule_note": "motmetrics_same_ignore_rule applies identical MOTChallenge/KITTI ignore & DontCare filtering prior to accumulation; remaining minor IDSW differences stem from greedy vs Hungarian tie-breaking on equal-IoU edge frames."
+    },
+    "KITTI-0000": {
+      "sequence": "KITTI-0000",
+      "frames": 154,
+      "ours": {
+        "ap50": 0.7922,
+        "ap50_95": 0.4195,
+        "recall": 0.828,
+        "mota": 0.5757,
+        "idf1": 0.618,
+        "id_switch": 16
+      },
+      "pycocotools": {
+        "ap50_95": 0.4185,
+        "ap50": 0.787
+      },
+      "motmetrics_same_ignore_rule": {
+        "mota": 0.5757,
+        "idf1": 0.618,
+        "id_switch": 16,
+        "tp": 427,
+        "fp": 119,
+        "fn": 92
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.1421,
+        "idf1": 0.5102,
+        "id_switch": 16,
+        "tp": 427,
+        "fp": 351,
+        "fn": 92
+      },
+      "delta_pp_same_rule": {
+        "ap50_pp": 0.52,
+        "ap50_95_pp": 0.099,
+        "mota_pp": 0.0,
+        "idf1_pp": 0.0,
+        "id_switch_diff": 0
+      },
+      "rule_note": "motmetrics_same_ignore_rule applies identical MOTChallenge/KITTI ignore & DontCare filtering prior to accumulation; remaining minor IDSW differences stem from greedy vs Hungarian tie-breaking on equal-IoU edge frames."
+    },
+    "KITTI-0001": {
+      "sequence": "KITTI-0001",
+      "frames": 155,
+      "ours": {
+        "ap50": 0.7116,
+        "ap50_95": 0.4107,
+        "recall": 0.723,
+        "mota": 0.6366,
+        "idf1": 0.7763,
+        "id_switch": 7
+      },
+      "pycocotools": {
+        "ap50_95": 0.4117,
+        "ap50": 0.7112
+      },
+      "motmetrics_same_ignore_rule": {
+        "mota": 0.6381,
+        "idf1": 0.7822,
+        "id_switch": 5,
+        "tp": 941,
+        "fp": 107,
+        "fn": 361
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.492,
+        "idf1": 0.7236,
+        "id_switch": 5,
+        "tp": 941,
+        "fp": 298,
+        "fn": 361
+      },
+      "delta_pp_same_rule": {
+        "ap50_pp": 0.04,
+        "ap50_95_pp": 0.102,
+        "mota_pp": 0.15,
+        "idf1_pp": 0.59,
+        "id_switch_diff": 2
+      },
+      "rule_note": "motmetrics_same_ignore_rule applies identical MOTChallenge/KITTI ignore & DontCare filtering prior to accumulation; remaining minor IDSW differences stem from greedy vs Hungarian tie-breaking on equal-IoU edge frames."
+    }
+  }
+}

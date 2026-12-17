@@ -1,0 +1,23 @@
+{
+  "run_id": "20261217_p35_finish",
+  "branch": "feat/phase3-5-finish",
+  "base_commit": "92daa60ed6e1a129b5dc37a010df8e0805f99a46",
+  "device": "NVIDIA Jetson Orin Nano Developer Kit Super (7.4 GiB, MAXN_SUPER, JetPack 6.2.1, CUDA 12.6, TensorRT 10.3.0)",
+  "camera_connected": false,
+  "onnx_960_sha256": {
+    "yolov8n_960.onnx": "fcef57cb4d5d7fa6158d91139e6f4dc621ae06364909fab2d1b0f3c8359a4dd9",
+    "yolo11n_960.onnx": "007daf7c690ba095fff30c9a5dede35895a9e9b9f14da5aa176da3cd9b7f61ef"
+  },
+  "artifacts": [
+    "soak_L0_120s/soak_summary.json",
+    "soak_L1_5m/soak_summary.json",
+    "soak_L2_30m/soak_summary.json",
+    "frame_integrity.csv",
+    "trigger_accounting.csv",
+    "model_comparison.csv",
+    "model_roi_summary.json",
+    "tracking_metrics.json",
+    "vlm_blind_results.json",
+    "final_summary.json"
+  ]
+}

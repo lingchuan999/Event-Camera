@@ -1,0 +1,359 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-17T02:23:48.794746+00:00",
+    "host": "jetson-desktop",
+    "arch": "aarch64",
+    "git_commit": "N/A",
+    "git_branch": "N/A",
+    "command": "benchmarks/evaluate_vlm_real_blind.py --real-manifest /home/jetson/datasets/EventCamera/manifests/real_events_manifest.json --mot-manifest /home/jetson/datasets/manifest.json --out-dir results/phase3_5/20261217_p35_finish",
+    "config": {
+      "modes": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "text_only",
+        "image_only",
+        "shuffled_pair"
+      ],
+      "count": 45,
+      "seed": 2026,
+      "max_tokens": 160,
+      "schema": "real_blind_v3"
+    },
+    "config_hash": "511a81ac7f19610b",
+    "jetpack": "# R36 (release), REVISION: 4.4, GCID: 41062509, BOARD: generic, EABI: aarch64, DATE: Mon Jun 16 16:07:13 UTC 2025",
+    "cuda": "N/A",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "power_mode": "NV Power Mode: MAXN_SUPER",
+    "source_sha256": {
+      "src/event_sim.cpp": "1da55b2e5bb7d6e48f1a2eb8fa861f6e8426cd1d9fbb8e45015528a57bcf5199",
+      "src/event_cuda.cu": "c9746415db37de576f1356a021cd3ee075acb4d3ae81fc78f5ffef82b1260ebe",
+      "src/event_cuda.h": "1642f9eb9669ff2151cd6bbbfff9f90df58d4de14c5112a3378cce5db8060438",
+      "src/scheduler.h": "3f7bd91482f1829e814cbf9adde1dd8a9c43d2b429010a92a6e26ab4faa149e0",
+      "src/tracker.h": "2086bded9b04b3923c82a1963dd5441cca6c377fd73020d72225ca2cd275d3c7",
+      "src/trt_detector.cpp": "e97305bdf9ff5a679180dea1794a825fdd11453d64ed3848ed7af1e918932081"
+    },
+    "model_sha256": {
+      "models/vlm/Qwen3.5-2B-Q4_K_M.gguf": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+      "models/vlm/mmproj-Qwen3.5-2B-F16.gguf": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
+    }
+  },
+  "shortage_notice": {
+    "target_per_class": 40,
+    "real_normal_count": 30,
+    "real_warn_count": 0,
+    "real_alert_count": 15,
+    "note": "100% real public surveillance clips (UR Fall Detection + MOT17/KITTI). Zero synthetic samples included."
+  },
+  "modes": {
+    "A": {
+      "samples": 45,
+      "accuracy_3class": 0.6889,
+      "accuracy_ci95": [
+        0.5433,
+        0.8047
+      ],
+      "binary_anomaly_recall": 0.6,
+      "binary_anomaly_ci95": [
+        0.3575,
+        0.8018
+      ],
+      "normal_fp_rate": 0.1,
+      "alert_exact_recall": 0.2667,
+      "alert_downgraded_to_warn": 5,
+      "alert_missed_to_normal": 6,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.498,
+        "p95": 1.694,
+        "p99": 2.031
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 27,
+          "warn": 2,
+          "alert": 1,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 6,
+          "warn": 5,
+          "alert": 4,
+          "error": 0
+        }
+      }
+    },
+    "B": {
+      "samples": 45,
+      "accuracy_3class": 0.7111,
+      "accuracy_ci95": [
+        0.5663,
+        0.8227
+      ],
+      "binary_anomaly_recall": 0.5333,
+      "binary_anomaly_ci95": [
+        0.3012,
+        0.7519
+      ],
+      "normal_fp_rate": 0.0,
+      "alert_exact_recall": 0.1333,
+      "alert_downgraded_to_warn": 6,
+      "alert_missed_to_normal": 7,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.608,
+        "p95": 1.788,
+        "p99": 1.868
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 30,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 7,
+          "warn": 6,
+          "alert": 2,
+          "error": 0
+        }
+      }
+    },
+    "C": {
+      "samples": 45,
+      "accuracy_3class": 0.7778,
+      "accuracy_ci95": [
+        0.6373,
+        0.8746
+      ],
+      "binary_anomaly_recall": 0.6,
+      "binary_anomaly_ci95": [
+        0.3575,
+        0.8018
+      ],
+      "normal_fp_rate": 0.0333,
+      "alert_exact_recall": 0.4,
+      "alert_downgraded_to_warn": 3,
+      "alert_missed_to_normal": 6,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.59,
+        "p95": 1.757,
+        "p99": 1.79
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 29,
+          "warn": 1,
+          "alert": 0,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 6,
+          "warn": 3,
+          "alert": 6,
+          "error": 0
+        }
+      }
+    },
+    "D": {
+      "samples": 45,
+      "accuracy_3class": 0.8,
+      "accuracy_ci95": [
+        0.6618,
+        0.891
+      ],
+      "binary_anomaly_recall": 0.6667,
+      "binary_anomaly_ci95": [
+        0.4171,
+        0.8482
+      ],
+      "normal_fp_rate": 0.0667,
+      "alert_exact_recall": 0.5333,
+      "alert_downgraded_to_warn": 2,
+      "alert_missed_to_normal": 5,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.548,
+        "p95": 1.691,
+        "p99": 1.719
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 28,
+          "warn": 0,
+          "alert": 2,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 5,
+          "warn": 2,
+          "alert": 8,
+          "error": 0
+        }
+      }
+    },
+    "text_only": {
+      "samples": 45,
+      "accuracy_3class": 0.6667,
+      "accuracy_ci95": [
+        0.5207,
+        0.7864
+      ],
+      "binary_anomaly_recall": 0.0,
+      "binary_anomaly_ci95": [
+        0.0,
+        0.2039
+      ],
+      "normal_fp_rate": 0.0,
+      "alert_exact_recall": 0.0,
+      "alert_downgraded_to_warn": 0,
+      "alert_missed_to_normal": 15,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.335,
+        "p95": 1.359,
+        "p99": 1.362
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 30,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 15,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        }
+      }
+    },
+    "image_only": {
+      "samples": 45,
+      "accuracy_3class": 0.6889,
+      "accuracy_ci95": [
+        0.5433,
+        0.8047
+      ],
+      "binary_anomaly_recall": 0.6667,
+      "binary_anomaly_ci95": [
+        0.4171,
+        0.8482
+      ],
+      "normal_fp_rate": 0.1,
+      "alert_exact_recall": 0.2667,
+      "alert_downgraded_to_warn": 6,
+      "alert_missed_to_normal": 5,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.429,
+        "p95": 1.572,
+        "p99": 1.693
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 27,
+          "warn": 3,
+          "alert": 0,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 5,
+          "warn": 6,
+          "alert": 4,
+          "error": 0
+        }
+      }
+    },
+    "shuffled_pair": {
+      "samples": 45,
+      "accuracy_3class": 0.5778,
+      "accuracy_ci95": [
+        0.433,
+        0.7103
+      ],
+      "binary_anomaly_recall": 0.1333,
+      "binary_anomaly_ci95": [
+        0.0374,
+        0.3788
+      ],
+      "normal_fp_rate": 0.1667,
+      "alert_exact_recall": 0.0667,
+      "alert_downgraded_to_warn": 1,
+      "alert_missed_to_normal": 13,
+      "http_fail_rate": 0.0,
+      "json_parse_fail_rate": 0.0,
+      "latency_s": {
+        "p50": 1.645,
+        "p95": 1.802,
+        "p99": 1.905
+      },
+      "confusion_matrix": {
+        "normal": {
+          "normal": 25,
+          "warn": 3,
+          "alert": 2,
+          "error": 0
+        },
+        "warn": {
+          "normal": 0,
+          "warn": 0,
+          "alert": 0,
+          "error": 0
+        },
+        "alert": {
+          "normal": 13,
+          "warn": 1,
+          "alert": 1,
+          "error": 0
+        }
+      }
+    }
+  }
+}
