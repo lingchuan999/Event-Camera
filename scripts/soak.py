@@ -23,6 +23,13 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 from frame_metrics import compute_windowed_fps, percentile
 from trigger_reconcile import reconcile_trigger_log
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from runtime_config import (
+    DEFAULT_CANDIDATE_ENGINE,
+    DEFAULT_VLM_CTX,
+    resolve_engine_path,
+    write_runtime_manifest,
+)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--seconds", type=int, default=1800)
@@ -35,7 +42,7 @@ parser.add_argument("--loop-reset-state", type=int, default=1, help="Reset event
 parser.add_argument("--web-clients", type=int, default=1, help="Number of concurrent MJPEG preview clients")
 parser.add_argument("--width", type=int, default=1280)
 parser.add_argument("--height", type=int, default=720)
-parser.add_argument("--engine", default="models/yolov8n_fp16.engine")
+parser.add_argument("--engine", default=DEFAULT_CANDIDATE_ENGINE)
 parser.add_argument("--trigger-pct", type=float, default=0.5)
 parser.add_argument("--vlm-max-tokens", type=int, default=160)
 parser.add_argument("--vlm-poll-ms", type=float, default=20.0)
@@ -44,6 +51,10 @@ parser.add_argument("--no-vlm", action="store_true", help="Disable llama-server 
 args = parser.parse_args()
 if args.seconds < 1:
     parser.error("Duration must be positive")
+try:
+    resolved_engine = resolve_engine_path(args.engine, Path(__file__).resolve().parents[1])
+except FileNotFoundError as exc:
+    parser.error(str(exc))
 
 ports_to_check = [18080] if args.no_vlm else [18080, 18081]
 for port in ports_to_check:
@@ -84,6 +95,20 @@ meta = {
     "soak_pid": os.getpid(),
 }
 (out / "soak_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+write_runtime_manifest(
+    out / "runtime_manifest.json",
+    root=Path(__file__).resolve().parents[1],
+    entrypoint="scripts/soak.py",
+    source=args.img_dir or args.source,
+    engine_path=resolved_engine,
+    schedule="adaptive",
+    trigger_pct=args.trigger_pct,
+    vlm_enabled=not args.no_vlm,
+    vlm_ctx=DEFAULT_VLM_CTX,
+    vlm_max_tokens=args.vlm_max_tokens,
+    vlm_poll_ms=args.vlm_poll_ms,
+    extra={"pace": args.pace, "source_fps": args.source_fps, "web_clients": args.web_clients},
+)
 
 os.environ.update(EVENT_RUNTIME=str(out / "run"), EVENT_LOGS=str(out / "logs"), EVENT_RUN_ID=out.name)
 children: list[tuple[str, sp.Popen]] = []

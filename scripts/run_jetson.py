@@ -13,6 +13,16 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from runtime_config import (
+    DEFAULT_CANDIDATE_ENGINE,
+    DEFAULT_SCHEDULE,
+    DEFAULT_VLM_CTX,
+    DEFAULT_VLM_MAX_TOKENS,
+    DEFAULT_VLM_POLL_MS,
+    resolve_engine_path,
+    write_runtime_manifest,
+)
 MODEL = ROOT / 'models/vlm'
 LLAMA = Path.home() / 'llama.cpp/build/bin/llama-server'
 
@@ -51,14 +61,25 @@ def main():
     parser.add_argument('--no-tune', action='store_true')
     parser.add_argument('--exposure', type=int, default=None)
     parser.add_argument('--focus', type=int, default=None)
+    parser.add_argument('--engine', default=DEFAULT_CANDIDATE_ENGINE,
+                        help='TensorRT engine path (default: YOLO11n-640 FP16; missing engine fails loudly)')
+    parser.add_argument('--schedule', default=DEFAULT_SCHEDULE, choices=['adaptive', 'legacy', 'always'])
+    parser.add_argument('--trigger-pct', type=float, default=None)
+    parser.add_argument('--vlm-max-tokens', type=int, default=DEFAULT_VLM_MAX_TOKENS)
+    parser.add_argument('--vlm-poll-ms', type=float, default=DEFAULT_VLM_POLL_MS)
+    parser.add_argument('--manifest-out', default='')
     args = parser.parse_args()
     is_camera = args.source in ('c922', 'ov9782')
     if is_camera and not Path(args.device).is_char_device():
         parser.error(f'Camera unavailable: {args.device}')
     os.chdir(ROOT)
+    try:
+        engine_path = resolve_engine_path(args.engine, ROOT)
+    except FileNotFoundError as exc:
+        parser.error(str(exc))
     weights = MODEL/'Qwen3.5-2B-Q4_K_M.gguf'
     projector = MODEL/'mmproj-Qwen3.5-2B-F16.gguf'
-    files = [ROOT/'build/event_sim', ROOT/'models/yolov8n_fp16.engine']
+    files = [ROOT/'build/event_sim', engine_path]
     if not args.no_vlm:
         files.extend([LLAMA, weights, projector])
     for path in files:
@@ -119,9 +140,11 @@ def main():
                 if res.returncode != 0:
                     print('[WARN] tune_c922.sh exited non-zero; continuing with current camera controls',
                           file=sys.stderr, flush=True)
+            eff_trigger_pct = args.trigger_pct if args.trigger_pct is not None else (0.4 if args.source == 'synth' else 2.0)
             fast = ['build/event_sim', '--source', args.device if is_camera else args.source,
                     '--port', str(args.port), '--tcp-port', str(args.tcp_port), '--cuda',
-                    '--engine', 'models/yolov8n_fp16.engine']
+                    '--engine', str(engine_path), '--schedule', args.schedule,
+                    '--trigger-pct', str(eff_trigger_pct)]
             if args.source == 'c922':
                 fast.extend([
                     '--width', str(args.width or 1280),
@@ -136,7 +159,7 @@ def main():
                 if args.fps:
                     fast.extend(['--fps', str(args.fps)])
             elif args.source == 'synth':
-                fast.extend(['--trigger-pct', '0.4', '--fps', str(args.fps or 60)])
+                fast.extend(['--fps', str(args.fps or 60)])
                 if args.width:
                     fast.extend(['--width', str(args.width)])
                 if args.height:
@@ -145,6 +168,21 @@ def main():
                 fast.append('--no-export')
             if args.targets:
                 fast.extend(['--targets', args.targets])
+            manifest_path = Path(args.manifest_out) if args.manifest_out else (log_dir / 'runtime_manifest.json')
+            write_runtime_manifest(
+                manifest_path,
+                root=ROOT,
+                entrypoint='scripts/run_jetson.py',
+                source=args.device if is_camera else args.source,
+                engine_path=engine_path,
+                schedule=args.schedule,
+                trigger_pct=eff_trigger_pct,
+                vlm_enabled=not args.no_vlm,
+                vlm_ctx=DEFAULT_VLM_CTX,
+                vlm_max_tokens=args.vlm_max_tokens,
+                vlm_poll_ms=args.vlm_poll_ms,
+                extra={'width': args.width, 'height': args.height, 'fps': args.fps, 'port': args.port},
+            )
             children.append(subprocess.Popen(fast))
             for _ in range(100):
                 if children[-1].poll() is not None:
@@ -160,7 +198,8 @@ def main():
             if not args.no_vlm:
                 children.append(subprocess.Popen([
                     sys.executable, 'src/vlm_worker.py', '--runtime-dir', runtime,
-                    '--log-dir', log_dir, '--stream-port', str(args.port), '--vlm-url', url]))
+                    '--log-dir', log_dir, '--stream-port', str(args.port), '--vlm-url', url,
+                    '--max-tokens', str(args.vlm_max_tokens), '--poll-ms', str(args.vlm_poll_ms)]))
             while True:
                 for child in children:
                     if child.poll() is not None:

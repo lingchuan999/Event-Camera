@@ -27,6 +27,8 @@ from evaluate_yolo import evaluate_detection_metrics, iou_xywh, load_dets, load_
 from evaluate_tracking import evaluate_clear_mot_and_idf1, linear_sum_assignment_max
 from evaluate_pipeline import parse_tegrastats_line, pct_stats, start_llama_server
 from evaluate_consistency import UniqueFrameProbe
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from runtime_config import DEFAULT_CANDIDATE_ENGINE, git_head_sha, resolve_engine_path, sha256_file
 
 
 def compute_hota(dets_by_frame, gt_by_frame, ignore_by_frame, cls_name: str) -> dict:
@@ -223,6 +225,8 @@ def run_trial(group: str, rep: int, seq: dict, bin_path: str, engine: str, root:
         n_infer = sum(1 for r in rows if r["det_action"] in ("MOTION", "CRUISE", "ALWAYS"))
         n_cache = sum(1 for r in rows if r["det_action"] == "CACHE")
         n_trig = sum(1 for r in rows if int(r["triggered"]) == 1)
+        n_roi = sum(int(r.get("roi_infers", 0) or 0) for r in rows)
+        n_trig_ow = max((int(r.get("trigger_overwrites", 0) or 0) for r in rows), default=0)
 
         frm_ms = [float(r["frame_total_ms"]) for r in rows]
         ev_ms = [float(r["event_ms"]) for r in rows]
@@ -268,6 +272,12 @@ def run_trial(group: str, rep: int, seq: dict, bin_path: str, engine: str, root:
             if cm:
                 trk_acc = {**cm, **ht, "class": cls}
 
+        pwr_stats = pct_stats([x["power_w"] for x in hw if "power_w" in x])
+        energy_mj_per_frame = (
+            round((pwr_stats["mean"] * elapsed_s * 1000.0) / max(1, n_total), 2)
+            if pwr_stats.get("mean") is not None else None
+        )
+
         return {
             "group": group,
             "schedule": schedule,
@@ -281,11 +291,14 @@ def run_trial(group: str, rep: int, seq: dict, bin_path: str, engine: str, root:
             "elapsed_s": round(elapsed_s, 3),
             "total_frames": n_total,
             "yolo_infer_count": n_infer,
+            "roi_infer_count": n_roi,
             "saved_infer_ratio": round(n_cache / max(1, n_total), 4),
             "trigger_count": n_trig,
+            "trigger_overwrites": n_trig_ow,
             "loop_fps_mean": round(loop_fps, 2),
             "web_unique_fps": round(web_unique_fps, 2),
             "web_rx_fps": round(web_rx_fps, 2),
+            "energy_mj_per_frame": energy_mj_per_frame,
             "event_ms": pct_stats(ev_ms),
             "detect_total_ms": pct_stats(det_ms),
             "detect_pre_ms": pct_stats(pre_ms),
@@ -297,7 +310,7 @@ def run_trial(group: str, rep: int, seq: dict, bin_path: str, engine: str, root:
             "gpu_pct": pct_stats([x["gpu_pct"] for x in hw if "gpu_pct" in x]),
             "ram_mib": pct_stats([x["ram_mib"] for x in hw if "ram_mib" in x]),
             "swap_mib": pct_stats([x["swap_mib"] for x in hw if "swap_mib" in x]),
-            "power_w": pct_stats([x["power_w"] for x in hw if "power_w" in x]),
+            "power_w": pwr_stats,
             "cpu_temp_c": pct_stats([x["cpu_temp_c"] for x in hw if "cpu_temp_c" in x]),
             "gpu_temp_c": pct_stats([x["gpu_temp_c"] for x in hw if "gpu_temp_c" in x]),
             "vlm_completed": len(vlm_recs),
@@ -317,41 +330,74 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--pace", default="unlimited", choices=["unlimited", "source"])
     parser.add_argument("--bin", default="build/event_sim")
-    parser.add_argument("--engine", default="models/yolov8n_fp16.engine")
+    parser.add_argument("--engine", default=DEFAULT_CANDIDATE_ENGINE)
     parser.add_argument("--port", type=int, default=18094)
     parser.add_argument("--vlm-port", type=int, default=18095)
     parser.add_argument("--conf", type=float, default=0.35)
     parser.add_argument("--threshold", type=float, default=0.20)
-    parser.add_argument("--trigger-pct", type=float, default=0.8)
+    parser.add_argument("--trigger-pct", type=float, default=0.5)
     parser.add_argument("--warmup", type=int, default=20)
-    parser.add_argument("--out", default="results/phase2/pipeline_abcde.json")
+    parser.add_argument("--resume", action="store_true", help="Resume from existing --out matching engine SHA-256")
+    parser.add_argument("--out", default="results/phase4/abcde_trials.json")
     args = parser.parse_args()
 
     root = Path.cwd()
+    engine_path = resolve_engine_path(args.engine, root)
+    engine_sha = sha256_file(engine_path)
+    cfg_meta = {
+        **vars(args),
+        "engine_resolved": str(engine_path),
+        "engine_sha256": engine_sha,
+        "git_commit": git_head_sha(root),
+    }
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     smap = {s["name"]: s for s in manifest["sequences"]}
     seqs = [smap[n] for n in args.sequences.split(",") if n in smap]
     groups = [g.strip().upper() for g in args.groups.split(",") if g.strip()]
 
+    out_p = Path(args.out)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
     trials = []
+    done_keys = set()
+    if args.resume and out_p.is_file():
+        prev = json.loads(out_p.read_text(encoding="utf-8"))
+        if prev.get("config", {}).get("engine_sha256") == engine_sha:
+            trials = prev.get("trials", [])
+            for t in trials:
+                done_keys.add((t["group"], t["sequence"], t["pace"], int(t["repeat"])))
+            print(f"[RESUME] Loaded {len(done_keys)} matching trials from {out_p}", flush=True)
+
+    def _save_atomic():
+        tmp = out_p.with_suffix(out_p.suffix + ".tmp")
+        tmp.write_text(json.dumps({"config": cfg_meta, "trials": trials}, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(out_p)
+
     llama_p = None
     llama_f = None
     try:
         for grp in groups:
             if grp == "E" and llama_p is None:
-                print("[ABCDE] Starting llama-server (Qwen3.5-2B) for Group E...", flush=True)
-                llama_p, llama_f = start_llama_server(args.vlm_port, root, Path("/tmp/p2_llama.log"))
-                print("[ABCDE] llama-server ready.", flush=True)
+                # Only start llama-server if at least one E trial remains
+                if any((grp, s["name"], args.pace, r) not in done_keys for s in seqs for r in range(1, args.repeats + 1)):
+                    print("[ABCDE] Starting llama-server (Qwen3.5-2B) for Group E...", flush=True)
+                    llama_p, llama_f = start_llama_server(args.vlm_port, root, Path("/tmp/p4_llama.log"))
+                    print("[ABCDE] llama-server ready.", flush=True)
             for seq in seqs:
                 for rep in range(1, args.repeats + 1):
+                    tkey = (grp, seq["name"], args.pace, rep)
+                    if tkey in done_keys:
+                        print(f"[SKIP-RESUME] Group={grp} Seq={seq['name']} Pace={args.pace} Rep={rep}", flush=True)
+                        continue
                     print(f"[ABCDE] Group={grp} Seq={seq['name']} Pace={args.pace} Rep={rep}/{args.repeats}", flush=True)
                     t = run_trial(
-                        grp, rep, seq, args.bin, args.engine, root,
+                        grp, rep, seq, args.bin, str(engine_path), root,
                         args.port, args.vlm_port, args.pace, args.conf,
                         args.threshold, args.trigger_pct, args.warmup,
                         dump_eval=True,
                     )
                     trials.append(t)
+                    done_keys.add(tkey)
+                    _save_atomic()
                     tr = t["tracking_accuracy"]
                     tstr = f"MOTA={tr['mota']*100:.1f}% IDF1={tr['idf1']*100:.1f}% HOTA={tr['hota']*100:.1f}% IDSW={tr['id_switch']}" if tr else "no-gt"
                     print(
@@ -371,10 +417,8 @@ def main():
         if llama_f is not None:
             llama_f.close()
 
-    out_p = Path(args.out)
-    out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(json.dumps({"config": vars(args), "trials": trials}, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[DONE] Saved Phase 2 A/B/C/D/E trials to {out_p}", flush=True)
+    _save_atomic()
+    print(f"[DONE] Saved {len(trials)} A/B/C/D/E trials to {out_p}", flush=True)
 
 
 if __name__ == "__main__":
