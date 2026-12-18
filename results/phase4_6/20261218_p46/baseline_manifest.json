@@ -1,0 +1,13 @@
+{
+  "created_utc": "2026-12-18T02:18:23Z",
+  "branch": "feat/phase4-6-validation",
+  "base_commit": "fd72399d87fe1892b54bbe39b02877d45bf0823a",
+  "run_id": "20261218_p46",
+  "jetson_hashes": {
+    "build/event_sim": "9e65fb7f235a066ea60d93f189037eb206c2a5ff8933f5b97a367e81d685bc38",
+    "models/yolo11n_fp16.engine": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+    "models/yolo11n_960_fp16.engine": "efa32d6f95ab65c954652745980cbd3415cff3cd046a166bac725cb0401b5b6a",
+    "models/vlm/Qwen3.5-2B-Q4_K_M.gguf": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+    "models/vlm/mmproj-Qwen3.5-2B-F16.gguf": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
+  }
+}

@@ -8,7 +8,7 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 整改与验收报告](docs/phase4-5-report.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [总体技术路线](ROADMAP.md)
 
 > [!TIP]
 > **Phase 4 告警复核与软件补验实测亮点（2026-12-17，Jetson Orin Nano Super，`YOLO11n-640` FP16 + `Qwen3.5-2B`，详见 [docs/phase4-report.md](docs/phase4-report.md) 与 [docs/phase4-alert-review.md](docs/phase4-alert-review.md)）**：

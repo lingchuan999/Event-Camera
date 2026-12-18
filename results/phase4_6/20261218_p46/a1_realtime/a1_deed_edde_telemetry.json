@@ -1,0 +1,887 @@
+{
+  "nvpmodel": "NV Power Mode: MAXN_SUPER\n2",
+  "trials": [
+    {
+      "order": "DEED",
+      "step": 1,
+      "group": "D",
+      "sequence": "real_person_720p",
+      "elapsed_s": 10.662,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 0,
+      "loop_fps_mean": 28.14,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 4.2,
+        "event_p95": 5.24,
+        "det_p95": 16.45,
+        "track_p95": 1.09,
+        "decode_io_other_p50": 18.64,
+        "decode_io_other_p95": 22.25,
+        "frame_total_p50": 37.31,
+        "frame_total_p95": 43.63
+      },
+      "telemetry_200ms": {
+        "n_samples": 52,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 646.665,
+          "min": 388.1,
+          "max": 874.8,
+          "p50": 682.6,
+          "p95": 854.86,
+          "p99": 868.221
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1609.654,
+          "min": 729.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 306.0,
+          "min": 306.0,
+          "max": 306.0,
+          "p50": 306.0,
+          "p95": 306.0,
+          "p99": 306.0
+        },
+        "gpu_pct": {
+          "mean": 35.462,
+          "min": 0.0,
+          "max": 89.0,
+          "p50": 23.0,
+          "p95": 84.9,
+          "p99": 88.49
+        },
+        "cpu_pct": {
+          "mean": 19.083,
+          "min": 12.667,
+          "max": 24.167,
+          "p50": 19.167,
+          "p95": 22.133,
+          "p99": 23.572
+        },
+        "power_w": {
+          "mean": 6.307,
+          "min": 5.453,
+          "max": 6.576,
+          "p50": 6.358,
+          "p95": 6.536,
+          "p99": 6.576
+        },
+        "ram_mib": {
+          "mean": 4828.769,
+          "min": 4591.0,
+          "max": 4845.0,
+          "p50": 4843.0,
+          "p95": 4845.0,
+          "p99": 4845.0
+        },
+        "swap_mib": {
+          "mean": 456.0,
+          "min": 456.0,
+          "max": 456.0,
+          "p50": 456.0,
+          "p95": 456.0,
+          "p99": 456.0
+        },
+        "gpu_temp_c": {
+          "mean": 47.434,
+          "min": 47.031,
+          "max": 47.875,
+          "p50": 47.406,
+          "p95": 47.778,
+          "p99": 47.843
+        }
+      }
+    },
+    {
+      "order": "DEED",
+      "step": 2,
+      "group": "E",
+      "sequence": "real_person_720p",
+      "elapsed_s": 8.772,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 3,
+      "loop_fps_mean": 34.2,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 2.47,
+        "event_p95": 4.09,
+        "det_p95": 16.94,
+        "track_p95": 0.88,
+        "decode_io_other_p50": 17.06,
+        "decode_io_other_p95": 19.18,
+        "frame_total_p50": 25.64,
+        "frame_total_p95": 37.15
+      },
+      "telemetry_200ms": {
+        "n_samples": 57,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 677.356,
+          "min": 388.7,
+          "max": 889.1,
+          "p50": 721.9,
+          "p95": 888.82,
+          "p99": 889.044
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1578.351,
+          "min": 729.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 730.105,
+          "min": 306.0,
+          "max": 1020.0,
+          "p50": 816.0,
+          "p95": 1020.0,
+          "p99": 1020.0
+        },
+        "gpu_pct": {
+          "mean": 46.719,
+          "min": 0.0,
+          "max": 99.0,
+          "p50": 41.0,
+          "p95": 99.0,
+          "p99": 99.0
+        },
+        "cpu_pct": {
+          "mean": 24.032,
+          "min": 0.0,
+          "max": 52.333,
+          "p50": 27.333,
+          "p95": 41.833,
+          "p99": 49.067
+        },
+        "power_w": {
+          "mean": 11.67,
+          "min": 4.552,
+          "max": 18.825,
+          "p50": 12.595,
+          "p95": 18.309,
+          "p99": 18.825
+        },
+        "ram_mib": {
+          "mean": 4906.439,
+          "min": 4677.0,
+          "max": 5017.0,
+          "p50": 4956.0,
+          "p95": 5015.2,
+          "p99": 5017.0
+        },
+        "swap_mib": {
+          "mean": 485.439,
+          "min": 456.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 49.965,
+          "min": 47.375,
+          "max": 52.5,
+          "p50": 49.875,
+          "p95": 51.818,
+          "p99": 52.132
+        }
+      }
+    },
+    {
+      "order": "DEED",
+      "step": 3,
+      "group": "E",
+      "sequence": "real_person_720p",
+      "elapsed_s": 8.835,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 3,
+      "loop_fps_mean": 33.96,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 2.54,
+        "event_p95": 4.04,
+        "det_p95": 16.96,
+        "track_p95": 0.91,
+        "decode_io_other_p50": 16.96,
+        "decode_io_other_p95": 19.28,
+        "frame_total_p50": 25.35,
+        "frame_total_p95": 38.19
+      },
+      "telemetry_200ms": {
+        "n_samples": 57,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 650.856,
+          "min": 389.5,
+          "max": 889.6,
+          "p50": 556.5,
+          "p95": 889.2,
+          "p99": 889.6
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1524.404,
+          "min": 729.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 726.526,
+          "min": 306.0,
+          "max": 1020.0,
+          "p50": 816.0,
+          "p95": 1020.0,
+          "p99": 1020.0
+        },
+        "gpu_pct": {
+          "mean": 42.93,
+          "min": 0.0,
+          "max": 99.0,
+          "p50": 32.0,
+          "p95": 99.0,
+          "p99": 99.0
+        },
+        "cpu_pct": {
+          "mean": 24.953,
+          "min": 0.0,
+          "max": 48.5,
+          "p50": 30.167,
+          "p95": 41.0,
+          "p99": 45.98
+        },
+        "power_w": {
+          "mean": 11.159,
+          "min": 4.592,
+          "max": 17.724,
+          "p50": 11.866,
+          "p95": 16.933,
+          "p99": 17.571
+        },
+        "ram_mib": {
+          "mean": 4942.193,
+          "min": 4782.0,
+          "max": 5035.0,
+          "p50": 4996.0,
+          "p95": 5032.2,
+          "p99": 5035.0
+        },
+        "swap_mib": {
+          "mean": 489.0,
+          "min": 489.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 51.071,
+          "min": 48.75,
+          "max": 53.5,
+          "p50": 51.062,
+          "p95": 52.693,
+          "p99": 53.132
+        }
+      }
+    },
+    {
+      "order": "DEED",
+      "step": 4,
+      "group": "D",
+      "sequence": "real_person_720p",
+      "elapsed_s": 10.655,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 0,
+      "loop_fps_mean": 28.15,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 4.19,
+        "event_p95": 5.24,
+        "det_p95": 16.51,
+        "track_p95": 1.12,
+        "decode_io_other_p50": 18.46,
+        "decode_io_other_p95": 22.16,
+        "frame_total_p50": 37.46,
+        "frame_total_p95": 43.72
+      },
+      "telemetry_200ms": {
+        "n_samples": 51,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 663.29,
+          "min": 466.1,
+          "max": 863.1,
+          "p50": 671.2,
+          "p95": 831.1,
+          "p99": 850.35
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1625.431,
+          "min": 1036.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 306.0,
+          "min": 306.0,
+          "max": 306.0,
+          "p50": 306.0,
+          "p95": 306.0,
+          "p99": 306.0
+        },
+        "gpu_pct": {
+          "mean": 33.706,
+          "min": 0.0,
+          "max": 87.0,
+          "p50": 21.0,
+          "p95": 86.0,
+          "p99": 87.0
+        },
+        "cpu_pct": {
+          "mean": 18.35,
+          "min": 10.5,
+          "max": 22.0,
+          "p50": 18.333,
+          "p95": 21.5,
+          "p99": 22.0
+        },
+        "power_w": {
+          "mean": 6.324,
+          "min": 5.095,
+          "max": 6.536,
+          "p50": 6.378,
+          "p95": 6.536,
+          "p99": 6.536
+        },
+        "ram_mib": {
+          "mean": 4978.843,
+          "min": 4795.0,
+          "max": 4992.0,
+          "p50": 4987.0,
+          "p95": 4991.0,
+          "p99": 4992.0
+        },
+        "swap_mib": {
+          "mean": 489.0,
+          "min": 489.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 49.985,
+          "min": 49.75,
+          "max": 50.406,
+          "p50": 49.968,
+          "p95": 50.281,
+          "p99": 50.374
+        }
+      }
+    },
+    {
+      "order": "EDDE",
+      "step": 1,
+      "group": "E",
+      "sequence": "real_person_720p",
+      "elapsed_s": 8.766,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 3,
+      "loop_fps_mean": 34.22,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 2.41,
+        "event_p95": 4.06,
+        "det_p95": 16.94,
+        "track_p95": 0.89,
+        "decode_io_other_p50": 17.03,
+        "decode_io_other_p95": 19.11,
+        "frame_total_p50": 25.27,
+        "frame_total_p95": 37.48
+      },
+      "telemetry_200ms": {
+        "n_samples": 57,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 657.46,
+          "min": 389.8,
+          "max": 890.2,
+          "p50": 722.5,
+          "p95": 889.92,
+          "p99": 890.2
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1513.632,
+          "min": 729.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 742.632,
+          "min": 306.0,
+          "max": 1020.0,
+          "p50": 816.0,
+          "p95": 1020.0,
+          "p99": 1020.0
+        },
+        "gpu_pct": {
+          "mean": 46.421,
+          "min": 0.0,
+          "max": 99.0,
+          "p50": 37.0,
+          "p95": 99.0,
+          "p99": 99.0
+        },
+        "cpu_pct": {
+          "mean": 23.822,
+          "min": 0.0,
+          "max": 41.5,
+          "p50": 30.167,
+          "p95": 40.133,
+          "p99": 41.407
+        },
+        "power_w": {
+          "mean": 11.583,
+          "min": 4.592,
+          "max": 18.474,
+          "p50": 12.398,
+          "p95": 17.997,
+          "p99": 18.272
+        },
+        "ram_mib": {
+          "mean": 4959.509,
+          "min": 4809.0,
+          "max": 5048.0,
+          "p50": 5007.0,
+          "p95": 5044.0,
+          "p99": 5047.44
+        },
+        "swap_mib": {
+          "mean": 489.0,
+          "min": 489.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 52.132,
+          "min": 49.781,
+          "max": 54.343,
+          "p50": 52.125,
+          "p95": 54.112,
+          "p99": 54.308
+        }
+      }
+    },
+    {
+      "order": "EDDE",
+      "step": 2,
+      "group": "D",
+      "sequence": "real_person_720p",
+      "elapsed_s": 10.604,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 0,
+      "loop_fps_mean": 28.29,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 4.18,
+        "event_p95": 5.24,
+        "det_p95": 16.42,
+        "track_p95": 1.11,
+        "decode_io_other_p50": 18.41,
+        "decode_io_other_p95": 21.71,
+        "frame_total_p50": 37.33,
+        "frame_total_p95": 42.79
+      },
+      "telemetry_200ms": {
+        "n_samples": 51,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 663.216,
+          "min": 492.2,
+          "max": 876.4,
+          "p50": 671.5,
+          "p95": 773.85,
+          "p99": 869.95
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1620.843,
+          "min": 1190.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 306.0,
+          "min": 306.0,
+          "max": 306.0,
+          "p50": 306.0,
+          "p95": 306.0,
+          "p99": 306.0
+        },
+        "gpu_pct": {
+          "mean": 40.451,
+          "min": 0.0,
+          "max": 89.0,
+          "p50": 23.0,
+          "p95": 87.0,
+          "p99": 88.5
+        },
+        "cpu_pct": {
+          "mean": 17.163,
+          "min": 11.333,
+          "max": 22.167,
+          "p50": 17.167,
+          "p95": 20.25,
+          "p99": 21.917
+        },
+        "power_w": {
+          "mean": 6.334,
+          "min": 5.126,
+          "max": 6.576,
+          "p50": 6.378,
+          "p95": 6.536,
+          "p99": 6.576
+        },
+        "ram_mib": {
+          "mean": 4999.137,
+          "min": 4824.0,
+          "max": 5012.0,
+          "p50": 5009.0,
+          "p95": 5012.0,
+          "p99": 5012.0
+        },
+        "swap_mib": {
+          "mean": 489.0,
+          "min": 489.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 50.876,
+          "min": 50.593,
+          "max": 51.437,
+          "p50": 50.812,
+          "p95": 51.234,
+          "p99": 51.359
+        }
+      }
+    },
+    {
+      "order": "EDDE",
+      "step": 3,
+      "group": "D",
+      "sequence": "real_person_720p",
+      "elapsed_s": 10.609,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 0,
+      "loop_fps_mean": 28.28,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 4.19,
+        "event_p95": 5.26,
+        "det_p95": 16.48,
+        "track_p95": 1.11,
+        "decode_io_other_p50": 18.44,
+        "decode_io_other_p95": 21.55,
+        "frame_total_p50": 37.56,
+        "frame_total_p95": 42.79
+      },
+      "telemetry_200ms": {
+        "n_samples": 51,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 680.443,
+          "min": 504.8,
+          "max": 889.2,
+          "p50": 716.2,
+          "p95": 821.85,
+          "p99": 882.75
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1625.392,
+          "min": 1190.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 306.0,
+          "min": 306.0,
+          "max": 306.0,
+          "p50": 306.0,
+          "p95": 306.0,
+          "p99": 306.0
+        },
+        "gpu_pct": {
+          "mean": 34.275,
+          "min": 0.0,
+          "max": 88.0,
+          "p50": 23.0,
+          "p95": 83.5,
+          "p99": 88.0
+        },
+        "cpu_pct": {
+          "mean": 17.219,
+          "min": 11.0,
+          "max": 21.167,
+          "p50": 17.333,
+          "p95": 19.833,
+          "p99": 20.75
+        },
+        "power_w": {
+          "mean": 6.376,
+          "min": 5.872,
+          "max": 6.576,
+          "p50": 6.378,
+          "p95": 6.536,
+          "p99": 6.556
+        },
+        "ram_mib": {
+          "mean": 5000.176,
+          "min": 4833.0,
+          "max": 5008.0,
+          "p50": 5008.0,
+          "p95": 5008.0,
+          "p99": 5008.0
+        },
+        "swap_mib": {
+          "mean": 489.0,
+          "min": 489.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 50.748,
+          "min": 50.437,
+          "max": 51.062,
+          "p50": 50.718,
+          "p95": 51.016,
+          "p99": 51.062
+        }
+      }
+    },
+    {
+      "order": "EDDE",
+      "step": 4,
+      "group": "E",
+      "sequence": "real_person_720p",
+      "elapsed_s": 8.766,
+      "total_frames": 300,
+      "yolo_infer_count": 155,
+      "vlm_completed": 3,
+      "loop_fps_mean": 34.22,
+      "events_totals": {
+        "candidate": 28081314,
+        "raw": 28081314,
+        "filtered": 27627353,
+        "filter_pass_pct": 98.38
+      },
+      "stage_ms": {
+        "event_p50": 2.46,
+        "event_p95": 3.91,
+        "det_p95": 17.11,
+        "track_p95": 0.88,
+        "decode_io_other_p50": 16.89,
+        "decode_io_other_p95": 19.05,
+        "frame_total_p50": 25.52,
+        "frame_total_p95": 37.22
+      },
+      "telemetry_200ms": {
+        "n_samples": 57,
+        "emc_readable": false,
+        "emc_reason": "PermissionError: [Errno 13] Permission denied: '/sys/kernel/debug/bpmp/debug/clk/emc/rate'",
+        "cpu_freq_mean_mhz": {
+          "mean": 697.993,
+          "min": 390.1,
+          "max": 890.3,
+          "p50": 723.5,
+          "p95": 889.54,
+          "p99": 890.132
+        },
+        "cpu_freq_max_mhz": {
+          "mean": 1652.491,
+          "min": 729.0,
+          "max": 1728.0,
+          "p50": 1728.0,
+          "p95": 1728.0,
+          "p99": 1728.0
+        },
+        "gpu_freq_mhz": {
+          "mean": 751.579,
+          "min": 306.0,
+          "max": 1020.0,
+          "p50": 816.0,
+          "p95": 1020.0,
+          "p99": 1020.0
+        },
+        "gpu_pct": {
+          "mean": 51.211,
+          "min": 0.0,
+          "max": 99.0,
+          "p50": 60.0,
+          "p95": 99.0,
+          "p99": 99.0
+        },
+        "cpu_pct": {
+          "mean": 22.313,
+          "min": 0.0,
+          "max": 39.833,
+          "p50": 27.333,
+          "p95": 37.3,
+          "p99": 39.087
+        },
+        "power_w": {
+          "mean": 11.575,
+          "min": 4.592,
+          "max": 18.474,
+          "p50": 12.713,
+          "p95": 17.81,
+          "p99": 18.294
+        },
+        "ram_mib": {
+          "mean": 4977.456,
+          "min": 4815.0,
+          "max": 5066.0,
+          "p50": 5037.0,
+          "p95": 5062.0,
+          "p99": 5065.44
+        },
+        "swap_mib": {
+          "mean": 489.0,
+          "min": 489.0,
+          "max": 489.0,
+          "p50": 489.0,
+          "p95": 489.0,
+          "p99": 489.0
+        },
+        "gpu_temp_c": {
+          "mean": 52.832,
+          "min": 50.593,
+          "max": 55.093,
+          "p50": 52.875,
+          "p95": 54.706,
+          "p99": 55.006
+        }
+      }
+    }
+  ],
+  "source_pace_tail_diagnosis": {
+    "source_dir": "results/phase4_5/20261218_p45/a3_acceptance/source_5m_x3",
+    "reps": [
+      {
+        "rep": "rep1",
+        "steady_frames": 8978,
+        "overrun_frames_gt_33_33ms": 2874,
+        "overrun_pct": 32.01,
+        "longest_consecutive_lt30_sec": 1,
+        "slow_frame_stage_means_ms": {
+          "frame_total_ms": 38.62,
+          "event_ms": 3.15,
+          "det_total_ms": 14.42,
+          "track_ms": 0.83,
+          "decode_other_ms": 20.22,
+          "pct_slow_with_yolo_infer": 100.0
+        }
+      },
+      {
+        "rep": "rep2",
+        "steady_frames": 8992,
+        "overrun_frames_gt_33_33ms": 2856,
+        "overrun_pct": 31.76,
+        "longest_consecutive_lt30_sec": 2,
+        "slow_frame_stage_means_ms": {
+          "frame_total_ms": 38.19,
+          "event_ms": 3.19,
+          "det_total_ms": 13.9,
+          "track_ms": 0.85,
+          "decode_other_ms": 20.25,
+          "pct_slow_with_yolo_infer": 100.0
+        }
+      },
+      {
+        "rep": "rep3",
+        "steady_frames": 8978,
+        "overrun_frames_gt_33_33ms": 2800,
+        "overrun_pct": 31.19,
+        "longest_consecutive_lt30_sec": 2,
+        "slow_frame_stage_means_ms": {
+          "frame_total_ms": 38.16,
+          "event_ms": 3.2,
+          "det_total_ms": 13.83,
+          "track_ms": 0.86,
+          "decode_other_ms": 20.27,
+          "pct_slow_with_yolo_infer": 100.0
+        }
+      }
+    ]
+  }
+}

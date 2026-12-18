@@ -1,0 +1,661 @@
+{
+  "frames": {
+    "175": {
+      "source_trigger_id": 1385,
+      "snapshot": "trig_1797482710029996956_1385.jpg",
+      "historical_soak_level": "alert",
+      "historical_soak_desc": "行人行走中有人倒地",
+      "provenance_note": "Original runtime HTTP request body was not logged in soak_7200; C1/C4 prompts are explicitly reconstructed from alerts.jsonl fields.",
+      "conditions": {
+        "C1_reconstructed_orig_prompt": {
+          "prompt_provenance": "reconstructed_from_alerts_jsonl",
+          "request_body_sha256": "f28d479fd47e1b260c7e73a745cee17a784f4ac3d64ee0ffba0f77d9e4a61266",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "f28d479fd47e1b260c7e73a745cee17a784f4ac3d64ee0ffba0f77d9e4a61266",
+              "level": "warn",
+              "description": "检测到画面右下角存在明显的红色与蓝色荧光线条叠加效果，疑似人为添加的视觉特效或异常标记，未检测到真实危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 63,
+              "latency_ms": 3066.98
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "f28d479fd47e1b260c7e73a745cee17a784f4ac3d64ee0ffba0f77d9e4a61266",
+              "level": "warn",
+              "description": "检测到画面右下角存在明显的红色与蓝色荧光线条叠加效果，疑似人为添加的视觉特效或异常标记，未检测到真实危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 63,
+              "latency_ms": 2100.54
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "f28d479fd47e1b260c7e73a745cee17a784f4ac3d64ee0ffba0f77d9e4a61266",
+              "level": "warn",
+              "description": "检测到画面右下角存在明显的红色与蓝色荧光线条叠加效果，疑似人为添加的视觉特效或异常标记，未检测到真实危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 63,
+              "latency_ms": 2089.19
+            }
+          ]
+        },
+        "C2_velocity_numbers_removed": {
+          "prompt_provenance": "velocity_stripped",
+          "request_body_sha256": "8a2da684e6459cd1b4c4e533c4f463c3a557e41bb592135c8f7fb0a17056dab4",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "8a2da684e6459cd1b4c4e533c4f463c3a557e41bb592135c8f7fb0a17056dab4",
+              "level": "warn",
+              "description": "画面右下角显示红色和蓝色线条勾勒出的两个人物轮廓，疑似存在碰撞或肢体接触风险，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 61,
+              "latency_ms": 2071.72
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "8a2da684e6459cd1b4c4e533c4f463c3a557e41bb592135c8f7fb0a17056dab4",
+              "level": "warn",
+              "description": "画面右下角显示红色和蓝色线条勾勒出的两个人物轮廓，疑似存在碰撞或肢体接触风险，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 61,
+              "latency_ms": 1704.98
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "8a2da684e6459cd1b4c4e533c4f463c3a557e41bb592135c8f7fb0a17056dab4",
+              "level": "warn",
+              "description": "画面右下角显示红色和蓝色线条勾勒出的两个人物轮廓，疑似存在碰撞或肢体接触风险，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 61,
+              "latency_ms": 1702.72
+            }
+          ]
+        },
+        "C3_simplified_prompt": {
+          "prompt_provenance": "simplified",
+          "request_body_sha256": "4d9072a478a33dfe6ceb5f33b383a99976d170ff3bc94beb08b606eeb29c9be0",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "4d9072a478a33dfe6ceb5f33b383a99976d170ff3bc94beb08b606eeb29c9be0",
+              "level": "warn",
+              "description": "画面右下角显示红色和蓝色线条勾勒出的两个人形轮廓，疑似存在人员跌倒或碰撞风险，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1733.15
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "4d9072a478a33dfe6ceb5f33b383a99976d170ff3bc94beb08b606eeb29c9be0",
+              "level": "warn",
+              "description": "画面右下角显示红色和蓝色线条勾勒出的两个人形轮廓，疑似存在人员跌倒或碰撞风险，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1428.73
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "4d9072a478a33dfe6ceb5f33b383a99976d170ff3bc94beb08b606eeb29c9be0",
+              "level": "warn",
+              "description": "画面右下角显示红色和蓝色线条勾勒出的两个人形轮廓，疑似存在人员跌倒或碰撞风险，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1426.73
+            }
+          ]
+        },
+        "C4_masked_event_reconstructed_prompt": {
+          "prompt_provenance": "reconstructed_prompt_no_color_event",
+          "request_body_sha256": "12f25194c738e2ef5d41a013d739d965fa6f86e07ef3e8d176bdc983650e167a",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "12f25194c738e2ef5d41a013d739d965fa6f86e07ef3e8d176bdc983650e167a",
+              "level": "normal",
+              "description": "画面中显示多名行人正常行走，无跌倒、碰撞、打斗或危险异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 52,
+              "latency_ms": 1981.86
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "12f25194c738e2ef5d41a013d739d965fa6f86e07ef3e8d176bdc983650e167a",
+              "level": "normal",
+              "description": "画面中显示多名行人正常行走，无跌倒、碰撞、打斗或危险异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 52,
+              "latency_ms": 1570.52
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "12f25194c738e2ef5d41a013d739d965fa6f86e07ef3e8d176bdc983650e167a",
+              "level": "normal",
+              "description": "画面中显示多名行人正常行走，无跌倒、碰撞、打斗或危险异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 52,
+              "latency_ms": 1572.13
+            }
+          ]
+        },
+        "C5_masked_event_simplified_prompt": {
+          "prompt_provenance": "simplified_no_color_event",
+          "request_body_sha256": "ea1f4b67cc9949d0fb4b58ced76e1146e171e6aaf3382d68af865e2a38fd0c32",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "ea1f4b67cc9949d0fb4b58ced76e1146e171e6aaf3382d68af865e2a38fd0c32",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞或异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1900.42
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "ea1f4b67cc9949d0fb4b58ced76e1146e171e6aaf3382d68af865e2a38fd0c32",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞或异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1600.17
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "ea1f4b67cc9949d0fb4b58ced76e1146e171e6aaf3382d68af865e2a38fd0c32",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞或异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1600.75
+            }
+          ]
+        }
+      }
+    },
+    "208": {
+      "source_trigger_id": 731,
+      "snapshot": "trig_1797482710029996956_731.jpg",
+      "historical_soak_level": "alert",
+      "historical_soak_desc": "行人快速移动，有人倒地疑似危险",
+      "provenance_note": "Original runtime HTTP request body was not logged in soak_7200; C1/C4 prompts are explicitly reconstructed from alerts.jsonl fields.",
+      "conditions": {
+        "C1_reconstructed_orig_prompt": {
+          "prompt_provenance": "reconstructed_from_alerts_jsonl",
+          "request_body_sha256": "3680b023cad9aabb02a711d2353517d697465e23a3162acd7c59df4de65adac9",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "3680b023cad9aabb02a711d2353517d697465e23a3162acd7c59df4de65adac9",
+              "level": "warn",
+              "description": "画面中检测到多名行人，其中右下角区域存在明显的红色与蓝色高亮叠加效果，疑似存在异常叠加或视觉干扰，但无明确危险异常（如跌倒、碰撞等）。",
+              "finish_reason": "stop",
+              "completion_tokens": 76,
+              "latency_ms": 2579.33
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "3680b023cad9aabb02a711d2353517d697465e23a3162acd7c59df4de65adac9",
+              "level": "warn",
+              "description": "画面中检测到多名行人，其中右下角区域存在明显的红色与蓝色高亮叠加效果，疑似存在异常叠加或视觉干扰，但无明确危险异常（如跌倒、碰撞等）。",
+              "finish_reason": "stop",
+              "completion_tokens": 76,
+              "latency_ms": 2158.28
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "3680b023cad9aabb02a711d2353517d697465e23a3162acd7c59df4de65adac9",
+              "level": "warn",
+              "description": "画面中检测到多名行人，其中右下角区域存在明显的红色与蓝色高亮叠加效果，疑似存在异常叠加或视觉干扰，但无明确危险异常（如跌倒、碰撞等）。",
+              "finish_reason": "stop",
+              "completion_tokens": 76,
+              "latency_ms": 2151.06
+            }
+          ]
+        },
+        "C2_velocity_numbers_removed": {
+          "prompt_provenance": "velocity_stripped",
+          "request_body_sha256": "43fe7af99f0ef3c85fc00a33a044f75133faba0ccc1c57512bafe387d6a97a53",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "43fe7af99f0ef3c85fc00a33a044f75133faba0ccc1c57512bafe387d6a97a53",
+              "level": "normal",
+              "description": "画面显示为正常行走场景，无危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 48,
+              "latency_ms": 1760.9
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "43fe7af99f0ef3c85fc00a33a044f75133faba0ccc1c57512bafe387d6a97a53",
+              "level": "normal",
+              "description": "画面显示为正常行走场景，无危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 48,
+              "latency_ms": 1395.83
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "43fe7af99f0ef3c85fc00a33a044f75133faba0ccc1c57512bafe387d6a97a53",
+              "level": "normal",
+              "description": "画面显示为正常行走场景，无危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 48,
+              "latency_ms": 1394.56
+            }
+          ]
+        },
+        "C3_simplified_prompt": {
+          "prompt_provenance": "simplified",
+          "request_body_sha256": "28e967b326466a7f1e919289f11a2a2953a6b1827d9d1666b8104dfac32d5964",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "28e967b326466a7f1e919289f11a2a2953a6b1827d9d1666b8104dfac32d5964",
+              "level": "warn",
+              "description": "画面右下角区域存在明显的红色与蓝色高亮叠加效果，疑似人为处理或特效叠加，未检测到明确的安全异常（如跌倒、碰撞等），但存在视觉干扰。",
+              "finish_reason": "stop",
+              "completion_tokens": 72,
+              "latency_ms": 2515.12
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "28e967b326466a7f1e919289f11a2a2953a6b1827d9d1666b8104dfac32d5964",
+              "level": "warn",
+              "description": "画面右下角区域存在明显的红色与蓝色高亮叠加效果，疑似人为处理或特效叠加，未检测到明确的安全异常（如跌倒、碰撞等），但存在视觉干扰。",
+              "finish_reason": "stop",
+              "completion_tokens": 72,
+              "latency_ms": 2219.74
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "28e967b326466a7f1e919289f11a2a2953a6b1827d9d1666b8104dfac32d5964",
+              "level": "warn",
+              "description": "画面右下角区域存在明显的红色与蓝色高亮叠加效果，疑似人为处理或特效叠加，未检测到明确的安全异常（如跌倒、碰撞等），但存在视觉干扰。",
+              "finish_reason": "stop",
+              "completion_tokens": 72,
+              "latency_ms": 2227.61
+            }
+          ]
+        },
+        "C4_masked_event_reconstructed_prompt": {
+          "prompt_provenance": "reconstructed_prompt_no_color_event",
+          "request_body_sha256": "c16b1e600f14baa7a384f375f259f990183889fd866dbe7e3c538796f709ff9d",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "c16b1e600f14baa7a384f375f259f990183889fd866dbe7e3c538796f709ff9d",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞、打斗或危险异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 67,
+              "latency_ms": 2390.83
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "c16b1e600f14baa7a384f375f259f990183889fd866dbe7e3c538796f709ff9d",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞、打斗或危险异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 67,
+              "latency_ms": 1939.6
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "c16b1e600f14baa7a384f375f259f990183889fd866dbe7e3c538796f709ff9d",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞、打斗或危险异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 67,
+              "latency_ms": 1947.27
+            }
+          ]
+        },
+        "C5_masked_event_simplified_prompt": {
+          "prompt_provenance": "simplified_no_color_event",
+          "request_body_sha256": "0778c3cfa951f11a71f17ac7143c0bcd9f991ea6ead184a520d472500e000c18",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "0778c3cfa951f11a71f17ac7143c0bcd9f991ea6ead184a520d472500e000c18",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞或异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1944.41
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "0778c3cfa951f11a71f17ac7143c0bcd9f991ea6ead184a520d472500e000c18",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞或异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1598.0
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "0778c3cfa951f11a71f17ac7143c0bcd9f991ea6ead184a520d472500e000c18",
+              "level": "normal",
+              "description": "画面显示多名行人正常行走，无跌倒、碰撞或异常行为。",
+              "finish_reason": "stop",
+              "completion_tokens": 50,
+              "latency_ms": 1610.3
+            }
+          ]
+        }
+      }
+    },
+    "275": {
+      "source_trigger_id": 239,
+      "snapshot": "trig_1797482710029996956_239.jpg",
+      "historical_soak_level": "alert",
+      "historical_soak_desc": "商场内行人行走，右下角显示红色火焰状物体，疑似火情。",
+      "provenance_note": "Original runtime HTTP request body was not logged in soak_7200; C1/C4 prompts are explicitly reconstructed from alerts.jsonl fields.",
+      "conditions": {
+        "C1_reconstructed_orig_prompt": {
+          "prompt_provenance": "reconstructed_from_alerts_jsonl",
+          "request_body_sha256": "3ef79cf33692fcf10325ae0140a1584bc7eb7c55504a54c20c4f3aa76fd547c9",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "3ef79cf33692fcf10325ae0140a1584bc7eb7c55504a54c20c4f3aa76fd547c9",
+              "level": "warn",
+              "description": "画面中检测到疑似红色火焰或烟雾状异常物体，位于右下角区域，周围有蓝色光点，疑似火灾或烟雾事件。",
+              "finish_reason": "stop",
+              "completion_tokens": 65,
+              "latency_ms": 2321.7
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "3ef79cf33692fcf10325ae0140a1584bc7eb7c55504a54c20c4f3aa76fd547c9",
+              "level": "warn",
+              "description": "画面中检测到疑似红色火焰或烟雾状异常物体，位于右下角区域，周围有蓝色光点，疑似火灾或烟雾事件。",
+              "finish_reason": "stop",
+              "completion_tokens": 65,
+              "latency_ms": 1886.95
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "3ef79cf33692fcf10325ae0140a1584bc7eb7c55504a54c20c4f3aa76fd547c9",
+              "level": "warn",
+              "description": "画面中检测到疑似红色火焰或烟雾状异常物体，位于右下角区域，周围有蓝色光点，疑似火灾或烟雾事件。",
+              "finish_reason": "stop",
+              "completion_tokens": 65,
+              "latency_ms": 1876.94
+            }
+          ]
+        },
+        "C2_velocity_numbers_removed": {
+          "prompt_provenance": "velocity_stripped",
+          "request_body_sha256": "5cb1bb98ed34b316aa6a2a6949ee6a45560cd8e6cf9ca61288bc33ed81cda017",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "5cb1bb98ed34b316aa6a2a6949ee6a45560cd8e6cf9ca61288bc33ed81cda017",
+              "level": "warn",
+              "description": "画面中检测到疑似火焰烟雾异常，但无明确危险异常，仅存在疑似风险需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 60,
+              "latency_ms": 2036.34
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "5cb1bb98ed34b316aa6a2a6949ee6a45560cd8e6cf9ca61288bc33ed81cda017",
+              "level": "warn",
+              "description": "画面中检测到疑似火焰烟雾异常，但无明确危险异常，仅存在疑似风险需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 60,
+              "latency_ms": 1676.1
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "5cb1bb98ed34b316aa6a2a6949ee6a45560cd8e6cf9ca61288bc33ed81cda017",
+              "level": "warn",
+              "description": "画面中检测到疑似火焰烟雾异常，但无明确危险异常，仅存在疑似风险需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 60,
+              "latency_ms": 1675.89
+            }
+          ]
+        },
+        "C3_simplified_prompt": {
+          "prompt_provenance": "simplified",
+          "request_body_sha256": "27edfd66924331bbbb897104be2601ba181b80ab9957541808cf2be297bcf62a",
+          "levels_3reps": [
+            "warn",
+            "warn",
+            "warn"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "27edfd66924331bbbb897104be2601ba181b80ab9957541808cf2be297bcf62a",
+              "level": "warn",
+              "description": "画面中显示大量红色和蓝色光点，疑似存在异常信号或干扰，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 46,
+              "latency_ms": 1627.82
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "27edfd66924331bbbb897104be2601ba181b80ab9957541808cf2be297bcf62a",
+              "level": "warn",
+              "description": "画面中显示大量红色和蓝色光点，疑似存在异常信号或干扰，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 46,
+              "latency_ms": 1325.15
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "27edfd66924331bbbb897104be2601ba181b80ab9957541808cf2be297bcf62a",
+              "level": "warn",
+              "description": "画面中显示大量红色和蓝色光点，疑似存在异常信号或干扰，需关注。",
+              "finish_reason": "stop",
+              "completion_tokens": 46,
+              "latency_ms": 1328.59
+            }
+          ]
+        },
+        "C4_masked_event_reconstructed_prompt": {
+          "prompt_provenance": "reconstructed_prompt_no_color_event",
+          "request_body_sha256": "4528f775ef74aeaef2ac725d20e733d33f7c888671f770110e0b8b0eca2a3e89",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "4528f775ef74aeaef2ac725d20e733d33f7c888671f770110e0b8b0eca2a3e89",
+              "level": "normal",
+              "description": "画面显示为商场或街道场景，行人正常行走，无跌倒、碰撞、打斗或危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 59,
+              "latency_ms": 2172.85
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "4528f775ef74aeaef2ac725d20e733d33f7c888671f770110e0b8b0eca2a3e89",
+              "level": "normal",
+              "description": "画面显示为商场或街道场景，行人正常行走，无跌倒、碰撞、打斗或危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 59,
+              "latency_ms": 1747.38
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "4528f775ef74aeaef2ac725d20e733d33f7c888671f770110e0b8b0eca2a3e89",
+              "level": "normal",
+              "description": "画面显示为商场或街道场景，行人正常行走，无跌倒、碰撞、打斗或危险异常。",
+              "finish_reason": "stop",
+              "completion_tokens": 59,
+              "latency_ms": 1745.69
+            }
+          ]
+        },
+        "C5_masked_event_simplified_prompt": {
+          "prompt_provenance": "simplified_no_color_event",
+          "request_body_sha256": "2b0ca37bb5bcdb4f0fc5f195405462a98105ae9101a21a7c7811458401d3c053",
+          "levels_3reps": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "deterministic": true,
+          "reps": [
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "2b0ca37bb5bcdb4f0fc5f195405462a98105ae9101a21a7c7811458401d3c053",
+              "level": "normal",
+              "description": "画面显示为商场或店铺入口区域，多名行人正常行走，无跌倒、碰撞、打斗或异常行为发生。",
+              "finish_reason": "stop",
+              "completion_tokens": 45,
+              "latency_ms": 1691.35
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "2b0ca37bb5bcdb4f0fc5f195405462a98105ae9101a21a7c7811458401d3c053",
+              "level": "normal",
+              "description": "画面显示为商场或店铺入口区域，多名行人正常行走，无跌倒、碰撞、打斗或异常行为发生。",
+              "finish_reason": "stop",
+              "completion_tokens": 45,
+              "latency_ms": 1399.21
+            },
+            {
+              "ok": true,
+              "http_status": 200,
+              "request_body_sha256": "2b0ca37bb5bcdb4f0fc5f195405462a98105ae9101a21a7c7811458401d3c053",
+              "level": "normal",
+              "description": "画面显示为商场或店铺入口区域，多名行人正常行走，无跌倒、碰撞、打斗或异常行为发生。",
+              "finish_reason": "stop",
+              "completion_tokens": 45,
+              "latency_ms": 1393.15
+            }
+          ]
+        }
+      }
+    }
+  }
+}
