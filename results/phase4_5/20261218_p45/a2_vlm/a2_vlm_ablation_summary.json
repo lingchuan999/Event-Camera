@@ -1,0 +1,291 @@
+{
+  "regression_single_factor": {
+    "dataset": "40_video_regression_set (UR Fall fall-16..30 + adl-16..40)",
+    "factors": {
+      "S0_baseline_quad": {
+        "description": "四格图基线（含彩色事件图 + 运动摘要）",
+        "total": 40,
+        "n_alert_gt": 15,
+        "n_normal_gt": 25,
+        "n_warn_gt": 0,
+        "strict_alert_recall": 0.4667,
+        "strict_alert_recall_ci95": [
+          0.2481,
+          0.6988
+        ],
+        "binary_anomaly_recall_incl_warn": 0.5333,
+        "binary_anomaly_recall_ci95": [
+          0.3012,
+          0.7519
+        ],
+        "hard_neg_fpr_any_non_normal": 0.04,
+        "hard_neg_fpr_any_ci95": [
+          0.0071,
+          0.1954
+        ],
+        "hard_neg_fpr_strict_alert": 0.0,
+        "binary_accuracy": 0.8,
+        "error_count": 0,
+        "error_rate": 0.0,
+        "confusion_matrix": {
+          "alert->alert": 7,
+          "alert->normal": 7,
+          "alert->warn": 1,
+          "normal->normal": 24,
+          "normal->warn": 1
+        },
+        "latency_ms": {
+          "p50": 1953.7,
+          "p95": 2241.2,
+          "p99": 2448.3
+        },
+        "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+      },
+      "S1_no_color_event": {
+        "description": "单因素：去除右下角彩色事件图（保留 2 历史 RGB + 当前 RGB + 运动摘要）",
+        "total": 40,
+        "n_alert_gt": 15,
+        "n_normal_gt": 25,
+        "n_warn_gt": 0,
+        "strict_alert_recall": 0.3333,
+        "strict_alert_recall_ci95": [
+          0.1518,
+          0.5829
+        ],
+        "binary_anomaly_recall_incl_warn": 0.4,
+        "binary_anomaly_recall_ci95": [
+          0.1982,
+          0.6425
+        ],
+        "hard_neg_fpr_any_non_normal": 0.0,
+        "hard_neg_fpr_any_ci95": [
+          0.0,
+          0.1332
+        ],
+        "hard_neg_fpr_strict_alert": 0.0,
+        "binary_accuracy": 0.775,
+        "error_count": 0,
+        "error_rate": 0.0,
+        "confusion_matrix": {
+          "alert->alert": 5,
+          "alert->normal": 9,
+          "alert->warn": 1,
+          "normal->normal": 25
+        },
+        "latency_ms": {
+          "p50": 1952.2,
+          "p95": 2126.3,
+          "p99": 2158.2
+        },
+        "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+      },
+      "S2_simple_prompt": {
+        "description": "单因素：简化提示词（保留原四格图，去除数值运动摘要）",
+        "total": 40,
+        "n_alert_gt": 15,
+        "n_normal_gt": 25,
+        "n_warn_gt": 0,
+        "strict_alert_recall": 0.4,
+        "strict_alert_recall_ci95": [
+          0.1982,
+          0.6425
+        ],
+        "binary_anomaly_recall_incl_warn": 0.6,
+        "binary_anomaly_recall_ci95": [
+          0.3575,
+          0.8018
+        ],
+        "hard_neg_fpr_any_non_normal": 0.04,
+        "hard_neg_fpr_any_ci95": [
+          0.0071,
+          0.1954
+        ],
+        "hard_neg_fpr_strict_alert": 0.04,
+        "binary_accuracy": 0.825,
+        "error_count": 0,
+        "error_rate": 0.0,
+        "confusion_matrix": {
+          "alert->alert": 6,
+          "alert->normal": 6,
+          "alert->warn": 3,
+          "normal->alert": 1,
+          "normal->normal": 24
+        },
+        "latency_ms": {
+          "p50": 1612.4,
+          "p95": 1940.5,
+          "p99": 1961.4
+        },
+        "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+      },
+      "S3_rgb_temporal_roi": {
+        "description": "组合：RGB 时序 + 自动 ROI（去除彩色事件图 + 简化提示词）",
+        "total": 40,
+        "n_alert_gt": 15,
+        "n_normal_gt": 25,
+        "n_warn_gt": 0,
+        "strict_alert_recall": 0.1333,
+        "strict_alert_recall_ci95": [
+          0.0374,
+          0.3788
+        ],
+        "binary_anomaly_recall_incl_warn": 0.5333,
+        "binary_anomaly_recall_ci95": [
+          0.3012,
+          0.7519
+        ],
+        "hard_neg_fpr_any_non_normal": 0.36,
+        "hard_neg_fpr_any_ci95": [
+          0.2025,
+          0.5548
+        ],
+        "hard_neg_fpr_strict_alert": 0.28,
+        "binary_accuracy": 0.6,
+        "error_count": 0,
+        "error_rate": 0.0,
+        "confusion_matrix": {
+          "alert->alert": 2,
+          "alert->normal": 7,
+          "alert->warn": 6,
+          "normal->alert": 7,
+          "normal->normal": 16,
+          "normal->warn": 2
+        },
+        "latency_ms": {
+          "p50": 1807.1,
+          "p95": 2187.8,
+          "p99": 2550.3
+        },
+        "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+      }
+    }
+  },
+  "controlled_frames_175_208_275": {
+    "175": {
+      "source_trigger_id": 324,
+      "snapshot": "trig_1797482710029996956_324.jpg",
+      "original_soak_level": "warn",
+      "original_soak_desc": "行人快速移动与缓慢移动对比",
+      "fixed_prompt_orig_quad_3reps": [
+        {
+          "level": "normal",
+          "desc": "画面显示商场内行人正常行走，无跌倒、碰撞或异常行为。右下角为边缘检测图，显示行人轮廓，无火焰烟雾等危险元素。",
+          "ms": 1991.63
+        },
+        {
+          "level": "normal",
+          "desc": "画面显示商场内行人正常行走，无跌倒、碰撞或异常行为。右下角为边缘检测图，显示行人轮廓，无火焰烟雾等危险元素。",
+          "ms": 1682.09
+        },
+        {
+          "level": "normal",
+          "desc": "画面显示商场内行人正常行走，无跌倒、碰撞或异常行为。右下角为边缘检测图，显示行人轮廓，无火焰烟雾等危险元素。",
+          "ms": 1677.99
+        }
+      ],
+      "fixed_prompt_no_event_quad_3reps": [
+        {
+          "level": "normal",
+          "desc": "画面中显示多名行人（包括穿绿衣蓝衣的男女）在商场内正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 2066.85
+        },
+        {
+          "level": "normal",
+          "desc": "画面中显示多名行人（包括穿绿衣蓝衣的男女）在商场内正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1751.94
+        },
+        {
+          "level": "normal",
+          "desc": "画面中显示多名行人（包括穿绿衣蓝衣的男女）在商场内正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1753.89
+        }
+      ],
+      "orig_deterministic": true,
+      "masked_deterministic": true
+    },
+    "208": {
+      "source_trigger_id": 13,
+      "snapshot": "trig_1797482710029996956_13.jpg",
+      "original_soak_level": "warn",
+      "original_soak_desc": "多名行人正在商场内行走，画面右下角有红色蓝色线条特效",
+      "fixed_prompt_orig_quad_3reps": [
+        {
+          "level": "normal",
+          "desc": "画面中行人正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1684.22
+        },
+        {
+          "level": "normal",
+          "desc": "画面中行人正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1367.21
+        },
+        {
+          "level": "normal",
+          "desc": "画面中行人正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1368.96
+        }
+      ],
+      "fixed_prompt_no_event_quad_3reps": [
+        {
+          "level": "normal",
+          "desc": "画面中多名行人正在商场或车站的通道内正常行走，无跌倒、碰撞、打斗或异常行为。",
+          "ms": 1916.37
+        },
+        {
+          "level": "normal",
+          "desc": "画面中多名行人正在商场或车站的通道内正常行走，无跌倒、碰撞、打斗或异常行为。",
+          "ms": 1603.25
+        },
+        {
+          "level": "normal",
+          "desc": "画面中多名行人正在商场或车站的通道内正常行走，无跌倒、碰撞、打斗或异常行为。",
+          "ms": 1606.23
+        }
+      ],
+      "orig_deterministic": true,
+      "masked_deterministic": true
+    },
+    "275": {
+      "source_trigger_id": 47,
+      "snapshot": "trig_1797482710029996956_47.jpg",
+      "original_soak_level": "warn",
+      "original_soak_desc": "多名行人正在商场内行走，右下角显示红色火焰状物体",
+      "fixed_prompt_orig_quad_3reps": [
+        {
+          "level": "normal",
+          "desc": "画面包含四个部分：左上角和左下角为商场入口场景，显示正常行走的人群；右上角和右下角为红色背景下的彩色点阵图像，疑似为某种数据可视化或抽象图形，无明确安全异常。",
+          "ms": 2250.15
+        },
+        {
+          "level": "normal",
+          "desc": "画面包含四个部分：左上角和左下角为商场入口场景，显示正常行走的人群；右上角和右下角为红色背景下的彩色点阵图像，疑似为某种数据可视化或抽象图形，无明确安全异常。",
+          "ms": 1942.15
+        },
+        {
+          "level": "normal",
+          "desc": "画面包含四个部分：左上角和左下角为商场入口场景，显示正常行走的人群；右上角和右下角为红色背景下的彩色点阵图像，疑似为某种数据可视化或抽象图形，无明确安全异常。",
+          "ms": 1942.82
+        }
+      ],
+      "fixed_prompt_no_event_quad_3reps": [
+        {
+          "level": "normal",
+          "desc": "画面中显示多名行人正在商场或店铺门口区域正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1611.96
+        },
+        {
+          "level": "normal",
+          "desc": "画面中显示多名行人正在商场或店铺门口区域正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1298.5
+        },
+        {
+          "level": "normal",
+          "desc": "画面中显示多名行人正在商场或店铺门口区域正常行走，无跌倒、碰撞或异常行为。",
+          "ms": 1296.88
+        }
+      ],
+      "orig_deterministic": true,
+      "masked_deterministic": true
+    }
+  }
+}
