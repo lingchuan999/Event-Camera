@@ -411,7 +411,13 @@ class GatewayTests(unittest.TestCase):
         path = self.h.log_dir / "client_sessions.jsonl"
         self.assertTrue(path.is_file(), "client_sessions.jsonl not written")
         events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
-        self.assertTrue(any(e.get("event") == "first_frame" for e in events))
+        # R1 renamed the proxy-side record so it cannot be mistaken for client evidence.
+        self.assertTrue(any(e.get("event") == "proxy_first_frame" for e in events))
+        # It must carry the R1 correlation fields.
+        first = [e for e in events if e.get("event") == "proxy_first_frame"][-1]
+        for field in ("schema_revision", "run_id", "candidate_sha", "scenario",
+                      "gateway_clock_id", "connection_id"):
+            self.assertIn(field, first)
 
 
     def test_session_id_is_preserved_in_logs(self):
@@ -428,7 +434,7 @@ class GatewayTests(unittest.TestCase):
         time.sleep(0.8)
         path = self.h.log_dir / "client_sessions.jsonl"
         events = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l]
-        first = [e for e in events if e.get("event") == "first_frame"]
+        first = [e for e in events if e.get("event") == "proxy_first_frame"]
         self.assertTrue(first)
         self.assertNotEqual(first[-1]["session_id"], "***")
         self.assertEqual(first[-1]["session_id"], token)
@@ -492,6 +498,133 @@ class GatewayTests(unittest.TestCase):
         self.assertIn("git_commit", starts[-1])
         self.assertIn("version", starts[-1])
         self.assertIn("pid", starts[-1])
+
+
+    # -- Phase 5.0-R1 client evidence over HTTP ---------------------------
+    def _register_terminal(self, tid="T01", kind="desktop", network="lan",
+                           method="operator_photo_and_serial"):
+        atoken, _ = self.h.login("admin1", "admin-password-1")
+        status, payload, _ = self.h.request("/api/v1/test/registry", method="POST", token=atoken,
+                                            body={"terminal_id": tid, "expected_kind": kind,
+                                                  "expected_network": network,
+                                                  "verification_method": method,
+                                                  "verification_ref": f"evidence/{tid}.jpg",
+                                                  "verified_unix": 1797609900.0})
+        self.assertEqual(status, 200, payload)
+        return json.loads(payload)
+
+    def test_r1_registry_requires_admin(self):
+        vtoken, _ = self.h.login("viewer1", "viewer-password-1")
+        status, _, _ = self.h.request("/api/v1/test/registry", method="POST", token=vtoken,
+                                      body={"terminal_id": "T01", "expected_kind": "desktop",
+                                            "expected_network": "lan",
+                                            "verification_method": "none"})
+        self.assertEqual(status, 403)
+
+    def test_r1_registry_code_never_appears_in_logs(self):
+        result = self._register_terminal("T01")
+        code = result["terminal_code"]
+        self.assertTrue(code)
+        time.sleep(0.4)
+        for name in ("test_registry.jsonl", "access.jsonl", "auth.jsonl"):
+            path = self.h.log_dir / name
+            if path.is_file():
+                self.assertNotIn(code, path.read_text(encoding="utf-8"))
+
+    def test_r1_enroll_and_report_round_trip(self):
+        result = self._register_terminal("T02", "mobile", "cellular")
+        vtoken, _ = self.h.login("viewer1", "viewer-password-1")
+        status, _, _ = self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
+                                      body={"terminal_id": "T02",
+                                            "terminal_code": result["terminal_code"]})
+        self.assertEqual(status, 200)
+
+        # Open a stream to obtain a server-issued connection id.
+        req = urllib.request.Request(self.h.url("/api/v1/stream/live"))
+        req.add_header("Authorization", f"Bearer {vtoken}")
+        resp = urllib.request.urlopen(req, timeout=10)
+        try:
+            cid = resp.headers.get("X-Connection-Id")
+            self.assertTrue(cid and cid.startswith("con_"))
+            self.assertEqual(resp.headers.get("X-Terminal-Id"), "T02")
+            self.assertEqual(resp.headers.get("X-Schema-Revision"), "p50r1")
+            self.assertTrue(resp.headers.get("X-Gateway-Clock-Id", "").startswith("gwc_"))
+            self.assertTrue(resp.headers.get("X-Run-Id", "").startswith("run_"))
+            resp.readline()
+
+            status, payload, _ = self.h.request(
+                "/api/v1/test/report", method="POST", token=vtoken,
+                body={"connection_id": cid, "terminal_id": "T02", "records": [
+                    {"event": "client_first_display", "client_seq": 1,
+                     "client_request_start_mono_ms": 100.0,
+                     "client_first_display_mono_ms": 5000.0,
+                     "first_display_latency_ms": 4900.0,
+                     "source_frame_seq": 10, "frame_fresh": True, "visible": True}]})
+            self.assertEqual(status, 200, payload)
+            self.assertEqual(json.loads(payload)["accepted"], 1)
+        finally:
+            resp.close()
+
+    def test_r1_report_without_enrollment_rejected(self):
+        vtoken, _ = self.h.login("viewer1", "viewer-password-1")
+        status, _, _ = self.h.request("/api/v1/test/report", method="POST", token=vtoken,
+                                      body={"connection_id": "con_" + "0" * 16,
+                                            "terminal_id": "T01", "records": [
+                                                {"event": "playback_heartbeat", "client_seq": 1,
+                                                 "client_mono_ms": 1.0, "source_frame_seq": 1,
+                                                 "visible": True, "frame_fresh": True,
+                                                 "displayed_frames": 1, "stall_count": 0,
+                                                 "stall_ms": 0}]})
+        self.assertEqual(status, 409)
+
+    def test_r1_enroll_wrong_code_rejected(self):
+        self._register_terminal("T03")
+        vtoken, _ = self.h.login("viewer1", "viewer-password-1")
+        status, _, _ = self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
+                                      body={"terminal_id": "T03", "terminal_code": "wrong"})
+        self.assertEqual(status, 403)
+
+    def test_r1_double_enroll_rejected(self):
+        result = self._register_terminal("T04")
+        vtoken, _ = self.h.login("viewer1", "viewer-password-1")
+        self.assertEqual(self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
+                                        body={"terminal_id": "T04",
+                                              "terminal_code": result["terminal_code"]})[0], 200)
+        status, _, _ = self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
+                                      body={"terminal_id": "T04",
+                                            "terminal_code": result["terminal_code"]})
+        self.assertEqual(status, 409)
+
+    def test_r1_network_self_report_cannot_claim_cellular(self):
+        """A self-declared label alone is never accepted as proof."""
+        vtoken, _ = self.h.login("viewer1", "viewer-password-1")
+        status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
+                                      token=vtoken,
+                                      body={"network_kind": "cellular",
+                                            "method": "client_self_report"})
+        self.assertEqual(status, 400)
+        # unknown is always allowed.
+        status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
+                                      token=vtoken,
+                                      body={"network_kind": "unknown", "method": "none"})
+        self.assertEqual(status, 204)
+
+    def test_r1_accept_page_requires_auth(self):
+        self.assertEqual(self.h.request("/accept.html")[0], 401)
+
+    def test_r1_revoked_session_cannot_report(self):
+        result = self._register_terminal("T05")
+        vtoken, vdata = self.h.login("viewer1", "viewer-password-1")
+        atoken, _ = self.h.login("admin1", "admin-password-1")
+        self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
+                       body={"terminal_id": "T05",
+                             "terminal_code": result["terminal_code"]})
+        self.h.request(f"/api/v1/admin/devices/{vdata['device_id']}/revoke",
+                       method="POST", token=atoken)
+        status, _, _ = self.h.request("/api/v1/test/report", method="POST", token=vtoken,
+                                      body={"connection_id": "con_" + "0" * 16,
+                                            "terminal_id": "T05", "records": []})
+        self.assertEqual(status, 401)
 
 
 if __name__ == "__main__":

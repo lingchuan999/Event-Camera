@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>验收模式 · EventCamera</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+         background: #f5f6f8; color: #1b1f24; }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+           padding: 10px 16px; background: #fff; border-bottom: 1px solid #e2e5ea; }
+  h1 { margin: 0; font-size: 16px; }
+  .spacer { flex: 1; }
+  main { padding: 16px; max-width: 1100px; margin: 0 auto; }
+  canvas { width: 100%; height: auto; background: #0d1014; border-radius: 10px; display: block; }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+           margin-top: 14px; }
+  .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 10px 12px; }
+  .card small { display: block; color: #5b6470; font-size: 12px; }
+  .card b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
+  input, button, select { padding: 8px 12px; font-size: 14px; border-radius: 8px;
+                          border: 1px solid #cfd5dd; background: #fff; color: inherit; }
+  button { cursor: pointer; }
+  button.primary { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  p.note { color: #5b6470; font-size: 13px; margin: 10px 0 0; }
+  p.msg { min-height: 1.4em; font-size: 14px; margin: 8px 0 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #14171c; color: #e8eaed; }
+    header, .card { background: #1c2026; border-color: #2c323a; }
+    input, button, select { background: #1c2026; border-color: #3a424d; }
+    .card small, p.note { color: #a9b1bb; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>验收模式 · 逐帧可核验播放</h1>
+  <span class="spacer"></span>
+  <span id="clock"></span>
+</header>
+<main>
+  <div class="row">
+    <label>终端编号 <input id="terminalId" placeholder="T03" size="6"></label>
+    <label>登记码 <input id="terminalCode" type="password" placeholder="一次性登记码" size="18"></label>
+    <button id="enroll" type="button">绑定终端</button>
+    <button id="start" type="button" class="primary" disabled>开始验收播放</button>
+    <button id="stop" type="button" disabled>结束并上报终态</button>
+  </div>
+  <div class="row">
+    <label>网络
+      <select id="network">
+        <option value="unknown">unknown（未核实）</option>
+        <option value="lan">lan</option>
+        <option value="wifi">wifi</option>
+        <option value="cellular">cellular</option>
+      </select>
+    </label>
+    <button id="netEvidence" type="button">登记网络证据</button>
+  </div>
+
+  <canvas id="stage" width="1280" height="720" aria-label="验收画面"></canvas>
+
+  <div class="cards">
+    <div class="card"><small>连接 ID</small><b id="conn">—</b></div>
+    <div class="card"><small>终端</small><b id="term">—</b></div>
+    <div class="card"><small>源帧序号</small><b id="seq">—</b></div>
+    <div class="card"><small>实际显示帧</small><b id="shown">0</b></div>
+    <div class="card"><small>卡顿次数</small><b id="stalls">0</b></div>
+    <div class="card"><small>卡顿时长 ms</small><b id="stallMs">0</b></div>
+    <div class="card"><small>可见</small><b id="vis">—</b></div>
+    <div class="card"><small>帧新鲜</small><b id="fresh">—</b></div>
+    <div class="card"><small>待上报</small><b id="pending">0</b></div>
+    <div class="card"><small>已上报</small><b id="sent">0</b></div>
+  </div>
+
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <p class="note">
+    验收模式逐帧解码并提交到画布后才计数，源帧序号与所显示图像配对。
+    端到端延迟字段留空：浏览器时钟与后端时钟起点不同，不相减。
+    端到端值须由校准时钟或离线同屏测量提供。
+  </p>
+</main>
+
+<script src="/static/player.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const msg = $('msg');
+let player = null;
+let sent = 0;
+let heartbeatTimer = null;
+let flushTimer = null;
+
+function say(text) { msg.textContent = text; }
+
+async function post(path, body) {
+  const res = await fetch(path, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  });
+  return res;
+}
+
+$('enroll').onclick = async () => {
+  const terminal_id = $('terminalId').value.trim();
+  const terminal_code = $('terminalCode').value;
+  if (!terminal_id || !terminal_code) { say('请填写终端编号和登记码'); return; }
+  try {
+    const res = await post('/api/v1/test/enroll', { terminal_id, terminal_code });
+    if (res.ok) {
+      $('term').textContent = terminal_id;
+      $('start').disabled = false;
+      $('terminalCode').value = '';
+      say('终端已绑定，可以开始验收播放');
+    } else {
+      const j = await res.json().catch(() => ({}));
+      say('绑定失败：' + (j.message || res.status));
+    }
+  } catch (_) { say('网络错误'); }
+};
+
+async function flush() {
+  if (!player || !player.connectionId) return;
+  const batch = player.drain();
+  if (!batch.length) return;
+  try {
+    const res = await post('/api/v1/test/report', {
+      connection_id: player.connectionId,
+      terminal_id: player.terminalId,
+      records: batch,
+    });
+    if (res.ok) {
+      const j = await res.json();
+      sent += j.accepted || 0;
+      $('sent').textContent = String(sent);
+    } else {
+      const j = await res.json().catch(() => ({}));
+      say('上报被拒：' + (j.message || res.status) + '（记录保留，稍后重试）');
+      player.pending = batch.concat(player.pending);
+    }
+  } catch (_) {
+    player.pending = batch.concat(player.pending);
+  }
+  $('pending').textContent = String(player.pending.length);
+}
+
+$('start').onclick = () => {
+  if (player) player.stop();
+  player = new VerifiablePlayer({
+    canvas: $('stage'),
+    url: '/api/v1/stream/live?t=' + Date.now(),
+    onState: s => {
+      if (s.kind === 'open') {
+        $('conn').textContent = s.connectionId.slice(0, 12) + '…';
+        say('已连接，开始逐帧记录');
+      } else if (s.kind === 'unauthorized') {
+        say('会话失效，请重新登录');
+        setTimeout(() => location.replace('/login.html'), 1500);
+      } else if (s.kind === 'error' || s.kind === 'eof') {
+        say('连接中断：' + (s.kind === 'eof' ? '流结束' : (s.error || s.status)));
+      }
+    },
+    onFirstDisplay: d => {
+      player.pending.push(Object.assign({ event: 'client_first_display',
+                                         client_seq: ++player.clientSeq }, d));
+      say('首帧已显示，延迟 ' + Math.round(d.first_display_latency_ms) + ' ms');
+    },
+    onFrame: f => {
+      $('seq').textContent = String(f.source_frame_seq);
+      $('shown').textContent = String(f.displayed_frames);
+      $('fresh').textContent = f.frame_fresh ? '是' : '否（重复旧帧）';
+    },
+  });
+  $('start').disabled = true;
+  $('stop').disabled = false;
+  player.start();
+  heartbeatTimer = setInterval(() => {
+    if (!player) return;
+    player.heartbeat($('network').value);
+    $('stalls').textContent = String(player.stallCount);
+    $('stallMs').textContent = String(Math.round(player.stallMs));
+    $('vis').textContent = player.visible ? '前台' : '后台';
+  }, NETCAM_HEARTBEAT_INTERVAL_MS);
+  flushTimer = setInterval(flush, 2000);
+};
+
+$('stop').onclick = async () => {
+  if (!player) return;
+  clearInterval(heartbeatTimer);
+  clearInterval(flushTimer);
+  await flush();
+  const payload = player.endPayload('client_closed');
+  player.stop();
+  try {
+    const res = await post('/api/v1/test/session-end', payload);
+    say(res.ok ? '已上报终态，验收播放结束' : '终态上报失败：' + res.status);
+  } catch (_) { say('终态上报网络错误'); }
+  $('start').disabled = false;
+  $('stop').disabled = true;
+};
+
+$('netEvidence').onclick = async () => {
+  const kind = $('network').value;
+  try {
+    const res = await post('/api/v1/test/network-evidence', {
+      network_kind: kind,
+      method: kind === 'unknown' ? 'none' : 'operator_photo',
+      note: '由验收页面登记',
+    });
+    say(res.ok ? '网络证据已登记' : '登记失败：' + res.status);
+  } catch (_) { say('网络错误'); }
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (!player) return;
+  const visible = document.visibilityState === 'visible';
+  player.setVisible(visible);
+  player.noteEvent('visibility_change', visible ? 'hidden_to_visible' : 'visible_to_hidden',
+                   $('network').value);
+  $('vis').textContent = visible ? '前台' : '后台';
+});
+
+// Explicit terminal state on unload; never fabricate one when it was not sent.
+window.addEventListener('pagehide', () => {
+  if (!player || !player.connectionId) return;
+  const payload = JSON.stringify(player.endPayload('page_unload'));
+  try {
+    navigator.sendBeacon('/api/v1/test/session-end',
+                         new Blob([payload], { type: 'application/json' }));
+  } catch (_) {}
+});
+</script>
+</body>
+</html>

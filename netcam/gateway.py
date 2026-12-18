@@ -44,6 +44,15 @@ from netcam.auth import (  # noqa: E402
     unix_now,
 )
 from netcam.logrotate import RotatingJsonlLog  # noqa: E402
+from netcam.evidence import (  # noqa: E402
+    MAX_BODY_BYTES,
+    SCHEMA_REVISION,
+    EvidenceIntake,
+    Rejected,
+    TerminalRegistry,
+    new_clock_id,
+    new_connection_id,
+)
 
 GATEWAY_VERSION = "5.0.0"
 INTERFACE_VERSION = 1
@@ -171,6 +180,28 @@ class GatewayState:
         # Tracked so a state change is logged once, not on every poll.
         self._last_ai_state = None
         self._last_stream_state = None
+
+        # Phase 5.0-R1 client evidence (INTERFACE-R1.md).
+        # gateway_clock_id changes on every restart, which is what stops a verifier from
+        # splicing records across a restart into one continuous run.
+        self.run_id = args.run_id or ("run_" + secrets.token_hex(8))
+        self.candidate_sha = args.candidate_sha or _git_commit()
+        self.scenario = args.scenario
+        self.gateway_clock_id = new_clock_id()
+        self.registry_log = mk("test_registry.jsonl")
+        # Client evidence shares client_sessions.jsonl with the proxy-side records
+        # (INTERFACE-R1.md section 4.1). Reuse the same rotating logger object so two
+        # handles cannot race on rotation of the same file.
+        self.evidence_log = self.session_log
+        self.reject_log = mk("test_rejects.jsonl")
+        self.network_log = mk("test_network_evidence.jsonl")
+        self.e2e_log = mk("test_e2e_import.jsonl")
+        self.registry = TerminalRegistry(
+            self.log_dir / "test_terminals.json", self.registry_log,
+            self.run_id, self.candidate_sha, self.scenario, self.gateway_clock_id)
+        self.intake = EvidenceIntake(
+            self.registry, self.evidence_log, self.reject_log,
+            self.run_id, self.candidate_sha, self.scenario, self.gateway_clock_id)
 
     def stop(self):
         self._stop.set()
@@ -483,6 +514,9 @@ def make_handler(state: GatewayState):
                 if path == "/" or path == "/index.html":
                     self._serve_page("watch.html", started, require_auth=True)
                     return
+                if path == "/accept.html":
+                    self._serve_page("accept.html", started, require_auth=True)
+                    return
                 if path == "/login.html":
                     self._serve_page("login.html", started, require_auth=False)
                     return
@@ -508,6 +542,9 @@ def make_handler(state: GatewayState):
                     state.sessions.logout(session.session_id)
                     self._send_json(204, {}, {"Set-Cookie": self._clear_cookie()})
                     self._audit(session, 204, started)
+                    return
+                if path.startswith("/api/v1/test/"):
+                    self._handle_test(path, method, session, started)
                     return
                 if path == "/api/v1/stream/live" or path == "/api/v1/stream/raw":
                     self._proxy_stream(path, session, started)
@@ -614,6 +651,206 @@ def make_handler(state: GatewayState):
             self._error(404, "not_found", "unknown admin endpoint")
             self._audit(session, 404, started)
 
+        # -- Phase 5.0-R1 client evidence (INTERFACE-R1.md) -----------------
+        def _read_json_body(self, started: float, session):
+            try:
+                raw = self._read_body()
+            except ValueError:
+                self._error(413, "payload_too_large", "request body too large")
+                self._audit(session, 413, started)
+                return None
+            if len(raw) > MAX_BODY_BYTES:
+                self._error(413, "payload_too_large", "request body too large")
+                self._audit(session, 413, started)
+                return None
+            try:
+                return json.loads(raw or b"{}")
+            except (ValueError, UnicodeDecodeError):
+                self._error(400, "bad_request", "invalid JSON body")
+                self._audit(session, 400, started)
+                return None
+
+        def _handle_test(self, path: str, method: str, session, started: float):
+            try:
+                if path == "/api/v1/test/registry":
+                    if method == "GET":
+                        self._send_json(200, {"terminals": state.registry.list_public()})
+                        self._audit(session, 200, started)
+                        return
+                    if not self._require_role(session, ROLE_ADMIN):
+                        self._audit(session, 403, started)
+                        return
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    result = state.registry.register(
+                        str(body.get("terminal_id", "")),
+                        str(body.get("expected_kind", "")),
+                        str(body.get("expected_network", "")),
+                        str(body.get("verification_method", "none")),
+                        body.get("verification_ref"),
+                        body.get("verified_unix"),
+                        session.username)
+                    self._send_json(200, result)
+                    self._audit(session, 200, started)
+                    return
+
+                if path == "/api/v1/test/enroll" and method == "POST":
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    if session.terminal_id is not None:
+                        self._error(409, "conflict", "session already enrolled a terminal")
+                        self._audit(session, 409, started)
+                        return
+                    terminal_id = str(body.get("terminal_id", ""))
+                    code = str(body.get("terminal_code", ""))
+                    if not state.registry.verify_code(terminal_id, code):
+                        # The code is never echoed back and never logged.
+                        state.reject_log.emit("enroll_rejected", terminal_id=terminal_id,
+                                              reason="bad_code")
+                        self._error(403, "forbidden", "invalid terminal code")
+                        self._audit(session, 403, started)
+                        return
+                    session.terminal_id = terminal_id
+                    state.registry_log.emit(
+                        "terminal_enrolled", schema_revision=SCHEMA_REVISION,
+                        run_id=state.run_id, candidate_sha=state.candidate_sha,
+                        scenario=state.scenario, gateway_clock_id=state.gateway_clock_id,
+                        terminal_id=terminal_id, username=session.username)
+                    self._send_json(200, {"terminal_id": terminal_id,
+                                          "bound_unix": unix_now()})
+                    self._audit(session, 200, started)
+                    return
+
+                if path == "/api/v1/test/report" and method == "POST":
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    if session.terminal_id is None:
+                        self._error(409, "conflict", "session has not enrolled a terminal")
+                        self._audit(session, 409, started)
+                        return
+                    accepted = state.intake.report(
+                        session.session_id, session.terminal_id,
+                        str(body.get("connection_id", "")),
+                        str(body.get("terminal_id", "")),
+                        body.get("records"))
+                    self._send_json(200, {"accepted": accepted})
+                    self._audit(session, 200, started)
+                    return
+
+                if path == "/api/v1/test/session-end" and method == "POST":
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    if session.terminal_id is None:
+                        self._error(409, "conflict", "session has not enrolled a terminal")
+                        self._audit(session, 409, started)
+                        return
+                    state.intake.session_end(
+                        session.session_id, session.terminal_id,
+                        str(body.get("connection_id", "")),
+                        str(body.get("terminal_id", "")),
+                        str(body.get("reason", "")),
+                        body.get("displayed_frames"), body.get("stall_count"),
+                        body.get("stall_ms"), body.get("duration_client_mono_ms"))
+                    self._send_json(204, {})
+                    self._audit(session, 204, started)
+                    return
+
+                if path == "/api/v1/test/clock-sync" and method == "POST":
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    recv_unix = unix_now()
+                    recv_mono = mono_now()
+                    self._send_json(200, {
+                        "server_recv_unix": recv_unix,
+                        "server_send_unix": unix_now(),
+                        "server_mono": recv_mono,
+                        "client_send_unix": body.get("client_send_unix"),
+                        "client_send_mono_ms": body.get("client_send_mono_ms"),
+                    })
+                    self._audit(session, 200, started)
+                    return
+
+                if path == "/api/v1/test/network-evidence" and method == "POST":
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    method_value = str(body.get("method", "none"))
+                    if method_value not in ("operator_photo", "gateway_ip_observation",
+                                            "client_self_report", "none"):
+                        self._error(400, "bad_request", "invalid evidence method")
+                        self._audit(session, 400, started)
+                        return
+                    network_kind = str(body.get("network_kind", "unknown"))
+                    if network_kind not in ("lan", "wifi", "cellular", "unknown"):
+                        self._error(400, "bad_request", "invalid network_kind")
+                        self._audit(session, 400, started)
+                        return
+                    # A self-reported label alone is never accepted as proof.
+                    if method_value in ("none", "client_self_report") and \
+                            network_kind != "unknown":
+                        self._error(400, "bad_request",
+                                    "network_kind requires independent evidence; "
+                                    "use unknown when unverified")
+                        self._audit(session, 400, started)
+                        return
+                    state.network_log.emit(
+                        "network_evidence", schema_revision=SCHEMA_REVISION,
+                        run_id=state.run_id, terminal_id=session.terminal_id,
+                        connection_id=body.get("connection_id"),
+                        network_kind=network_kind, method=method_value,
+                        evidence_ref=body.get("evidence_ref"),
+                        verified_from_unix=body.get("verified_from_unix"),
+                        verified_to_unix=body.get("verified_to_unix"),
+                        note=str(body.get("note", ""))[:160])
+                    self._send_json(204, {})
+                    self._audit(session, 204, started)
+                    return
+
+                if path == "/api/v1/test/e2e-import" and method == "POST":
+                    if not self._require_role(session, ROLE_ADMIN):
+                        self._audit(session, 403, started)
+                        return
+                    body = self._read_json_body(started, session)
+                    if body is None:
+                        return
+                    samples = body.get("samples")
+                    if not isinstance(samples, list) or not samples:
+                        self._error(400, "bad_request", "samples must be a non-empty list")
+                        self._audit(session, 400, started)
+                        return
+                    for sample in samples:
+                        if not isinstance(sample, dict):
+                            self._error(400, "bad_request", "each sample must be an object")
+                            self._audit(session, 400, started)
+                            return
+                        for field in ("source_frame_seq", "e2e_latency_ms", "e2e_error_ms"):
+                            if sample.get(field) is None:
+                                self._error(400, "bad_request", f"sample requires {field}")
+                                self._audit(session, 400, started)
+                                return
+                    state.e2e_log.emit(
+                        "e2e_import", schema_revision=SCHEMA_REVISION, run_id=state.run_id,
+                        terminal_id=body.get("terminal_id"),
+                        connection_id=body.get("connection_id"),
+                        method=str(body.get("method", "same_screen_video")),
+                        evidence_ref=body.get("evidence_ref"),
+                        samples=len(samples), operator=session.username,
+                        verified_unix=body.get("verified_unix"))
+                    self._send_json(204, {})
+                    self._audit(session, 204, started)
+                    return
+
+                self._error(404, "not_found", "unknown test endpoint")
+                self._audit(session, 404, started)
+            except Rejected as exc:
+                self._error(exc.status, exc.code, exc.message)
+                self._audit(session, exc.status, started)
+
         def _proxy_config_write(self, session, started: float):
             try:
                 body = self._read_body()
@@ -700,9 +937,22 @@ def make_handler(state: GatewayState):
             """Relay the backend MJPEG stream, enforcing revocation while it runs."""
             backend_path = "/stream"
             connect_mono = mono_now()
+            # Phase 5.0-R1: the server issues the connection id, so a client can never
+            # attribute its reports to somebody else's stream. An enrolled terminal may
+            # hold only one active connection, which is what stops one device with three
+            # tabs from posing as three devices.
+            connection_id = ""
+            try:
+                connection_id = state.intake.open_connection(session.session_id,
+                                                             session.terminal_id or "")
+            except Rejected as exc:
+                self._error(exc.status, exc.code, exc.message)
+                self._audit(session, exc.status, started)
+                return
             try:
                 resp, conn = state.backend.request("GET", backend_path, timeout=10.0)
             except BackendUnavailable:
+                state.intake.close_connection(connection_id)
                 self._error(503, "backend_unavailable", "vision backend unreachable")
                 self._audit(session, 503, started)
                 return
@@ -713,6 +963,12 @@ def make_handler(state: GatewayState):
             self.send_header("Pragma", "no-cache")
             self.send_header("Connection", "close")
             self.send_header("X-Content-Type-Options", "nosniff")
+            # INTERFACE-R1.md section 3.2
+            self.send_header("X-Connection-Id", connection_id)
+            self.send_header("X-Terminal-Id", session.terminal_id or "")
+            self.send_header("X-Gateway-Clock-Id", state.gateway_clock_id)
+            self.send_header("X-Run-Id", state.run_id)
+            self.send_header("X-Schema-Revision", SCHEMA_REVISION)
             self.end_headers()
 
             frames = 0
@@ -758,8 +1014,17 @@ def make_handler(state: GatewayState):
                     now = mono_now()
                     if first_frame_mono is None:
                         first_frame_mono = now
+                        # INTERFACE-R1.md section 4.1: the proxy-side record is renamed
+                        # so it can never be mistaken for the client's own first-display
+                        # evidence, which is the only one that counts for the gate.
                         state.session_log.emit(
-                            "first_frame",
+                            "proxy_first_frame",
+                            schema_revision=SCHEMA_REVISION,
+                            run_id=state.run_id, candidate_sha=state.candidate_sha,
+                            scenario=state.scenario,
+                            gateway_clock_id=state.gateway_clock_id,
+                            terminal_id=session.terminal_id or "",
+                            connection_id=connection_id,
                             session_id=session.session_id,
                             device_id=session.device_id,
                             client_kind=session.client_kind,
@@ -804,9 +1069,18 @@ def make_handler(state: GatewayState):
             finally:
                 conn.close()
                 state.sessions.note_stream_close(session.session_id)
+                state.intake.close_connection(connection_id)
                 if session_logged:
+                    # Proxy-side record, kept for troubleshooting only. INTERFACE-R1.md
+                    # section 4.1: it is NOT the terminal state and must not be used to
+                    # judge the session; the client must send session_end itself.
                     state.session_log.emit(
-                        "session_end",
+                        "proxy_stream_closed",
+                        schema_revision=SCHEMA_REVISION,
+                        run_id=state.run_id, candidate_sha=state.candidate_sha,
+                        scenario=state.scenario, gateway_clock_id=state.gateway_clock_id,
+                        terminal_id=session.terminal_id or "",
+                        connection_id=connection_id,
                         session_id=session.session_id,
                         device_id=session.device_id,
                         duration_mono=round(mono_now() - connect_mono, 6),
@@ -893,6 +1167,13 @@ def main():
     p.add_argument("--health-interval", type=float, default=10.0)
     p.add_argument("--tls-cert", default="", help="Optional PEM certificate for direct TLS")
     p.add_argument("--tls-key", default="", help="Optional PEM private key")
+    # Phase 5.0-R1 evidence context (INTERFACE-R1.md section 1)
+    p.add_argument("--run-id", default="",
+                   help="Test run id; generated when omitted. Different runs must not be spliced.")
+    p.add_argument("--candidate-sha", default="",
+                   help="Candidate Git SHA recorded on every evidence record")
+    p.add_argument("--scenario", default="simulated", choices=["real", "simulated"],
+                   help="Simulated and real evidence must never be mixed")
     args = p.parse_args()
 
     state = GatewayState(args)

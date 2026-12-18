@@ -186,7 +186,7 @@ class UserStore:
 class Session:
     __slots__ = ("session_id", "username", "role", "device_id", "device_name",
                  "created_unix", "created_mono", "last_seen_mono", "client_kind",
-                 "transport", "revoked", "stream_connections")
+                 "transport", "revoked", "stream_connections", "terminal_id")
 
     def __init__(self, session_id, username, role, device_id, device_name):
         self.session_id = session_id
@@ -201,6 +201,9 @@ class Session:
         self.transport = "unknown"
         self.revoked = False
         self.stream_connections = 0
+        # Phase 5.0-R1: the frozen test terminal this session speaks for. None until the
+        # session enrolls, so an un-enrolled session can never submit client evidence.
+        self.terminal_id = None
 
     def expired(self) -> bool:
         now_mono = mono_now()
@@ -218,6 +221,7 @@ class Session:
             "created_unix": self.created_unix,
             "client_kind": self.client_kind,
             "transport": self.transport,
+            "terminal_id": self.terminal_id,
         }
 
 
