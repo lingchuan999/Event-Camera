@@ -19,7 +19,7 @@ python3 tests/integration.py
 
 echo "=== 4. Token Redaction & Health Check ==="
 python3 - <<'EOF'
-import os, subprocess, tempfile, time, urllib.request, urllib.error, json
+import os, socket, subprocess, tempfile, time, urllib.request, urllib.error, json
 with tempfile.TemporaryDirectory() as td:
     env = os.environ.copy()
     env.update(EVENT_RUNTIME=td, EVENT_LOGS=td, EVENT_API_TOKEN="secret123")
@@ -44,6 +44,22 @@ with tempfile.TemporaryDirectory() as td:
             raise AssertionError("Expected 405 for GET config write")
         except urllib.error.HTTPError as e:
             assert e.code == 405
+        # Split-packet POST regression: headers and body sent as two TCP segments;
+        # event_sim must keep reading until Content-Length bytes arrive before applying config.
+        s = socket.create_connection(("127.0.0.1", 18199), timeout=3)
+        s.sendall(b"POST /api/config HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer secret123\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 14\r\nConnection: close\r\n\r\n")
+        time.sleep(0.1)
+        s.sendall(b"threshold=0.25")
+        resp = b""
+        while True:
+            chunk = s.recv(4096)
+            if not chunk:
+                break
+            resp += chunk
+        s.close()
+        assert resp.startswith(b"HTTP/1.1 200 "), f"Split POST failed: {resp[:160]!r}"
+        audit = open(os.path.join(td, "config_audit.log")).read()
+        assert "secret123" not in audit and "threshold=0.25" in audit, f"Bad audit log after split POST: {audit}"
         req_post = urllib.request.Request(
             "http://127.0.0.1:18199/api/config",
             data=b"threshold=0.25",

@@ -31,3 +31,6 @@ logs/
 datasets/
 *.mjpg
 *.events
+
+# Generated at deploy time
+deploy_manifest.json

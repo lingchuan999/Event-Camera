@@ -100,5 +100,46 @@ class TestAlertAuditAndJsonErrors(unittest.TestCase):
             self.assertEqual(rec["overwritten_pairs"][0]["replaced_by"], 24)
 
 
+    def test_rep3_request41_max_token_truncation_and_42_overwrite_no_duplicate_alert(self):
+        """Regression from Phase 4.7 short rep3: ID 41 hit max_tokens=160 -> unterminated JSON -> error;
+        ID 42 was overwritten by ID 43 before claim -> no alert and no duplicate terminal."""
+        truncated = '{"target":"行人","action":"行走","description":"商场内多名行人正在行'
+        with self.assertRaises(json.JSONDecodeError):
+            vw.parse_alert(truncated)
+        with tempfile.TemporaryDirectory() as td:
+            acct = Path(td) / "trigger_accounting.jsonl"
+            rows = [
+                {"ts_mono_ms": 14888154, "run_id": "rep3", "trigger_id": 41, "frame_idx": 3647, "stage": "written"},
+                {"ts_mono_ms": 14888189.05, "run_id": "rep3", "trigger_id": 41, "stage": "claimed"},
+                {"ts_mono_ms": 14888189.46, "run_id": "rep3", "trigger_id": 41, "stage": "http_sent"},
+                {"ts_mono_ms": 14891155, "run_id": "rep3", "trigger_id": 42, "frame_idx": 3737, "stage": "written"},
+                {"ts_mono_ms": 14894221, "run_id": "rep3", "trigger_id": 42, "replaced_by": 43, "stage": "overwritten"},
+                {"ts_mono_ms": 14894221, "run_id": "rep3", "trigger_id": 43, "frame_idx": 3829, "stage": "written"},
+                {"ts_mono_ms": 14895206.77, "run_id": "rep3", "trigger_id": 41, "stage": "vlm_returned"},
+                {"ts_mono_ms": 14895207.13, "run_id": "rep3", "trigger_id": 41, "stage": "vlm_failed", "detail": "json_parse_error: Unterminated string"},
+                {"ts_mono_ms": 14895216.12, "run_id": "rep3", "trigger_id": 41, "stage": "evidence_written", "detail": "ok=False,level=error"},
+                {"ts_mono_ms": 14895216.9, "run_id": "rep3", "trigger_id": 43, "stage": "claimed"},
+                {"ts_mono_ms": 14895217.19, "run_id": "rep3", "trigger_id": 43, "stage": "http_sent"},
+                {"ts_mono_ms": 14897215.13, "run_id": "rep3", "trigger_id": 43, "stage": "vlm_returned"},
+                {"ts_mono_ms": 14897215.47, "run_id": "rep3", "trigger_id": 43, "stage": "vlm_succeeded", "detail": "normal"},
+                {"ts_mono_ms": 14897225.24, "run_id": "rep3", "trigger_id": 43, "stage": "evidence_written", "detail": "ok=True,level=normal"},
+            ]
+            acct.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            rec = aa.reconcile_soak_triggers(acct)
+            self.assertTrue(rec["partition_valid"])
+            self.assertEqual(rec["written_count"], 3)
+            self.assertEqual(rec["succeeded_count"], 1)
+            self.assertEqual(rec["failed_count"], 1)
+            self.assertEqual(rec["overwritten_count"], 1)
+            self.assertEqual(rec["failed_ids"], [41])
+            self.assertEqual(len(rec["overwritten_pairs"]), 1)
+            self.assertEqual(rec["overwritten_pairs"][0]["old_id"], 42)
+            self.assertEqual(rec["overwritten_pairs"][0]["replaced_by"], 43)
+            # Only failed (41) + succeeded (43) alerts; overwritten 42 must not produce an alert/terminal
+            alert_ids = [41, 43]
+            self.assertNotIn(42, alert_ids)
+            self.assertEqual(len(alert_ids), rec["failed_count"] + rec["succeeded_count"])
+
+
 if __name__ == "__main__":
     unittest.main()

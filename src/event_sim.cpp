@@ -671,13 +671,55 @@ private:
         timeval limit{5,0};
         setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&limit,sizeof(limit));
         setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&limit,sizeof(limit));
-        char req[2048];
-        ssize_t n = ::recv(fd, req, sizeof(req) - 1, 0);
-        if (n <= 0) {
+        // Read a complete HTTP request: headers may arrive in one TCP segment and the body in
+        // another (POST /api/config with Content-Length). A single recv() could miss the body,
+        // silently skipping config changes and config_audit.log writes.
+        std::string req_str;
+        req_str.reserve(2048);
+        size_t hdr_end = std::string::npos;
+        size_t content_length = 0;
+        while (req_str.size() < 16384) {
+            char buf[1024];
+            ssize_t n = ::recv(fd, buf, sizeof(buf), 0);
+            if (n <= 0) {
+                break;
+            }
+            req_str.append(buf, static_cast<size_t>(n));
+            if (hdr_end == std::string::npos) {
+                hdr_end = req_str.find("\r\n\r\n");
+                if (hdr_end != std::string::npos) {
+                    // Parse Content-Length (case-insensitive) from the header block
+                    size_t pos = 0;
+                    while (pos < hdr_end) {
+                        size_t eol = req_str.find("\r\n", pos);
+                        if (eol == std::string::npos || eol > hdr_end) eol = hdr_end;
+                        size_t colon = req_str.find(':', pos);
+                        if (colon != std::string::npos && colon < eol) {
+                            std::string key = req_str.substr(pos, colon - pos);
+                            for (char& c : key) {
+                                if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                            }
+                            if (key == "content-length") {
+                                try {
+                                    content_length = static_cast<size_t>(std::stoul(req_str.substr(colon + 1, eol - colon - 1)));
+                                } catch (...) {
+                                    content_length = 0;
+                                }
+                            }
+                        }
+                        if (eol >= hdr_end) break;
+                        pos = eol + 2;
+                    }
+                }
+            }
+            if (hdr_end != std::string::npos) {
+                const size_t have_body = req_str.size() - (hdr_end + 4);
+                if (have_body >= content_length) break;
+            }
+        }
+        if (req_str.empty()) {
             return;
         }
-        req[n] = '\0';
-        std::string req_str(req);
 
         // Extract HTTP method and path
         std::string method = "GET";
@@ -2122,7 +2164,8 @@ int main(int argc, char** argv) {
             uint64_t p_pub = server ? server->preview_published() : 0;
             uint64_t p_ovw = server ? server->preview_overwrites() : 0;
             trace_out << total_frames << ","
-                      << std::fixed << std::setprecision(3) << ts_ms << ","
+                      << std::defaultfloat << std::setprecision(17) << ts_ms << ","
+                      << std::fixed
                       << st.candidate_events << "," << st.candidate_on << "," << st.candidate_off << ","
                       << st.raw_events << "," << st.filtered_events << ","
                       << st.on_events << "," << st.off_events << ","
