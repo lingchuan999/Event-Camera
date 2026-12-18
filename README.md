@@ -24,7 +24,17 @@ bash scripts/start_vlm_event_camera.sh synth
 | `bash scripts/start_vlm_event_camera.sh c922` | Jetson `/dev/video0`（罗技 C922 Pro，请求 1280×720 MJPG 60 FPS） | 开启 |
 | `bash scripts/start_vlm_event_camera.sh ov9782` | Jetson `/dev/video0`（备用 OV9782，请求 640×400 MJPG 120 FPS） | 开启 |
 
-使用其他 Jetson 设备节点或自定义分辨率时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py c922 --device /dev/video2 --width 1280 --height 720 --fps 60`。支持 `--targets "person,car"`、`--fast-only` 和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
+使用其他 Jetson 设备节点或自定义分辨率时，在 Jetson 的 `~/EventCamera` 目录执行 `python3 scripts/run_jetson.py c922 --device /dev/video2 --width 1280 --height 720 --fps 60`。支持 `--targets "person,car"`、`--no-vlm` 和端口参数。监控台没有账号验证，画面、存证、调参接口仅适合受信任的本地网络。模型接口只绑定 127.0.0.1。
+
+## 模块分工
+
+| 模块 | 职责 |
+|---|---|
+| 事件模块 | 从相邻视频帧生成亮度变化事件，过滤噪声并计算事件活跃度。 |
+| 视觉检测模块 | 根据事件活跃度调度 TensorRT YOLOv8n，输出目标类别、位置和置信度。 |
+| 目标追踪模块 | 关联不同帧中的同一目标，维护目标 ID 并估计运动速度。 |
+| 语义研判模块 | 触发后由本地 Qwen3.5-2B 分析多帧画面和目标信息，输出动作描述与告警等级。 |
+| 存证模块 | 保存告警记录、抓拍和相关录像，供监控台回放与人工复核。 |
 
 ## 触发和研判
 

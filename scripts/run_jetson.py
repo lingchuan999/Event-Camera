@@ -46,7 +46,9 @@ def main():
     parser.add_argument('--port', type=int, default=8080)
     parser.add_argument('--model-port', type=int, default=8081)
     parser.add_argument('--tcp-port', type=int, default=9000)
-    parser.add_argument('--fast-only', action='store_true')
+    parser.add_argument('--fast-only', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--no-vlm', dest='fast_only', action='store_true',
+                        help='Run event processing, visual detection and tracking without VLM inference')
     parser.add_argument('--no-tune', action='store_true')
     parser.add_argument('--exposure', type=int, default=None)
     parser.add_argument('--focus', type=int, default=None)
@@ -147,7 +149,7 @@ def main():
             children.append(subprocess.Popen(fast))
             for _ in range(100):
                 if children[-1].poll() is not None:
-                    raise RuntimeError('Fast system exited during startup')
+                    raise RuntimeError('Vision pipeline exited during startup')
                 try:
                     with urllib.request.urlopen(f'http://127.0.0.1:{args.port}/api/stats', timeout=1) as r:
                         json.load(r)

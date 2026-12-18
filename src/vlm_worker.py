@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Slow System (System 2) Asynchronous VLM Worker for EventCamera.
+Asynchronous VLM worker for the EventCamera semantic analysis module.
 - Consumes capacity=1 Drop-Oldest triggers from /tmp/event_camera/pending_trigger.json
 - Calls local llama-server (Qwen3.5-2B Q4_K_M) over HTTP
 - Persists structured alerts + evidence snapshots to NVMe (~/EventCamera/logs/)
@@ -103,7 +103,7 @@ def atomic_write_json(path: Path, obj):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="EventCamera Slow-System Local VLM Worker")
+    parser = argparse.ArgumentParser(description="EventCamera semantic analysis module (local VLM)")
     parser.add_argument("--vlm-url", default="http://127.0.0.1:8081", help="Local llama-server base URL")
     parser.add_argument("--runtime-dir", default="/tmp/event_camera", help="Shared runtime IPC directory")
     parser.add_argument("--log-dir", default=os.path.expanduser("~/EventCamera/logs"), help="Persistent NVMe log dir")
