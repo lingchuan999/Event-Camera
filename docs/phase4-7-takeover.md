@@ -19,7 +19,8 @@
 | 新版本验收复测（60s→原速 5m×3→30m→2h） | ✅ 完成 | `83f9ae3` | 60s/30m/2h 7 项全通过；原速整秒 83.61/82.27/83.61%（均值 83.17%）未达标；`results/phase4_7/20261218_p47_takeover/`（`summary/*.csv`、`a3_*/soak_summary.json`） |
 | Qwen 控制实验与失败记录 | ✅ 完成 | — | 同条件对照与 INVALID 标记（`vlm_prompt_ctrl`、`vlm_prompt_ctrl_norb/INVALID.md`） |
 | 正式报告/勘误/索引/README/ROADMAP/DECISIONS | ✅ 完成 | — | `docs/phase4-7-takeover.md`、`docs/phase4-7-report.md` 第六节、`README.md`、`ROADMAP.md`、`results/phase4_7/20261218_p47_takeover/README.md`、`wb/final/` |
-| GitHub 推送/CI/草稿 PR | ⏳ 待执行 | — | 推送后核对远端 SHA 与 Actions；创建草稿 PR（基准 `feat/phase4-6-validation`，不合并 main）；无 API 凭据则如实记录阻塞 |
+| GitHub 推送/CI | ✅ 完成 | `7167be2` | 远端 `feat/phase4-7-validation` = `7167be2f0702ff6a85d45c1c3874a69ffc629efc`；Actions `build-and-test` **completed success**（https://github.com/lingchuan999/Event-Camera/actions/runs/50276655341）；基准 `feat/phase4-6-validation`=`3e80f69`，compare ahead_by=4/files=74 |
+| 增量草稿 PR | ⛔ API 认证阻塞 | — | 本机无 `gh` CLI、无 GitHub token/`.netrc`；`POST /pulls`（head=`feat/phase4-7-validation`, base=`feat/phase4-6-validation`, draft=true）返回 **HTTP 401 Requires authentication**；已有 PR 数=0。需用户在网页端一键创建：compare 链接与 PR 标题/正文见 `docs/phase4-7-takeover.md` 第七节与 `wb/final/04-PR-title-body.md` |
 
 ## 二、版本差异与归属
 
@@ -81,4 +82,16 @@ python3 benchmarks/verify_p47_a1_equivalence.py --out-dir results/phase4_7/20261
 - 原速 30 FPS 整秒门控未达标（锯齿调度问题，Phase 4.8 单因素验证）。
 - 语义研判真实 `warn=0`、无未见独立盲测集（证据不足）。
 - 800 引擎环境阻塞；低频 960 未实现；C922 Pro 未到货（Phase 5）。
-- 草稿 PR 依赖 GitHub API 凭据（本机无 `gh`/token）；推送与 CI 状态见收尾提交记录。
+- 草稿 PR 依赖 GitHub API 凭据（本机无 `gh`/token，`POST /pulls` 返回 HTTP 401）；分支已推送且 CI success，网页端创建链接见第七节。
+
+
+## 七、GitHub 推送、CI 与草稿 PR 状态
+
+- **远端分支**：`feat/phase4-7-validation` → `7167be2f0702ff6a85d45c1c3874a69ffc629efc`（含 `83f9ae3` 代码修复 + 收尾文档/结果提交）；基准 `feat/phase4-6-validation` → `3e80f692934cafaa744d3e4f751cfdfe14bb6b82`；`main` 未改动（`38dad8c…`）。
+- **增量范围**：GitHub compare API `feat/phase4-6-validation...feat/phase4-7-validation` → `ahead_by=4`、`behind_by=0`、`files=74`。
+- **GitHub Actions**：`build-and-test` 在 `7167be2` 上 **completed / success**（run 50276655341：https://github.com/lingchuan999/Event-Camera/actions/runs/50276655341）。
+- **草稿 PR**：已有 PR 查询（`state=all`）数量为 **0**；本机无 `gh` CLI、无 token/`.netrc`，未认证 `POST /repos/lingchuan999/Event-Camera/pulls` 返回 **HTTP 401 Requires authentication** → 记为凭据阻塞。请用户在网页端点击以下 compare 链接并选择 "Create draft pull request"（base 选 `feat/phase4-6-validation`，不要合并 main）：
+
+  https://github.com/lingchuan999/Event-Camera/compare/feat/phase4-6-validation...feat/phase4-7-validation?expand=1
+
+  PR 标题与正文见 `wb/final/04-PR-title-body.md`。

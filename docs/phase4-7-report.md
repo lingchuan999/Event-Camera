@@ -143,4 +143,4 @@
 
 ### 6.8 GitHub / PR 状态
 
-见 `docs/phase4-7-takeover.md` 末节与最终提交记录（分支 `feat/phase4-7-validation`，基准 `feat/phase4-6-validation`；不合并 main）。
+分支 `feat/phase4-7-validation` 已推送（`7167be2…`，远端 SHA 一致；`feat/phase4-6-validation` = `3e80f69…`，ahead_by=4、files=74），GitHub Actions `build-and-test` **completed success**（run 50276655341）。已有 PR 数为 0；`POST /pulls` 因本机无 GitHub token/`gh` 返回 **HTTP 401 Requires authentication**，草稿 PR 创建记为凭据阻塞，网页端 compare 链接与 PR 文案见 `docs/phase4-7-takeover.md` 第七节与 `wb/final/04-PR-title-body.md`；不合并 main。

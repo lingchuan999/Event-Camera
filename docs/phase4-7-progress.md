@@ -30,4 +30,4 @@
 | 冻结版本 `5d5b8b4` 验收复核 | ✅ 复用 | 30m/2h/60s 7/7 通过；原速整秒 83.05% 未达标（`wb/takeover/.../review/`） |
 | 新版本 `83f9ae3` 验收复测 | ✅ 完成 | 60s→原速 5m×3→30m→2h；结果见 `docs/phase4-7-takeover.md` 与 `results/phase4_7/20261218_p47_takeover/` |
 | 正式报告/勘误/索引/README/ROADMAP/DECISIONS | ✅ 完成 | `docs/phase4-7-takeover.md`、本报告第六节、`README.md`、`ROADMAP.md` |
-| GitHub 推送 / CI / 草稿 PR | 见 待推送核对 | 见 `docs/phase4-7-takeover.md` 末节 |
+| GitHub 推送 / CI / 草稿 PR | 推送与 CI ✅；草稿 PR ⛔ 凭据阻塞（HTTP 401） | 远端 `7167be2…`；Actions success（run 50276655341）；compare ahead_by=4/files=74；见 `docs/phase4-7-takeover.md` 第七节 |
