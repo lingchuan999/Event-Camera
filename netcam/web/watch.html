@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EventCamera 实时监控</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #1b1f24;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 16px; background: #fff; border-bottom: 1px solid #e2e5ea;
+    position: sticky; top: 0; z-index: 5;
+  }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .spacer { flex: 1; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+    border-radius: 999px; font-size: 13px; border: 1px solid transparent;
+  }
+  .badge.ok { background: #e7f6ec; color: #17663a; border-color: #bfe3cc; }
+  .badge.warn { background: #fff4e0; color: #8a5300; border-color: #f2d59b; }
+  .badge.bad { background: #fdecea; color: #a1160d; border-color: #f3bdb8; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  main { padding: 16px; max-width: 1280px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs button {
+    padding: 8px 14px; font-size: 14px; border-radius: 8px; border: 1px solid #cfd5dd;
+    background: #fff; color: inherit; cursor: pointer;
+  }
+  .tabs button[aria-pressed="true"] { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+  .stage {
+    position: relative; background: #0d1014; border-radius: 10px; overflow: hidden;
+    aspect-ratio: 16 / 9; display: grid; place-items: center;
+  }
+  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .overlay {
+    position: absolute; inset: auto 0 0 0; padding: 10px 14px; color: #fff;
+    background: linear-gradient(transparent, rgba(0,0,0,.72)); font-size: 14px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  .banner {
+    position: absolute; top: 12px; left: 12px; right: 12px; padding: 10px 14px;
+    border-radius: 8px; background: rgba(161,22,13,.92); color: #fff; font-size: 14px;
+    display: none;
+  }
+  .banner.show { display: block; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
+  .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 12px 14px; }
+  .card small { display: block; color: #5b6470; font-size: 12px; margin-bottom: 4px; }
+  .card b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  section { margin-top: 20px; }
+  section h2 { font-size: 15px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; font-size: 14px; border-bottom: 1px solid #eef0f3; }
+  th { color: #5b6470; font-weight: 600; background: #fafbfc; }
+  tr:last-child td { border-bottom: 0; }
+  .lv-alert { color: #a1160d; font-weight: 600; }
+  .lv-warn { color: #8a5300; font-weight: 600; }
+  .lv-error { color: #5b6470; }
+  .empty { color: #5b6470; font-size: 14px; padding: 12px 2px; }
+  button.link { background: none; border: 0; color: #2f6fed; cursor: pointer; font-size: 14px; padding: 0; }
+  @media (max-width: 600px) {
+    main { padding: 12px; }
+    .card b { font-size: 16px; }
+    th, td { padding: 8px; font-size: 13px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #14171c; color: #e8eaed; }
+    header, .card, table { background: #1c2026; border-color: #2c323a; }
+    th { background: #20252c; color: #a9b1bb; }
+    td { border-color: #2c323a; }
+    .tabs button { background: #1c2026; border-color: #3a424d; }
+    .empty { color: #a9b1bb; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>EventCamera 实时监控</h1>
+  <span class="badge" id="srcBadge"><span class="dot"></span><span id="srcText">连接中</span></span>
+  <span class="badge" id="aiBadge"><span class="dot"></span><span id="aiText">AI 检测中</span></span>
+  <span class="spacer"></span>
+  <button class="link" id="logout" type="button">退出登录</button>
+</header>
+
+<main>
+  <div class="tabs" role="group" aria-label="画面模式">
+    <button type="button" data-view="live" aria-pressed="true">检测叠加</button>
+    <button type="button" data-view="raw" aria-pressed="false">原画</button>
+  </div>
+
+  <div class="stage">
+    <img id="view" alt="实时监控画面">
+    <div class="banner" id="banner" role="alert"></div>
+    <div class="overlay">
+      <span id="lastFrame">最后有效帧：—</span>
+      <span id="seq">帧序号：—</span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><small>相机输入 FPS</small><b id="srcFps">—</b></div>
+    <div class="card"><small>AI 处理 FPS</small><b id="procFps">—</b></div>
+    <div class="card"><small>网页播放 FPS</small><b id="webFps">—</b></div>
+    <div class="card"><small>分辨率</small><b id="res">—</b></div>
+    <div class="card"><small>重连次数</small><b id="recon">—</b></div>
+    <div class="card"><small>在线设备</small><b id="clients">—</b></div>
+  </div>
+
+  <section>
+    <h2>最近研判</h2>
+    <div id="alerts"><p class="empty">暂无记录</p></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const view = $('view'), banner = $('banner');
+let currentView = 'live';
+let lastSeq = null, lastFreshAt = 0, reconnectTimer = null, streamToken = 0;
+
+// ---- stream with automatic reconnect -------------------------------------
+function startStream() {
+  const token = ++streamToken;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  view.src = '/api/v1/stream/' + currentView + '?t=' + Date.now();
+  view.onerror = () => {
+    if (token !== streamToken) return;
+    showBanner('连接中断，正在自动重连…');
+    reconnectTimer = setTimeout(() => { if (token === streamToken) startStream(); }, 3000);
+  };
+  view.onload = () => { if (token === streamToken) hideBanner(); };
+}
+function showBanner(text) { banner.textContent = text; banner.classList.add('show'); }
+function hideBanner() { banner.classList.remove('show'); }
+
+for (const btn of document.querySelectorAll('.tabs button')) {
+  btn.onclick = () => {
+    currentView = btn.dataset.view;
+    for (const b of document.querySelectorAll('.tabs button'))
+      b.setAttribute('aria-pressed', String(b === btn));
+    startStream();
+  };
+}
+
+// ---- status polling ------------------------------------------------------
+function setBadge(el, textEl, cls, text) {
+  el.className = 'badge ' + cls;
+  textEl.textContent = text;
+}
+function fmtTime(unix) {
+  if (!unix) return '—';
+  return new Date(unix * 1000).toLocaleTimeString('zh-CN');
+}
+async function poll() {
+  try {
+    const res = await fetch('/api/v1/status', { cache: 'no-store', credentials: 'same-origin',
+                                                signal: AbortSignal.timeout(6000) });
+    if (res.status === 401) { location.replace('/login.html'); return; }
+    if (!res.ok) throw new Error('status ' + res.status);
+    const d = await res.json();
+    const cam = d.camera || {}, pipe = d.pipeline || {}, st = d.stream || {};
+    const state = cam.state || 'offline';
+    if (state === 'online') {
+      setBadge($('srcBadge'), $('srcText'), 'ok', '相机在线');
+      if (banner.textContent.startsWith('相机离线')) hideBanner();
+    } else if (state === 'reconnecting' || state === 'starting') {
+      setBadge($('srcBadge'), $('srcText'), 'warn', '相机重连中');
+    } else {
+      setBadge($('srcBadge'), $('srcText'), 'bad', '相机离线');
+      showBanner('相机离线 · 最后有效帧 ' + fmtTime(cam.last_frame_unix) + ' · 恢复供流后自动重连');
+    }
+    const ai = pipe.ai_state || 'offline';
+    setBadge($('aiBadge'), $('aiText'), ai === 'online' ? 'ok' : 'warn',
+             ai === 'online' ? 'AI 在线' : 'AI 离线（原画仍可观看）');
+    $('lastFrame').textContent = '最后有效帧：' + fmtTime(cam.last_frame_unix);
+    $('seq').textContent = '帧序号：' + (st.frame_seq ?? '—');
+    $('srcFps').textContent = (cam.source_fps ?? 0).toFixed(1);
+    $('procFps').textContent = (pipe.process_fps ?? 0).toFixed(1);
+    $('webFps').textContent = (st.encoded_fps ?? 0).toFixed(1);
+    $('res').textContent = (cam.width || '—') + '×' + (cam.height || '—');
+    $('recon').textContent = String(cam.reconnect_attempts ?? 0);
+    $('clients').textContent = String(d.sessions?.active ?? 0);
+    lastSeq = st.frame_seq ?? null;
+  } catch (_) {
+    setBadge($('srcBadge'), $('srcText'), 'bad', '连接中断');
+    showBanner('与网关连接中断，正在自动重试…');
+  }
+}
+
+// ---- alerts --------------------------------------------------------------
+const LEVELS = { normal: '正常', info: '正常', warn: '注意', alert: '告警', error: '研判失败' };
+function renderAlerts(list) {
+  const box = $('alerts');
+  if (!Array.isArray(list) || !list.length) {
+    box.innerHTML = '<p class="empty">暂无记录</p>';
+    return;
+  }
+  const rows = list.slice(0, 20).map(a => {
+    const lv = a.level || 'normal';
+    const when = a.time ? new Date(a.time).toLocaleString('zh-CN') : '—';
+    const text = (a.text || a.description || '').toString().slice(0, 80);
+    return `<tr><td>${when}</td><td class="lv-${lv}">${LEVELS[lv] || lv}</td>` +
+           `<td>${(a.target || '—').toString().slice(0, 24)}</td><td>${text}</td></tr>`;
+  }).join('');
+  box.innerHTML = '<table><thead><tr><th>时间</th><th>等级</th><th>目标</th><th>描述</th></tr></thead>' +
+                  `<tbody>${rows}</tbody></table>`;
+}
+async function pollAlerts() {
+  try {
+    const res = await fetch('/api/v1/alerts', { cache: 'no-store', credentials: 'same-origin',
+                                                signal: AbortSignal.timeout(6000) });
+    if (res.status === 401) { location.replace('/login.html'); return; }
+    if (res.ok) renderAlerts(await res.json());
+  } catch (_) { /* keep the last list */ }
+}
+
+$('logout').onclick = async () => {
+  try { await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
+  location.replace('/login.html');
+};
+
+startStream();
+poll();
+pollAlerts();
+setInterval(poll, 3000);
+setInterval(pollAlerts, 15000);
+</script>
+</body>
+</html>

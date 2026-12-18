@@ -1,0 +1,49 @@
+[Unit]
+Description=EventCamera Phase 5.0 network camera monitor (backend + AI + gateway)
+Documentation=file://%h/EventCamera/INTERFACE.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h/EventCamera
+
+# Camera URL and credentials live in a restricted file (chmod 600, owned by the service
+# user). They are never placed on the command line, so they cannot leak through the
+# process list.
+EnvironmentFile=-%h/EventCamera/config/camera.env
+
+# Adjust --source / ports here or in the environment file. The backend stays on
+# 127.0.0.1; the gateway is the only externally reachable process.
+ExecStart=/usr/bin/python3 %h/EventCamera/scripts/run_netcam.py \
+    --source rtsp://camera.invalid/stream1 \
+    --backend-port 8080 \
+    --gateway-port 8443 \
+    --gateway-host 127.0.0.1 \
+    --users %h/EventCamera/config/users.json \
+    --log-dir %h/EventCamera/logs \
+    --env-file %h/EventCamera/config/camera.env
+
+# Crash recovery: restart on failure with a bounded delay.
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=180
+TimeoutStopSec=45
+
+# The supervisor signals only the PIDs it started; no wildcard process kills.
+KillMode=mixed
+KillSignal=SIGTERM
+
+# Log rotation is handled by the application (JSON Lines, 64 MiB x 7).
+StandardOutput=append:%h/EventCamera/logs/supervisor.log
+StandardError=append:%h/EventCamera/logs/supervisor.log
+
+# Modest hardening. The service still needs write access to its own log and runtime
+# directories, so a full sandbox is deliberately not applied here.
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

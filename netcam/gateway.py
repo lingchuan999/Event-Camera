@@ -1,0 +1,868 @@
+"""EventCamera Phase 5.0 gateway: the only externally reachable process.
+
+Standard library only. Responsibilities (INTERFACE.md sections 1-7):
+
+* terminate authentication and role checks (viewer / admin)
+* reverse-proxy the loopback-only vision backend so no client can reach it directly
+* relay the MJPEG stream with per-frame headers, enforcing device revocation mid-stream
+* expose /api/v1/health and /api/v1/status with the agreed field names and clocks
+* write access / auth / client-session / health JSON Lines logs with credentials redacted
+
+The backend is expected to listen on 127.0.0.1 only; this process never opens a public
+listener by itself and must be published through a controlled entry point (Tailscale
+Serve or equivalent), never as a bare public port.
+"""
+from __future__ import annotations
+
+import argparse
+import http.client
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import ssl
+import sys
+import threading
+import time
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from netcam.auth import (  # noqa: E402
+    ROLE_ADMIN,
+    ROLE_VIEWER,
+    JsonlLog,
+    SessionStore,
+    UserStore,
+    mono_now,
+    redact_query,
+    redact_url,
+    unix_now,
+)
+from netcam.logrotate import RotatingJsonlLog  # noqa: E402
+
+GATEWAY_VERSION = "5.0.0"
+INTERFACE_VERSION = 1
+SESSION_COOKIE = "ec_session"
+
+# Backend paths the gateway is willing to proxy, mapped to the minimum role required.
+# Anything not listed is refused, so a client cannot reach an unexpected backend route.
+READ_ROUTES = {
+    "/api/stats": ROLE_VIEWER,
+    "/api/alerts": ROLE_VIEWER,
+    "/snapshots/": ROLE_VIEWER,
+    "/clips/": ROLE_VIEWER,
+    "/stream": ROLE_VIEWER,
+    "/evidence": ROLE_VIEWER,
+}
+WRITE_ROUTES = {
+    "/api/config": ROLE_ADMIN,
+}
+
+# Frame headers relayed verbatim from the backend to the browser, as
+# (lowercase incoming name, canonical outgoing name). Names are fixed by INTERFACE.md.
+RELAYED_FRAME_HEADERS = (
+    ("content-type", "Content-Type"),
+    ("x-event", "X-Event"),
+    ("x-shape", "X-Shape"),
+    ("x-frame-seq", "X-Frame-Seq"),
+    ("x-preview-seq", "X-Preview-Seq"),
+    ("x-frame-unix", "X-Frame-Unix"),
+    ("x-frame-mono", "X-Frame-Mono"),
+    ("x-source-state", "X-Source-State"),
+    ("x-ai-state", "X-AI-State"),
+    ("x-frame-fresh", "X-Frame-Fresh"),
+)
+
+SAFE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def path_is_safe(path: str) -> bool:
+    """Reject any traversal attempt before a path is matched or proxied.
+
+    Checked on both the raw and the percent-decoded form, because a client can hide
+    ".." behind %2e%2e%2f. The vision backend also validates its own file names, but the
+    gateway must not forward a traversal path in the first place.
+    """
+    if not path or "\x00" in path or "\\" in path:
+        return False
+    for candidate in (path, urllib.parse.unquote(path)):
+        if ".." in candidate:
+            return False
+        if candidate.startswith("//"):
+            return False
+    return True
+
+
+def route_matches(path: str, prefix: str) -> bool:
+    """Exact match, or a real sub-path; '/api/statsfoo' must not match '/api/stats'."""
+    if path == prefix:
+        return True
+    if prefix.endswith("/"):
+        return path.startswith(prefix)
+    return path.startswith(prefix + "/")
+
+
+class BackendUnavailable(RuntimeError):
+    pass
+
+
+class Backend:
+    """Thin loopback HTTP client for the vision backend."""
+
+    def __init__(self, host: str, port: int, timeout: float = 5.0):
+        self.host = host
+        self.port = port
+        self.timeout = timeout
+
+    def request(self, method: str, path: str, body: bytes | None = None,
+                headers: dict | None = None, timeout: float | None = None):
+        conn = http.client.HTTPConnection(self.host, self.port,
+                                          timeout=timeout if timeout is not None else self.timeout)
+        try:
+            conn.request(method, path, body=body, headers=headers or {})
+            resp = conn.getresponse()
+            return resp, conn
+        except (OSError, http.client.HTTPException) as exc:
+            conn.close()
+            raise BackendUnavailable(str(exc)) from exc
+
+    def get_json(self, path: str, timeout: float | None = None) -> dict:
+        resp, conn = self.request("GET", path, timeout=timeout)
+        try:
+            raw = resp.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+        finally:
+            conn.close()
+
+    def reachable(self) -> bool:
+        try:
+            self.get_json("/api/stats", timeout=1.5)
+            return True
+        except (BackendUnavailable, ValueError, OSError):
+            return False
+
+
+class GatewayState:
+    def __init__(self, args):
+        self.args = args
+        self.log_dir = Path(args.log_dir)
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        # JSON Lines logs rotate at 64 MiB and keep 7 compressed generations
+        # (INTERFACE.md section 6.1); the active file is never deleted.
+        mk = lambda name: RotatingJsonlLog(self.log_dir / name)  # noqa: E731
+        self.access_log = mk("access.jsonl")
+        self.auth_log = mk("auth.jsonl")
+        self.session_log = mk("client_sessions.jsonl")
+        self.health_log = mk("health.jsonl")
+        self.stream_log = mk("stream_events.jsonl")
+        self.users = UserStore(Path(args.users))
+        self.sessions = SessionStore(self.users, self.auth_log)
+        self.backend = Backend(args.backend_host, args.backend_port)
+        self.started_unix = unix_now()
+        self.started_mono = mono_now()
+        self.recording = None  # set by the recorder module when enabled
+        self._health_lock = threading.Lock()
+        self._stop = threading.Event()
+
+    def stop(self):
+        self._stop.set()
+
+    # -- health snapshot ---------------------------------------------------
+    def backend_stats(self) -> dict:
+        try:
+            return self.backend.get_json("/api/stats", timeout=2.0)
+        except (BackendUnavailable, ValueError):
+            return {}
+
+    def snapshot(self) -> dict:
+        stats = self.backend_stats()
+        reachable = bool(stats)
+        stream_state = stats.get("stream_state", "offline") if reachable else "offline"
+        ai_state = ("online" if stats.get("ai_online") else "offline") if reachable else "offline"
+        now_mono = mono_now()
+        recording = self.recording.status() if self.recording else {
+            "enabled": False, "state": "disabled", "segments": 0,
+            "used_bytes": 0, "quota_bytes": 0, "retention_days": 0,
+            # Disk headroom is still worth reporting even when recording is off, so a
+            # health probe can spot a filling disk before recording is enabled.
+            "free_bytes": _disk_free(self.log_dir), "low_space": False,
+        }
+        return {
+            "now_unix": unix_now(),
+            "now_mono": now_mono,
+            "camera": {
+                "source_kind": stats.get("source_kind", "none"),
+                "protocol": stats.get("source_protocol", ""),
+                "codec": "h264" if stats.get("source_kind") == "rtsp" else "",
+                "width": stats.get("width", 0),
+                "height": stats.get("height", 0),
+                "source_fps": stats.get("source_fps", 0.0),
+                "state": stream_state,
+                "last_frame_unix": stats.get("last_source_frame_unix", 0.0),
+                "last_frame_mono": stats.get("last_source_frame_mono", 0.0),
+                "reconnect_attempts": stats.get("reconnect_attempts", 0),
+                "reconnect_successes": stats.get("reconnect_successes", 0),
+                "stream_uptime_mono": stats.get("stream_uptime_mono", 0.0),
+            },
+            "pipeline": {
+                # Camera input, AI processing and web playback are reported separately;
+                # a 25 FPS camera must never be used to claim a 30 FPS metric.
+                "capture_fps": stats.get("capture_fps", 0.0),
+                "process_fps": stats.get("fps", 0.0),
+                "web_fps": stats.get("encoded_fps", 0.0),
+                "decode_fails": stats.get("decode_fails", 0),
+                "det_ms": stats.get("det_ms", 0.0),
+                "ai_state": ai_state,
+                "ai_last_ok_unix": 0.0,
+            },
+            "stream": {
+                "frame_seq": stats.get("source_frame_seq", 0),
+                "last_publish_unix": stats.get("last_source_frame_unix", 0.0),
+                "last_publish_mono": stats.get("last_source_frame_mono", 0.0),
+                "active_clients": sum(d.get("stream_connections", 0)
+                                      for d in self.sessions.devices()),
+                "encoded_fps": stats.get("encoded_fps", 0.0),
+            },
+            "recording": recording,
+            "sessions": {
+                "active": self.sessions.active_count(),
+                "devices": self.sessions.devices(),
+            },
+            "_reachable": reachable,
+            "_stream_state": stream_state,
+            "_ai_state": ai_state,
+        }
+
+    def health(self) -> dict:
+        snap = self.snapshot()
+        reachable = snap.pop("_reachable")
+        stream_state = snap.pop("_stream_state")
+        ai_state = snap.pop("_ai_state")
+        if not reachable:
+            status = "degraded"
+        elif stream_state != "online":
+            status = "degraded"
+        else:
+            status = "ok"
+        return {
+            "status": status,
+            "gateway_version": GATEWAY_VERSION,
+            "interface_version": INTERFACE_VERSION,
+            "now_unix": unix_now(),
+            "uptime_mono": round(mono_now() - self.started_mono, 6),
+            "backend_reachable": reachable,
+            "stream_state": stream_state,
+            "ai_state": ai_state,
+        }
+
+    def health_loop(self, interval_s: float):
+        while not self._stop.wait(interval_s):
+            try:
+                snap = self.snapshot()
+                stats = {}
+                try:
+                    with open("/proc/meminfo", encoding="utf-8") as f:
+                        for line in f:
+                            if line.startswith("MemTotal:"):
+                                stats["ram_total_mib"] = int(line.split()[1]) // 1024
+                            elif line.startswith("MemAvailable:"):
+                                stats["ram_avail_mib"] = int(line.split()[1]) // 1024
+                except OSError:
+                    pass
+                self.health_log.emit(
+                    "health",
+                    stream_state=snap["_stream_state"],
+                    ai_state=snap["_ai_state"],
+                    frame_seq=snap["stream"]["frame_seq"],
+                    web_fps=snap["stream"]["encoded_fps"],
+                    process_fps=snap["pipeline"]["process_fps"],
+                    source_fps=snap["camera"]["source_fps"],
+                    active_clients=snap["stream"]["active_clients"],
+                    free_bytes=snap["recording"].get("free_bytes", 0),
+                    used_bytes=snap["recording"].get("used_bytes", 0),
+                    **stats,
+                )
+            except Exception:
+                continue
+
+
+def _disk_free(path: Path) -> int:
+    try:
+        return shutil.disk_usage(path).free
+    except OSError:
+        return 0
+
+
+def classify_client(user_agent: str) -> str:
+    ua = (user_agent or "").lower()
+    if any(k in ua for k in ("iphone", "android", "ipad", "mobile")):
+        return "mobile"
+    if ua:
+        return "desktop"
+    return "unknown"
+
+
+def make_handler(state: GatewayState):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        server_version = f"EventCameraGateway/{GATEWAY_VERSION}"
+
+        # -- helpers -------------------------------------------------------
+        def log_message(self, fmt, *args):  # silence stderr access logging
+            return
+
+        def _request_id(self) -> str:
+            return "req_" + secrets.token_hex(6)
+
+        def _send_json(self, status: int, payload: dict, extra_headers: dict | None = None):
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            for k, v in (extra_headers or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+        def _error(self, status: int, code: str, message: str):
+            self._send_json(status, {
+                "error": code, "message": message, "status": status,
+                "request_id": self._request_id(), "now_unix": unix_now(),
+            })
+
+        def _read_body(self) -> bytes:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0:
+                return b""
+            if length > 1 << 20:
+                raise ValueError("request body too large")
+            return self.rfile.read(length)
+
+        def _session_cookie(self) -> str:
+            raw = self.headers.get("Cookie", "")
+            for part in raw.split(";"):
+                name, _, value = part.strip().partition("=")
+                if name == SESSION_COOKIE:
+                    return value
+            return ""
+
+        def _authenticate(self):
+            """Return the session, or None after sending a 401.
+
+            Only the HttpOnly cookie and an explicit Authorization header are accepted;
+            a token in the query string is refused outright.
+            """
+            token = self._session_cookie()
+            if not token:
+                auth_header = self.headers.get("Authorization", "")
+                if auth_header.lower().startswith("bearer "):
+                    token = auth_header[7:].strip()
+            if not token:
+                self._error(401, "unauthorized", "authentication required")
+                return None
+            session = state.sessions.resolve(token)
+            if session is None:
+                self._error(401, "unauthorized", "session expired or device revoked")
+                return None
+            session.client_kind = classify_client(self.headers.get("User-Agent", ""))
+            return session
+
+        def _audit(self, session, status: int, started_mono: float, bytes_out: int = 0):
+            state.access_log.emit(
+                "access",
+                request_id=self._request_id(),
+                method=self.command,
+                path=redact_query(self.path),
+                status=status,
+                role=session.role if session else "anonymous",
+                device_id=session.device_id if session else None,
+                client_ip=self.client_address[0],
+                duration_mono=round(mono_now() - started_mono, 6),
+                bytes_out=bytes_out,
+                user_agent_kind=classify_client(self.headers.get("User-Agent", "")),
+            )
+
+        def _require_role(self, session, role: str) -> bool:
+            if role == ROLE_ADMIN and session.role != ROLE_ADMIN:
+                self._error(403, "forbidden", "administrator role required")
+                return False
+            return True
+
+        def _backend_path_allowed(self, path: str, write: bool) -> str | None:
+            if not path_is_safe(path):
+                return None
+            table = WRITE_ROUTES if write else READ_ROUTES
+            for prefix, role in table.items():
+                if route_matches(path, prefix):
+                    return role
+            return None
+
+        # -- routing -------------------------------------------------------
+        def do_GET(self):
+            self._dispatch("GET")
+
+        def do_POST(self):
+            self._dispatch("POST")
+
+        def _dispatch(self, method: str):
+            started = mono_now()
+            parsed = urllib.parse.urlsplit(self.path)
+            path = parsed.path
+            session = None
+            status = 200
+            try:
+                if not path_is_safe(path):
+                    self._error(404, "not_found", "invalid path")
+                    self._audit(None, 404, started)
+                    return
+                if path == "/api/v1/health" and method == "GET":
+                    self._send_json(200, state.health())
+                    self._audit(None, 200, started)
+                    return
+                if path == "/api/v1/auth/login" and method == "POST":
+                    self._handle_login(started)
+                    return
+                if path == "/" or path == "/index.html":
+                    self._serve_page("watch.html", started, require_auth=True)
+                    return
+                if path == "/login.html":
+                    self._serve_page("login.html", started, require_auth=False)
+                    return
+                if path.startswith("/static/"):
+                    self._serve_static(path[len("/static/"):], started)
+                    return
+
+                session = self._authenticate()
+                if session is None:
+                    status = 401
+                    self._audit(None, status, started)
+                    return
+
+                if path == "/api/v1/status" and method == "GET":
+                    snap = state.snapshot()
+                    snap.pop("_reachable", None)
+                    snap.pop("_stream_state", None)
+                    snap.pop("_ai_state", None)
+                    self._send_json(200, snap)
+                    self._audit(session, 200, started)
+                    return
+                if path == "/api/v1/auth/logout" and method == "POST":
+                    state.sessions.logout(session.session_id)
+                    self._send_json(204, {}, {"Set-Cookie": self._clear_cookie()})
+                    self._audit(session, 204, started)
+                    return
+                if path == "/api/v1/stream/live" or path == "/api/v1/stream/raw":
+                    self._proxy_stream(path, session, started)
+                    return
+                if path.startswith("/api/v1/alerts"):
+                    self._proxy_json("/api/alerts", session, started)
+                    return
+                if path.startswith("/api/v1/admin/"):
+                    if not self._require_role(session, ROLE_ADMIN):
+                        self._audit(session, 403, started)
+                        return
+                    self._handle_admin(path, method, session, started)
+                    return
+                if path.startswith("/api/v1/"):
+                    self._error(404, "not_found", "unknown endpoint")
+                    self._audit(session, 404, started)
+                    return
+
+                # Backend proxy for the remaining legacy routes.
+                backend_path = path
+                role = self._backend_path_allowed(backend_path, write=False)
+                if role is None:
+                    self._error(404, "not_found", "unknown endpoint")
+                    self._audit(session, 404, started)
+                    return
+                if not self._require_role(session, role):
+                    self._audit(session, 403, started)
+                    return
+                if path.startswith("/stream"):
+                    self._proxy_stream("/stream", session, started)
+                    return
+                self._proxy_passthrough(backend_path, session, started)
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            except Exception as exc:  # never leak internals to a client
+                try:
+                    self._error(500, "internal", "internal error")
+                except Exception:
+                    pass
+                state.access_log.emit("gateway_error", path=redact_query(self.path),
+                                      error=f"{type(exc).__name__}: {exc}")
+                self._audit(session, 500, started)
+
+        # -- handlers ------------------------------------------------------
+        def _handle_login(self, started: float):
+            try:
+                body = json.loads(self._read_body() or b"{}")
+            except (ValueError, UnicodeDecodeError):
+                self._error(400, "bad_request", "invalid JSON body")
+                self._audit(None, 400, started)
+                return
+            username = str(body.get("username", ""))
+            password = str(body.get("password", ""))
+            device_name = str(body.get("device_name", ""))[:64] or "unnamed-device"
+            session = state.sessions.login(username, password, device_name,
+                                           client_ip=self.client_address[0])
+            if session is None:
+                self._error(401, "unauthorized", "invalid credentials")
+                self._audit(None, 401, started)
+                return
+            session.client_kind = classify_client(self.headers.get("User-Agent", ""))
+            cookie = (f"{SESSION_COOKIE}={session.session_id}; HttpOnly; Secure; "
+                      f"SameSite=Lax; Path=/; Max-Age={12 * 3600}")
+            self._send_json(200, {
+                "session_id": session.session_id,
+                "device_id": session.device_id,
+                "role": session.role,
+                "expires_unix": round(unix_now() + 12 * 3600, 6),
+            }, {"Set-Cookie": cookie})
+            self._audit(session, 200, started)
+
+        @staticmethod
+        def _clear_cookie() -> str:
+            return f"{SESSION_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
+
+        def _handle_admin(self, path: str, method: str, session, started: float):
+            if path == "/api/v1/admin/devices" and method == "GET":
+                self._send_json(200, {"devices": state.sessions.devices()})
+                self._audit(session, 200, started)
+                return
+            m = re.fullmatch(r"/api/v1/admin/devices/([A-Za-z0-9_]+)/revoke", path)
+            if m and method == "POST":
+                device_id = m.group(1)
+                state.sessions.revoke_device(device_id, by_username=session.username,
+                                              reason="manual")
+                self._send_json(204, {})
+                self._audit(session, 204, started)
+                return
+            if path == "/api/v1/admin/config":
+                if method == "GET":
+                    stats = state.backend_stats()
+                    self._send_json(200, {"config": stats})
+                    self._audit(session, 200, started)
+                    return
+                if method == "POST":
+                    self._proxy_config_write(session, started)
+                    return
+            if path == "/api/v1/admin/recording":
+                if method == "GET":
+                    rec = state.recording.status() if state.recording else {"enabled": False}
+                    self._send_json(200, rec)
+                    self._audit(session, 200, started)
+                    return
+            self._error(404, "not_found", "unknown admin endpoint")
+            self._audit(session, 404, started)
+
+        def _proxy_config_write(self, session, started: float):
+            try:
+                body = self._read_body()
+            except ValueError:
+                self._error(400, "bad_request", "invalid body")
+                self._audit(session, 400, started)
+                return
+            if not body:
+                self._error(400, "bad_request", "empty configuration body")
+                self._audit(session, 400, started)
+                return
+            try:
+                resp, conn = state.backend.request(
+                    "POST", "/api/config", body=body,
+                    headers={"Content-Type": "application/x-www-form-urlencoded",
+                             "Content-Length": str(len(body))})
+                try:
+                    payload = resp.read()
+                    status = resp.status
+                finally:
+                    conn.close()
+            except BackendUnavailable:
+                self._error(503, "backend_unavailable", "vision backend unreachable")
+                self._audit(session, 503, started)
+                return
+            state.auth_log.emit("config_changed", username=session.username,
+                                device_id=session.device_id, bytes_in=len(body))
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            self._audit(session, status, started, bytes_out=len(payload))
+
+        def _proxy_json(self, backend_path: str, session, started: float):
+            try:
+                payload = state.backend.get_json(backend_path, timeout=4.0)
+            except BackendUnavailable:
+                self._error(503, "backend_unavailable", "vision backend unreachable")
+                self._audit(session, 503, started)
+                return
+            except ValueError:
+                self._error(502, "internal", "backend returned invalid JSON")
+                self._audit(session, 502, started)
+                return
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            self._audit(session, 200, started, bytes_out=len(body))
+
+        def _proxy_passthrough(self, backend_path: str, session, started: float):
+            name = backend_path.rsplit("/", 1)[-1]
+            if backend_path.startswith("/snapshots/") or backend_path.startswith("/clips/"):
+                if not SAFE_NAME.match(name) or ".." in name:
+                    self._error(404, "not_found", "invalid resource name")
+                    self._audit(session, 404, started)
+                    return
+            try:
+                resp, conn = state.backend.request("GET", backend_path, timeout=10.0)
+            except BackendUnavailable:
+                self._error(503, "backend_unavailable", "vision backend unreachable")
+                self._audit(session, 503, started)
+                return
+            try:
+                payload = resp.read()
+                ctype = resp.getheader("Content-Type", "application/octet-stream")
+                status = resp.status
+            finally:
+                conn.close()
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(payload)
+            self._audit(session, status, started, bytes_out=len(payload))
+
+        def _proxy_stream(self, gateway_path: str, session, started: float):
+            """Relay the backend MJPEG stream, enforcing revocation while it runs."""
+            backend_path = "/stream"
+            connect_mono = mono_now()
+            try:
+                resp, conn = state.backend.request("GET", backend_path, timeout=10.0)
+            except BackendUnavailable:
+                self._error(503, "backend_unavailable", "vision backend unreachable")
+                self._audit(session, 503, started)
+                return
+            state.sessions.note_stream_open(session.session_id)
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            self.send_header("Cache-Control", "no-cache, no-store")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Connection", "close")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+
+            frames = 0
+            first_frame_mono = None
+            last_seq = None
+            stall_count = 0
+            session_logged = False
+            epoch = state.sessions.revocation_epoch
+            bytes_out = 0
+            try:
+                while True:
+                    # Revocation check on every iteration: a revoked device must stop
+                    # receiving new frames within the 60-second requirement, and this
+                    # closes the connection far sooner.
+                    if state.sessions.revocation_epoch != epoch or \
+                            state.sessions.is_device_revoked(session.device_id):
+                        state.session_log.emit("stream_cut", session_id=session.session_id,
+                                               device_id=session.device_id, reason="revoked",
+                                               frames=frames)
+                        break
+                    line = resp.fp.readline(65536)
+                    if not line:
+                        break
+                    if not line.startswith(b"--frame"):
+                        continue
+                    headers = {}
+                    while True:
+                        hline = resp.fp.readline(65536)
+                        if not hline or hline in (b"\r\n", b"\n"):
+                            break
+                        key, _, value = hline.decode("latin-1").partition(":")
+                        headers[key.strip().lower()] = value.strip()
+                    try:
+                        length = int(headers.get("content-length", "0"))
+                    except ValueError:
+                        break
+                    if length <= 0:
+                        continue
+                    payload = resp.fp.read(length)
+                    if len(payload) != length:
+                        break
+                    seq = headers.get("x-frame-seq")
+                    now = mono_now()
+                    if first_frame_mono is None:
+                        first_frame_mono = now
+                        state.session_log.emit(
+                            "first_frame",
+                            session_id=session.session_id,
+                            device_id=session.device_id,
+                            client_kind=session.client_kind,
+                            transport=session.transport,
+                            connect_mono=round(connect_mono, 6),
+                            first_frame_mono=round(now, 6),
+                            first_frame_latency_mono=round(now - connect_mono, 6),
+                            frame_seq=int(seq) if seq and seq.isdigit() else None,
+                        )
+                        session_logged = True
+                    if seq is not None and seq == last_seq:
+                        stall_count += 1
+                    last_seq = seq
+                    frames += 1
+                    header_blob = [b"--frame\r\n"]
+                    # Explicit lowercase -> canonical mapping. INTERFACE.md fixes these
+                    # names exactly (X-Frame-Seq, X-AI-State), so deriving them by case
+                    # conversion is fragile and previously produced X-Frame-SEQ.
+                    for key, canonical in RELAYED_FRAME_HEADERS:
+                        if key in headers:
+                            header_blob.append(
+                                f"{canonical}: {headers[key]}\r\n".encode("latin-1"))
+                    header_blob.append(f"Content-Length: {length}\r\n\r\n".encode("latin-1"))
+                    self.wfile.write(b"".join(header_blob))
+                    self.wfile.write(payload)
+                    self.wfile.write(b"\r\n")
+                    self.wfile.flush()
+                    bytes_out += length
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass
+            finally:
+                conn.close()
+                state.sessions.note_stream_close(session.session_id)
+                if session_logged:
+                    state.session_log.emit(
+                        "session_end",
+                        session_id=session.session_id,
+                        device_id=session.device_id,
+                        duration_mono=round(mono_now() - connect_mono, 6),
+                        frames_received=frames,
+                        stall_count=stall_count,
+                        reason="closed",
+                    )
+                self._audit(session, 200, started, bytes_out=bytes_out)
+
+        def _serve_page(self, name: str, started: float, require_auth: bool):
+            session = None
+            if require_auth:
+                session = self._authenticate()
+                if session is None:
+                    self._audit(None, 401, started)
+                    return
+            path = Path(state.args.web_root) / name
+            if not path.is_file():
+                self._error(404, "not_found", "page not found")
+                self._audit(session, 404, started)
+                return
+            body = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            self.wfile.write(body)
+            self._audit(session, 200, started, bytes_out=len(body))
+
+        def _serve_static(self, rel: str, started: float):
+            session = self._authenticate()
+            if session is None:
+                self._audit(None, 401, started)
+                return
+            if not SAFE_NAME.match(rel) or ".." in rel:
+                self._error(404, "not_found", "invalid asset name")
+                self._audit(session, 404, started)
+                return
+            path = Path(state.args.web_root) / rel
+            if not path.is_file():
+                self._error(404, "not_found", "asset not found")
+                self._audit(session, 404, started)
+                return
+            body = path.read_bytes()
+            ctype = ("text/css" if rel.endswith(".css") else
+                     "application/javascript" if rel.endswith(".js") else
+                     "image/svg+xml" if rel.endswith(".svg") else
+                     "application/octet-stream")
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+            self._audit(session, 200, started, bytes_out=len(body))
+
+    return Handler
+
+
+class GatewayServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(self, addr, handler, state):
+        super().__init__(addr, handler)
+        self.state = state
+
+
+def main():
+    p = argparse.ArgumentParser(description="EventCamera Phase 5.0 gateway")
+    p.add_argument("--host", default="127.0.0.1",
+                   help="Bind address. Keep this on a controlled interface; never a bare public port.")
+    p.add_argument("--port", type=int, default=8443)
+    p.add_argument("--backend-host", default="127.0.0.1")
+    p.add_argument("--backend-port", type=int, default=8080)
+    p.add_argument("--users", required=True, help="Restricted user config (0600)")
+    p.add_argument("--log-dir", required=True)
+    p.add_argument("--web-root", default=str(Path(__file__).resolve().parent / "web"))
+    p.add_argument("--health-interval", type=float, default=10.0)
+    p.add_argument("--tls-cert", default="", help="Optional PEM certificate for direct TLS")
+    p.add_argument("--tls-key", default="", help="Optional PEM private key")
+    args = p.parse_args()
+
+    state = GatewayState(args)
+    handler = make_handler(state)
+    server = GatewayServer((args.host, args.port), handler, state)
+
+    if args.tls_cert and args.tls_key:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        ctx.load_cert_chain(args.tls_cert, args.tls_key)
+        server.socket = ctx.wrap_socket(server.socket, server_side=True)
+
+    threading.Thread(target=state.health_loop, args=(args.health_interval,),
+                     daemon=True).start()
+    state.stream_log.emit("service_start", pid=os.getpid(), version=GATEWAY_VERSION,
+                          interface_version=INTERFACE_VERSION,
+                          backend=f"{redact_url(args.backend_host)}:{args.backend_port}")
+    print(f"[GATEWAY] listening on {args.host}:{args.port} "
+          f"(backend {args.backend_host}:{args.backend_port})", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        state.stop()
+        server.server_close()
+        state.stream_log.emit("service_stop", pid=os.getpid())
+
+
+if __name__ == "__main__":
+    main()

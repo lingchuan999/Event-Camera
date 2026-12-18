@@ -35,6 +35,18 @@ datasets/
 # Generated at deploy time
 deploy_manifest.json
 
+# Phase 5.0 credentials: the camera URL/password and the gateway user database must never
+# be committed. Only the .example template is tracked.
+config/camera.env
+config/users.json
+*.env
+!config/camera.env.example
+
+# Phase 5.0 recordings and rotated logs stay on the device.
+recordings/
+*.mjpg.gz
+logs.*.gz
+
 # Phase 4.8: raw evidence (large logs, identifiable imagery, clips) stays on Jetson.
 # Only the distilled CSV/JSON summaries and SHA256SUMS are tracked.
 results/phase4_8/**/g_gold/

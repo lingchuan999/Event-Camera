@@ -56,6 +56,7 @@ constexpr int BAF_MODE_OFF = 4;
 #include "tracker.h"
 #include "scheduler.h"
 #include "live_capture.h"
+#include "rtsp_source.h"
 #include <cstdlib>
 
 namespace {
@@ -120,6 +121,18 @@ struct TelemetrySnapshot {
     int det_count = 0;
     std::string det_mode = "OFF";
     std::string det_summary = "none";
+    // Phase 5.0 network source state (see INTERFACE.md sections 3.2 / 4.1)
+    std::string source_kind = "none";
+    std::string source_protocol = "";
+    std::string stream_state = "starting";
+    double source_fps = 0.0;
+    uint64_t reconnect_attempts = 0;
+    uint64_t reconnect_successes = 0;
+    double stream_uptime_mono = 0.0;
+    double last_source_frame_unix = 0.0;
+    double last_source_frame_mono = 0.0;
+    uint64_t source_frame_seq = 0;
+    bool ai_online = false;
 };
 
 const std::string runtime = std::getenv("EVENT_RUNTIME") ? std::getenv("EVENT_RUNTIME") : "/tmp/event_camera";
@@ -158,7 +171,15 @@ struct Config {
     double max_gap_ms = 100.0;
     std::string cuda_profile_csv;
     int port = 8080;
+    std::string bind_addr = "127.0.0.1";   // Phase 5.0: loopback only; the gateway is the sole entry point
     int tcp_port = 9000;
+    // Phase 5.0 RTSP network camera source
+    std::string rtsp_transport = "tcp";
+    int rtsp_timeout_ms = 2000;
+    double rtsp_offline_threshold_s = 3.0;
+    double rtsp_backoff_start_s = 1.0;
+    double rtsp_backoff_max_s = 30.0;
+    int rtsp_max_attempts = 0;             // 0 = unlimited; unattended cameras must self-heal
     std::vector<std::string> targets;
     int benchmark_frames = 0;
     int max_frames = 0;
@@ -297,8 +318,9 @@ private:
 // Interactive HTTP Monitoring Console + MJPEG Streamer + JSON API
 class WebConsoleServer : public std::enable_shared_from_this<WebConsoleServer> {
 public:
-    WebConsoleServer(int port, RuntimeParams& params, TelemetrySnapshot& telemetry)
-        : port_(port), params_(params), telemetry_(telemetry) {}
+    WebConsoleServer(int port, RuntimeParams& params, TelemetrySnapshot& telemetry,
+                     std::string bind_addr = "127.0.0.1")
+        : port_(port), params_(params), telemetry_(telemetry), bind_addr_(std::move(bind_addr)) {}
     ~WebConsoleServer() { stop(); }
 
     bool start() {
@@ -310,7 +332,17 @@ public:
 
         sockaddr_in addr{};
         addr.sin_family = AF_INET;
-        addr.sin_addr.s_addr = INADDR_ANY;
+        // Phase 5.0 (fixes L9): the vision backend must not be reachable from the network.
+        // INADDR_ANY would expose the console, MJPEG stream, snapshots and clips directly,
+        // bypassing the gateway's authentication. Only the gateway may reach this socket.
+        if (bind_addr_.empty() || bind_addr_ == "0.0.0.0") {
+            addr.sin_addr.s_addr = INADDR_ANY;
+        } else if (::inet_pton(AF_INET, bind_addr_.c_str(), &addr.sin_addr) != 1) {
+            std::cerr << "[ERROR] Invalid --bind address: " << bind_addr_ << "\n";
+            ::close(server_fd_);
+            server_fd_ = -1;
+            return false;
+        }
         addr.sin_port = htons(static_cast<uint16_t>(port_));
 
         if (::bind(server_fd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0 ||
@@ -392,6 +424,9 @@ private:
             ++frame_seq_;
             ++enc_count_;
             ++preview_published_;
+            // Phase 5.0: publish-time clocks for the INTERFACE.md frame headers.
+            publish_unix_ = netcam::EventLog::unix_now();
+            publish_mono_ = netcam::EventLog::mono_now();
             auto now = std::chrono::steady_clock::now();
             double dt = std::chrono::duration<double>(now - enc_fps_t0_).count();
             if (dt >= 1.0) {
@@ -592,7 +627,23 @@ private:
             t_copy.det_count = telemetry_.det_count;
             t_copy.det_mode = telemetry_.det_mode;
             t_copy.det_summary = telemetry_.det_summary;
+            t_copy.source_kind = telemetry_.source_kind;
+            t_copy.source_protocol = telemetry_.source_protocol;
+            t_copy.stream_state = telemetry_.stream_state;
+            t_copy.source_fps = telemetry_.source_fps;
+            t_copy.reconnect_attempts = telemetry_.reconnect_attempts;
+            t_copy.reconnect_successes = telemetry_.reconnect_successes;
+            t_copy.stream_uptime_mono = telemetry_.stream_uptime_mono;
+            t_copy.last_source_frame_unix = telemetry_.last_source_frame_unix;
+            t_copy.last_source_frame_mono = telemetry_.last_source_frame_mono;
+            t_copy.source_frame_seq = telemetry_.source_frame_seq;
+            t_copy.ai_online = telemetry_.ai_online;
         }
+        // Web playback rate and attached stream clients belong to this console server,
+        // not to the pipeline telemetry. The gateway needs both so camera input, AI
+        // processing and web playback can be reported as three separate rates.
+        const double web_fps = encoded_fps_.load();
+        const int stream_clients = stream_clients_.load();
         if (std::chrono::steady_clock::now()-t_copy.last_frame>std::chrono::seconds(2)) {
             t_copy.fps=0;
             t_copy.activity_pct=t_copy.mevs=0;
@@ -651,6 +702,20 @@ private:
            << "\"cuda\":" << (cuda ? 1 : 0) << ","
            << "\"trt\":" << (trt ? 1 : 0) << ","
            << "\"det_conf\":" << det_conf
+           // Phase 5.0 network source state (INTERFACE.md section 3.2)
+           << ",\"source_kind\":\"" << t_copy.source_kind << "\""
+           << ",\"source_protocol\":\"" << t_copy.source_protocol << "\""
+           << ",\"stream_state\":\"" << t_copy.stream_state << "\""
+           << ",\"source_fps\":" << t_copy.source_fps
+           << ",\"reconnect_attempts\":" << t_copy.reconnect_attempts
+           << ",\"reconnect_successes\":" << t_copy.reconnect_successes
+           << ",\"stream_uptime_mono\":" << std::setprecision(6) << t_copy.stream_uptime_mono
+           << ",\"last_source_frame_unix\":" << std::setprecision(6) << t_copy.last_source_frame_unix
+           << ",\"last_source_frame_mono\":" << std::setprecision(6) << t_copy.last_source_frame_mono
+           << ",\"source_frame_seq\":" << t_copy.source_frame_seq
+           << ",\"ai_online\":" << (t_copy.ai_online ? "true" : "false")
+           << ",\"encoded_fps\":" << web_fps
+           << ",\"stream_clients\":" << stream_clients
            << "}";
         return ss.str();
     }
@@ -903,10 +968,16 @@ private:
         } guard(stream_clients_);
 
         uint64_t last_seq = 0;
+        // Phase 5.0: when the camera stops delivering frames the connection must stay
+        // alive and keep re-sending the last valid frame with an offline marker, so a
+        // viewer sees "offline + last valid frame time" instead of a silent freeze.
+        auto last_send = std::chrono::steady_clock::now();
+        const auto resend_interval = std::chrono::milliseconds(1000);
         while (running_ && g_running) {
             cv::Mat polar;
             std::string meta;
             std::vector<uchar> jpg;
+            bool is_fresh = false;
             {
                 std::lock_guard<std::mutex> lk(mu_);
                 if (frame_seq_ != last_seq && !latest_jpeg_.empty()) {
@@ -914,6 +985,14 @@ private:
                     meta=meta_;
                     jpg = latest_jpeg_;
                     last_seq = frame_seq_;
+                    is_fresh = true;
+                } else if (!evidence && !latest_jpeg_.empty() &&
+                           std::chrono::steady_clock::now() - last_send >= resend_interval) {
+                    // No new decoded frame: repeat the last valid picture so the viewer
+                    // keeps a picture and can read the current source state.
+                    meta = meta_;
+                    jpg = latest_jpeg_;
+                    is_fresh = false;
                 }
             }
             if (jpg.empty()) {
@@ -923,23 +1002,50 @@ private:
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 continue;
             }
+            std::string source_state = "online";
+            std::string ai_state = "offline";
+            uint64_t source_seq = 0;
+            double publish_unix = 0.0, publish_mono = 0.0;
+            {
+                std::lock_guard<std::mutex> lk(telemetry_.mu);
+                source_state = telemetry_.stream_state;
+                ai_state = telemetry_.ai_online ? "online" : "offline";
+                source_seq = telemetry_.source_frame_seq;
+            }
+            {
+                std::lock_guard<std::mutex> lk(mu_);
+                publish_unix = publish_unix_;
+                publish_mono = publish_mono_;
+            }
             std::ostringstream part;
             part << "--frame\r\n"
                  << "Content-Type: image/jpeg\r\n"
                  << "X-Event: " << meta << "\r\n"
                  << "X-Shape: " << polar.cols << "," << polar.rows << "," << last_seq << "\r\n"
+                 // INTERFACE.md section 3.3 frame headers. X-Frame-Seq is the DECODED
+                 // source frame sequence: it must not advance while the source is offline,
+                 // so a client can tell a live picture from a repeated one.
+                 << "X-Frame-Seq: " << source_seq << "\r\n"
+                 << "X-Preview-Seq: " << last_seq << "\r\n"
+                 << "X-Frame-Unix: " << std::fixed << std::setprecision(6) << publish_unix << "\r\n"
+                 << "X-Frame-Mono: " << std::fixed << std::setprecision(6) << publish_mono << "\r\n"
+                 << "X-Source-State: " << source_state << "\r\n"
+                 << "X-AI-State: " << ai_state << "\r\n"
+                 << "X-Frame-Fresh: " << (is_fresh ? "1" : "0") << "\r\n"
                  << "Content-Length: " << jpg.size()+polar.total() << "\r\n\r\n";
             std::string p = part.str();
             if (!send_all(fd,p.data(),p.size())) break;
             if (!send_all(fd,jpg.data(),jpg.size())) break;
             if (evidence && !send_all(fd,polar.data,polar.total())) break;
             if (::send(fd, "\r\n", 2, MSG_NOSIGNAL) <= 0) break;
+            last_send = std::chrono::steady_clock::now();
         }
     }
 
     int port_;
     RuntimeParams& params_;
     TelemetrySnapshot& telemetry_;
+    std::string bind_addr_;
     int server_fd_ = -1;
     std::atomic<bool> running_{false};
     std::atomic<int> stream_clients_{0};
@@ -963,6 +1069,8 @@ private:
     std::string meta_;
     std::vector<uchar> latest_jpeg_;
     uint64_t frame_seq_ = 0;
+    double publish_unix_ = 0.0;
+    double publish_mono_ = 0.0;
 };
 
 // CPU DVS Event Simulator + Double-Buffered Deterministic BAF + Time Surface + Color Overlay
@@ -1186,7 +1294,7 @@ void render_synthetic_color_frame(cv::Mat& bgr, int frame_idx) {
 void print_usage(const char* prog) {
     std::cout
         << "Usage: " << prog << " [options]\n"
-        << "  --source <synth|tcp|0|/dev/video0|video.mp4>  Input source (default: synth)\n"
+        << "  --source <synth|tcp|0|/dev/video0|video.mp4|rtsp://host/path>  Input source (default: synth)\n"
         << "  --img-dir <dir>      Sequential image directory playback (MOT17/KITTI/synthetic)\n"
         << "  --source-fps <float> Timestamp step FPS for --img-dir (default: 30.0)\n"
         << "  --pace <mode>        Playback pacing: unlimited|source (default: unlimited)\n"
@@ -1216,6 +1324,13 @@ void print_usage(const char* prog) {
         << "  --no-trt             Disable TensorRT detection\n"
         << "  --conf <float>       Detection confidence threshold (default: 0.35)\n"
         << "  --port <int>         Web console HTTP port, 0 to disable (default: 8080)\n"
+        << "  --bind <addr>        Web console bind address (default: 127.0.0.1; loopback only)\n"
+        << "  --rtsp-transport <t> RTSP transport: tcp|udp (default: tcp)\n"
+        << "  --rtsp-timeout-ms <n> RTSP socket timeout in ms (default: 2000)\n"
+        << "  --offline-threshold <s> Mark stream offline after N seconds without a new frame (default: 3.0)\n"
+        << "  --reconnect-backoff <s> Initial reconnect backoff in seconds (default: 1.0)\n"
+        << "  --reconnect-backoff-max <s> Maximum reconnect backoff in seconds (default: 30.0)\n"
+        << "  --reconnect-max-attempts <n> 0 = unlimited retries (default: 0)\n"
         << "  --tcp-port <int>     TCP receiver port when --source tcp (default: 9000)\n"
         << "  --benchmark <N>      Run N frames headlessly and print throughput\n";
 }
@@ -1292,6 +1407,19 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--no-trt") rp.enable_trt = false;
         else if (a == "--conf") rp.det_conf = std::stof(next_val(a));
         else if (a == "--port") cfg.port = std::stoi(next_val(a));
+        else if (a == "--bind") cfg.bind_addr = next_val(a);
+        else if (a == "--rtsp-transport") {
+            cfg.rtsp_transport = next_val(a);
+            if (cfg.rtsp_transport != "tcp" && cfg.rtsp_transport != "udp") {
+                std::cerr << "--rtsp-transport must be tcp or udp\n";
+                std::exit(1);
+            }
+        }
+        else if (a == "--rtsp-timeout-ms") cfg.rtsp_timeout_ms = std::clamp(std::stoi(next_val(a)), 100, 30000);
+        else if (a == "--offline-threshold") cfg.rtsp_offline_threshold_s = std::clamp(std::stod(next_val(a)), 0.5, 4.5);
+        else if (a == "--reconnect-backoff") cfg.rtsp_backoff_start_s = std::clamp(std::stod(next_val(a)), 0.1, 30.0);
+        else if (a == "--reconnect-backoff-max") cfg.rtsp_backoff_max_s = std::clamp(std::stod(next_val(a)), 0.1, 300.0);
+        else if (a == "--reconnect-max-attempts") cfg.rtsp_max_attempts = std::max(0, std::stoi(next_val(a)));
         else if (a == "--tcp-port") cfg.tcp_port = std::stoi(next_val(a));
         else if (a == "--benchmark") cfg.benchmark_frames = std::stoi(next_val(a));
         else if (a == "-h" || a == "--help") {
@@ -1323,11 +1451,14 @@ int main(int argc, char** argv) {
 
     cv::VideoCapture cap;
     std::unique_ptr<LiveCapture> live;
+    std::unique_ptr<netcam::RtspSource> rtsp;
     bool camera=false;
     std::unique_ptr<TcpJpegReceiver> tcp_rx;
     bool use_img_dir = !cfg.img_dir.empty();
     bool use_synth = (!use_img_dir && cfg.source == "synth");
     bool use_tcp = (!use_img_dir && cfg.source == "tcp");
+    bool use_rtsp = (!use_img_dir && !use_synth && !use_tcp &&
+                     (cfg.source.rfind("rtsp://", 0) == 0 || cfg.source.rfind("rtsps://", 0) == 0));
     std::vector<std::string> img_files;
     size_t img_cursor = 0;
 
@@ -1368,6 +1499,25 @@ int main(int argc, char** argv) {
             return 1;
         }
         std::cout << "[INFO] Listening for Color JPEG stream on TCP port " << cfg.tcp_port << "\n";
+    } else if (use_rtsp) {
+        // Phase 5.0: an outdoor camera may be powered off or unreachable when the service
+        // starts, so startup must NOT fail. The source keeps retrying with bounded backoff
+        // and the console reports the stream state, which is what an unattended deployment
+        // needs. Credentials are redacted before logging.
+        netcam::Options ropts;
+        ropts.url = cfg.source;
+        ropts.transport = cfg.rtsp_transport;
+        ropts.timeout_ms = cfg.rtsp_timeout_ms;
+        ropts.offline_threshold_s = cfg.rtsp_offline_threshold_s;
+        ropts.backoff_start_s = cfg.rtsp_backoff_start_s;
+        ropts.backoff_max_s = cfg.rtsp_backoff_max_s;
+        ropts.max_attempts = cfg.rtsp_max_attempts;
+        ropts.events_path = archive + "/stream_events.jsonl";
+        rtsp = std::make_unique<netcam::RtspSource>(ropts);
+        std::cout << "[INFO] RTSP source starting: " << netcam::redact_url(cfg.source)
+                  << " (" << cfg.rtsp_transport << ", offline threshold "
+                  << cfg.rtsp_offline_threshold_s << "s, backoff "
+                  << cfg.rtsp_backoff_start_s << "-" << cfg.rtsp_backoff_max_s << "s)\n";
     } else if (!use_synth) {
         bool is_index = !cfg.source.empty() &&
                         std::all_of(cfg.source.begin(), cfg.source.end(), ::isdigit);
@@ -1399,10 +1549,10 @@ int main(int argc, char** argv) {
 
     std::shared_ptr<WebConsoleServer> server;
     if (cfg.port > 0 && cfg.benchmark_frames == 0) {
-        server = std::make_shared<WebConsoleServer>(cfg.port, rp, telemetry);
+        server = std::make_shared<WebConsoleServer>(cfg.port, rp, telemetry, cfg.bind_addr);
         if (server->start()) {
-            std::cout << "[INFO] Monitoring Console ready at http://192.168.55.1:"
-                      << cfg.port << "/\n";
+            std::cout << "[INFO] Monitoring Console ready at http://" << cfg.bind_addr << ":"
+                      << cfg.port << "/ (loopback-only; reach it through the gateway)\n";
         } else {
             std::cerr << "[WARN] Failed to bind HTTP port " << cfg.port << "\n";
             return 1;
@@ -1530,6 +1680,22 @@ int main(int argc, char** argv) {
     if (!cfg.dump_polarity.empty()) {
         pol_out.open(cfg.dump_polarity, std::ios::binary);
     }
+
+    // Phase 5.0: AI liveness. The VLM worker refreshes vlm_heartbeat.json every ~2 s on
+    // its own thread; a missing or stale file means the AI module is offline. Video must
+    // keep playing in that case, and the console must say so explicitly.
+    const std::string heartbeat_path = runtime + "/vlm_heartbeat.json";
+    const bool ai_enabled = cfg.export_triggers;
+    auto ai_heartbeat_fresh = [&]() -> bool {
+        if (!ai_enabled) return false;
+        struct stat st{};
+        if (::stat(heartbeat_path.c_str(), &st) != 0) return false;
+        const auto now_sys = std::chrono::system_clock::now();
+        const auto mtime = std::chrono::system_clock::from_time_t(st.st_mtime);
+        const double age_s = std::chrono::duration<double>(now_sys - mtime).count();
+        // Heartbeat period is 2 s; allow 3 missed beats before declaring the AI offline.
+        return age_s >= 0.0 && age_s <= 8.0;
+    };
     double prev_ts_ms = -1.0;
     double last_infer_ts_s = 0.0;
     uint64_t total_frames = 0;
@@ -1613,6 +1779,27 @@ int main(int argc, char** argv) {
             render_synthetic_color_frame(color_bgr, static_cast<int>(total_frames));
         } else if (use_tcp) {
             if (!tcp_rx->read_bgr(color_bgr)) break;
+        } else if (rtsp) {
+            if (!rtsp->next(color_bgr)) {
+                // No NEW decoded frame. The camera may be offline or reconnecting; an
+                // unattended deployment must keep running and keep serving the last valid
+                // frame, so publish the current stream state and go back to waiting.
+                {
+                    std::lock_guard<std::mutex> lk(telemetry.mu);
+                    telemetry.source_kind = "rtsp";
+                    telemetry.source_protocol = rtsp->protocol();
+                    telemetry.stream_state = netcam::state_name(rtsp->state());
+                    telemetry.source_fps = rtsp->source_fps();
+                    telemetry.reconnect_attempts = rtsp->reconnect_attempts();
+                    telemetry.reconnect_successes = rtsp->reconnect_successes();
+                    telemetry.stream_uptime_mono = rtsp->stream_uptime_mono();
+                    telemetry.last_source_frame_unix = rtsp->last_frame_unix();
+                    telemetry.last_source_frame_mono = rtsp->last_frame_mono();
+                    telemetry.source_frame_seq = rtsp->frame_seq();
+                }
+                if (cfg.benchmark_frames > 0) break;
+                continue;
+            }
         } else if (live) {
             if (!live->next(color_bgr)) {
                 std::cerr << "[ERROR] Camera capture interrupted\\n";
@@ -2154,6 +2341,30 @@ int main(int argc, char** argv) {
                 telemetry.capture_fps=live->frames()/total_dt;
                 telemetry.skipped=live->skipped();
             }
+            if (rtsp) {
+                telemetry.source_kind = "rtsp";
+                telemetry.source_protocol = rtsp->protocol();
+                telemetry.stream_state = netcam::state_name(rtsp->state());
+                telemetry.source_fps = rtsp->source_fps();
+                telemetry.reconnect_attempts = rtsp->reconnect_attempts();
+                telemetry.reconnect_successes = rtsp->reconnect_successes();
+                telemetry.stream_uptime_mono = rtsp->stream_uptime_mono();
+                telemetry.last_source_frame_unix = rtsp->last_frame_unix();
+                telemetry.last_source_frame_mono = rtsp->last_frame_mono();
+                telemetry.source_frame_seq = rtsp->frame_seq();
+                // capture_fps is the CAMERA INPUT rate; it must stay separate from the
+                // processing FPS and the web playback FPS (Phase 4.8 reporting rule).
+                telemetry.capture_fps = rtsp->source_fps();
+            } else if (use_synth) {
+                telemetry.source_kind = "synth";
+                telemetry.stream_state = "online";
+            } else if (use_tcp) {
+                telemetry.source_kind = "tcp";
+                telemetry.stream_state = "online";
+            } else if (use_img_dir) {
+                telemetry.source_kind = "playback";
+                telemetry.stream_state = "online";
+            }
             telemetry.mevs = recent_mevs;
             telemetry.activity_pct = activity_pct;
             telemetry.raw_events = st.raw_events;
@@ -2175,6 +2386,9 @@ int main(int argc, char** argv) {
             telemetry.det_count = static_cast<int>(last_dets.size());
             telemetry.det_mode = det_mode;
             telemetry.det_summary = det_summary;
+            // Phase 5.0: report AI state truthfully. A stale or missing heartbeat means
+            // the semantic-analysis worker is gone; video must keep playing regardless.
+            telemetry.ai_online = ai_heartbeat_fresh();
         }
 
         if (server && server->active_stream_clients() > 0) {

@@ -158,6 +158,33 @@ def atomic_write_json(path: Path, obj):
     os.replace(tmp, path)
 
 
+def heartbeat_loop(path: Path, interval_s: float = 2.0):
+    """Publish liveness so the vision backend can report a truthful AI state.
+
+    Phase 5.0 requires the web console to state explicitly when the AI module is
+    offline while video keeps playing. The heartbeat runs on its own thread so a
+    long VLM call (up to --timeout seconds) cannot make a healthy worker look dead.
+    """
+    while RUNNING:
+        try:
+            tmp = path.with_suffix(".tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"ts_unix": round(time.time(), 6),
+                           "ts_mono": round(time.monotonic(), 6),
+                           "pid": os.getpid()}, f)
+            os.replace(tmp, path)
+        except OSError:
+            pass
+        for _ in range(int(max(1, interval_s / 0.2))):
+            if not RUNNING:
+                return
+            time.sleep(0.2)
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
 def log_trigger_stage(runtime_dir: Path, trig_id: int, stage: str, detail: str = "",
                       run_id: str = "default", attempt_id: int | None = None):
     try:
@@ -247,6 +274,11 @@ def main():
     atomic_write_json(alerts_path, alerts)
 
     print(f"[VLM-WORKER] Watching {pending_path} -> {args.vlm_url}", flush=True)
+
+    # Phase 5.0: liveness heartbeat consumed by event_sim to report ai_online.
+    import threading
+    heartbeat_path = runtime_dir / "vlm_heartbeat.json"
+    threading.Thread(target=heartbeat_loop, args=(heartbeat_path,), daemon=True).start()
 
     poll_s = max(0.005, args.poll_ms / 1000.0)
     while RUNNING:
