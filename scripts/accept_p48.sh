@@ -97,10 +97,11 @@ if [[ "$DIRTY" == "True" || "$DIRTY" == "true" ]]; then
     exit 2
 fi
 
-BUSY="$(pgrep -f 'build/event_sim|scripts/soak.py|llama-server' | grep -v "^$$\$" || true)"
+# Match only real worker processes, never this script's own shell or pgrep itself.
+BUSY="$(pgrep -x event_sim 2>/dev/null || true; pgrep -x llama-server 2>/dev/null || true; pgrep -x soak.py 2>/dev/null || true)"
+BUSY="$(printf '%s' "$BUSY" | tr '\n' ' ' | sed 's/ *$//')"
 if [[ -n "$BUSY" ]]; then
-    echo "[PRECHECK FAIL] board is busy; running PIDs:" >&2
-    echo "$BUSY" >&2
+    echo "[PRECHECK FAIL] board is busy; running PIDs: $BUSY" >&2
     exit 2
 fi
 
@@ -111,6 +112,15 @@ if [[ ! -d "$IMG_DIR" ]]; then
 fi
 
 OUT="results/phase4_8/$(date +%Y%m%d_%H%M%S)_${SHA:0:7}"
+if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "=== Phase 4.8 I acceptance (DRY RUN — nothing is created or executed) ==="
+    echo "candidate SHA : $SHA"
+    echo "planned out   : $OUT"
+    for st in "${ALL_STAGES[@]}"; do
+        if stage_wanted "$st"; then echo "  would run: $st"; else echo "  would skip: $st"; fi
+    done
+    exit 0
+fi
 mkdir -p results/phase4_8
 if [[ -e "$OUT" ]]; then
     echo "[PRECHECK FAIL] output directory already exists: $OUT" >&2
@@ -190,6 +200,29 @@ run_soak() {
         --out-dir "$OUT/$sub" "${extra[@]}"
 }
 
+stage_soak() {
+    # stage_soak <stage> <seconds> <pace> <subdir>
+    local stage="$1" seconds="$2" pace="$3" sub="$4"
+    if ! stage_wanted "$stage"; then
+        record "$stage" "NOT_RUN" "skipped by --skip/--only"
+        return 0
+    fi
+    echo "--- stage: $stage ($seconds s, pace=$pace) ---"
+    local log="$OUT/${stage}_${sub}.log"
+    local start end rc
+    start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    run_soak "$seconds" "$pace" "$sub" > "$log" 2>&1
+    rc=$?
+    end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    if [[ $rc -eq 0 ]]; then
+        record "$stage" "PASS" "rc=0 start=$start end=$end sub=$sub log=${log#$OUT/}"
+    else
+        FAILED=$((FAILED + 1))
+        record "$stage" "FAIL" "rc=$rc start=$start end=$end sub=$sub log=${log#$OUT/} tail=$(tail -3 "$log" | tr '\n' ' ')"
+    fi
+    return 0
+}
+
 run_stage unit        bash -c 'make test'
 run_stage integration bash -c 'python3 tests/integration.py'
 run_stage regression  bash -c 'bash scripts/regression_test.sh'
@@ -204,10 +237,12 @@ if stage_wanted blind; then
     fi
 fi
 
-run_stage short   bash -c "$(declare -f run_soak); SRC=(${SRC[*]@Q}); OUT='$OUT'; run_soak 60 unlimited short_60s"
-run_stage source  bash -c "$(declare -f run_soak); SRC=(${SRC[*]@Q}); OUT='$OUT'; for r in 1 2 3; do run_soak 300 source source_rep\$r; done"
-run_stage long30m bash -c "$(declare -f run_soak); SRC=(${SRC[*]@Q}); OUT='$OUT'; run_soak 1800 unlimited long_30m"
-run_stage long2h  bash -c "$(declare -f run_soak); SRC=(${SRC[*]@Q}); OUT='$OUT'; run_soak 7200 unlimited long_2h"
+stage_soak short   60   unlimited short_60s
+for r in 1 2 3; do
+    stage_soak "source_rep$r" 300 source "source_rep$r"
+done
+stage_soak long30m 1800 unlimited long_30m
+stage_soak long2h  7200 unlimited long_2h
 
 python3 - "$OUT" "$SHA" "$STAGE_LOG" "$FAILED" <<'PY'
 import json, sys, hashlib, datetime
