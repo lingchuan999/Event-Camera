@@ -168,6 +168,9 @@ class GatewayState:
         self.recording = None  # set by the recorder module when enabled
         self._health_lock = threading.Lock()
         self._stop = threading.Event()
+        # Tracked so a state change is logged once, not on every poll.
+        self._last_ai_state = None
+        self._last_stream_state = None
 
     def stop(self):
         self._stop.set()
@@ -287,8 +290,31 @@ class GatewayState:
                     used_bytes=snap["recording"].get("used_bytes", 0),
                     **stats,
                 )
+                self._emit_state_changes(snap)
             except Exception:
                 continue
+
+    def _emit_state_changes(self, snap: dict):
+        """Publish ai_online / ai_offline transitions (INTERFACE.md section 4.2).
+
+        A transition is logged once per change. Video keeps playing regardless, so the
+        console must be able to show "AI offline" truthfully.
+        """
+        ai_state = snap["_ai_state"]
+        if ai_state != self._last_ai_state:
+            previous = self._last_ai_state
+            self._last_ai_state = ai_state
+            if previous is not None:
+                event = "ai_online" if ai_state == "online" else "ai_offline"
+                self.stream_log.emit(event, reason="state_change",
+                                     previous=previous, current=ai_state)
+        stream_state = snap["_stream_state"]
+        if stream_state != self._last_stream_state:
+            previous = self._last_stream_state
+            self._last_stream_state = stream_state
+            if previous is not None:
+                self.stream_log.emit("gateway_stream_state", reason="state_change",
+                                     previous=previous, current=stream_state)
 
 
 def _disk_free(path: Path) -> int:
@@ -296,6 +322,27 @@ def _disk_free(path: Path) -> int:
         return shutil.disk_usage(path).free
     except OSError:
         return 0
+
+
+def _git_commit() -> str:
+    """Best-effort build identifier: git SHA, then the deploy manifest, else unknown."""
+    import subprocess
+    root = Path(__file__).resolve().parents[1]
+    try:
+        out = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                      stderr=subprocess.DEVNULL, timeout=3)
+        sha = out.decode().strip()
+        if sha:
+            return sha
+    except Exception:
+        pass
+    manifest = root / "deploy_manifest.json"
+    if manifest.is_file():
+        try:
+            return str(json.loads(manifest.read_text(encoding="utf-8")).get("git_commit", "unknown"))
+        except Exception:
+            pass
+    return "unknown"
 
 
 def classify_client(user_agent: str) -> str:
@@ -723,6 +770,13 @@ def make_handler(state: GatewayState):
                             frame_seq=int(seq) if seq and seq.isdigit() else None,
                         )
                         session_logged = True
+                    # Relay-side latency. INTERFACE.md marks X-Client-Latency-Ms optional.
+                    # It is deliberately NOT derived from the backend's X-Frame-Mono: that
+                    # value comes from the backend's steady_clock, whose epoch differs from
+                    # this process's time.monotonic(), so subtracting them produced a
+                    # meaningless ~387 s figure. Only a same-process measurement is valid,
+                    # so report null unless a same-clock timestamp is available.
+                    latency_ms = None
                     if seq is not None and seq == last_seq:
                         stall_count += 1
                     last_seq = seq
@@ -735,6 +789,10 @@ def make_handler(state: GatewayState):
                         if key in headers:
                             header_blob.append(
                                 f"{canonical}: {headers[key]}\r\n".encode("latin-1"))
+                    # Added by the gateway, not relayed: this relay's own delivery delay.
+                    if latency_ms is not None:
+                        header_blob.append(
+                            f"X-Client-Latency-Ms: {latency_ms}\r\n".encode("latin-1"))
                     header_blob.append(f"Content-Length: {length}\r\n\r\n".encode("latin-1"))
                     self.wfile.write(b"".join(header_blob))
                     self.wfile.write(payload)
@@ -849,8 +907,11 @@ def main():
 
     threading.Thread(target=state.health_loop, args=(args.health_interval,),
                      daemon=True).start()
+    # INTERFACE.md section 4.2 requires pid / version / git_commit on the lifecycle events
+    # so a report can be tied to the exact build that produced it.
+    git_commit = _git_commit()
     state.stream_log.emit("service_start", pid=os.getpid(), version=GATEWAY_VERSION,
-                          interface_version=INTERFACE_VERSION,
+                          interface_version=INTERFACE_VERSION, git_commit=git_commit,
                           backend=f"{redact_url(args.backend_host)}:{args.backend_port}")
     print(f"[GATEWAY] listening on {args.host}:{args.port} "
           f"(backend {args.backend_host}:{args.backend_port})", flush=True)
@@ -861,7 +922,8 @@ def main():
     finally:
         state.stop()
         server.server_close()
-        state.stream_log.emit("service_stop", pid=os.getpid())
+        state.stream_log.emit("service_stop", pid=os.getpid(), version=GATEWAY_VERSION,
+                              git_commit=git_commit)
 
 
 if __name__ == "__main__":

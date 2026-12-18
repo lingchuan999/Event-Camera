@@ -82,6 +82,8 @@ class StubBackend(BaseHTTPRequestHandler):
                         f"--frame\r\nContent-Type: image/jpeg\r\n"
                         f"X-Frame-Seq: {i}\r\nX-Source-State: online\r\n"
                         f"X-AI-State: online\r\nX-Frame-Fresh: 1\r\n"
+                        f"X-Frame-Unix: {time.time():.6f}\r\n"
+                        f"X-Frame-Mono: {time.monotonic():.6f}\r\n"
                         f"Content-Length: {len(payload)}\r\n\r\n"
                     ).encode()
                     self.wfile.write(headers + payload + b"\r\n")
@@ -451,6 +453,45 @@ class GatewayTests(unittest.TestCase):
         self.assertIn("process_fps", d["pipeline"])
         self.assertIn("encoded_fps", d["stream"])
         self.assertIn("web_fps", d["pipeline"])
+
+
+    def test_stream_never_reports_a_cross_process_latency(self):
+        """X-Client-Latency-Ms must be absent or null.
+
+        The backend's X-Frame-Mono comes from its own steady_clock, whose epoch differs
+        from the gateway's time.monotonic(). Subtracting the two produced a meaningless
+        ~387 s value, so the gateway must not derive a latency from a foreign clock.
+        """
+        token, _ = self.h.login("viewer1", "viewer-password-1", device="latency-check")
+        req = urllib.request.Request(self.h.url("/api/v1/stream/live"))
+        req.add_header("Authorization", f"Bearer {token}")
+        resp = urllib.request.urlopen(req, timeout=10)
+        try:
+            seen = b""
+            for _ in range(20):
+                line = resp.readline()
+                if not line:
+                    break
+                seen += line
+                if b"Content-Length" in seen:
+                    break
+            if b"X-Client-Latency-Ms:" in seen:
+                for raw in seen.split(b"\r\n"):
+                    if raw.startswith(b"X-Client-Latency-Ms:"):
+                        value = raw.split(b":", 1)[1].strip()
+                        self.assertIn(value, (b"null", b""), f"unexpected latency {value!r}")
+        finally:
+            resp.close()
+
+    def test_service_start_records_git_commit(self):
+        path = self.h.log_dir / "stream_events.jsonl"
+        self.assertTrue(path.is_file())
+        events = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l]
+        starts = [e for e in events if e.get("event") == "service_start"]
+        self.assertTrue(starts, "service_start not logged")
+        self.assertIn("git_commit", starts[-1])
+        self.assertIn("version", starts[-1])
+        self.assertIn("pid", starts[-1])
 
 
 if __name__ == "__main__":

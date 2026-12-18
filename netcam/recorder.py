@@ -210,6 +210,10 @@ class Recorder:
         tmp = self.store.root / (file_name + ".part")
         frames = 0
         width = height = 0
+        # INTERFACE.md section 4.2: emit the segment boundary events with segment_id
+        # and a reason, so a verifier can pair a start with its stop.
+        self.store.log.emit("recording_started", segment_id=segment_id,
+                            reason="segment_open")
         try:
             with open(tmp, "wb") as out:
                 while not self._stop.is_set():
@@ -227,12 +231,14 @@ class Recorder:
                     frames += 1
         except OSError as exc:
             self.store.log.emit("segment_failed", segment_id=segment_id, error=str(exc))
+            self.store.log.emit("recording_stopped", segment_id=segment_id, reason="write_failed")
             try:
                 tmp.unlink()
             except OSError:
                 pass
             return
         if frames == 0:
+            self.store.log.emit("recording_stopped", segment_id=segment_id, reason="no_frames")
             try:
                 tmp.unlink()
             except OSError:
@@ -243,6 +249,9 @@ class Recorder:
             os.replace(tmp, final)
         except OSError as exc:
             self.store.log.emit("segment_failed", segment_id=segment_id, error=str(exc))
+            self.store.log.emit("recording_stopped", segment_id=segment_id, reason="rename_failed")
             return
         self.store.register(segment_id, file_name, start_unix,
                             mono_now() - start_mono, frames, width, height)
+        self.store.log.emit("recording_stopped", segment_id=segment_id, reason="segment_closed",
+                            frames=frames)

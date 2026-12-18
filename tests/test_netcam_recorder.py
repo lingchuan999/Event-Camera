@@ -138,5 +138,28 @@ class RecorderTests(unittest.TestCase):
         self.assertIn("segment_written", events)
 
 
+    def test_segment_boundary_events_are_paired(self):
+        rec = Recorder(self.store, segment_seconds=0.05)
+        frames = iter([(b"q" * 16, i, 640, 360) for i in range(3)])
+        rec._write_segment(lambda: next(frames, None))
+        lines = (Path(self.tmp.name) / "recording.jsonl").read_text(encoding="utf-8").splitlines()
+        events = [json.loads(line) for line in lines if line]
+        started = [e for e in events if e["event"] == "recording_started"]
+        stopped = [e for e in events if e["event"] == "recording_stopped"]
+        self.assertEqual(len(started), 1)
+        self.assertEqual(len(stopped), 1)
+        self.assertEqual(started[0]["segment_id"], stopped[0]["segment_id"])
+        self.assertEqual(stopped[0]["reason"], "segment_closed")
+
+    def test_empty_segment_still_emits_stop(self):
+        rec = Recorder(self.store, segment_seconds=0.05)
+        rec._write_segment(lambda: None)
+        lines = (Path(self.tmp.name) / "recording.jsonl").read_text(encoding="utf-8").splitlines()
+        events = [json.loads(line) for line in lines if line]
+        stopped = [e for e in events if e["event"] == "recording_stopped"]
+        self.assertEqual(len(stopped), 1)
+        self.assertEqual(stopped[0]["reason"], "no_frames")
+
+
 if __name__ == "__main__":
     unittest.main()
