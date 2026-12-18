@@ -8,7 +8,22 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [Phase 4.8 报告](docs/phase4-8-report.md) · [总体技术路线](ROADMAP.md)
+
+> [!TIP]
+> **Phase 4.8 阶段性交付（旧账号快速收尾，2026-12-18，板端候选 `d7d3dfc`，详见 [docs/phase4-8-report.md](docs/phase4-8-report.md)）**：
+> **本段为换号交接的阶段性结果，不是完整验收结论。30 分钟测试 INTERRUPTED、2 小时测试 NOT_RUN、独立盲测 BLOCKED、原速三轮未达标；不得视为生产就绪。**
+> - **B 原速调度诊断**：新增逐帧调度轨迹与统一口径复算器，精确复现 4.7 三轮 `250/299`、`246/299`、`250/299`；实测 **0 漏帧、0 重复、累计漂移 −0.06 ms**，唤醒间隔中位数精确 33.3334 ms。`relative` 方案帧率腰斩至 `16.22 FPS`，提前唤醒无改善。**未达标根因是 14.5 ms 检测/缓存帧耗时差与整数秒分桶边界耦合**，不是吞吐不足；分桶平移 ±100 ms 即可越过 95%（仅诊断）。原标准仍判失败；详见 [docs/phase4-8-b-pacing.md](docs/phase4-8-b-pacing.md)；
+> - **C 语义研判输出可靠性**：根因确认为模型在 `description` 内重复循环（`160/224/256` token 全部 `finish_reason=length`），顶层 GBNF 在 `llama-server 1.1.1-dev` 返回 HTTP 500。修复为 JSON Schema 每字段 `maxLength`：困难样本 **10/10 首次有效**；40 条开发集严格 alert 召回 `9/15 → 11/15`、误报 `8/25` 不变、宏 F1 `0.6992 → 0.7571`；详见 [docs/phase4-8-c-vlm-output.md](docs/phase4-8-c-vlm-output.md)；
+> - **E 视觉检测混合分辨率**：960 路径 P95 `33.3–35.4 ms`、混合 P95 `32.6–34.6 ms`，**超 20 ms 硬线**；精度三项达标（小目标汇总召回 `+4.05 / +4.15 pp`）但 ID 切换 MOT17-04 `67 → 196`。**判定：实验完成，保留 R1**；详见 [docs/phase4-8-e-detection.md](docs/phase4-8-e-detection.md)；
+> - **F C922 Pro 验收准备**：`scripts/accept_c922.sh` 六种离线场景（无设备/设备忙/缺权限/不支持格式/正常协商/采集异常）全部返回规范状态；无设备标记 `BLOCKED_HW`，不回退合成输入；
+> - **G 统一验收工具**：`tools/acceptance_check.py` 仓库内可复算入口（不依赖本机绝对路径），28 项测试；4.7 六轮金标准回归 **44 字段 0 不匹配**；
+> - **D 独立盲测集 BLOCKED**：仅 30 个独立事件（需 ≥100）、**0 条 `warn`**、无独立人工复核；五项准确率目标全部 `NOT_EVALUABLE`；缺口表见 [docs/phase4-8-dataset-spec.md](docs/phase4-8-dataset-spec.md)。
+> - **I 阶段实测（板端 `d7d3dfc`，全部为视频回放）**：`make test` 97 项、`integration.py`、`regression_test.sh` 全部 rc=0；A1 四序列 **2329 帧 0 差异**；60 秒短测 **7/7 通过**（`54.166 FPS`、`60/60 = 100%`、事件 `3.907 ms`、检测 `15.104 ms`、研判 `2.408 s`、RAM `4834 MiB`、`21 = 21+0+0`）；
+> - **原速 5m×3 全部未达标**：`73.579% / 84.950% / 80.602%`（各 299 完整秒），三轮均 0 漏帧、0 重复、0 空秒，最长连续低秒恒为 1；其余六项通过，触发均为 `99 = 99+0+0`；
+> - **30 分钟 INTERRUPTED**：仅运行 `1251.54 s`（目标 `1800 s`，缺口 30.5%）、`66363` 帧；`soak_summary.json` 的 `PASS` 与 `actual_elapsed_s=0.0` 属脚本未正常收尾产物，**不作为验收依据**；
+> - **2 小时 NOT_RUN**；**两小时无 JSON 终态失败目标 NOT_RUN**（中断轮出现 1 次 JSON 失败、1 次重试未恢复，长时 JSON 可靠性尚未验证）；
+> - **不得宣称告警可靠，不得把告警作为唯一安全手段**；C922 Pro 未到货（`BLOCKED_HW`）。
 
 > [!TIP]
 > **Phase 4.7 接管收尾：回放等价性根因修复、配置审计修复与完整验收（2026-12-18，冻结实验提交 `5d5b8b4`，加固提交 `83f9ae3`，详见 [docs/phase4-7-report.md](docs/phase4-7-report.md) 与 [docs/phase4-7-takeover.md](docs/phase4-7-takeover.md)）**：
