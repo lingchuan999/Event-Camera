@@ -27,6 +27,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -219,7 +220,26 @@ public:
     }
 
     bool read_bgr(cv::Mat& bgr) {
-        while (g_running) {
+        // 1-frame asynchronous lookahead prefetch for --img-dir to overlap CPU JPEG decode
+    // with GPU inference (matches LiveCapture async decode architecture; zero algorithm change).
+    std::future<cv::Mat> prefetch_fut;
+    size_t prefetch_idx = 0;
+    bool prefetch_active = false;
+    auto launch_prefetch = [&](size_t idx) {
+        if (use_img_dir && !img_files.empty() && idx < img_files.size()) {
+            const std::string path = img_files[idx];
+            prefetch_idx = idx;
+            prefetch_fut = std::async(std::launch::async, [path]() {
+                return cv::imread(path, cv::IMREAD_COLOR);
+            });
+            prefetch_active = true;
+        }
+    };
+    if (use_img_dir && !img_files.empty()) {
+        launch_prefetch(0);
+    }
+
+    while (g_running) {
             if (client_fd_ < 0) {
                 std::cout << "[INFO] Waiting for TCP camera sender on port " << port_ << "...\n";
                 while (g_running && client_fd_ < 0) {
@@ -1459,6 +1479,25 @@ int main(int argc, char** argv) {
     t_last_log = t_start;
     fps_start = t_start;
 
+    // 1-frame asynchronous lookahead prefetch for --img-dir to overlap CPU JPEG decode
+    // with GPU inference (matches LiveCapture async decode architecture; zero algorithm change).
+    std::future<cv::Mat> prefetch_fut;
+    size_t prefetch_idx = 0;
+    bool prefetch_active = false;
+    auto launch_prefetch = [&](size_t idx) {
+        if (use_img_dir && !img_files.empty() && idx < img_files.size()) {
+            const std::string path = img_files[idx];
+            prefetch_idx = idx;
+            prefetch_fut = std::async(std::launch::async, [path]() {
+                return cv::imread(path, cv::IMREAD_COLOR);
+            });
+            prefetch_active = true;
+        }
+    };
+    if (use_img_dir && !img_files.empty()) {
+        launch_prefetch(0);
+    }
+
     while (g_running) {
         auto frame_t0 = std::chrono::steady_clock::now();
         if (cfg.duration_sec > 0.0 &&
@@ -1484,7 +1523,17 @@ int main(int argc, char** argv) {
                     prev_gray.release();
                 }
             }
-            color_bgr = cv::imread(img_files[img_cursor++], cv::IMREAD_COLOR);
+            size_t cur_idx = img_cursor++;
+            if (prefetch_active && prefetch_idx == cur_idx) {
+                color_bgr = prefetch_fut.get();
+                prefetch_active = false;
+            } else {
+                if (prefetch_active) { (void)prefetch_fut.get(); prefetch_active = false; }
+                color_bgr = cv::imread(img_files[cur_idx], cv::IMREAD_COLOR);
+            }
+            size_t next_idx = img_cursor;
+            if (next_idx >= img_files.size() && cfg.loop_playback) next_idx = 0;
+            if (next_idx < img_files.size()) launch_prefetch(next_idx);
             if (color_bgr.empty()) {
                 ++decode_fails;
                 continue;
