@@ -1,0 +1,28 @@
+test_empty_ready_invalid (__main__.CheckReworkTests.test_empty_ready_invalid) ... ok
+test_event_p95_12ms_fails (__main__.CheckReworkTests.test_event_p95_12ms_fails) ... ok
+test_exact_boundary_passes (__main__.CheckReworkTests.test_exact_boundary_passes) ... ok
+test_mixed_version_invalid (__main__.CheckReworkTests.test_mixed_version_invalid) ... ok
+test_ram_5633_fails (__main__.CheckReworkTests.test_ram_5633_fails) ... ok
+test_ram_missing_na_not_pass (__main__.CheckReworkTests.test_ram_missing_na_not_pass) ... ok
+test_rep3_truncation_overwrite_accounting (__main__.CheckReworkTests.test_rep3_truncation_overwrite_accounting) ... ok
+test_cross_run_same_trigger_id_is_separate (__main__.CheckTests.test_cross_run_same_trigger_id_is_separate) ... ok
+test_diagnostic_mode_unverified (__main__.CheckTests.test_diagnostic_mode_unverified) ... ok
+test_duplicate_evidence_and_model_failure (__main__.CheckTests.test_duplicate_evidence_and_model_failure) ... ok
+test_duplicate_write_and_missing_write_counterexample (__main__.CheckTests.test_duplicate_write_and_missing_write_counterexample) ... ok
+test_gzip_equivalence_with_p46_run (__main__.CheckTests.test_gzip_equivalence_with_p46_run) ... ok
+test_gzip_manifest_runs_mode (__main__.CheckTests.test_gzip_manifest_runs_mode) ... ok
+test_identical_timestamps (__main__.CheckTests.test_identical_timestamps) ... ok
+test_independent_criteria_not_copied_from_summary (__main__.CheckTests.test_independent_criteria_not_copied_from_summary) ... ok
+test_no_detection_and_no_event (__main__.CheckTests.test_no_detection_and_no_event) ... ok
+test_normal_and_empty_second (__main__.CheckTests.test_normal_and_empty_second) ... ok
+test_old_p46_batch_three_reps_all_fail (__main__.CheckTests.test_old_p46_batch_three_reps_all_fail) ... ok
+test_repeatable_cli (__main__.CheckTests.test_repeatable_cli) ... ok
+test_roi_only_detection (__main__.CheckTests.test_roi_only_detection) ... ok
+test_strict_batch_verified_and_invalid (__main__.CheckTests.test_strict_batch_verified_and_invalid) ... ok
+test_strict_missing_declared_run_listed (__main__.CheckTests.test_strict_missing_declared_run_listed) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.446s
+
+OK
+rc=0

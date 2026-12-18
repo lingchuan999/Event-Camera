@@ -1,0 +1,5 @@
+sequence,total_frames_checked,exact_match_frames,mismatched_frames,exact_equivalence,max_box_diff_px,first_diff
+MOT17-02-FRCNN,600,600,0,True,0,
+MOT17-04-FRCNN,1050,1050,0,True,0,
+MOT17-09-FRCNN,525,525,0,True,0,
+KITTI-0000,154,154,0,True,0,

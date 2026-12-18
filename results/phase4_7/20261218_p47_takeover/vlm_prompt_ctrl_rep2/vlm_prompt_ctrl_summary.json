@@ -1,0 +1,41 @@
+{
+  "P4_MODE_A": {
+    "total": 40,
+    "n_alert_gt": 15,
+    "n_normal_gt": 25,
+    "n_warn_gt": 0,
+    "strict_alert_recall": 0.6,
+    "strict_alert_recall_ci95": [
+      0.3575,
+      0.8018
+    ],
+    "binary_anomaly_recall_incl_warn": 0.8,
+    "binary_anomaly_recall_ci95": [
+      0.5481,
+      0.9295
+    ],
+    "hard_neg_fpr_any_non_normal": 0.32,
+    "hard_neg_fpr_any_ci95": [
+      0.1721,
+      0.5159
+    ],
+    "hard_neg_fpr_strict_alert": 0.16,
+    "binary_accuracy": 0.725,
+    "error_count": 0,
+    "error_rate": 0.0,
+    "confusion_matrix": {
+      "alert->alert": 9,
+      "alert->normal": 3,
+      "alert->warn": 3,
+      "normal->alert": 4,
+      "normal->normal": 17,
+      "normal->warn": 4
+    },
+    "latency_ms": {
+      "p50": 1995.1,
+      "p95": 2525.5,
+      "p99": 2609.3
+    },
+    "three_class_claim": "NOT_CLAIMED (warn_gt == 0)"
+  }
+}

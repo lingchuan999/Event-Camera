@@ -1,0 +1,10 @@
+..............................[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+..ss[CLIP] /tmp/tmprbiu6jxp/trig_1.mjpg
+[CLIP] /tmp/tmprbiu6jxp/trig_2.mjpg
+..........
+----------------------------------------------------------------------
+Ran 44 tests in 3.324s
+
+OK (skipped=2)
+rc=0

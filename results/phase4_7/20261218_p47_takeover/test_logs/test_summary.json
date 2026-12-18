@@ -1,0 +1,30 @@
+{
+  "candidate": "83f9ae3043e30058c45c390281d81a97ea6a99ce",
+  "local_unittest": {
+    "command": "python3 -B -m unittest discover -s tests",
+    "ran": 44,
+    "skipped": 2,
+    "result": "OK"
+  },
+  "check_tests": {
+    "command": "python3 test_check.py (takeover tools)",
+    "ran": 22,
+    "result": "OK"
+  },
+  "jetson": {
+    "make_test": {
+      "rc": 0,
+      "ran": 44,
+      "result": "OK"
+    },
+    "integration": {
+      "rc": 0
+    },
+    "regression_test": {
+      "rc": 0,
+      "failure_before_fix_preserved_in_wb_evidence": true,
+      "split_packet_post_regression": "PASS"
+    }
+  },
+  "notes": "raw Jetson logs kept in wb/takeover/20261218_takeover/evidence/new_runs/test_logs; repo copies are sanitized of LAN IP and personal home paths"
+}

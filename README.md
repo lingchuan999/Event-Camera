@@ -11,10 +11,13 @@
 [10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [总体技术路线](ROADMAP.md)
 
 > [!TIP]
-> **Phase 4.7 追踪回放一致性、区分度实验与新版 30m/2h 正式长测（2026-12-18，冻结提交 `5d5b8b4`，详见 [docs/phase4-7-report.md](docs/phase4-7-report.md)）**：
-> - **新版 30 分钟与 2 小时 Jetson 正式长测全部 6/6 PASS**：`long_30m`（`1800.85 s`，`96,915` 帧，`53.82 FPS`，`0.0% <30s`，YOLO P95 `15.07 ms`，VLM `597/597` P95 `2.410 s`，峰值内存 `4994 MiB`）与 `long_2h`（`7200.26 s`，`379,185` 帧，`52.66 FPS`，`0.0% <30s`，YOLO P95 `15.40 ms`，VLM `2381+2+2/2385` `partition_valid=true` P95 `2.431 s`，峰值内存 `4943 MiB`，最高温 `64.5 ℃`）；
-> - **追踪回放等价性与候选定案**：`replay_tracker` 补齐 `color_bgr` 后 `KITTI` 154/154 逐帧精确一致；ROI 补检使检测 P95 升至 `35.6–53.6 ms`（超 20 ms 红线），故默认保留 `YOLO11n-640 (conf=0.35, roi_cap=0)` 与 `kalman (low_conf=0.10)`；
-> - **诚实披露与待办**：原速 30 FPS 完整秒 `≥30 FPS` 为 `83.05%`（未达 95% 严口径）；真实 `warn=0`；Logitech C922 Pro 尚未到货，暂不宣称实机或生产就绪。
+> **Phase 4.7 接管收尾：回放等价性根因修复、配置审计修复与完整验收（2026-12-18，冻结实验提交 `5d5b8b4`，加固提交 `83f9ae3`，详见 [docs/phase4-7-report.md](docs/phase4-7-report.md) 与 [docs/phase4-7-takeover.md](docs/phase4-7-takeover.md)）**：
+> - **A1 回放等价性定案**：trace `ts_ms` 改 17 位有效数字后，MOT17-02/04/09 + KITTI 共 **2329/2329 帧 0 差异**（原 62 帧边界差异消除）；默认保持 `kalman (low_conf=0.10)`；
+> - **配置接口与回归修复**：`event_sim` 读取完整 HTTP 请求（含 Content-Length 分段 body），`POST /api/config` 审计恢复；`make test` 44 项、`integration.py`、`regression_test.sh` 全部 rc=0；
+> - **冻结候选 `5d5b8b4` 历史验收（7 项判定含事件 P95 与 telemetry RAM）**：30 分钟 `53.82 FPS / 100% ≥30FPS / 事件 3.87ms / 检测 15.07ms / VLM 2.41s / RAM 4994 MiB` 与 2 小时 `52.66 FPS / 100% / 3.89ms / 15.40ms / 2.43s / 4943 MiB` 全部通过；
+> - **原速 30 FPS 整秒门控仍未达标**：三轮 ≥30FPS 完整秒 `87.29% / 79.60% / 82.27%`（均值 83.05% < 95%），累计滞后 P95 2.6–3.9ms，作为已披露失败项保留；
+> - **语义研判证据不足**：40 条回归集 V0/V1/V2 误报 `60/60/44%`，同条件提示词对照 `32–60%`；历史 4% 低误报不可复现并撤回；`vlm_prompt_ctrl_norb` 40/40 失败标记 INVALID（准确率/误报率 N/A）；真实 `warn=0`；
+> - **当前版本 `83f9ae3` 复测**：60s → 原速 5m×3 → 30m → 2h 完整重跑并单独归属（30m/2h/60s 通过，原速整秒未达标）；C922 Pro 未到货（硬件阻塞）、800 引擎阻塞、低频 960 未执行（Phase 4.8）。
 
 > [!TIP]
 > **Phase 4 告警复核与软件补验实测亮点（2026-12-17，Jetson Orin Nano Super，`YOLO11n-640` FP16 + `Qwen3.5-2B`，详见 [docs/phase4-report.md](docs/phase4-report.md) 与 [docs/phase4-alert-review.md](docs/phase4-alert-review.md)）**：

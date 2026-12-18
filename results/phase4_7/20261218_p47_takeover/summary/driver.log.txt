@@ -1,0 +1,14 @@
+[driver] start 2026-12-18T07:42:43Z head=83f9ae3043e30058c45c390281d81a97ea6a99ce
+[driver] START a3_short_60s 2026-12-18T07:42:43Z
+[driver] END a3_short_60s rc=0 2026-12-18T07:43:51Z
+[driver] START a3_source_5m_x3/rep1 2026-12-18T07:43:51Z
+[driver] END a3_source_5m_x3/rep1 rc=0 2026-12-18T07:48:58Z
+[driver] START a3_source_5m_x3/rep2 2026-12-18T07:48:58Z
+[driver] END a3_source_5m_x3/rep2 rc=0 2026-12-18T07:54:04Z
+[driver] START a3_source_5m_x3/rep3 2026-12-18T07:54:04Z
+[driver] END a3_source_5m_x3/rep3 rc=0 2026-12-18T07:59:09Z
+[driver] START a3_long_30m 2026-12-18T07:59:09Z
+[driver] END a3_long_30m rc=0 2026-12-18T08:29:18Z
+[driver] START a3_long_2h 2026-12-18T08:29:18Z
+[driver] END a3_long_2h rc=0 2026-12-18T10:29:31Z
+[driver] ALL DONE 2026-12-18T10:29:31Z

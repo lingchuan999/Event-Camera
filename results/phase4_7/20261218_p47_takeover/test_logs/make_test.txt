@@ -1,0 +1,13 @@
+./build/test_gate
+./build/test_tracker
+Tracker OK
+python3 -B -m unittest discover -s tests
+..............................[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+....[CLIP] /tmp/tmpo2jvd72b/trig_1.mjpg
+[CLIP] /tmp/tmpo2jvd72b/trig_2.mjpg
+..........
+----------------------------------------------------------------------
+Ran 44 tests in 4.446s
+
+OK
