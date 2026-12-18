@@ -45,6 +45,63 @@ def stop(children):
             child.wait()
 
 
+VALID_SCHEDULES = ('always', 'event', 'adaptive')
+VALID_TRACKERS = ('kalman', 'legacy')
+
+
+def normalize_schedule(schedule: str) -> str:
+    """Align --schedule with src/event_sim.cpp (always|event|adaptive); map deprecated 'legacy' -> 'event'."""
+    s = schedule.strip().lower()
+    if s == 'legacy':
+        print("[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'", file=sys.stderr, flush=True)
+        return 'event'
+    if s not in VALID_SCHEDULES:
+        raise ValueError(f"Invalid --schedule '{schedule}'; expected one of {VALID_SCHEDULES} (or alias 'legacy')")
+    return s
+
+
+def build_event_sim_cmd(args, engine_path: Path) -> tuple[list[str], float, str]:
+    is_camera = args.source in ('c922', 'ov9782')
+    eff_schedule = normalize_schedule(args.schedule)
+    # Distinguish playback (0.5%) vs deploy default (2.0% live, 0.4% synth)
+    eff_trigger_pct = args.trigger_pct if args.trigger_pct is not None else (0.4 if args.source == 'synth' else 2.0)
+    cmd = [
+        'build/event_sim',
+        '--source', args.device if is_camera else args.source,
+        '--port', str(args.port),
+        '--tcp-port', str(args.tcp_port),
+        '--cuda',
+        '--engine', str(engine_path),
+        '--schedule', eff_schedule,
+        '--tracker-mode', args.tracker_mode,
+        '--trigger-pct', str(eff_trigger_pct),
+    ]
+    if args.source == 'c922':
+        cmd.extend([
+            '--width', str(args.width or 1280),
+            '--height', str(args.height or 720),
+            '--fps', str(args.fps or 60),
+        ])
+    elif args.source == 'ov9782':
+        if args.width:
+            cmd.extend(['--width', str(args.width)])
+        if args.height:
+            cmd.extend(['--height', str(args.height)])
+        if args.fps:
+            cmd.extend(['--fps', str(args.fps)])
+    elif args.source == 'synth':
+        cmd.extend(['--fps', str(args.fps or 60)])
+        if args.width:
+            cmd.extend(['--width', str(args.width)])
+        if args.height:
+            cmd.extend(['--height', str(args.height)])
+    if args.no_vlm:
+        cmd.append('--no-export')
+    if args.targets:
+        cmd.extend(['--targets', args.targets])
+    return cmd, eff_trigger_pct, eff_schedule
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('source', choices=['tcp', 'c922', 'ov9782', 'synth'])
@@ -63,8 +120,12 @@ def main():
     parser.add_argument('--focus', type=int, default=None)
     parser.add_argument('--engine', default=DEFAULT_CANDIDATE_ENGINE,
                         help='TensorRT engine path (default: YOLO11n-640 FP16; missing engine fails loudly)')
-    parser.add_argument('--schedule', default=DEFAULT_SCHEDULE, choices=['adaptive', 'legacy', 'always'])
-    parser.add_argument('--trigger-pct', type=float, default=None)
+    parser.add_argument('--schedule', default=DEFAULT_SCHEDULE, choices=['always', 'event', 'adaptive', 'legacy'],
+                        help="Detection scheduler aligned with event_sim.cpp ('legacy' maps explicitly to 'event')")
+    parser.add_argument('--tracker-mode', default='kalman', choices=['kalman', 'legacy'],
+                        help='Tracker mode (kept independent from --schedule)')
+    parser.add_argument('--trigger-pct', type=float, default=None,
+                        help='Deploy trigger threshold %% (default: 2.0 live, 0.4 synth; playback soak uses 0.5)')
     parser.add_argument('--vlm-max-tokens', type=int, default=DEFAULT_VLM_MAX_TOKENS)
     parser.add_argument('--vlm-poll-ms', type=float, default=DEFAULT_VLM_POLL_MS)
     parser.add_argument('--manifest-out', default='')
@@ -140,34 +201,7 @@ def main():
                 if res.returncode != 0:
                     print('[WARN] tune_c922.sh exited non-zero; continuing with current camera controls',
                           file=sys.stderr, flush=True)
-            eff_trigger_pct = args.trigger_pct if args.trigger_pct is not None else (0.4 if args.source == 'synth' else 2.0)
-            fast = ['build/event_sim', '--source', args.device if is_camera else args.source,
-                    '--port', str(args.port), '--tcp-port', str(args.tcp_port), '--cuda',
-                    '--engine', str(engine_path), '--schedule', args.schedule,
-                    '--trigger-pct', str(eff_trigger_pct)]
-            if args.source == 'c922':
-                fast.extend([
-                    '--width', str(args.width or 1280),
-                    '--height', str(args.height or 720),
-                    '--fps', str(args.fps or 60),
-                ])
-            elif args.source == 'ov9782':
-                if args.width:
-                    fast.extend(['--width', str(args.width)])
-                if args.height:
-                    fast.extend(['--height', str(args.height)])
-                if args.fps:
-                    fast.extend(['--fps', str(args.fps)])
-            elif args.source == 'synth':
-                fast.extend(['--fps', str(args.fps or 60)])
-                if args.width:
-                    fast.extend(['--width', str(args.width)])
-                if args.height:
-                    fast.extend(['--height', str(args.height)])
-            if args.no_vlm:
-                fast.append('--no-export')
-            if args.targets:
-                fast.extend(['--targets', args.targets])
+            fast, eff_trigger_pct, eff_schedule = build_event_sim_cmd(args, engine_path)
             manifest_path = Path(args.manifest_out) if args.manifest_out else (log_dir / 'runtime_manifest.json')
             write_runtime_manifest(
                 manifest_path,
@@ -175,7 +209,8 @@ def main():
                 entrypoint='scripts/run_jetson.py',
                 source=args.device if is_camera else args.source,
                 engine_path=engine_path,
-                schedule=args.schedule,
+                schedule=eff_schedule,
+                tracker=args.tracker_mode,
                 trigger_pct=eff_trigger_pct,
                 vlm_enabled=not args.no_vlm,
                 vlm_ctx=DEFAULT_VLM_CTX,

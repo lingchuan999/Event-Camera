@@ -102,8 +102,17 @@ def reconcile_soak_triggers(acct_path: Path) -> Dict[str, Any]:
     }
 
 
-def verify_clip_bundle(clips_dir: Path, clip_name: str) -> Dict[str, Any]:
-    """Verify MJPG, CSV, and .events trio for an alert clip."""
+def verify_clip_bundle(clips_dir: Path, clip_name: str, real_jpeg_decode: bool = True) -> Dict[str, Any]:
+    """Verify MJPG (with real cv2.imdecode + dimension check), CSV, and .events (exact W*H plane) trio.
+    Explicitly distinguishes 1280x360 dual-view preview frames from 1280x720 event polarity planes.
+    """
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        cv2 = None
+        np = None
+
     stem = Path(clip_name).stem
     mjpg_p = clips_dir / f"{stem}.mjpg"
     csv_p = clips_dir / f"{stem}.csv"
@@ -118,8 +127,10 @@ def verify_clip_bundle(clips_dir: Path, clip_name: str) -> Dict[str, Any]:
         "seq_contiguous": True,
         "mjpg_frames_verified": 0,
         "mjpg_decode_errors": 0,
+        "mjpg_decoded_shapes": [],
         "events_frames_verified": 0,
         "events_decode_errors": 0,
+        "events_plane_shapes": [],
         "bundle_ok": False,
     }
     if not (res["mjpg_exists"] and res["csv_exists"] and res["events_exists"]):
@@ -138,6 +149,8 @@ def verify_clip_bundle(clips_dir: Path, clip_name: str) -> Dict[str, Any]:
     prev_seq = None
     mjpg_bytes = mjpg_p.read_bytes()
     ev_bytes = ev_p.read_bytes()
+    mjpg_shapes = set()
+    ev_shapes = set()
     for row in rows:
         ts = float(row.get("relative_ms", row.get("t_ms", row.get("ts_ms", 0))))
         seq = int(row.get("seq", row.get("frame_seq", 0)))
@@ -151,20 +164,34 @@ def verify_clip_bundle(clips_dir: Path, clip_name: str) -> Dict[str, Any]:
         length = int(row.get("size", row.get("length", row.get("byte_len", 0))))
         chunk = mjpg_bytes[off : off + length]
         if length > 0 and len(chunk) == length and chunk.startswith(b"\xff\xd8") and chunk.endswith(b"\xff\xd9"):
-            res["mjpg_frames_verified"] += 1
+            if real_jpeg_decode and cv2 is not None and np is not None:
+                arr = np.frombuffer(chunk, dtype=np.uint8)
+                im = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+                if im is not None and im.size > 0:
+                    h_d, w_d = im.shape[:2]
+                    mjpg_shapes.add(f"{w_d}x{h_d}")
+                    res["mjpg_frames_verified"] += 1
+                else:
+                    res["mjpg_decode_errors"] += 1
+            else:
+                res["mjpg_frames_verified"] += 1
         else:
             res["mjpg_decode_errors"] += 1
 
         if "event_offset" in row and "event_size" in row:
             eoff = int(row["event_offset"])
             elen = int(row["event_size"])
+            w = int(row.get("width", 0))
+            h = int(row.get("height", 0))
             if elen > 0:
                 try:
                     raw = zlib.decompress(ev_bytes[eoff : eoff + elen])
-                    w = int(row.get("width", 0))
-                    h = int(row.get("height", 0))
-                    if w > 0 and h > 0 and len(raw) == w * h:
-                        res["events_frames_verified"] += 1
+                    if w > 0 and h > 0:
+                        if len(raw) == w * h:
+                            ev_shapes.add(f"{w}x{h}")
+                            res["events_frames_verified"] += 1
+                        else:
+                            res["events_decode_errors"] += 1
                     elif len(raw) > 0:
                         res["events_frames_verified"] += 1
                     else:
@@ -172,6 +199,8 @@ def verify_clip_bundle(clips_dir: Path, clip_name: str) -> Dict[str, Any]:
                 except Exception:
                     res["events_decode_errors"] += 1
 
+    res["mjpg_decoded_shapes"] = sorted(mjpg_shapes)
+    res["events_plane_shapes"] = sorted(ev_shapes)
     res["bundle_ok"] = (
         res["csv_rows"] > 0
         and res["ts_monotonic"]
@@ -334,7 +363,7 @@ def audit_soak_dir(soak_dir: Path, out_dir: Path, loop_len: int = 300) -> Dict[s
             "description": a.get("description", "") or a.get("text", ""),
             "error_detail": fail_detail,
             "review_status": "待复核" if lvl in ("alert", "warn") else "已知解析失败",
-            "review_conclusion": "待人工核对原画与上下文" if lvl in ("alert", "warn") else "JSON截断/未闭合字符串",
+            "review_conclusion": "待人工核对原画与上下文" if lvl in ("alert", "warn") else "推测为max_tokens=160截断（未重放原HTTP体）",
         })
 
     # Write alert_audit.csv

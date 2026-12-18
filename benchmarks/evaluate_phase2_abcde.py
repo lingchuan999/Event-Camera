@@ -322,6 +322,57 @@ def run_trial(group: str, rep: int, seq: dict, bin_path: str, engine: str, root:
         }
 
 
+def compute_experiment_fingerprint(
+    *,
+    engine_sha256: str,
+    bin_sha256: str,
+    manifest_sha256: str,
+    conf: float,
+    threshold: float,
+    trigger_pct: float,
+    warmup: int,
+    pace: str,
+    group_config: dict,
+) -> str:
+    """Full experiment fingerprint excluding irrelevant fields (--out, --port, --vlm-port, --resume)."""
+    import hashlib
+    payload = {
+        "engine_sha256": engine_sha256,
+        "bin_sha256": bin_sha256,
+        "manifest_sha256": manifest_sha256,
+        "conf": float(conf),
+        "threshold": float(threshold),
+        "trigger_pct": float(trigger_pct),
+        "warmup": int(warmup),
+        "pace": str(pace),
+        "group_config": group_config,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def load_resumable_trials(out_p: Path, expected_fingerprint: str) -> tuple[list, set]:
+    """Load cached trials ONLY if experiment_fingerprint matches; refuse unsafe reuse and deduplicate."""
+    if not out_p.is_file():
+        return [], set()
+    prev = json.loads(out_p.read_text(encoding="utf-8"))
+    prev_fp = prev.get("config", {}).get("experiment_fingerprint")
+    if prev_fp != expected_fingerprint:
+        raise ValueError(
+            f"Resume rejected for {out_p}: experiment_fingerprint mismatch "
+            f"(cached={prev_fp}, current={expected_fingerprint}). "
+            "Use a new --out path or remove --resume."
+        )
+    trials = []
+    done_keys = set()
+    for t in prev.get("trials", []):
+        k = (t["group"], t["sequence"], t["pace"], int(t["repeat"]))
+        if k in done_keys:
+            continue
+        done_keys.add(k)
+        trials.append(t)
+    return trials, done_keys
+
+
 def main():
     parser = argparse.ArgumentParser(description="Phase 2 Five-Group Controlled Experiment (A/B/C/D/E)")
     parser.add_argument("--manifest", default=os.path.expanduser("~/datasets/manifest.json"))
@@ -337,20 +388,38 @@ def main():
     parser.add_argument("--threshold", type=float, default=0.20)
     parser.add_argument("--trigger-pct", type=float, default=0.5)
     parser.add_argument("--warmup", type=int, default=20)
-    parser.add_argument("--resume", action="store_true", help="Resume from existing --out matching engine SHA-256")
-    parser.add_argument("--out", default="results/phase4/abcde_trials.json")
+    parser.add_argument("--resume", action="store_true", help="Resume from existing --out only if full experiment_fingerprint matches")
+    parser.add_argument("--out", default="results/phase4_5/abcde_trials.json")
     args = parser.parse_args()
 
     root = Path.cwd()
     engine_path = resolve_engine_path(args.engine, root)
     engine_sha = sha256_file(engine_path)
+    bin_p = Path(args.bin) if Path(args.bin).is_absolute() else (root / args.bin)
+    bin_sha = sha256_file(bin_p) if bin_p.is_file() else "missing"
+    manifest_p = Path(args.manifest)
+    manifest_sha = sha256_file(manifest_p) if manifest_p.is_file() else "missing"
+    exp_fp = compute_experiment_fingerprint(
+        engine_sha256=engine_sha,
+        bin_sha256=bin_sha,
+        manifest_sha256=manifest_sha,
+        conf=args.conf,
+        threshold=args.threshold,
+        trigger_pct=args.trigger_pct,
+        warmup=args.warmup,
+        pace=args.pace,
+        group_config={k: list(v) for k, v in GROUP_CONFIG.items()},
+    )
     cfg_meta = {
         **vars(args),
         "engine_resolved": str(engine_path),
         "engine_sha256": engine_sha,
+        "bin_sha256": bin_sha,
+        "manifest_sha256": manifest_sha,
+        "experiment_fingerprint": exp_fp,
         "git_commit": git_head_sha(root),
     }
-    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
     smap = {s["name"]: s for s in manifest["sequences"]}
     seqs = [smap[n] for n in args.sequences.split(",") if n in smap]
     groups = [g.strip().upper() for g in args.groups.split(",") if g.strip()]
@@ -360,12 +429,8 @@ def main():
     trials = []
     done_keys = set()
     if args.resume and out_p.is_file():
-        prev = json.loads(out_p.read_text(encoding="utf-8"))
-        if prev.get("config", {}).get("engine_sha256") == engine_sha:
-            trials = prev.get("trials", [])
-            for t in trials:
-                done_keys.add((t["group"], t["sequence"], t["pace"], int(t["repeat"])))
-            print(f"[RESUME] Loaded {len(done_keys)} matching trials from {out_p}", flush=True)
+        trials, done_keys = load_resumable_trials(out_p, exp_fp)
+        print(f"[RESUME] Loaded {len(done_keys)} verified trials (fp={exp_fp[:12]}) from {out_p}", flush=True)
 
     def _save_atomic():
         tmp = out_p.with_suffix(out_p.suffix + ".tmp")

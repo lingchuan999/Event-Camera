@@ -69,7 +69,13 @@ def make_mode_d(curr: np.ndarray, roi: np.ndarray, p1: np.ndarray, ev: np.ndarra
     return np.vstack([np.hstack([r1, r2]), np.hstack([r3, r4])])
 
 
-def build_pack(src_root: Path, out_dir: Path, seed: int = 20261217) -> Dict[str, Any]:
+def build_pack(
+    src_root: Path,
+    out_dir: Path,
+    seed: int = 20261217,
+    gt_override: Dict[str, str] | None = None,
+    inject_label_leak_for_test: bool = False,
+) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     for mode in ("A", "B", "C", "D"):
         (out_dir / mode).mkdir(parents=True, exist_ok=True)
@@ -91,12 +97,11 @@ def build_pack(src_root: Path, out_dir: Path, seed: int = 20261217) -> Dict[str,
     gt_items = {}
     source_manifest = []
 
-    for idx, (gt_level, vid_name, vdir) in enumerate(videos, start=1):
+    for idx, (orig_gt_level, vid_name, vdir) in enumerate(videos, start=1):
+        gt_level = gt_override[vid_name] if (gt_override and vid_name in gt_override) else orig_gt_level
         frames = sorted(vdir.rglob("*.png"))
         if len(frames) < 12:
             continue
-        # Pick peak-motion frame strictly from image motion (blind to GT!)
-        # Sample 10 evenly spaced candidate indices in [20%, 80%] of clip
         n = len(frames)
         cand_indices = [int(n * f) for f in np.linspace(0.25, 0.80, 10)]
         best_i = cand_indices[len(cand_indices) // 2]
@@ -129,15 +134,23 @@ def build_pack(src_root: Path, out_dir: Path, seed: int = 20261217) -> Dict[str,
             p_out = out_dir / mode / f"{sid}.jpg"
             ok, buf = cv2.imencode(".jpg", im, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
             assert ok
-            p_out.write_bytes(buf.tobytes())
-            hashes[mode] = sha256_bytes(buf.tobytes())[:16]
+            raw_bytes = buf.tobytes()
+            p_out.write_bytes(raw_bytes)
+            hashes[mode] = sha256_bytes(raw_bytes)
 
-        # Neutral, non-leaking motion metadata derived strictly from image activity
         neutral_meta = f"event_activity={act_pct:.2f}%, motion_detected=true"
+        if inject_label_leak_for_test:
+            neutral_meta += f", gt_hint={gt_level}"
+        prompt_text = f"实时运动监测事件上下文：{neutral_meta}。请分析画面并输出 JSON。"
+        final_req_hash = sha256_bytes(
+            json.dumps({"hashes": hashes, "prompt": prompt_text}, sort_keys=True).encode("utf-8")
+        )
         inference_items.append({
             "sample_id": sid,
             "images": {m: f"{m}/{sid}.jpg" for m in ("A", "B", "C", "D")},
-            "image_sha16": hashes,
+            "image_sha256": hashes,
+            "prompt_sha256": sha256_bytes(prompt_text.encode("utf-8")),
+            "final_request_sha256": final_req_hash,
             "neutral_meta": neutral_meta,
             "activity_pct": act_pct,
         })
@@ -153,11 +166,6 @@ def build_pack(src_root: Path, out_dir: Path, seed: int = 20261217) -> Dict[str,
         }
         source_manifest.append(gt_items[sid])
 
-    # Verify input-hash invariance (no GT tokens anywhere in inference_manifest)
-    inf_text = json.dumps(inference_items, ensure_ascii=False)
-    for forbidden in ("fall", "adl", "alert", "normal", "warn", "倒地", "跌倒"):
-        assert forbidden not in inf_text.lower(), f"Leakage token found: {forbidden}"
-
     (out_dir / "inference_manifest.json").write_text(
         json.dumps({"split": "heldout_test_unseen", "count": len(inference_items), "items": inference_items}, indent=2, ensure_ascii=False),
         encoding="utf-8",
@@ -171,9 +179,50 @@ def build_pack(src_root: Path, out_dir: Path, seed: int = 20261217) -> Dict[str,
         "alert_count": sum(1 for v in gt_items.values() if v["gt_level"] == "alert"),
         "normal_hard_neg_count": sum(1 for v in gt_items.values() if v["gt_level"] == "normal"),
         "warn_count": 0,
-        "anti_leakage_verified": True,
         "source_manifest": source_manifest,
     }
+
+
+def verify_label_shuffle_invariance(
+    src_root: Path,
+    seed: int = 20261217,
+    inject_label_leak_for_test: bool = False,
+) -> Dict[str, Any]:
+    """Rebuild two independent packs with original vs shuffled GT labels and verify
+    100% byte-level SHA-256 invariance of raw JPEG, ROI, prompt, and final request payload.
+    """
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="p45-inv-orig-") as d1, tempfile.TemporaryDirectory(prefix="p45-inv-shuf-") as d2:
+        p1 = Path(d1)
+        p2 = Path(d2)
+        r1 = build_pack(src_root, p1, seed=seed, inject_label_leak_for_test=inject_label_leak_for_test)
+        vids = [m["source_video"] for m in r1["source_manifest"]]
+        labels = [m["gt_level"] for m in r1["source_manifest"]]
+        shuf = labels[:]
+        random.Random(seed + 999).shuffle(shuf)
+        # Ensure at least one label differs
+        if shuf == labels and len(shuf) > 1:
+            shuf = shuf[1:] + shuf[:1]
+        gt_override = dict(zip(vids, shuf))
+        build_pack(src_root, p2, seed=seed, gt_override=gt_override, inject_label_leak_for_test=inject_label_leak_for_test)
+
+        m1 = json.loads((p1 / "inference_manifest.json").read_text(encoding="utf-8"))["items"]
+        m2 = json.loads((p2 / "inference_manifest.json").read_text(encoding="utf-8"))["items"]
+        assert len(m1) == len(m2)
+        mismatches = []
+        for a, b in zip(m1, m2):
+            if (
+                a["image_sha256"] != b["image_sha256"]
+                or a["prompt_sha256"] != b["prompt_sha256"]
+                or a["final_request_sha256"] != b["final_request_sha256"]
+            ):
+                mismatches.append(a["sample_id"])
+        return {
+            "samples_checked": len(m1),
+            "labels_flipped": sum(1 for x, y in zip(labels, shuf) if x != y),
+            "mismatched_samples": mismatches,
+            "byte_level_invariant": len(mismatches) == 0,
+        }
 
 
 def main():

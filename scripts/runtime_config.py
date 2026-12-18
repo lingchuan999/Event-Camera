@@ -47,13 +47,79 @@ def infer_input_size(engine_path: Path) -> str:
 
 
 def git_head_sha(root: Path) -> str:
+    """Resolve real Git SHA from git repo, env EVENT_GIT_COMMIT, or deploy_manifest.json."""
     try:
-        return subprocess.check_output(
+        sha = subprocess.check_output(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
             stderr=subprocess.DEVNULL,
         ).decode().strip()
+        if sha:
+            return sha
     except Exception:
-        return "unknown"
+        pass
+    import os
+    env_sha = os.environ.get("EVENT_GIT_COMMIT", "").strip()
+    if env_sha:
+        return env_sha
+    dm = root / "deploy_manifest.json"
+    if dm.is_file():
+        try:
+            data = json.loads(dm.read_text(encoding="utf-8"))
+            if data.get("git_commit"):
+                return str(data["git_commit"])
+        except Exception:
+            pass
+    return "unknown"
+
+
+def git_dirty_status(root: Path) -> Optional[bool]:
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
+            stderr=subprocess.DEVNULL,
+        ).decode().strip()
+        return bool(out)
+    except Exception:
+        dm = root / "deploy_manifest.json"
+        if dm.is_file():
+            try:
+                data = json.loads(dm.read_text(encoding="utf-8"))
+                if "git_dirty" in data:
+                    return bool(data["git_dirty"])
+            except Exception:
+                pass
+        return None
+
+
+def collect_code_and_binary_hashes(root: Path) -> Dict[str, str]:
+    targets = [
+        "build/event_sim",
+        "src/event_sim.cpp",
+        "src/vlm_worker.py",
+        "src/trigger_gate.h",
+        "scripts/run_jetson.py",
+        "scripts/soak.py",
+        "scripts/runtime_config.py",
+    ]
+    out = {}
+    for rel in targets:
+        p = root / rel
+        if p.is_file():
+            out[rel] = sha256_file(p)
+    return out
+
+
+def write_deploy_manifest(root: Path, out_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Generate deploy_manifest.json on laptop to carry real Git SHA & hashes to Git-less Jetson."""
+    p = out_path or (root / "deploy_manifest.json")
+    data = {
+        "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "git_commit": git_head_sha(root),
+        "git_dirty": git_dirty_status(root),
+        "file_hashes": collect_code_and_binary_hashes(root),
+    }
+    p.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return data
 
 
 def write_runtime_manifest(
@@ -80,10 +146,12 @@ def write_runtime_manifest(
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "entrypoint": entrypoint,
         "git_commit": git_head_sha(root),
+        "git_dirty": git_dirty_status(root),
         "source": source,
         "engine_path": str(engine_path),
         "engine_name": engine_path.name,
         "engine_sha256": sha256_file(engine_path),
+        "binary_and_source_hashes": collect_code_and_binary_hashes(root),
         "input_size": infer_input_size(engine_path),
         "schedule": schedule,
         "tracker": tracker,

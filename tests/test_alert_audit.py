@@ -44,7 +44,7 @@ class TestAlertAuditAndJsonErrors(unittest.TestCase):
                 w.writerow([-100, 10, 5, 0, len(jpg1), 4, 4, 100, 0, len(ev1)])
                 w.writerow([-66, 12, 6, len(jpg1), len(jpg2), 4, 4, 101, len(ev1), len(ev2)])
 
-            res = aa.verify_clip_bundle(clips, stem)
+            res = aa.verify_clip_bundle(clips, stem, real_jpeg_decode=False)
             self.assertTrue(res["bundle_ok"])
             self.assertEqual(res["mjpg_frames_verified"], 2)
             self.assertEqual(res["events_frames_verified"], 2)
@@ -57,7 +57,7 @@ class TestAlertAuditAndJsonErrors(unittest.TestCase):
                 w.writerow(["relative_ms", "on", "off", "offset", "size", "width", "height", "seq", "event_offset", "event_size"])
                 w.writerow([-100, 10, 5, 0, len(jpg1), 4, 4, 100, 0, len(ev1)])
                 w.writerow([-66, 12, 6, len(jpg1), len(jpg2), 4, 4, 105, len(ev1), len(ev2)])
-            res_gap = aa.verify_clip_bundle(clips, stem)
+            res_gap = aa.verify_clip_bundle(clips, stem, real_jpeg_decode=False)
             self.assertFalse(res_gap["seq_contiguous"])
             self.assertFalse(res_gap["bundle_ok"])
 

@@ -39,15 +39,44 @@ def analyze_rep(rep_dir: Path, source_fps: float = 30.0) -> Dict[str, Any]:
                 if dm > 0:
                     det_ms.append(dm)
 
-    # Exclude 1s warmup (first 30 frames)
-    w0 = wall_ms[30] if len(wall_ms) > 30 else wall_ms[0]
-    rel_s = [(w - w0) / 1000.0 for w in wall_ms[30:]]
-    expected_s = [i / source_fps for i in range(len(rel_s))]
-    lags_ms = [(a - e) * 1000.0 for a, e in zip(rel_s, expected_s)]
-    # Inter-frame intervals
-    ifi_ms = [(wall_ms[i] - wall_ms[i - 1]) for i in range(31, len(wall_ms))]
+    # Exclude 1s warmup (first 30 frames) when enough frames exist
+    start_idx = 30 if len(wall_ms) > 32 else 0
+    steady_wall = wall_ms[start_idx:]
+    steady_proc = frame_ms[start_idx:]
+    n_steady = len(steady_wall)
+    if n_steady < 2:
+        return {
+            "rep": rep_dir.name,
+            "total_frames": len(wall_ms),
+            "steady_frames": n_steady,
+            "insufficient_samples": True,
+            "overall_following_fps": None,
+            "device_seq_gap_pct": "N/A",
+            "note": "Insufficient samples (<2) for interval FPS calculation; frame timestamps are not hardware device sequence numbers.",
+        }
 
-    # Complete 1-second integer buckets
+    w0 = steady_wall[0]
+    rel_s = [(w - w0) / 1000.0 for w in steady_wall]
+    span_s = rel_s[-1] - rel_s[0]
+    if span_s <= 0.0:
+        return {
+            "rep": rep_dir.name,
+            "total_frames": len(wall_ms),
+            "steady_frames": n_steady,
+            "insufficient_samples": True,
+            "non_positive_duration": True,
+            "overall_following_fps": None,
+            "device_seq_gap_pct": "N/A",
+            "note": "Non-positive duration between first and last steady frame.",
+        }
+
+    # Exact fencepost formula: (N - 1) / (t_last - t_first)
+    following_fps = (n_steady - 1) / span_s
+    expected_s = [i / source_fps for i in range(n_steady)]
+    lags_ms = [(a - e) * 1000.0 for a, e in zip(rel_s, expected_s)]
+    ifi_ms = [(steady_wall[i] - steady_wall[i - 1]) for i in range(1, n_steady)]
+
+    # Original complete 1-second integer buckets
     buckets: Dict[int, int] = Counter()
     for t in rel_s:
         if t >= 0:
@@ -55,14 +84,25 @@ def analyze_rep(rep_dir: Path, source_fps: float = 30.0) -> Dict[str, Any]:
     max_b = max(buckets.keys()) if buckets else 0
     complete_counts = [buckets.get(b, 0) for b in range(0, max_b)]
 
-    # Test phase-shifted 1-second windows (offset by +16.67ms = half a 30FPS frame)
-    shifted_buckets: Dict[int, int] = Counter()
-    for t in rel_s:
-        ts = t + (0.5 / source_fps)
-        if ts >= 0:
-            shifted_buckets[int(math.floor(ts))] += 1
-    max_sb = max(shifted_buckets.keys()) if shifted_buckets else 0
-    shifted_counts = [shifted_buckets.get(b, 0) for b in range(0, max_sb)]
+    # Phase sensitivity across 0, 8.33, 16.67, 25.0 ms offsets (0, 1/4, 1/2, 3/4 of 30FPS frame)
+    phase_sensitivity = {}
+    for frac, label in ((0.0, "0ms"), (0.25, "8.33ms"), (0.5, "16.67ms"), (0.75, "25.0ms")):
+        sb: Dict[int, int] = Counter()
+        off_s = frac / source_fps
+        for t in rel_s:
+            ts = t + off_s
+            if ts >= 0:
+                sb[int(math.floor(ts))] += 1
+        msb = max(sb.keys()) if sb else 0
+        sc = [sb.get(b, 0) for b in range(0, msb)]
+        lt30 = sum(1 for c in sc if c < 30)
+        lt29 = sum(1 for c in sc if c < 29)
+        phase_sensitivity[label] = {
+            "complete_seconds": len(sc),
+            "pct_ge_30": round(100.0 * (1.0 - lt30 / max(1, len(sc))), 2),
+            "pct_lt_30": round(100.0 * lt30 / max(1, len(sc)), 2),
+            "count_lt_29": lt29,
+        }
 
     c_hist = Counter(complete_counts)
     n_lt30 = sum(1 for c in complete_counts if c < 30)
@@ -70,21 +110,17 @@ def analyze_rep(rep_dir: Path, source_fps: float = 30.0) -> Dict[str, Any]:
     n_eq31 = sum(1 for c in complete_counts if c == 31)
     n_lt29 = sum(1 for c in complete_counts if c < 29)
 
-    s_lt30 = sum(1 for c in shifted_counts if c < 30)
-    s_lt29 = sum(1 for c in shifted_counts if c < 29)
-
-    # Processing capacity from actual per-frame processing time (excluding pacing sleep)
-    # Note: frame_total_ms in event_sim is processing time before sleep
-    proc_cap_fps = 1000.0 / float(np.mean(frame_ms[30:])) if len(frame_ms) > 30 else 0.0
+    proc_cap_fps = 1000.0 / float(np.mean(steady_proc)) if steady_proc and np.mean(steady_proc) > 0 else 0.0
 
     return {
         "rep": rep_dir.name,
         "total_frames": len(wall_ms),
-        "steady_frames": len(rel_s),
-        "overall_following_fps": round(len(rel_s) / max(1e-6, rel_s[-1] - rel_s[0]), 3) if len(rel_s) > 1 else 0.0,
+        "steady_frames": n_steady,
+        "insufficient_samples": False,
+        "overall_following_fps": round(following_fps, 4),
         "processing_capacity_fps_mean": round(proc_cap_fps, 2),
-        "frame_proc_ms": {"mean": round(float(np.mean(frame_ms[30:])), 3), "p50": pct(frame_ms[30:], 50), "p95": pct(frame_ms[30:], 95), "p99": pct(frame_ms[30:], 99)},
-        "inter_frame_interval_ms": {"mean": round(float(np.mean(ifi_ms)), 3), "p50": pct(ifi_ms, 50), "p95": pct(ifi_ms, 95), "p99": pct(ifi_ms, 99)},
+        "frame_proc_ms": {"mean": round(float(np.mean(steady_proc)), 3), "p50": pct(steady_proc, 50), "p95": pct(steady_proc, 95), "p99": pct(steady_proc, 99), "max": round(max(steady_proc), 3)},
+        "inter_frame_interval_ms": {"mean": round(float(np.mean(ifi_ms)), 3), "p50": pct(ifi_ms, 50), "p95": pct(ifi_ms, 95), "p99": pct(ifi_ms, 99), "max": round(max(ifi_ms), 3)},
         "cumulative_lag_ms": {"min": round(min(lags_ms), 3), "p50": pct(lags_ms, 50), "p95": pct(lags_ms, 95), "p99": pct(lags_ms, 99), "max": round(max(lags_ms), 3)},
         "window_1s_raw": {
             "complete_seconds": len(complete_counts),
@@ -96,13 +132,10 @@ def analyze_rep(rep_dir: Path, source_fps: float = 30.0) -> Dict[str, Any]:
             "count_lt_29": n_lt29,
             "histogram": {str(k): int(v) for k, v in sorted(c_hist.items())},
         },
-        "window_1s_half_frame_shifted": {
-            "complete_seconds": len(shifted_counts),
-            "pct_ge_30": round(100.0 * (1.0 - s_lt30 / max(1, len(shifted_counts))), 2),
-            "pct_lt_30": round(100.0 * s_lt30 / max(1, len(shifted_counts)), 2),
-            "count_lt_29": s_lt29,
-        },
+        "window_1s_half_frame_shifted": phase_sensitivity["16.67ms"],
+        "window_1s_phase_sensitivity": phase_sensitivity,
         "device_seq_gap_pct": "N/A",
+        "device_seq_note": "Offline playback trace timestamps are not hardware device frame sequence numbers; device drop rate is strictly N/A.",
         "vlm_e2e_p95_s": summary.get("trigger_accounting", {}).get("vlm_e2e_p95_s"),
         "trigger_partition_valid": summary.get("trigger_accounting", {}).get("partition_valid"),
         "ram_mib_max": summary.get("hardware", {}).get("ram_mib_max"),
