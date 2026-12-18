@@ -163,6 +163,8 @@ struct Config {
     bool cuda_preprocess = true;
     bool async_preview = true;
     bool roi_zoom = false;
+    int roi_max_per_frame = -1; // -1: legacy default (2 if roi_zoom else 0); explicit 0/1/2 overrides
+    int roi_interval = 1;       // run ROI every N full inferences (>=1)
     bool loop_playback = false;
     bool loop_reset_state = true;
     double duration_sec = 0.0;
@@ -1198,6 +1200,8 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--cuda-profile-csv") cfg.cuda_profile_csv = next_val(a);
         else if (a == "--max-interval") rp.max_detection_interval = std::clamp(std::stoi(next_val(a)), 1, 30);
         else if (a == "--roi-zoom") cfg.roi_zoom = (std::stoi(next_val(a)) != 0);
+        else if (a == "--roi-max-per-frame") cfg.roi_max_per_frame = std::clamp(std::stoi(next_val(a)), 0, 4);
+        else if (a == "--roi-interval") cfg.roi_interval = std::max(1, std::stoi(next_val(a)));
         else if (a == "--loop") cfg.loop_playback = true;
         else if (a == "--loop-reset-state") cfg.loop_reset_state = (std::stoi(next_val(a)) != 0);
         else if (a == "--duration-sec") cfg.duration_sec = std::max(0.0, std::stod(next_val(a)));
@@ -1760,8 +1764,12 @@ int main(int argc, char** argv) {
                 float low_thr = std::min(cfg.low_conf, det_conf);
                 filt_dets = trt_det.detect(color_bgr, low_thr, nms_th, &last_det_ms, &dtim,
                                            raw_dets_out.is_open() ? &raw_cands : nullptr, 0.01f);
-                // T8: Connected-component local motion ROI zoom (up to 2 non-overlapping ROIs/frame)
-                if (cfg.roi_zoom && color_bgr.cols > 640 && st.filtered_events > 200) {
+                // A2-1: Connected-component local motion ROI zoom with explicit 0/1/2 cap & interval
+                static uint64_t full_infer_seq = 0;
+                ++full_infer_seq;
+                const int eff_roi_cap = (cfg.roi_max_per_frame >= 0) ? cfg.roi_max_per_frame : (cfg.roi_zoom ? 2 : 0);
+                if (eff_roi_cap > 0 && (full_infer_seq % static_cast<uint64_t>(cfg.roi_interval) == 1 % static_cast<uint64_t>(cfg.roi_interval)) &&
+                    color_bgr.cols > 640 && st.filtered_events > 200) {
                     const int ds = 8;
                     int dw = std::max(16, color_bgr.cols / ds);
                     int dh = std::max(16, color_bgr.rows / ds);
@@ -1801,7 +1809,7 @@ int main(int argc, char** argv) {
                         }
                         if (overlap) continue;
                         picked.push_back(rc.box);
-                        if (picked.size() >= 2) break;
+                        if (static_cast<int>(picked.size()) >= eff_roi_cap) break;
                     }
                     for (const auto& crop : picked) {
                         DetectTimings rtim{};
@@ -1838,9 +1846,9 @@ int main(int argc, char** argv) {
                 }
                 if (filt_dets_out.is_open()) {
                     for (const auto& d : filt_dets) {
-                        filt_dets_out << total_frames << "," << std::fixed << std::setprecision(3) << ts_ms
+                        filt_dets_out << total_frames << "," << std::fixed << std::setprecision(9) << ts_ms
                                       << ",0," << d.class_id << "," << d.label << ","
-                                      << std::setprecision(4) << d.confidence << ","
+                                      << std::setprecision(9) << d.confidence << ","
                                       << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height
                                       << ",1,0,0\n";
                     }

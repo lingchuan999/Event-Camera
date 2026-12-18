@@ -4,12 +4,15 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <sstream>
 #include <string>
 #include <vector>
+#include <opencv2/imgcodecs.hpp>
 #include "tracker.h"
 
 struct FrozenFrameInfo {
@@ -27,7 +30,7 @@ static std::vector<std::string> split_csv(const std::string& line) {
 }
 
 int main(int argc, char** argv) {
-    std::string trace_path, dets_path, out_path;
+    std::string trace_path, dets_path, out_path, img_dir;
     std::string tracker_mode = "kalman";
     float high_conf = 0.35f;
     float low_conf = 0.10f;
@@ -40,6 +43,7 @@ int main(int argc, char** argv) {
         if (a == "--trace") trace_path = next();
         else if (a == "--dets") dets_path = next();
         else if (a == "--out") out_path = next();
+        else if (a == "--img-dir") img_dir = next();
         else if (a == "--tracker-mode") tracker_mode = next();
         else if (a == "--high-conf") high_conf = std::stof(next());
         else if (a == "--low-conf") low_conf = std::stof(next());
@@ -49,8 +53,22 @@ int main(int argc, char** argv) {
     }
     if (trace_path.empty() || dets_path.empty() || out_path.empty()) {
         std::cerr << "Usage: replay_tracker --trace <trace.csv> --dets <filtered_dets.csv> --out <out.csv> "
-                     "[--tracker-mode kalman|legacy] [--high-conf 0.35] [--low-conf 0.10] [--max-pred-age 0.30]\n";
+                     "[--img-dir <dir>] [--tracker-mode kalman|legacy] [--high-conf 0.35] [--low-conf 0.10] [--max-pred-age 0.30]\n";
         return 2;
+    }
+
+    std::vector<std::string> img_files;
+    if (!img_dir.empty()) {
+        namespace fs = std::filesystem;
+        for (const auto& entry : fs::directory_iterator(img_dir)) {
+            if (!entry.is_regular_file()) continue;
+            std::string ext = entry.path().extension().string();
+            for (auto& ch : ext) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp") {
+                img_files.push_back(entry.path().string());
+            }
+        }
+        std::sort(img_files.begin(), img_files.end());
     }
 
     // 1. Load frozen frame schedule & timestamps from trace.csv
@@ -116,11 +134,15 @@ int main(int argc, char** argv) {
     cv::Size bounds(width, height);
 
     for (const auto& fi : frames) {
+        cv::Mat color_bgr;
+        if (fi.did_infer && !img_files.empty() && fi.frame_idx >= 1 && (size_t)fi.frame_idx <= img_files.size()) {
+            color_bgr = cv::imread(img_files[fi.frame_idx - 1], cv::IMREAD_COLOR);
+        }
         auto t0 = std::chrono::steady_clock::now();
         if (fi.did_infer) {
             auto it = frozen_dets.find(fi.frame_idx);
             std::vector<Detection> boxes = (it != frozen_dets.end()) ? it->second : std::vector<Detection>{};
-            last_dets = tracker.update(fi.ts_s, std::move(boxes), high_conf);
+            last_dets = tracker.update(fi.ts_s, std::move(boxes), high_conf, color_bgr);
         } else {
             if (tracker_mode == "kalman") {
                 last_dets = tracker.predict_only(fi.ts_s, bounds, max_pred_age);
@@ -133,10 +155,10 @@ int main(int argc, char** argv) {
 
         for (const auto& d : last_dets) {
             int is_new = fi.did_infer ? 1 : 0;
-            int is_pred = (!fi.did_infer && tracker_mode == "kalman") ? 1 : 0;
-            int is_cache = (!fi.did_infer && tracker_mode == "legacy") ? 1 : 0;
-            out << fi.frame_idx << "," << (fi.ts_s * 1000.0) << "," << d.track_id << ","
-                << d.class_id << "," << d.label << "," << d.confidence << ","
+            int is_pred = d.is_predicted ? 1 : 0;
+            int is_cache = (!fi.did_infer && !d.is_predicted) ? 1 : 0;
+            out << fi.frame_idx << "," << std::fixed << std::setprecision(3) << (fi.ts_s * 1000.0) << "," << d.track_id << ","
+                << d.class_id << "," << d.label << "," << std::setprecision(4) << d.confidence << ","
                 << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height << ","
                 << is_new << "," << is_pred << "," << is_cache << "\n";
         }
