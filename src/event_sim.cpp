@@ -131,8 +131,13 @@ struct Config {
     std::string source = "synth";
     std::string img_dir;
     std::string engine_path = "models/yolov8n_fp16.engine";
+    std::string engine_hi_path;           // optional second engine for mixed-resolution E experiments
+    int hi_every = 0;                     // >0: every N-th full detection uses engine_hi_path
     std::string runtime_dir = runtime;
     std::string pace = "unlimited";       // unlimited | source
+    std::string pace_mode = "deadline";   // deadline | relative
+    double pace_lead_ms = 0.0;            // early wake before absolute deadline (diagnostic)
+    std::string pace_trace_csv;           // per-frame target/wake/read/process/output monotonic trace
     std::string schedule = "adaptive";    // always | event | adaptive
     std::string tracker_mode = "kalman";  // legacy | kalman
     std::string baf_mode = "adaptive";    // fixed | adaptive | spatial3x3 | spatial5x5 | off
@@ -1185,6 +1190,11 @@ void print_usage(const char* prog) {
         << "  --img-dir <dir>      Sequential image directory playback (MOT17/KITTI/synthetic)\n"
         << "  --source-fps <float> Timestamp step FPS for --img-dir (default: 30.0)\n"
         << "  --pace <mode>        Playback pacing: unlimited|source (default: unlimited)\n"
+        << "  --pace-mode <mode>   deadline|relative (default: deadline = absolute grid)\n"
+        << "  --pace-lead-ms <ms>  Early wake before absolute deadline (diagnostic, default: 0)\n"
+        << "  --pace-trace-csv <p> Write per-frame deadline/wake/read/process/output trace\n"
+        << "  --engine-hi <path>   Optional high-resolution engine for every --hi-every-th detection\n"
+        << "  --hi-every <N>       Mixed-resolution period (0 disables, default: 0)\n"
         << "  --schedule <mode>    Visual detection schedule: event|always (default: event)\n"
         << "  --trace-csv <path>   Write per-frame telemetry CSV\n"
         << "  --dump-dets <path>   Write per-frame detections/tracks CSV\n"
@@ -1224,6 +1234,11 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--img-dir") cfg.img_dir = next_val(a);
         else if (a == "--source-fps") cfg.source_fps = std::stod(next_val(a));
         else if (a == "--pace") cfg.pace = next_val(a);
+        else if (a == "--pace-mode") cfg.pace_mode = next_val(a);
+        else if (a == "--pace-lead-ms") cfg.pace_lead_ms = std::max(0.0, std::stod(next_val(a)));
+        else if (a == "--pace-trace-csv") cfg.pace_trace_csv = next_val(a);
+        else if (a == "--engine-hi") cfg.engine_hi_path = next_val(a);
+        else if (a == "--hi-every") cfg.hi_every = std::max(0, std::stoi(next_val(a)));
         else if (a == "--schedule") cfg.schedule = next_val(a);
         else if (a == "--tracker-mode") cfg.tracker_mode = next_val(a);
         else if (a == "--baf-mode") cfg.baf_mode = next_val(a);
@@ -1401,7 +1416,22 @@ int main(int argc, char** argv) {
     TrtYoloDetector trt_det;
     trt_det.set_cuda_preprocess(cfg.cuda_preprocess);
     if (rp.enable_trt && !cfg.engine_path.empty()) {
-        trt_det.load_engine(cfg.engine_path);
+        if (!trt_det.load_engine(cfg.engine_path)) {
+            std::cerr << "[ERROR] Failed to load TensorRT engine: " << cfg.engine_path << "\n";
+            return 1;
+        }
+    }
+    TrtYoloDetector trt_hi;
+    if (cfg.hi_every > 0) {
+        if (!rp.enable_trt || cfg.engine_hi_path.empty()) {
+            std::cerr << "[ERROR] --hi-every requires --engine-hi and enabled TRT\n";
+            return 1;
+        }
+        trt_hi.set_cuda_preprocess(cfg.cuda_preprocess);
+        if (!trt_hi.load_engine(cfg.engine_hi_path)) {
+            std::cerr << "[ERROR] Failed to load high-resolution engine: " << cfg.engine_hi_path << "\n";
+            return 1;
+        }
     }
 
     // Apply CLI baf_mode to RuntimeParams
@@ -1448,7 +1478,16 @@ int main(int argc, char** argv) {
                      "raw_events,filtered_events,on_events,off_events,activity_pct,"
                      "event_ms,det_action,det_total_ms,det_pre_ms,det_infer_ms,det_post_ms,"
                      "track_ms,frame_total_ms,det_count,triggered,eff_baf_window_ms,baf_mode,baf_kernel,"
-                     "wall_ts_ms,loop_idx,is_loop_boundary,preview_published,preview_overwrites,trigger_overwrites,decode_fails,roi_infers\n";
+                     "wall_ts_ms,loop_idx,is_loop_boundary,preview_published,preview_overwrites,trigger_overwrites,decode_fails,roi_infers,hi_infers,hi_det_ms\n";
+    }
+    std::ofstream pace_out;
+    if (!cfg.pace_trace_csv.empty()) {
+        pace_out.open(cfg.pace_trace_csv);
+        if (!pace_out.is_open()) {
+            std::cerr << "[ERROR] Cannot open pace trace CSV: " << cfg.pace_trace_csv << "\n";
+            return 1;
+        }
+        pace_out << "frame_idx,target_ms,wake_ms,read_ms,proc_start_ms,proc_end_ms,output_ms,event_ms,is_loop_boundary\n";
     }
     std::ofstream dets_out;
     if (!cfg.dump_dets.empty()) {
@@ -1527,6 +1566,11 @@ int main(int argc, char** argv) {
 
     while (g_running) {
         auto frame_t0 = std::chrono::steady_clock::now();
+        const double pace_target_ms = (use_img_dir && cfg.pace == "source" && cfg.source_fps > 0.0)
+            ? static_cast<double>(total_frames) * (1000.0 / cfg.source_fps) : -1.0;
+        const double pace_wake_ms = std::chrono::duration<double, std::milli>(frame_t0 - t_start).count();
+        double pace_read_ms = pace_wake_ms;
+        double pace_proc_start_ms = pace_wake_ms;
         if (cfg.duration_sec > 0.0 &&
             std::chrono::duration<double>(frame_t0 - t_start).count() >= cfg.duration_sec) {
             break;
@@ -1589,6 +1633,11 @@ int main(int argc, char** argv) {
         if (!color_bgr.isContinuous()) color_bgr = color_bgr.clone();
         cv::cvtColor(color_bgr, gray, cv::COLOR_BGR2GRAY);
         if (!gray.isContinuous()) gray = gray.clone();
+        {
+            auto pace_t = std::chrono::steady_clock::now();
+            pace_read_ms = std::chrono::duration<double, std::milli>(pace_t - t_start).count();
+            pace_proc_start_ms = pace_read_ms;
+        }
 
         if (!cpu_sim || gray.cols != cfg.width || gray.rows != cfg.height) {
             tracker.clear();
@@ -1749,6 +1798,8 @@ int main(int argc, char** argv) {
         double track_ms = 0.0;
         bool is_new_infer = false;
         int frame_roi_infers = 0;
+        int frame_hi_infer = 0;
+        double frame_hi_ms = 0.0;
         double now_s = ts_ms / 1000.0;
 
         if (want_trt && trt_det.is_loaded()) {
@@ -1804,11 +1855,23 @@ int main(int argc, char** argv) {
                 is_new_infer = true;
                 last_infer_ts_s = now_s;
                 float low_thr = std::min(cfg.low_conf, det_conf);
-                filt_dets = trt_det.detect(color_bgr, low_thr, nms_th, &last_det_ms, &dtim,
-                                           raw_dets_out.is_open() ? &raw_cands : nullptr, 0.01f);
                 // A2-1: Connected-component local motion ROI zoom with explicit 0/1/2 cap & interval
                 static uint64_t full_infer_seq = 0;
                 ++full_infer_seq;
+                const bool use_hi_engine = trt_hi.is_loaded() && cfg.hi_every > 0 &&
+                    (full_infer_seq % static_cast<uint64_t>(cfg.hi_every) == 0);
+                if (use_hi_engine) {
+                    dtim = DetectTimings{};
+                    double h_ms = 0.0;
+                    filt_dets = trt_hi.detect(color_bgr, low_thr, nms_th, &h_ms, &dtim,
+                                              raw_dets_out.is_open() ? &raw_cands : nullptr, 0.01f);
+                    last_det_ms = h_ms;
+                    frame_hi_infer = 1;
+                    frame_hi_ms = h_ms;
+                } else {
+                    filt_dets = trt_det.detect(color_bgr, low_thr, nms_th, &last_det_ms, &dtim,
+                                               raw_dets_out.is_open() ? &raw_cands : nullptr, 0.01f);
+                }
                 const int eff_roi_cap = (cfg.roi_max_per_frame >= 0) ? cfg.roi_max_per_frame : (cfg.roi_zoom ? 2 : 0);
                 if (eff_roi_cap > 0 && (full_infer_seq % static_cast<uint64_t>(cfg.roi_interval) == 1 % static_cast<uint64_t>(cfg.roi_interval)) &&
                     color_bgr.cols > 640 && st.filtered_events > 200) {
@@ -2179,7 +2242,15 @@ int main(int argc, char** argv) {
                       << std::setprecision(2) << eff_baf_window << "," << baf_mode << "," << baf_ksize << ","
                       << std::setprecision(3) << wall_ts_ms << ","
                       << loop_count << "," << (is_loop_boundary ? 1 : 0) << ","
-                      << p_pub << "," << p_ovw << "," << trigger_overwrites << "," << decode_fails << "," << frame_roi_infers << "\n";
+                      << p_pub << "," << p_ovw << "," << trigger_overwrites << "," << decode_fails << "," << frame_roi_infers << ","
+                      << frame_hi_infer << "," << std::setprecision(4) << frame_hi_ms << "\n";
+        }
+        if (pace_out.is_open()) {
+            const double pace_proc_end_ms = std::chrono::duration<double, std::milli>(frame_t1 - t_start).count();
+            pace_out << total_frames << "," << std::fixed << std::setprecision(4)
+                     << pace_target_ms << "," << pace_wake_ms << "," << pace_read_ms << ","
+                     << pace_proc_start_ms << "," << pace_proc_end_ms << "," << pace_proc_end_ms << ","
+                     << event_ms << "," << (is_loop_boundary ? 1 : 0) << "\n";
         }
         if (dets_out.is_open()) {
             for (const auto& d : last_dets) {
@@ -2194,9 +2265,17 @@ int main(int argc, char** argv) {
         }
 
         if (use_img_dir && cfg.pace == "source" && cfg.source_fps > 0.0) {
-            auto target_time = t_start + std::chrono::microseconds(
-                static_cast<int64_t>(total_frames * (1000000.0 / cfg.source_fps)));
-            std::this_thread::sleep_until(target_time);
+            const double period_us = 1000000.0 / cfg.source_fps;
+            if (cfg.pace_mode == "relative") {
+                auto target_time = std::chrono::steady_clock::now() + std::chrono::microseconds(
+                    static_cast<int64_t>(std::llround(period_us)));
+                std::this_thread::sleep_until(target_time);
+            } else {
+                const double lead_us = cfg.pace_lead_ms * 1000.0;
+                auto target_time = t_start + std::chrono::microseconds(
+                    static_cast<int64_t>(std::llround(static_cast<double>(total_frames) * period_us - lead_us)));
+                std::this_thread::sleep_until(target_time);
+            }
         }
 
         if (cfg.benchmark_frames > 0 &&

@@ -1,0 +1,529 @@
+{
+  "p47_rep1": {
+    "input": "results/phase4_8/20261218_p48_11e94e1/b_recompute/p47_rep1_trace.csv",
+    "input_kind": "trace.csv(wall_ts_ms)",
+    "samples": 9009,
+    "output_interval_ms": {
+      "n": 8978,
+      "mean": 33.331,
+      "p50": 32.5555,
+      "p95": 52.8411,
+      "p99": 56.9886,
+      "max": 72.776,
+      "min": 11.291
+    },
+    "complete_second_bins": {
+      "total_frames": 9009,
+      "steady_frames": 8979,
+      "complete_seconds": 299,
+      "ge30_seconds": 250,
+      "lt30_seconds": 49,
+      "pct_ge30": 83.612,
+      "pct_lt30": 16.388,
+      "fps_fencepost": 30.0021,
+      "window_mean": 30.0033,
+      "missing_seconds": 0,
+      "count_eq29": 49,
+      "count_eq30": 200,
+      "count_eq31": 50,
+      "count_lt29": 0,
+      "trailing_incomplete_frames": 8,
+      "longest_consecutive_below30_seconds": 1,
+      "histogram": {
+        "29": 49,
+        "30": 200,
+        "31": 50
+      }
+    },
+    "diagnostic_shifted_bins": [
+      {
+        "shift_ms": -500.0,
+        "complete_seconds": 298,
+        "pct_ge30": 94.9664
+      },
+      {
+        "shift_ms": -250.0,
+        "complete_seconds": 298,
+        "pct_ge30": 94.9664
+      },
+      {
+        "shift_ms": -100.0,
+        "complete_seconds": 299,
+        "pct_ge30": 97.9933
+      },
+      {
+        "shift_ms": 100.0,
+        "complete_seconds": 299,
+        "pct_ge30": 96.6555
+      },
+      {
+        "shift_ms": 250.0,
+        "complete_seconds": 299,
+        "pct_ge30": 73.2441
+      },
+      {
+        "shift_ms": 500.0,
+        "complete_seconds": 299,
+        "pct_ge30": 94.6488
+      }
+    ]
+  },
+  "p47_rep2": {
+    "input": "results/phase4_8/20261218_p48_11e94e1/b_recompute/p47_rep2_trace.csv",
+    "input_kind": "trace.csv(wall_ts_ms)",
+    "samples": 9008,
+    "output_interval_ms": {
+      "n": 8977,
+      "mean": 33.3308,
+      "p50": 32.877,
+      "p95": 53.9196,
+      "p99": 57.817,
+      "max": 71.674,
+      "min": 9.824
+    },
+    "complete_second_bins": {
+      "total_frames": 9008,
+      "steady_frames": 8978,
+      "complete_seconds": 299,
+      "ge30_seconds": 246,
+      "lt30_seconds": 53,
+      "pct_ge30": 82.2742,
+      "pct_lt30": 17.7258,
+      "fps_fencepost": 30.0023,
+      "window_mean": 30.0033,
+      "missing_seconds": 0,
+      "count_eq29": 51,
+      "count_eq30": 192,
+      "count_eq31": 52,
+      "count_lt29": 2,
+      "trailing_incomplete_frames": 7,
+      "longest_consecutive_below30_seconds": 1,
+      "histogram": {
+        "28": 2,
+        "29": 51,
+        "30": 192,
+        "31": 52,
+        "32": 2
+      }
+    },
+    "diagnostic_shifted_bins": [
+      {
+        "shift_ms": -500.0,
+        "complete_seconds": 298,
+        "pct_ge30": 95.9732
+      },
+      {
+        "shift_ms": -250.0,
+        "complete_seconds": 298,
+        "pct_ge30": 95.302
+      },
+      {
+        "shift_ms": -100.0,
+        "complete_seconds": 299,
+        "pct_ge30": 97.3244
+      },
+      {
+        "shift_ms": 100.0,
+        "complete_seconds": 299,
+        "pct_ge30": 96.6555
+      },
+      {
+        "shift_ms": 250.0,
+        "complete_seconds": 299,
+        "pct_ge30": 76.9231
+      },
+      {
+        "shift_ms": 500.0,
+        "complete_seconds": 299,
+        "pct_ge30": 95.6522
+      }
+    ]
+  },
+  "p47_rep3": {
+    "input": "results/phase4_8/20261218_p48_11e94e1/b_recompute/p47_rep3_trace.csv",
+    "input_kind": "trace.csv(wall_ts_ms)",
+    "samples": 9010,
+    "output_interval_ms": {
+      "n": 8979,
+      "mean": 33.3306,
+      "p50": 32.575,
+      "p95": 53.0868,
+      "p99": 57.3013,
+      "max": 75.464,
+      "min": 10.573
+    },
+    "complete_second_bins": {
+      "total_frames": 9010,
+      "steady_frames": 8980,
+      "complete_seconds": 299,
+      "ge30_seconds": 250,
+      "lt30_seconds": 49,
+      "pct_ge30": 83.612,
+      "pct_lt30": 16.388,
+      "fps_fencepost": 30.0025,
+      "window_mean": 30.0033,
+      "missing_seconds": 0,
+      "count_eq29": 48,
+      "count_eq30": 200,
+      "count_eq31": 49,
+      "count_lt29": 1,
+      "trailing_incomplete_frames": 9,
+      "longest_consecutive_below30_seconds": 1,
+      "histogram": {
+        "28": 1,
+        "29": 48,
+        "30": 200,
+        "31": 49,
+        "32": 1
+      }
+    },
+    "diagnostic_shifted_bins": [
+      {
+        "shift_ms": -500.0,
+        "complete_seconds": 298,
+        "pct_ge30": 96.6443
+      },
+      {
+        "shift_ms": -250.0,
+        "complete_seconds": 299,
+        "pct_ge30": 94.9833
+      },
+      {
+        "shift_ms": -100.0,
+        "complete_seconds": 299,
+        "pct_ge30": 95.9866
+      },
+      {
+        "shift_ms": 100.0,
+        "complete_seconds": 299,
+        "pct_ge30": 96.3211
+      },
+      {
+        "shift_ms": 250.0,
+        "complete_seconds": 299,
+        "pct_ge30": 77.2575
+      },
+      {
+        "shift_ms": 500.0,
+        "complete_seconds": 299,
+        "pct_ge30": 96.3211
+      }
+    ]
+  },
+  "b48_deadline_lead0": {
+    "samples": 9010,
+    "source_fps": 30.0,
+    "period_ms": 33.3333,
+    "duplicate_frame_idx": 0,
+    "non_monotonic_frame_idx": 0,
+    "missing_frame_count": 0,
+    "gaps": [],
+    "loop_boundary_count": 30,
+    "lateness_vs_deadline_ms": {
+      "n": 9010,
+      "mean": 1.8273,
+      "p50": 0.0774,
+      "p95": 8.6399,
+      "p99": 27.2237,
+      "max": 113.435,
+      "min": 0.0029
+    },
+    "deadline_miss_gt_1ms": 2060,
+    "deadline_miss_gt_5ms": 924,
+    "deadline_miss_gt_10ms": 383,
+    "wake_interval_ms": {
+      "n": 9009,
+      "mean": 33.3333,
+      "p50": 33.3334,
+      "p95": 39.6926,
+      "p99": 46.5478,
+      "max": 146.6324,
+      "min": 4.8575
+    },
+    "output_interval_ms": {
+      "n": 9009,
+      "mean": 33.3186,
+      "p50": 32.5198,
+      "p95": 53.2033,
+      "p99": 57.714,
+      "max": 71.5474,
+      "min": 4.861
+    },
+    "read_latency_ms": {
+      "n": 9010,
+      "mean": 0.8457,
+      "p50": 0.7544,
+      "p95": 1.1831,
+      "p99": 2.9005,
+      "max": 18.6904,
+      "min": 0.4348
+    },
+    "process_busy_ms": {
+      "n": 9010,
+      "mean": 24.5333,
+      "p50": 22.3347,
+      "p95": 38.7378,
+      "p99": 45.5173,
+      "max": 127.9109,
+      "min": 4.3113
+    },
+    "frame_latency_ms": {
+      "n": 9010,
+      "mean": 25.379,
+      "p50": 23.1963,
+      "p95": 39.6312,
+      "p99": 46.4911,
+      "max": 146.6013,
+      "min": 4.8346
+    },
+    "output_minus_target_ms": {
+      "n": 9010,
+      "mean": 27.2063,
+      "p50": 26.4379,
+      "p95": 41.8857,
+      "p99": 60.5012,
+      "max": 146.7372,
+      "min": 8.7386
+    },
+    "complete_second_bins": {
+      "total_frames": 9010,
+      "steady_frames": 8980,
+      "complete_seconds": 299,
+      "ge30_seconds": 263,
+      "lt30_seconds": 36,
+      "pct_ge30": 87.9599,
+      "pct_lt30": 12.0401,
+      "fps_fencepost": 30.0025,
+      "window_mean": 30.0033,
+      "missing_seconds": 0,
+      "count_eq29": 34,
+      "count_eq30": 226,
+      "count_eq31": 35,
+      "count_lt29": 2,
+      "trailing_incomplete_frames": 9,
+      "longest_consecutive_below30_seconds": 1,
+      "histogram": {
+        "28": 2,
+        "29": 34,
+        "30": 226,
+        "31": 35,
+        "32": 2
+      }
+    },
+    "longest_consecutive_below30_seconds": 1,
+    "cumulative_wake_lag_drift_ms": -0.0602,
+    "input": "results/phase4_8/20261218_p48_11e94e1/b_recompute/b48_deadline_lead0_pace.csv",
+    "input_kind": "pace_trace.csv(output_ms)"
+  },
+  "b48_deadline_lead2": {
+    "samples": 9009,
+    "source_fps": 30.0,
+    "period_ms": 33.3333,
+    "duplicate_frame_idx": 0,
+    "non_monotonic_frame_idx": 0,
+    "missing_frame_count": 0,
+    "gaps": [],
+    "loop_boundary_count": 30,
+    "lateness_vs_deadline_ms": {
+      "n": 9009,
+      "mean": -0.1113,
+      "p50": -1.9227,
+      "p95": 6.7572,
+      "p99": 27.9474,
+      "max": 94.2062,
+      "min": -1.9976
+    },
+    "deadline_miss_gt_1ms": 1460,
+    "deadline_miss_gt_5ms": 610,
+    "deadline_miss_gt_10ms": 320,
+    "wake_interval_ms": {
+      "n": 9008,
+      "mean": 33.3331,
+      "p50": 33.3337,
+      "p95": 39.7971,
+      "p99": 45.9554,
+      "max": 127.3998,
+      "min": 10.9161
+    },
+    "output_interval_ms": {
+      "n": 9008,
+      "mean": 33.3209,
+      "p50": 33.1844,
+      "p95": 53.2423,
+      "p99": 57.4456,
+      "max": 71.7695,
+      "min": 10.0337
+    },
+    "read_latency_ms": {
+      "n": 9009,
+      "mean": 0.8356,
+      "p50": 0.7568,
+      "p95": 1.1747,
+      "p99": 2.1491,
+      "max": 14.7903,
+      "min": 0.4301
+    },
+    "process_busy_ms": {
+      "n": 9009,
+      "mean": 24.6252,
+      "p50": 22.4345,
+      "p95": 38.8633,
+      "p99": 45.0324,
+      "max": 112.5625,
+      "min": 7.7404
+    },
+    "frame_latency_ms": {
+      "n": 9009,
+      "mean": 25.4607,
+      "p50": 23.2934,
+      "p95": 39.7273,
+      "p99": 45.9051,
+      "max": 127.3528,
+      "min": 8.3281
+    },
+    "output_minus_target_ms": {
+      "n": 9009,
+      "mean": 25.3494,
+      "p50": 24.6095,
+      "p95": 40.0382,
+      "p99": 61.1021,
+      "max": 127.4925,
+      "min": 6.4015
+    },
+    "complete_second_bins": {
+      "total_frames": 9009,
+      "steady_frames": 8979,
+      "complete_seconds": 299,
+      "ge30_seconds": 244,
+      "lt30_seconds": 55,
+      "pct_ge30": 81.6054,
+      "pct_lt30": 18.3946,
+      "fps_fencepost": 30.0021,
+      "window_mean": 30.0033,
+      "missing_seconds": 0,
+      "count_eq29": 54,
+      "count_eq30": 187,
+      "count_eq31": 57,
+      "count_lt29": 1,
+      "trailing_incomplete_frames": 8,
+      "longest_consecutive_below30_seconds": 1,
+      "histogram": {
+        "28": 1,
+        "29": 54,
+        "30": 187,
+        "31": 57
+      }
+    },
+    "longest_consecutive_below30_seconds": 1,
+    "cumulative_wake_lag_drift_ms": -2.0605,
+    "input": "results/phase4_8/20261218_p48_11e94e1/b_recompute/b48_deadline_lead2_pace.csv",
+    "input_kind": "pace_trace.csv(output_ms)"
+  },
+  "b48_relative": {
+    "samples": 4872,
+    "source_fps": 30.0,
+    "period_ms": 33.3333,
+    "duplicate_frame_idx": 0,
+    "non_monotonic_frame_idx": 0,
+    "missing_frame_count": 0,
+    "gaps": [],
+    "loop_boundary_count": 16,
+    "lateness_vs_deadline_ms": {
+      "n": 4872,
+      "mean": 67973.2697,
+      "p50": 66986.8233,
+      "p95": 130440.4615,
+      "p99": 136606.0434,
+      "max": 137962.8037,
+      "min": 0.1283
+    },
+    "deadline_miss_gt_1ms": 4871,
+    "deadline_miss_gt_5ms": 4871,
+    "deadline_miss_gt_10ms": 4871,
+    "wake_interval_ms": {
+      "n": 4871,
+      "mean": 61.6566,
+      "p50": 60.2393,
+      "p95": 78.1852,
+      "p99": 83.9914,
+      "max": 156.9606,
+      "min": 40.325
+    },
+    "output_interval_ms": {
+      "n": 4871,
+      "mean": 61.636,
+      "p50": 60.2265,
+      "p95": 78.1268,
+      "p99": 83.9025,
+      "max": 102.0255,
+      "min": 40.323
+    },
+    "read_latency_ms": {
+      "n": 4872,
+      "mean": 0.786,
+      "p50": 0.7261,
+      "p95": 1.0196,
+      "p99": 1.3046,
+      "max": 18.0155,
+      "min": 0.4244
+    },
+    "process_busy_ms": {
+      "n": 4872,
+      "mean": 27.3758,
+      "p50": 25.8946,
+      "p95": 43.8387,
+      "p99": 49.6185,
+      "max": 105.5143,
+      "min": 6.2931
+    },
+    "frame_latency_ms": {
+      "n": 4872,
+      "mean": 28.1617,
+      "p50": 26.7397,
+      "p95": 44.6169,
+      "p99": 50.4647,
+      "max": 123.5298,
+      "min": 6.8922
+    },
+    "output_minus_target_ms": {
+      "n": 4872,
+      "mean": 68001.4314,
+      "p50": 67022.2032,
+      "p95": 130468.1878,
+      "p99": 136633.1896,
+      "max": 137986.1898,
+      "min": 123.6581
+    },
+    "complete_second_bins": {
+      "total_frames": 4872,
+      "steady_frames": 4842,
+      "complete_seconds": 298,
+      "ge30_seconds": 0,
+      "lt30_seconds": 298,
+      "pct_ge30": 0.0,
+      "pct_lt30": 100.0,
+      "fps_fencepost": 16.2176,
+      "window_mean": 16.2181,
+      "missing_seconds": 0,
+      "count_eq29": 0,
+      "count_eq30": 0,
+      "count_eq31": 0,
+      "count_lt29": 298,
+      "trailing_incomplete_frames": 9,
+      "longest_consecutive_below30_seconds": 298,
+      "histogram": {
+        "14": 24,
+        "15": 56,
+        "16": 98,
+        "17": 81,
+        "18": 30,
+        "19": 8,
+        "20": 1
+      }
+    },
+    "longest_consecutive_below30_seconds": 298,
+    "cumulative_wake_lag_drift_ms": 137962.6754,
+    "input": "results/phase4_8/20261218_p48_11e94e1/b_recompute/b48_relative_pace.csv",
+    "input_kind": "pace_trace.csv(output_ms)"
+  }
+}

@@ -11,6 +11,7 @@ import argparse
 from collections import deque
 import base64
 import fcntl
+import hashlib
 import json
 import os
 import shutil
@@ -42,6 +43,36 @@ ALERT_SCHEMA = {
     "additionalProperties": False,
 }
 
+# Phase 4.8 C: bounded-length variant of the same schema.
+# Root cause of the observed JSON failures: the server DOES honour response_format, but the
+# model degenerates into a repetition loop inside the free-form ``description`` string and
+# always terminates with finish_reason="length", leaving an unterminated JSON string.
+# Raising max_tokens (160 -> 224 -> 256) does not help. Constraining each string with
+# ``maxLength`` forces the grammar to close the string, so generation ends with
+# finish_reason="stop" and a parseable object.
+ALERT_SCHEMA_MAXLEN = {
+    "type": "object",
+    "properties": {
+        "target": {"type": "string", "maxLength": 8},
+        "action": {"type": "string", "maxLength": 8},
+        "description": {"type": "string", "maxLength": 24},
+        "level": {"type": "string", "enum": ["normal", "warn", "alert"]},
+    },
+    "required": ["target", "action", "description", "level"],
+    "additionalProperties": False,
+}
+
+# NOTE: a top-level GBNF ``grammar`` payload was tested in Phase 4.8 C and returns HTTP 500
+# ("Unexpected empty grammar stack after accepting piece") on the deployed llama-server build
+# (1.1.1-dev, commit 08c00f2). It is therefore NOT offered as a response mode.
+
+SYSTEM_PROMPT = (
+    "只输出JSON。先描述再定级。普通运动、速度快、轨迹变化、运动器材均属normal。"
+    "仅明确可见危险如人员倒地、碰撞或火情选alert，疑似危险选warn。"
+    "target目标、action动作各限6个汉字，description用15字以内中文描述可见事实。"
+    "不确定时写未知，不要臆测。"
+)
+
 
 def parse_alert(text: str) -> dict:
     result = json.loads(text)
@@ -54,8 +85,8 @@ def parse_alert(text: str) -> dict:
     return result
 
 
-def call_local_vlm_timed(vlm_url: str, image_path: str | None, prompt: str, max_tokens: int = 160, timeout: float = 30.0) -> tuple[str, dict]:
-    t_prep0 = time.monotonic()
+def build_vlm_payload(image_path: str | None, prompt: str, max_tokens: int,
+                      response_mode: str = "maxlen") -> dict:
     if image_path:
         with open(image_path, "rb") as f:
             img_b64 = base64.b64encode(f.read()).decode("ascii")
@@ -65,30 +96,31 @@ def call_local_vlm_timed(vlm_url: str, image_path: str | None, prompt: str, max_
         ]
     else:
         user_content = prompt
-
     payload = {
         "model": "local-vlm",
         "max_tokens": max_tokens,
         "temperature": 0.0,
-        "response_format": {"type": "json_schema", "json_schema": {
-            "name": "event_alert", "strict": True, "schema": ALERT_SCHEMA,
-        }},
         "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "只输出JSON。先描述再定级。普通运动、速度快、轨迹变化、运动器材均属normal。"
-                    "仅明确可见危险如人员倒地、碰撞或火情选alert，疑似危险选warn。"
-                    "target目标、action动作各限6个汉字，description用15字以内中文描述可见事实。"
-                    "不确定时写未知，不要臆测。"
-                ),
-            },
-            {
-                "role": "user",
-                "content": user_content,
-            },
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
         ],
     }
+    if response_mode == "current":
+        payload["response_format"] = {"type": "json_schema", "json_schema": {
+            "name": "event_alert", "strict": True, "schema": ALERT_SCHEMA}}
+    elif response_mode == "jsonschema":
+        payload["response_format"] = {"type": "json_object", "schema": ALERT_SCHEMA}
+    elif response_mode == "maxlen":
+        payload["response_format"] = {"type": "json_object", "schema": ALERT_SCHEMA_MAXLEN}
+    else:
+        raise ValueError(f"unknown response_mode: {response_mode}")
+    return payload
+
+
+def call_local_vlm_timed(vlm_url: str, image_path: str | None, prompt: str, max_tokens: int = 160,
+                         timeout: float = 30.0, response_mode: str = "maxlen") -> tuple[str, dict]:
+    t_prep0 = time.monotonic()
+    payload = build_vlm_payload(image_path, prompt, max_tokens, response_mode)
     body_bytes = json.dumps(payload).encode("utf-8")
     t_http0 = time.monotonic()
     req = urllib.request.Request(
@@ -99,19 +131,23 @@ def call_local_vlm_timed(vlm_url: str, image_path: str | None, prompt: str, max_
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-        content = data["choices"][0]["message"]["content"].strip()
+        choice = data["choices"][0]
+        content = choice["message"]["content"].strip()
     t_http1 = time.monotonic()
     timings = {
         "prep_encode_ms": round((t_http0 - t_prep0) * 1000.0, 2),
         "http_roundtrip_ms": round((t_http1 - t_http0) * 1000.0, 2),
         "http_includes_server_inference": True,
         "payload_bytes": len(body_bytes),
+        "finish_reason": choice.get("finish_reason", ""),
+        "completion_tokens": (data.get("usage") or {}).get("completion_tokens"),
     }
     return content, timings
 
 
-def call_local_vlm(vlm_url: str, image_path: str | None, prompt: str, max_tokens: int = 160, timeout: float = 30.0) -> str:
-    content, _ = call_local_vlm_timed(vlm_url, image_path, prompt, max_tokens, timeout)
+def call_local_vlm(vlm_url: str, image_path: str | None, prompt: str, max_tokens: int = 160,
+                   timeout: float = 30.0, response_mode: str = "maxlen") -> str:
+    content, _ = call_local_vlm_timed(vlm_url, image_path, prompt, max_tokens, timeout, response_mode)
     return content
 
 
@@ -122,16 +158,20 @@ def atomic_write_json(path: Path, obj):
     os.replace(tmp, path)
 
 
-def log_trigger_stage(runtime_dir: Path, trig_id: int, stage: str, detail: str = "", run_id: str = "default"):
+def log_trigger_stage(runtime_dir: Path, trig_id: int, stage: str, detail: str = "",
+                      run_id: str = "default", attempt_id: int | None = None):
     try:
+        rec = {
+            "ts_mono_ms": round(time.monotonic() * 1000.0, 2),
+            "run_id": run_id,
+            "trigger_id": trig_id,
+            "stage": stage,
+            "detail": detail[:160],
+        }
+        if attempt_id is not None:
+            rec["attempt_id"] = int(attempt_id)
         with open(runtime_dir / "trigger_accounting.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps({
-                "ts_mono_ms": round(time.monotonic() * 1000.0, 2),
-                "run_id": run_id,
-                "trigger_id": trig_id,
-                "stage": stage,
-                "detail": detail[:160],
-            }, ensure_ascii=False) + "\n")
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     except OSError:
         pass
 
@@ -163,7 +203,14 @@ def main():
     parser.add_argument("--log-dir", default=os.path.expanduser("~/EventCamera/logs"), help="Persistent NVMe log dir")
     parser.add_argument("--max-tokens", type=int, default=160, help="Max VLM output tokens")
     parser.add_argument("--poll-ms", type=float, default=20.0, help="Trigger queue poll interval in ms")
-    parser.add_argument("--timeout", type=float, default=30.0, help="HTTP timeout in seconds")
+    parser.add_argument("--timeout", type=float, default=30.0, help="First-attempt HTTP timeout in seconds")
+    parser.add_argument("--retry-timeout", type=float, default=4.0, help="Bounded timeout for the single retry (s)")
+    parser.add_argument("--max-attempts", type=int, default=2, choices=[1, 2],
+                        help="At most one bounded retry on invalid structured output (1 or 2)")
+    parser.add_argument("--response-mode", default="maxlen", choices=["current", "jsonschema", "maxlen"],
+                        help="Structured-output constraint mode sent to local llama-server "
+                             "(maxlen = Phase 4.8 C fix: per-string maxLength forces the JSON string to close)")
+    parser.add_argument("--log-probe-excerpt", action="store_true", help="Store truncated raw response excerpts in alerts")
     parser.add_argument("--max-alerts", type=int, default=200, help="Max alerts kept in web UI feed")
     parser.add_argument("--stream-port", type=int, default=8080, help="Local preview port, 0 disables clips")
     args = parser.parse_args()
@@ -232,31 +279,85 @@ def main():
         prompt = f"有效历史帧{past}张。目标与速度（右下为正）：{dets[:160]}。"
         if not past:
             prompt += "缺少历史，不推断运动方向。"
-        t0 = time.monotonic()
-        log_trigger_stage(runtime_dir, trig_id, "http_sent", run_id=run_id)
+        t_first = time.monotonic()
         vlm_ok = False
-        timings = {"prep_encode_ms": 0.0, "http_roundtrip_ms": 0.0, "http_includes_server_inference": True, "parse_ms": 0.0}
-        try:
-            raw, ctim = call_local_vlm_timed(args.vlm_url, img_path, prompt, args.max_tokens, args.timeout)
-            timings.update(ctim)
-            log_trigger_stage(runtime_dir, trig_id, "vlm_returned", run_id=run_id)
-            t_p0 = time.monotonic()
+        alert = None
+        timings = {"prep_encode_ms": 0.0, "http_roundtrip_ms": 0.0,
+                   "http_includes_server_inference": True, "parse_ms": 0.0}
+        attempt_log = []
+        final_error = ""
+        max_attempts = max(1, min(2, int(args.max_attempts)))
+        for attempt in range(1, max_attempts + 1):
+            attempt_timeout = args.timeout if attempt == 1 else args.retry_timeout
+            log_trigger_stage(runtime_dir, trig_id, "http_sent", run_id=run_id, attempt_id=attempt)
+            t_att0 = time.monotonic()
+            raw = ""
+            raw_meta = {}
+            exc_text = ""
+            if attempt > 1:
+                log_trigger_stage(runtime_dir, trig_id, "retry_scheduled", final_error[:120],
+                                  run_id=run_id, attempt_id=attempt)
             try:
-                alert = parse_alert(raw)
-                timings["parse_ms"] = round((time.monotonic() - t_p0) * 1000.0, 2)
-                vlm_ok = True
-                log_trigger_stage(runtime_dir, trig_id, "vlm_succeeded", alert.get("level", ""), run_id=run_id)
-            except Exception as pe:
-                timings["parse_ms"] = round((time.monotonic() - t_p0) * 1000.0, 2)
-                log_trigger_stage(runtime_dir, trig_id, "vlm_failed", f"json_parse_error: {pe}", run_id=run_id)
+                raw, ctim = call_local_vlm_timed(args.vlm_url, img_path, prompt, args.max_tokens,
+                                                 attempt_timeout, args.response_mode)
+                raw_meta = dict(ctim)
+                timings["prep_encode_ms"] = round(timings["prep_encode_ms"] + ctim.get("prep_encode_ms", 0.0), 2)
+                timings["http_roundtrip_ms"] = round(timings["http_roundtrip_ms"] + ctim.get("http_roundtrip_ms", 0.0), 2)
+                timings["finish_reason"] = ctim.get("finish_reason", "")
+                timings["completion_tokens"] = ctim.get("completion_tokens")
+                timings["payload_bytes"] = ctim.get("payload_bytes")
+                log_trigger_stage(runtime_dir, trig_id, "vlm_returned", run_id=run_id, attempt_id=attempt)
+                t_p0 = time.monotonic()
+                try:
+                    alert = parse_alert(raw)
+                    timings["parse_ms"] = round(timings["parse_ms"] + (time.monotonic() - t_p0) * 1000.0, 2)
+                    vlm_ok = True
+                    att = {"attempt_id": attempt, "ok": True, "error": "",
+                           "finish_reason": raw_meta.get("finish_reason", ""),
+                           "completion_tokens": raw_meta.get("completion_tokens"),
+                           "http_roundtrip_ms": raw_meta.get("http_roundtrip_ms"),
+                           "latency_ms": round((time.monotonic() - t_att0) * 1000.0, 2),
+                           "response_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                           "response_excerpt": raw[:200] if args.log_probe_excerpt else ""}
+                    attempt_log.append(att)
+                    log_trigger_stage(runtime_dir, trig_id, "vlm_succeeded", alert.get("level", ""),
+                                      run_id=run_id, attempt_id=attempt)
+                    break
+                except Exception as pe:
+                    timings["parse_ms"] = round(timings["parse_ms"] + (time.monotonic() - t_p0) * 1000.0, 2)
+                    final_error = f"json_parse_error: {pe}"
+                    att = {"attempt_id": attempt, "ok": False, "error": final_error,
+                           "finish_reason": raw_meta.get("finish_reason", ""),
+                           "completion_tokens": raw_meta.get("completion_tokens"),
+                           "http_roundtrip_ms": raw_meta.get("http_roundtrip_ms"),
+                           "latency_ms": round((time.monotonic() - t_att0) * 1000.0, 2),
+                           "response_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                           "response_excerpt": raw[:200] if args.log_probe_excerpt else ""}
+                    attempt_log.append(att)
+                    log_trigger_stage(runtime_dir, trig_id, "attempt_failed", final_error,
+                                      run_id=run_id, attempt_id=attempt)
+            except Exception as e:
+                final_error = f"http_error: {e}"
+                attempt_log.append({"attempt_id": attempt, "ok": False, "error": final_error,
+                                    "finish_reason": "http_error", "completion_tokens": None,
+                                    "http_roundtrip_ms": round((time.monotonic() - t_att0) * 1000.0, 2),
+                                    "latency_ms": round((time.monotonic() - t_att0) * 1000.0, 2),
+                                    "response_sha256": "", "response_excerpt": ""})
+                log_trigger_stage(runtime_dir, trig_id, "attempt_failed", final_error,
+                                  run_id=run_id, attempt_id=attempt)
+            if attempt >= max_attempts:
+                break
+        if not vlm_ok:
+            log_trigger_stage(runtime_dir, trig_id, "vlm_failed", final_error,
+                              run_id=run_id, attempt_id=len(attempt_log) or 1)
+            if final_error.startswith("json_parse_error"):
                 alert = {"level": "error", "target": "", "action": "",
-                         "description": f"本地 VLM JSON 解析失败: {pe}"}
-        except Exception as e:
-            log_trigger_stage(runtime_dir, trig_id, "vlm_failed", f"http_error: {e}", run_id=run_id)
-            alert = {"level": "error", "target": "", "action": "",
-                     "description": f"本地 VLM 研判失败: {e}"}
+                         "description": f"本地 VLM JSON 解析失败: {final_error.split('json_parse_error: ',1)[-1]}"}
+            else:
+                alert = {"level": "error", "target": "", "action": "",
+                         "description": f"本地 VLM 研判失败: {final_error.split('http_error: ',1)[-1]}"}
         vlm_text = alert["description"]
-        latency_s = time.monotonic() - t0
+        latency_s = time.monotonic() - t_first
 
         t_ev0 = time.monotonic()
         ts_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -287,6 +388,12 @@ def main():
             "run_id": run_id,
             "id": trig_id,
             "vlm_succeeded": vlm_ok,
+            "attempts": len(attempt_log),
+            "first_attempt_ok": bool(attempt_log and attempt_log[0]["ok"]),
+            "retried": len(attempt_log) > 1,
+            "retry_recovered": bool(vlm_ok and len(attempt_log) > 1),
+            "attempt_log": attempt_log,
+            "response_mode": args.response_mode,
             "clip": clip,
             "center": trig.get("center"),
             "past_frames": past,

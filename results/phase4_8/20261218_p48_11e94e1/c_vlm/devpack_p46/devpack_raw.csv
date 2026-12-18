@@ -1,0 +1,728 @@
+candidate,sample_id,source_video,gt_level,subcategory,image_sha256,request_body_sha256,request_bytes,http_status,http_error,valid,level,validation_error,finish_reason,completion_tokens,prompt_tokens,latency_ms,content
+baseline_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,8a63f3f5db6a75b4448eec69a154f006821e5ab9f93761adfd27f7dd09d7aa1d,37258,200,,True,alert,,stop,61,270,2317.89,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员从站立姿势迅速俯身至地面，疑似跌倒或紧急避险动作，存在潜在安全风险。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,b97e72805f70b488ea3aaa524ccf4d8fb852b4fb46332984efa9e6e709038f32,32714,200,,True,normal,,stop,57,270,1909.69,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在房间内正常行走，动作平稳，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,d92b81f22d88f9970abb18634b24f67c5d44c91683a2facf63d2e25d21d4f7e2,60454,200,,True,normal,,stop,71,270,2247.84,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名身穿格子衬衫的人员在室内正常站立，无跌倒、碰撞或异常行为。右下角热力图显示人员轮廓，无火焰烟雾等危险信号。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,3e6bee2195d1ed66f05474b3b8e64649ac3e246d352264dec073653862b603c0,39698,200,,True,alert,,stop,50,270,1744.2,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒倒地动作，存在明确安全风险。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,a60f11e44117f134b8e4783a91a963be11ae3e50b54a36545e68f391a27527fd,41882,200,,True,alert,,stop,58,270,1933.61,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员处于明显的跌倒或倒地状态，身体姿态异常，疑似发生碰撞或摔倒。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,58539932c73d7d2c31f42e77690dd19fd4bf779f9a2ed6c7a2cec204d118fc22,40054,200,,True,alert,,stop,50,270,1738.0,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒倒地动作，存在明确安全风险。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,2acb7d847ae47172c718c902888f8ff819da0091e25e73f880339ba17417f1ba,27210,200,,True,normal,,stop,54,270,1837.52,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,b62ed081515d082a01921cc3654cd13c5454178ede62b55f95c10487523ad907,37210,200,,True,alert,,stop,60,270,1981.05,"{
+  ""action"": ""alert"",
+  ""description"": ""画面右下角检测到疑似火焰或烟雾异常，呈现橙蓝色光斑，疑似火灾或烟雾事件。"",
+  ""level"": ""alert"",
+  ""target"": ""画面右下角区域""
+}"
+baseline_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,d91eec080d353aa8c12f1de5d7a259040579294e946703e0e84d3f30b4ea285f,32614,200,,True,alert,,stop,78,270,2571.88,"{
+  ""action"": ""alert"",
+  ""description"": ""画面显示一名人员从门口进入房间，其身体姿态和运动轨迹存在明显异常，疑似跌倒或碰撞，且右下角热力图显示该区域存在明显的异常热力信号，表明存在明确的安全风险。"",
+  ""level"": ""alert"",""target"": ""人员""
+}"
+baseline_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,37ff1dedd75585a4bcbca3c4e66b1e93da4671588059cce51509ca5c93c2e101,29830,200,,True,normal,,stop,50,270,1982.46,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,33a11c37e4195fdc78015a92bb780c5f9307f42b9f4a970ff01d3377828eec08,35266,200,,True,alert,,stop,61,270,2007.95,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员（穿蓝色上衣）在办公区域地面发生疑似跌倒或倒地动作，存在明确安全风险。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,23f252d793636680107e52399e5dfc28ff2dfd055f3f5920eb372e4a44b02815,34590,200,,True,normal,,stop,54,270,1839.63,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,0aa623a23e8f057f1ffafbebfd76d0378077d646e9dcfedea4992c19e3a73352,40614,200,,True,alert,,stop,52,270,1792.9,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到一名人员正在快速奔跑，存在跌倒或碰撞风险。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,d4e386b9fcad37c0335e7e660237871db3f891999989246765779c11834b9458,40570,200,,True,warn,,stop,60,270,1991.89,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中一名人员从站立姿势迅速俯身至地面，疑似跌倒或摔倒动作，存在跌倒风险。"",
+  ""level"": ""warn"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,27afcfd11b90688c353aaa25677f5783ac1aff0583a792bc15fa120abebae2b6,62254,200,,True,normal,,stop,50,270,1993.51,"{
+  ""action"": ""walk"",
+  ""description"": ""画面中一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,50c2495442ecfbdfe935f2cd5b374252a65125a3f90cc5b626d3fb3a90fac498,61774,200,,True,normal,,stop,54,270,1840.23,"{
+  ""action"": ""normal"",
+  ""description"": ""画面中一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,58257c76c419b92e9a397a2eec6737bf6736d97828db9304e642a4a16bc624d3,37718,200,,True,normal,,stop,50,270,1989.99,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在房间内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,500c433f7bb9a4a890186af3a17178507fd4830cca1f7c470d3238faecfa2345,37022,200,,True,normal,,stop,58,270,2105.55,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内进行正常弯腰或取物动作，无跌倒、碰撞或异常危险行为。"",
+  ""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,e6b9dc24d82d3dba667753070df7d0b1e38bd532a9083c9165ca9216539f92aa,31458,200,,True,warn,,stop,67,270,2153.0,"{
+  ""action"": ""warn"",
+  ""description"": ""画面显示一名人员从门口进入房间，呈弯腰姿态，疑似正在寻找物品或进行日常活动，无跌倒、碰撞或危险行为。"",
+  ""level"": ""warn"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,ab3869c2b046f07d5f883b4f9a6f785f1118e5f603076094e7ce6eecd7cc5029,40318,200,,True,alert,,stop,50,270,1742.04,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒倒地动作，存在明确安全风险。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,966ea73e0cd6e62f24dec3f07376cc915d400af31f016008e2a602d7545f2cf7,62046,200,,True,normal,,stop,54,270,1840.41,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,7088c02022f316890e97bce6e373a383dae51e94df1cc89bd6b59c66633bee42,60691,200,,True,warn,,stop,86,271,2604.07,"{
+  ""action"": ""warn"",
+  ""description"": ""画面显示一名人员弯腰，疑似正在捡拾物品，但右侧热力图显示该区域存在大量橙色与蓝色混合的异常高亮点，表明该区域存在疑似烟雾或火焰等危险异常，需关注。"",
+  ""level"": ""warn"",
+  ""target"": ""人员及右侧区域""
+}"
+baseline_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,1a14a6aadebf8bb9e664394ccb5985973cc3800ee9fed4e9b013e8373ffc282f,40630,200,,True,normal,,stop,60,270,1977.66,"{
+  ""action"": ""弯腰"",
+  ""description"": ""画面中一名人员正在室内弯腰，动作幅度较小，未见跌倒或碰撞等异常，属于正常活动。"",
+  ""level"": ""normal"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,44f8d0660db7e9b5a930bba973c98befb0beeeb8c7c24aa94d89cbf68c9cd696,60542,200,,True,warn,,stop,67,270,2152.95,"{
+  ""action"": ""warn"",
+  ""description"": ""画面中检测到一名人员正在弯腰或蹲下，疑似在整理物品或进行日常活动，未见明显跌倒、碰撞或异常危险行为。"",
+  ""level"": ""warn"",
+  ""target"": ""person""
+}"
+baseline_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,17d5d65d61c05a318a31052a185eb25ddb4509f742a2d53f4275dc6562261cb9,36218,200,,True,warn,,stop,64,270,2080.18,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员正在弯腰/蹲下动作，疑似在整理物品或进行清洁工作，无跌倒碰撞等危险行为。"",
+  ""level"": ""warn"",
+  ""target"": ""person""
+}"
+baseline_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,ea158fd54304a52912fa5c1393e5cde295afd7dc53e9e40768fe2e2ca5441e89,36818,200,,True,normal,,stop,57,270,2155.31,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员坐在办公桌前，周围有办公椅和文件柜，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,a3c447e198369c00f17f70d7c4b5843379dd3dd3a23e4184225403d98901e315,28734,200,,True,normal,,stop,50,270,2004.89,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,0032e1f41fe3cf9a1d44f3054b913e443cc84d1a5218389728ce69993cdab7f0,32202,200,,True,alert,,stop,61,270,2240.97,"{
+  ""action"": ""alert"",
+  ""description"": ""画面右下角检测到疑似火焰或烟雾异常，呈现橙红色与蓝色混合的异常光斑，疑似火灾或烟雾事件。"",
+  ""level"": ""alert"",""target"": ""fire/smoke""}"
+baseline_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,ee8f72b318b463b302b03c6862acc6d00d83fefef5090a6f972f81898ed154df,37546,200,,True,warn,,stop,61,270,2014.12,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒动作，身体呈前倾姿态，疑似摔倒或正在起身，存在跌倒风险。"",
+  ""level"": ""warn"",
+  ""target"": ""person""
+}"
+baseline_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,ba263add4b1787916d2018875c1d07da7e4dfd638672626f8e25d28b31b07cf4,41790,200,,True,warn,,stop,62,270,2033.47,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中人员呈跪姿或半蹲状态，疑似正在捡拾物品或进行紧急操作，存在跌倒风险。"",
+  ""level"": ""warn"",
+  ""target"": ""person""
+}"
+baseline_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,deb1abe5d38779902cd4bc6b6a9eeefeed99a6997c7dd1aa983fcdac184b946c,28082,200,,True,normal,,stop,54,270,1841.17,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,a15ac379c5401bb0accaa0f2dee375fd50cf1ddade851bc36dee1f3b97943928,38930,200,,True,alert,,stop,60,270,2143.33,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中显示一名人员正在快速移动，身体姿态呈现明显的跌倒或倒地状态，疑似发生碰撞或摔倒事件。"",
+  ""level"": ""alert"",""target"": ""人员""
+}"
+baseline_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,96e2b39885996b8b91e17833fe694a677b0fa9e77011fd47bf554f4bdab3b9d9,39002,200,,True,alert,,stop,58,270,1963.12,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员处于明显的跌倒或倒地状态，身体姿态异常，疑似发生碰撞或摔倒。"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+baseline_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,b551f48c9dfa8089d3d29501bb10fb8d0a125d72f7f00574f76d776237239b68,27298,200,,True,normal,,stop,52,270,1785.99,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,53a358c3cfd7d5afa1c01081aa95c18f7556aa417bf96bb03cee8d1a5ac373fa,59778,200,,True,normal,,stop,78,270,2420.04,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员处于室内环境中，姿态为站立或轻微弯腰，未见跌倒、碰撞打斗、火焰烟雾等明确异常。右下角热力图显示人员区域，但整体场景无明显危险信号。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,0405aadea541599899c2ea219a6b7b0e50ad518681f5c680409f24e3e45c40c5,37222,200,,True,alert,,stop,55,270,1866.84,"{
+  ""action"": ""alert"",
+  ""description"": ""画面右下角检测到疑似人员倒地或跌倒的异常，存在明确安全风险需关注。"",
+  ""level"": ""alert"",
+  ""target"": ""倒地人员""
+}"
+baseline_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,febaa7ca0b9b3c7c10dd77a35c5b06da5d8c95a4b805db89d1818cbf15459f93,31570,200,,True,normal,,stop,54,270,1841.77,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",
+  ""target"": ""person""
+}"
+baseline_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,def4892dd75c02a7688bf9664ae09d1c2a4d14c5bb803fd14d4ea8d5f3af18e0,62022,200,,True,normal,,stop,50,270,1989.72,"{
+  ""action"": ""normal"",
+  ""description"": ""画面中一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,f211c98300facb7070665399f1a7d5ea95fd7f4680654d19b6446184d76e6044,37946,200,,True,normal,,stop,50,270,1988.73,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在房间内正常行走，无跌倒、碰撞或异常行为。"",
+  ""level"": ""normal"",""target"": ""person""}"
+baseline_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,96f292b52b1782bdcb454c8a4b5c00084b44b0281532d6323e52a194e69485ae,36522,200,,True,normal,,stop,59,270,1978.01,"{
+  ""action"": ""弯腰"",
+  ""description"": ""画面中一名人员正在弯腰，动作幅度较小，未见跌倒或碰撞等异常，属于正常活动。"",
+  ""level"": ""normal"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,76bd830a58e5b97c74efe05d4f29d3d3b4613d325f41ca7df3d42d332630dbde,37307,200,,True,alert,,stop,50,270,1968.65,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员从站立姿势迅速俯身至地面，疑似因"",""level"": ""alert"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,0ed792d0b14970e48ea6ca3276c34c8c30c574c3d2b1e242e98410bb6e8a597d,32763,200,,True,normal,,stop,46,270,2014.68,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在房间内正常行走，动作平稳，无"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,4458eeb170da847f722e46f1a8e374ee7bd120cc92e5e2fe6c77bc3316048dd2,60503,200,,True,normal,,stop,46,270,2021.22,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名身穿格子衬衫的人员在室内正常站立，无"",""level"": ""normal"",""target"": ""person""
+}"
+maxlen_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,0dd1a129f0ebc6a6a0fc04bb3ba356a84cca87b665c9ab79501ef5f25f9222aa,39747,200,,True,alert,,stop,50,270,2017.84,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒倒地动作，存在明确安全警"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,dd4470086b80e2d1824a147fe2c427cc86a3e5716150228549a8cff3596ebe37,41931,200,,True,alert,,stop,48,270,1929.28,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员处于明显的跌倒或倒地状态，身体呈"",""level"": ""alert"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,7941c1566538f0c5e076dc3b96897dd903c1c00bbf14c618a6e46f2f52f1787b,40103,200,,True,alert,,stop,50,270,1990.17,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒倒地动作，存在明确安全警"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,3fa5e14e4ebe8bdf41cbf86e2a1fc878874d85f55877d09268ade82b43e45699,27259,200,,True,normal,,stop,47,270,2198.94,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,1cb349f19865a9cddeeb6aaa8ee3aaf6858983f35b3526459b87915e62bc1100,37259,200,,True,alert,,stop,49,270,1914.79,"{
+  ""action"": ""alert"",
+  ""description"": ""画面右下角检测到疑似火焰或烟雾异常，呈现橙蓝色光"",""level"": ""alert"",
+  ""target"": ""右下角区域""
+}"
+maxlen_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,6b3459e62e4f5717a00bbdd2fcb39acb993b84f52132b450bbabad6f4b84d13c,32663,200,,True,warn,,stop,47,270,2019.02,"{
+  ""action"": ""alert"",
+  ""description"": ""画面显示一名人员从门口进入房间，其身体姿态和运动"",""level"": ""warn"",""target"": ""person""
+}"
+maxlen_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,a11e246c89779aa26feb3b6aaeebd960c2f5a9fe157e340001ab632da13160a9,29879,200,,True,normal,,stop,47,270,2095.92,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,96adb99ed5577bf6202653e08df1c757488fed77602dee31697b71d089f8172a,35315,200,,True,alert,,stop,52,270,1966.24,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员（穿蓝色上衣）在办公区域地面发生"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,d65cdda60d3b7230ffb9d757107062557631318610382f9f9553997f1c4f5a20,34639,200,,True,normal,,stop,47,270,2196.57,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,dbb082d935f66fb097d3cb3a55d82bc226424372cfe7c014b936f3739b6c5555,40663,200,,True,alert,,stop,48,270,1869.95,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到一名人员正在快速奔跑，存在跌倒或碰撞"",""level"": ""alert"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,fb690d520e5355380076dde8e1860df18911f33bea30e19773fc0a27d6395b98,40619,200,,True,alert,,stop,48,270,2029.03,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中一名人员从站立姿势迅速俯身至地面，疑似跌倒"",
+  ""level"": ""alert"",""target"": ""人员""}"
+maxlen_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,b0dce400d64d025e997096ecb6b491dbd57ab248984b727df64a7656903608cd,62303,200,,True,normal,,stop,48,270,2056.43,"{
+  ""action"": ""walk"",
+  ""description"": ""画面中一名男子在室内正常行走，无跌倒、碰撞或异常"",
+  ""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,1f50ecb970f5606803e9435910329fab27312d892a0ccf5d9d578655b47fc54c,61823,200,,True,normal,,stop,48,270,2051.4,"{
+  ""action"": ""normal"",
+  ""description"": ""画面中一名男子在室内正常行走，无跌倒、碰撞或异常"",
+  ""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,13f447e3736f5a3d14a1b19c68278d956d8f6b12bc2fc970d15ade7c1eff52e4,37767,200,,True,normal,,stop,47,270,2194.52,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在房间内正常行走，无跌倒、碰撞或"",""level"": ""normal"",""target"": ""person""
+}"
+maxlen_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,478c27026d74cb494e5b4a26ca5b32bce51e77f94becec08c979ad34028ff9e9,37071,200,,True,normal,,stop,47,270,2149.41,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内进行正常弯腰或取物动作，"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,37fc1423cbfdda4f0bc1b3f9116a3776d35383048eeb71eb2418419c45be067c,31507,200,,True,warn,,stop,47,270,2148.72,"{
+  ""action"": ""warn"",
+  ""description"": ""画面显示一名人员从门口进入房间，呈弯腰姿态，疑似"",""level"": ""warn"",""target"": ""人员""
+}"
+maxlen_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,83ab26783973f06b445e2335048348b311a7644932f46940cdd2e21195041a7f,40367,200,,True,alert,,stop,50,270,2020.71,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒倒地动作，存在明确安全警"",
+  ""level"": ""alert"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,a59ac13b0113fa554db50a9bbdeb7406e42c85a70d319ceb4bc8845f36d1c086,62095,200,,True,normal,,stop,50,270,2080.29,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在室内正常行走，无跌倒、碰撞或火"",""level"": ""normal"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,ab1c4a872fabc6beae414de136cb67ae3653191dd41a521b6ce8d537eba8767f,60740,200,,True,warn,,stop,50,271,2080.6,"{
+  ""action"": ""warn"",
+  ""description"": ""画面显示一名人员弯腰，疑似正在捡拾物品，但右侧热"",""level"": ""warn"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,9a6bc4bcacf4b1b4109c7e1a7194386fbed3f5acc26290594bd81b2d7c1304ce,40679,200,,True,normal,,stop,47,270,2212.47,"{
+  ""action"": ""弯腰"",
+  ""description"": ""画面中一名人员正在室内弯腰，动作幅度较小，未见有"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,7944189bb7e1df254cbeaaeefe2a1c6a7b07e3874d80e6f527ed843b48644d64,60591,200,,True,warn,,stop,48,270,2313.86,"{
+  ""action"": ""warn"",
+  ""description"": ""画面中检测到一名人员正在弯腰或蹲下，疑似在整理或"",""level"": ""warn"",""target"": ""person""
+}"
+maxlen_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,9e51451e1fc6d8341be4ae4f6c53ea8e8316809db16d6574414d29d61ba8c16d,36267,200,,True,warn,,stop,53,270,2076.64,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员正在弯腰/蹲下动作，疑似在整理或"",
+  ""level"": ""warn"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,6d70b50e2f96df76152d9687ded01b196cd048016b2e476e6c455ce97ac6c857,36867,200,,True,normal,,stop,47,270,2008.43,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员坐在办公桌前，周围有办公椅和文件"",
+  ""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,9b159b83690ad27ab9c72c28b846224f4351835f224d84aa5b6009c53b0497d9,28783,200,,True,normal,,stop,48,270,2112.03,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在室内正常行走，无跌倒、碰撞或火"",""level"": ""normal"",""target"": ""person""
+}"
+maxlen_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,8adee7d1bc9b0a56f67e65a59111153d69a37c5b3d202b49d673e2a5da2ab816,32251,200,,True,alert,,stop,50,270,1919.64,"{
+  ""action"": ""alert"",
+  ""description"": ""画面右下角检测到疑似火焰或烟雾异常，呈现橙红色与"",""level"": ""alert"",
+  ""target"": ""画面右下角区域""
+}"
+maxlen_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,a8c77a7138e1129c68d882d3b393d44d64aa057589259b0357fca9233f4ee9bd,37595,200,,True,alert,,stop,48,270,2260.99,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员发生跌倒动作，身体呈前倾姿态，有"",""level"": ""alert"",""target"": ""person""
+}"
+maxlen_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,0b3f1f4acd5511235a49af74ec9f8823580a0186589295cb06767fa70094908e,41839,200,,True,warn,,stop,53,270,2078.07,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中人员呈跪姿或半蹲状态，疑似正在捡拾物品或捡"",""level"": ""warn"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,aa5660e8532715639760c2e156f8014e30ed7f7a3517bfa436702565d388db58,28131,200,,True,normal,,stop,47,270,2057.17,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或"",""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,f5dd3fd04b6b66646935a2cf82cc0ca0e526eb64d6ce5e53e2784e98eb374ff6,38979,200,,True,alert,,stop,48,270,1945.5,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中显示一名人员正在快速移动，身体姿态呈现动态"",""level"": ""alert"",
+  ""target"": ""人员""
+}"
+maxlen_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,860f4c3db293e3b13a14c91bce46da40856a09b27895e3eaa6496c302d5e4a7e,39051,200,,True,alert,,stop,48,270,1936.83,"{
+  ""action"": ""alert"",
+  ""description"": ""画面中检测到人员处于明显的跌倒或倒地状态，身体呈"",""level"": ""alert"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,25cfb7e04f1217606fe90165e868837ff68186df402dffe23e9606f335cf392b,27347,200,,True,normal,,stop,47,270,2006.44,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员正常行走，无跌倒、碰撞或异常行为"",
+  ""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,e1eda77d831cc66c570bdc2a77e3f229717d3510676d8b854bc4c3ac238ffbff,59827,200,,True,normal,,stop,47,270,2110.63,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名人员处于室内环境中，姿态为站立或轻微"",
+  ""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,6648a9c0bf9dc224f560cbe9d533861310062c28b39bcbaed2efbf0b009b451d,37271,200,,True,alert,,stop,48,270,2044.13,"{
+  ""action"": ""alert"",
+  ""description"": ""画面右下角检测到疑似人员倒地或跌倒的异常，存在未"",""level"": ""alert"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,fa324874f50e5967d57fadbfd3d0a61354744a7a198e02c93940b0f4e7773b8b,31619,200,,True,normal,,stop,50,270,2089.01,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在室内正常行走，无跌倒、碰撞或火"",""level"": ""normal"",
+  ""target"": ""person""
+}"
+maxlen_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,5ad9204b1f78a4792cf0129d45f0961b75771be2c3b132caf566ce3fddecc49e,62071,200,,True,normal,,stop,48,270,2034.62,"{
+  ""action"": ""normal"",
+  ""description"": ""画面中一名男子在室内正常行走，无跌倒、碰撞或异常"",
+  ""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,b2cacf397b0f980ae996139a58a90cac046a2702b473e2b3e8e3efb4b65270fc,37995,200,,True,normal,,stop,45,270,2191.93,"{
+  ""action"": ""normal"",
+  ""description"": ""画面显示一名男子在房间内正常行走，无跌倒、碰撞或"",""level"": ""normal"",""target"": ""person""}"
+maxlen_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,143d73bb6bccfef3c91948ad5cbb24f042e99c1cac066c157601d562f919fe9e,36571,200,,True,normal,,stop,47,270,2151.64,"{
+  ""action"": ""弯腰"",
+  ""description"": ""画面中一名人员正在弯腰，动作幅度较小，未见跌倒或"",""level"": ""normal"",""target"": ""人员""
+}"
+repeat_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,9004369580ebab23675d01746061bb727bfcca2d3a4eaef4a9ae718f710341df,37282,200,,True,warn,,stop,56,270,2511.77,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速俯身至地面，疑似跌倒或紧急避险动作，存在潜在安全风险需关注。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,62d5513360da84f3b982cc7573a76f93f9ec2443d9a5d6b3335b5baaa8d1adcc,32738,200,,True,normal,,stop,50,270,2327.93,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在房间内正常弯腰取物，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,3f9d2b4af9e2c3a4551fbbb1f8413d0d34a8030570e3c92a7d3eb1d8018f8cbf,60478,200,,True,normal,,stop,68,270,2806.49,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名身穿格子衬衫的人员在室内正常站立，无跌倒、碰撞或异常行为迹象。右下角热力图区域为正常活动范围，未检测到明显风险点。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,54bec6928c295a6ca7d648aa16c8faa444683538e1f6202e67994121ae3deade,39722,200,,True,warn,,stop,71,270,2844.72,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速俯身至地面，疑似跌倒或紧急动作（如蹲下捡拾物品），伴随剧烈运动模糊和背景物体移动，存在潜在安全风险需关注。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,b10a59ff93a210fcbf98d55ae79e25cfcc3c50b4bb3d18030c4f7fc98c6f2891,41906,200,,True,warn,,stop,51,270,2439.37,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员正在地面进行俯卧撑动作，属于正常活动但存在跌倒风险需关注。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,f4d6585c4cc6f18c4e7a8aea0e33b04c2345e18633213b4233fcbae5dcb63359,40078,200,,True,alert,,stop,52,270,2441.24,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员疑似跌倒倒地，身体姿态异常且伴随剧烈晃动，存在明确安全风险需关注。"",
+    ""level"": ""alert"",""target"":""person""}"
+repeat_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,554fddbdd61f7e29911c8e6720537564c4980549eeab5c8e5fd3ffab72104661,27234,200,,True,normal,,stop,48,270,2266.24,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,b0eab8da29d331b3bfa0e1f3b137fcbfc510d39c73d7a46483db616e760805df,37234,200,,True,alert,,stop,41,270,2298.05,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员倒地，疑似跌倒或受伤风险"",
+    ""level"": ""alert"",""target"":""person""}"
+repeat_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,7ec65b85d460a9250cea76a88e66cefd6071d0725575fb32cdb7fd7a752d217c,32638,200,,True,alert,,stop,66,270,2778.12,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从门口区域快速移动，疑似跌倒或碰撞风险（根据右上角和右下角图像中人物姿态及运动轨迹判断），存在明确安全异常需关注。"",
+    ""level"": ""alert"",""target"":""person""}"
+repeat_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,f53c10436f7d1fca1a034bcf278c496534a3695c4f11aeecc68f2c73cf2f22ea,29854,200,,True,normal,,stop,48,270,2256.92,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,a61a755ce72df7fb40be2ef57a6d99d3032038c83bc83ec08866bbb9f771556b,35290,200,,True,normal,,stop,49,270,2308.15,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在办公室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,ad7367894d9ae05918d46706e7c1f424c8c82f47d2acb381dc127d0fc1e0f22c,34614,200,,True,normal,,stop,85,270,3275.28,"{
+    ""action"": ""弯腰"",
+    ""description"": ""一名身穿蓝色上衣的人员在办公室环境中，正以弯腰姿势俯身向前，似乎正在查看地面或进行某种操作。周围可见办公桌、椅子和门等背景元素，画面中无碰撞打斗、跌倒倒地或火焰烟雾等危险异常迹象。"",
+    ""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,a63482748f5d56942e4414a6462c63c94167215211c91c88b45b0e6b193ddf43,40638,200,,True,normal,,stop,48,270,2264.21,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在房间内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,c4349a4515a12e67b8852d33ad41596542e9ff1f076a3dd1378ce3bb1bbc4310,40594,200,,True,warn,,stop,64,270,2664.8,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速下蹲，随后身体前倾至地面呈爬行姿态，疑似跌倒或摔倒后尝试起身/爬行的异常行为。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,ea7ceb8a5b99acb826ba64ed74a1bad5326b82e5380856d605e80a878d6d1e31,62278,200,,True,normal,,stop,48,270,2280.42,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,b066564eebb8e141b73645fd8c3f8add850faa2ad59fe0b86af874ddcbda76be,61798,200,,True,normal,,stop,48,270,2304.3,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,e21fa50afd31d3d16156aed1519ab4dac3be0fece458420631f70bdfca3c3cd8,37742,200,,True,normal,,stop,48,270,2304.09,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在房间内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,7b861291d25dd9701b558a4e4d49c447648b4343aab05c9c147934070c380fb6,37046,200,,True,normal,,stop,79,270,3125.61,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员正在室内正常弯腰或蹲下动作，无跌倒、碰撞等异常行为发生。右下角热力图仅标记了该人员的局部区域，未检测到火焰烟雾或其他危险信号。整体场景安全状态良好。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,5cbfbb14e5bcc0b7697fbcfbe065907e4c0f23c17e76c5cce6cd5de109a06155,31482,200,,True,warn,,stop,64,270,2647.07,"{
+    ""action"": ""warn"",
+    ""description"": ""检测到人员从门口区域出现，疑似正在弯腰或蹲下动作，但尚未明确发生跌倒、碰撞等危险行为，需关注后续动态变化。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,a7791bb61d31c282dabee9a55849f50ca0db84d6501b8a7e5c42d1509a0bd297,40342,200,,True,warn,,stop,56,270,2498.66,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速俯身至地面，疑似跌倒或紧急避险动作，存在潜在安全风险需关注。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,3448de05d14a2fb834328a4557f7fdfe67614cb91e2214618e39c254fe999c2b,62070,200,,True,normal,,stop,48,270,2276.62,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,1204cea7a1cbde5339ad37411cf7832d6520dfd88ca0ad6cd2a1fe8f6869a29b,60715,200,,True,normal,,stop,52,271,2399.16,"{
+    ""action"": ""warn"",
+    ""description"": ""检测到人员弯腰动作，但无跌倒或碰撞等异常行为发生，属于正常活动状态。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,99f77243d59e99a993489f837af5d1737320f9f6026b5c3e6d71bb5a2c4df4af,40654,200,,True,normal,,stop,63,270,2659.26,"{
+    ""action"": ""弯腰"",
+    ""description"": ""一名人员正在室内环境中进行大幅度弯腰动作，身体前倾靠近地面或低处物体（如背包、椅子等），属于正常活动行为。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,44314aad0ef9bd92cb114bdc72101130505bb70116d78b7203ef5b843cec164f,60566,200,,True,normal,,stop,77,270,3022.57,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员正在室内正常行走或弯腰，无跌倒、碰撞等异常行为发生。右下角的可视化热力图仅用于辅助展示运动区域，未呈现明显危险信号。整体场景为日常活动状态。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,4b4429d38c9f4166c74ab103bd5b5189ffac3f8b6adb0297c7e12a54b2acd18c,36242,200,,True,alert,,stop,64,270,2645.84,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员疑似跌倒或倒地，身体姿态异常且周围有烟雾/火焰状物体（右下角图像显示明显异常），存在明确安全风险需立即关注。"",
+    ""level"": ""alert"",""target"":""person""}"
+repeat_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,7737dc585a5a8faaf92a4c2d51327dff6d94d6020791f53bc7815bfeecb1db4d,36842,200,,True,normal,,stop,49,270,2282.99,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在办公室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,cf42eb3afa6b6e6a0a408a47cc9261938d140550c7faf2509f06f491d7b54dd9,28758,200,,True,normal,,stop,51,270,2347.71,"{
+    ""action"": ""normal"",
+    ""description"": ""一名身穿格子衬衫的男子在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,9aaa5f73b2b629c185ddcaa7b615733f598ee168e09f31ca853f5667f77a0d3f,32226,200,,True,normal,,stop,66,270,2713.72,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员从门口进入房间，随后弯腰或蹲下动作，背景为卧室环境（床、柜子等），无碰撞打斗或危险异常发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,0e09cdd646ac2c34cd349663e85a55dff8374b35a26d7a5538886e253cade1f2,37570,200,,True,normal,,stop,50,270,2331.73,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,37207c0c440b84ff655a233f5a33d1ff54b404e5fa513958e55da57af40d2bfb,41814,200,,True,warn,,stop,53,270,2456.51,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员疑似跌倒或倒地，身体姿态异常且动作幅度较大，存在潜在安全风险需关注。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,463df257f8a162f116ecf7b6958177238b98caa3e46810fba6fdc420e59e8b54,28106,200,,True,normal,,stop,48,270,2299.81,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,802ef9e598f3f453f31214428968258e7cb3f7acd36840db02478e0789e60855,38954,200,,True,warn,,stop,68,270,2822.59,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员（穿着深色上衣和绿色裤子）在室内地板上发生疑似跌倒或倒地动作，身体姿态明显前倾且四肢着地，存在明确安全风险需关注。"",
+    ""level"": ""warn"",""target"":""person""}"
+repeat_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,e50b9a9c3d790ee74909b7810a7743c65ee6d2d57b2c729d324ecda349765942,39026,200,,True,normal,,stop,48,270,2259.27,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,b0b83e44035dcf847be2b8448018a529d64b7c649f0b4e68abfefe1e44144839,27322,200,,True,normal,,stop,48,270,2282.7,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,f738812bd871ad58c9a75022d86d79d8b15bd52b7d85e5fc5099948cf9795c68,59802,200,,True,normal,,stop,83,270,3243.5,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员处于室内环境中，姿态为站立或轻微弯腰，未见跌倒、碰撞打斗等异常行为；右下角热力图图像存在明显噪点干扰，但主体人物轮廓清晰且无剧烈运动特征。整体场景无明显危险信号。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,02796e2f166e267d36c799b4831a05b653c23b18d4cba799f93c33d754315eba,37246,200,,True,alert,,stop,41,270,2175.26,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员倒地，疑似跌倒或受伤风险"",
+    ""level"": ""alert"",""target"":""person""}"
+repeat_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,3e0f08310d01a85406700896dcc120c2f373149cbe3496c292d15e1d7b454f31,31594,200,,True,normal,,stop,48,270,2321.29,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,05f7101502579702eaff6789fae35da3f7020e91241566b4828a76dcdb4e3ad7,62046,200,,True,normal,,stop,48,270,2323.57,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,c85dd01ea4e0e3344066feac901bb311f3ddf68541ff33af915f998da875da26,37970,200,,True,normal,,stop,48,270,2322.11,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在房间内正常行走，无跌倒、碰撞或异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+repeat_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,1ed5a20981eac7a5a1407b9481c3548a6c02e98254b958c5600f2cf1422467e7,36546,200,,True,normal,,stop,61,270,2582.68,"{
+    ""action"": ""弯腰"",
+    ""description"": ""一名人员正在室内环境中进行大幅度弯腰动作，疑似在捡拾物品或调整坐姿，无碰撞、跌倒等明显异常行为发生。"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,8ef04bc0720768b0d59a3d24d710b7762fb5a610ef6065dc8312c5a6ead0f67c,37331,200,,True,warn,,stop,43,270,2422.24,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速俯身至地面，疑似跌倒或蹲"",""level"":""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,f115758795b1722f06246602e6459d6efce3fd2c21bc8bebc988fd9048830d0a,32787,200,,True,normal,,stop,50,270,2746.28,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在房间内正常弯腰取物，无跌倒、碰撞或火"",""level"": ""normal"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,cb01b8120b05fffd86ce2cf6954d45f5449c8bf9cf8dcbd96ae431ba23104ecf,60527,200,,True,normal,,stop,43,270,2531.33,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名身穿格子衬衫的人员在室内正常站立，无"",""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,67e3837630060d08d168da10d7102d9ce6e647f7377588550848786d28eb879c,39771,200,,True,warn,,stop,53,270,2631.9,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速俯身至地面，疑似跌倒或蹲"",
+    ""level"": ""warn"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,3376f5dab77fd4495cf5e705a865c8fff7b6cf9c8dfc53b58ce01d91d9997319,41955,200,,True,warn,,stop,42,270,2361.51,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员正在地面进行俯卧撑动作，属于正常活动但"",""level"":""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,eee7038d690c4c9e6a9214c53c9f92c81729468cfd6645e7fee1e5004488ac28,40127,200,,True,alert,,stop,48,270,2561.32,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员疑似跌倒倒地，身体姿态异常且伴随剧烈晃"",""level"": ""alert"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,95829e0f48210d8a773e78a5d1ffecad6d70222dda6f04db7f0b6f2d77029962,27283,200,,True,normal,,stop,46,270,2364.72,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,78c458e7779c27d9596959f6b57eb1c15b5a0b6938904174a71da1416faae24d,37283,200,,True,alert,,stop,41,270,2269.57,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员倒地，疑似跌倒或受伤风险"",
+    ""level"": ""alert"",""target"":""person""}"
+maxlen_repeat_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,6c1fce2ed7b531f46a0d728c29be080a22d1290226b67b8da521b98b6ef2b1f7,32687,200,,True,warn,,stop,45,270,2446.45,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从门口区域快速移动，疑似跌倒或碰撞风险"",
+    ""level"": ""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,f157bed0373ccf438275d0aed701848ca1b52a0f4fbf7f73229fc3977d134143,29903,200,,True,normal,,stop,46,270,2386.67,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,4067992f287f594d39af55576f931644ea8bc53744d92ba46bf7d64d51496b6b,35339,200,,True,normal,,stop,46,270,2389.45,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在办公室内正常行走，无跌倒、碰撞或异常"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,548c419f19f7e0f393266520348b170dfe331d3a71109726e446c37c1d1bd509,34663,200,,True,normal,,stop,48,270,2630.5,"{
+    ""action"": ""弯腰"",
+    ""description"": ""一名身穿蓝色上衣的人员在办公室环境中，正以弯腰或"",
+    ""level"": ""normal"",""target"":""人员""
+}"
+maxlen_repeat_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,9e0e0eec18cee97751760a506a76ea6e2c935a00f8f0eff615e472e38d0e6d0f,40687,200,,True,normal,,stop,46,270,2474.27,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在房间内正常行走，无跌倒、碰撞或异常等"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,1fcbfc16c878384fc333483c4ca27f73e04a727cb5d30142d1c4d5386976391c,40643,200,,True,warn,,stop,43,270,2269.38,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速下蹲，随后身体前倾至地面"",""level"":""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,41dba0c6ddeef6080e1fcf0766da2700008ff32c2bffe0734ce6504f76a4bb32,62327,200,,True,normal,,stop,47,270,2415.98,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,e73c4f38fe1092ebe39a53b9346a5bfe98c4390ad37433153e71b5118fb981f4,61847,200,,True,normal,,stop,47,270,2424.71,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,26a5e61231d1308e7782592c4952fab9f2b476208fb2c2b14f1d0bcd6f7cda81,37791,200,,True,normal,,stop,46,270,2385.39,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在房间内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,d89b24a36db64f9417084dd7cce38af2c5393ea9a619df40c83da60c01e8f11f,37095,200,,True,normal,,stop,46,270,2628.35,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员正在室内正常弯腰或蹲下动作，无碰"",""level"":""normal"",""target"":""person""
+}"
+maxlen_repeat_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,4912928654a8f5a3aa88fc2ddf390532e0d33573ce8f78fa620f7a6d26f85e3d,31531,200,,True,warn,,stop,46,270,2480.49,"{
+    ""action"": ""warn"",
+    ""description"": ""检测到人员从门口区域出现，疑似正在弯腰或蹲下动作"",
+    ""level"": ""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,fbf07ab82b6449dccef4a02064d2431846d0915c2514949cacc4bfc43c840516,40391,200,,True,warn,,stop,43,270,2463.61,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员从站立姿势迅速俯身至地面，疑似跌倒或蹲"",""level"":""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,686c31dc5bdb702a48592bcf787d1505b111ea1c1b74a88f1b75e995b224b4e7,62119,200,,True,normal,,stop,47,270,2517.27,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,5dbcfe1006b09bba186b81ded4c3d846db63de96469dab392ac2e016b4a64f96,60764,200,,True,normal,,stop,46,271,2394.1,"{
+    ""action"": ""warn"",
+    ""description"": ""检测到人员弯腰动作，但无跌倒或碰撞等异常行为发生"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,8a1174c3ba2e05f0c4da4dc77d0ad38c1dc62054ab452284a2be2c11e1a34908,40703,200,,True,normal,,stop,43,270,2394.73,"{
+    ""action"": ""弯腰"",
+    ""description"": ""一名人员正在室内环境中进行大幅度弯腰动作，身体前"",""level"":""normal"",""target"":""person""
+}"
+maxlen_repeat_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,df0e6e7f25a40f93817c0d4dc142343376361ee7f2cbee80c75456041512a729,60615,200,,True,warn,,stop,45,270,2636.28,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员正在室内正常行走或弯腰，无跌倒、"",""level"": ""warn"",""target"": ""person""}"
+maxlen_repeat_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,c6ff3173ab51ad067cebef640d2fb0c50320fd1897a8f86a0757a27d1f958741,36291,200,,True,alert,,stop,46,270,2696.36,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员疑似跌倒或倒地，身体姿态异常且周围有散"",
+    ""level"": ""alert"",""target"":""person""}"
+maxlen_repeat_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,b9a21eca577d2fdc97903a86383af50e953bd618b83840129062404fa034154a,36891,200,,True,normal,,stop,46,270,2397.33,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在办公室内正常行走，无跌倒、碰撞或异常"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,94099e30d1edccaa649755bdd4de8accce8e82956588c3e4b339b7f6c326ead6,28807,200,,True,normal,,stop,49,270,2679.41,"{
+    ""action"": ""normal"",
+    ""description"": ""一名身穿格子衬衫的男子在室内正常行走，无跌倒、斗"",""level"": ""normal"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,baf1eb9e119495de049bcc6db57b61e87783ff42ad21f651708c23f1554c69c6,32275,200,,True,warn,,stop,53,270,2595.51,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员从门口进入房间，随后弯腰或蹲下取"",
+    ""level"": ""warn"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,12e452fae91fbf40c9a1c855dcb5fe066561c47906185458eb8a440b6829b7ff,37619,200,,True,warn,,stop,45,270,2476.52,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员正在室内正常行走，无跌倒、碰撞或"",""level"": ""warn"",""target"": ""person""}"
+maxlen_repeat_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,34dabf19bca501ab7359d7a6436ceaa30983f09939691a612e82372f23058dc9,41863,200,,True,warn,,stop,45,270,2493.98,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员疑似跌倒或倒地，身体姿态异常且动作幅度"",
+    ""level"": ""warn"",""target"":""person""}"
+maxlen_repeat_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,acd37754d1b361ab94df50c4386a90924d1546a50284c3a2e2e08d87e2a5953b,28155,200,,True,normal,,stop,46,270,2386.5,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,b1fbd03bd88760cf104b185f87eb71658a41afc345ae78bde835e627fa243bd7,39003,200,,True,alert,,stop,51,270,2441.13,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员（穿着深色上衣和绿色裤子）在室内地板上"",
+    ""level"": ""alert"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,f53820b9281b787880c4a2f24e19276bc6f38f175a0b95a4f050eb37a38795a5,39075,200,,True,normal,,stop,46,270,2319.55,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,71faadaa4ec09b49e37956e079d08cb4d8420e7003803563619ac623beb30f09,27371,200,,True,normal,,stop,46,270,2385.12,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,807fc57c10587fe23db93cae83bd2caf82ef578516b41a2a65584db148cb61ce,59851,200,,True,warn,,stop,51,270,2463.35,"{
+    ""action"": ""normal"",
+    ""description"": ""画面显示一名人员处于室内环境中，姿态为站立或轻微"",
+    ""level"": ""warn"",
+    ""target"": ""person""
+}"
+maxlen_repeat_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,ed51b8e5e0004ed69e18d4fdb681f170979c4567fe1c4d36e4244445805cb1d5,37295,200,,True,alert,,stop,41,270,2161.64,"{
+    ""action"": ""alert"",
+    ""description"": ""检测到人员倒地，疑似跌倒或受伤风险"",
+    ""level"": ""alert"",""target"":""person""}"
+maxlen_repeat_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,34d7986f61c594356475ee5a01b7e10b9dcf534713df5073af0ba1fe9c94b8dc,31643,200,,True,normal,,stop,46,270,2379.49,"{
+    ""action"": ""normal"",
+    ""description"": ""一名人员正在室内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,3cc91ac066f4924044a09f58e19944a4972dc9db8bc5b2fadbb193301b5a09e4,62095,200,,True,normal,,stop,47,270,2523.1,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在室内正常行走，无跌倒、碰撞或异常行为。"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,5d239d4ac637fe7228635d87db58d8c09b07fa03a3368ad80b1138095bddae30,38019,200,,True,normal,,stop,46,270,2382.86,"{
+    ""action"": ""normal"",
+    ""description"": ""一名男子在房间内正常行走，无跌倒、碰撞或异常行为"",
+    ""level"": ""normal"",""target"":""person""}"
+maxlen_repeat_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,2160bc72ee852d04cf26a83bc14dc12c6f27b121ef9ab4f36e09e18624d17fc9,36595,200,,True,normal,,stop,45,270,2603.13,"{
+    ""action"": ""弯腰"",
+    ""description"": ""一名人员正在室内环境中进行大幅度弯腰动作，疑似在"",
+    ""level"": ""normal"",""target"":""person""}"

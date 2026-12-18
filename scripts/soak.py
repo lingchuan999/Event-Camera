@@ -37,6 +37,16 @@ parser.add_argument("--source", default="synth", help="synth | /dev/video0 | tcp
 parser.add_argument("--img-dir", default="", help="Optional image directory playback source")
 parser.add_argument("--source-fps", type=float, default=30.0)
 parser.add_argument("--pace", default="source", choices=["unlimited", "source"])
+parser.add_argument("--pace-mode", default="deadline", choices=["deadline", "relative"])
+parser.add_argument("--pace-lead-ms", type=float, default=0.0)
+parser.add_argument("--pace-trace-csv", default="", help="Optional per-frame pacing trace path")
+parser.add_argument("--engine-hi", default="", help="Optional high-resolution TensorRT engine (E experiments)")
+parser.add_argument("--hi-every", type=int, default=0, help="Every N-th full detection uses --engine-hi")
+parser.add_argument("--vlm-response-mode", default="maxlen", choices=["current", "jsonschema", "maxlen"],
+                    help="Structured-output constraint mode for the semantic judgement module "
+                         "(maxlen = Phase 4.8 C fix: per-string maxLength)")
+parser.add_argument("--vlm-max-attempts", type=int, default=2, choices=[1, 2],
+                    help="At most one bounded retry on invalid structured output")
 parser.add_argument("--loop", action="store_true", help="Explicitly loop image directory playback")
 parser.add_argument("--loop-reset-state", type=int, default=1, help="Reset event/tracker state at loop wrap (1/0)")
 parser.add_argument("--web-clients", type=int, default=1, help="Number of concurrent MJPEG preview clients")
@@ -107,7 +117,11 @@ write_runtime_manifest(
     vlm_ctx=DEFAULT_VLM_CTX,
     vlm_max_tokens=args.vlm_max_tokens,
     vlm_poll_ms=args.vlm_poll_ms,
-    extra={"pace": args.pace, "source_fps": args.source_fps, "web_clients": args.web_clients},
+    extra={"pace": args.pace, "source_fps": args.source_fps, "web_clients": args.web_clients,
+           "pace_mode": args.pace_mode, "pace_lead_ms": args.pace_lead_ms,
+           "engine_hi": args.engine_hi or None, "hi_every": args.hi_every,
+           "vlm_response_mode": args.vlm_response_mode,
+           "vlm_max_attempts": args.vlm_max_attempts},
 )
 
 os.environ.update(EVENT_RUNTIME=str(out / "run"), EVENT_LOGS=str(out / "logs"), EVENT_RUN_ID=out.name)
@@ -187,6 +201,8 @@ try:
             "--stream-port", "18080",
             "--max-tokens", str(args.vlm_max_tokens),
             "--poll-ms", str(args.vlm_poll_ms),
+            "--response-mode", args.vlm_response_mode,
+            "--max-attempts", str(args.vlm_max_attempts),
             "--runtime-dir", str(out / "run"),
             "--log-dir", str(out / "logs"),
         ])
@@ -202,7 +218,12 @@ try:
     if args.no_vlm:
         vision_cmd.append("--no-export")
     if args.img_dir:
-        vision_cmd += ["--img-dir", args.img_dir, "--source-fps", str(args.source_fps), "--pace", args.pace]
+        vision_cmd += ["--img-dir", args.img_dir, "--source-fps", str(args.source_fps), "--pace", args.pace,
+                       "--pace-mode", args.pace_mode, "--pace-lead-ms", str(args.pace_lead_ms)]
+        if args.pace_trace_csv:
+            vision_cmd += ["--pace-trace-csv", args.pace_trace_csv]
+        if args.engine_hi and args.hi_every > 0:
+            vision_cmd += ["--engine-hi", args.engine_hi, "--hi-every", str(args.hi_every)]
         if args.loop:
             vision_cmd += ["--loop", "--loop-reset-state", str(args.loop_reset_state)]
     else:

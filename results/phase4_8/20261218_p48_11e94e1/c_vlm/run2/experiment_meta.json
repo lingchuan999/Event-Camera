@@ -1,0 +1,78 @@
+{
+  "vlm_url": "http://127.0.0.1:18096",
+  "reps": 10,
+  "candidates": [
+    "baseline_160",
+    "maxlen_160",
+    "maxlen_256",
+    "repeat_160",
+    "dry_160",
+    "maxlen_repeat_160",
+    "gbnf_nows_160"
+  ],
+  "candidate_specs": {
+    "baseline_160": {
+      "schema": "schema",
+      "max_tokens": 160
+    },
+    "maxlen_160": {
+      "schema": "schema",
+      "max_tokens": 160
+    },
+    "maxlen_256": {
+      "schema": "schema",
+      "max_tokens": 256
+    },
+    "repeat_160": {
+      "schema": "schema",
+      "max_tokens": 160,
+      "repeat_penalty": 1.15
+    },
+    "dry_160": {
+      "schema": "schema",
+      "max_tokens": 160,
+      "dry_multiplier": 0.8
+    },
+    "maxlen_repeat_160": {
+      "schema": "schema",
+      "max_tokens": 160,
+      "repeat_penalty": 1.15
+    },
+    "gbnf_nows_160": {
+      "grammar": "root ::= \"{\\\"target\\\":\" jstring \",\\\"action\\\":\" jstring \",\\\"description\\\":\" jstring \",\\\"level\\\":\" level \"}\"\nlevel ::= \"\\\"normal\\\"\" | \"\\\"warn\\\"\" | \"\\\"alert\\\"\"\njstring ::= \"\\\"\" ( [^\"\\\\] | \"\\\\\" [\"\\\\/bfnrt] )* \"\\\"\"\n",
+      "max_tokens": 160
+    }
+  },
+  "cases": [
+    {
+      "case_id": "rep2_id41",
+      "image": "/home/jetson/EventCamera/results/phase4_7/20261218_p47_takeover/a3_source_5m_x3/rep2/logs/snapshots/trig_1797580142787750495_41.jpg",
+      "dets": "#632 person dx=0 dy=7 px/s; #625 person dx=361 dy=-56 px/s; #626 person dx=-41 dy=-14 px/s; #630 person dx=6 dy=9 px/s; #636 person dx=30 dy=165 px/s; #633 person dx=3 dy=-8 px/s; #628 person dx=20 dy=7 px/s; ",
+      "past_frames": 2,
+      "run_id": "rep2",
+      "trigger_id": 41,
+      "end_to_end_s": 7.241,
+      "http_roundtrip_ms": 7191.55,
+      "payload_bytes": 62903,
+      "activity_pct": 5.42,
+      "snapshot_local": "rep2_id41.jpg"
+    },
+    {
+      "case_id": "long2h_id355",
+      "image": "/home/jetson/EventCamera/results/phase4_7/20261218_p47_takeover/a3_long_2h/logs/snapshots/trig_1797582563780084667_355.jpg",
+      "dets": "#9784 person dx=0 dy=7 px/s; #9777 person dx=361 dy=-56 px/s; #9778 person dx=-41 dy=-14 px/s; #9782 person dx=6 dy=9 px/s; #9788 person dx=30 dy=165 px/s; #9785 person dx=3 dy=-8 px/s; #9780 person dx=20 dy=7 px/s; ",
+      "past_frames": 2,
+      "run_id": "long2h",
+      "trigger_id": 355,
+      "end_to_end_s": 7.053,
+      "http_roundtrip_ms": 7023.45,
+      "payload_bytes": 62903,
+      "activity_pct": 5.42,
+      "snapshot_local": "long2h_id355.jpg"
+    }
+  ],
+  "system_prompt_sha256": "74808a20566cbb853a6cf09c3aab03df271a9d1a1e8d5475fb29e9f3ddb5b07c",
+  "base_schema_sha256": "2e7077630dc6ba37e05d82db1c81141aa8b42db9467f26d65199bc73d861c9b4",
+  "maxlen_schema_sha256": "a3b1822527edf22cc7d33a03e761d2dbb6d90c070ee47911d8f76b60b2799628",
+  "gbnf_nows_sha256": "8e3f1a2795620c140fa24755cfff25c353ab1aed7c35ee553437bd577ea4e743"
+}

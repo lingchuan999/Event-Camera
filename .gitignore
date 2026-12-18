@@ -34,3 +34,27 @@ datasets/
 
 # Generated at deploy time
 deploy_manifest.json
+
+# Phase 4.8: raw evidence (large logs, identifiable imagery, clips) stays on Jetson.
+# Only the distilled CSV/JSON summaries and SHA256SUMS are tracked.
+results/phase4_8/**/g_gold/
+results/phase4_8/**/c_failcase/*.jpg
+results/phase4_8/**/logs/
+results/phase4_8/**/run/
+results/phase4_8/**/trace.csv
+results/phase4_8/**/pace_trace.csv
+results/phase4_8/**/samples.jsonl
+results/phase4_8/**/stats.log
+results/phase4_8/**/model.log
+results/phase4_8/**/worker.log
+results/phase4_8/**/vision.log
+results/phase4_8/**/soak_stdout.log
+results/phase4_8/**/raw/
+results/phase4_8/**/*.mjpg
+results/phase4_8/**/*.events
+results/phase4_8/**/*.jpg
+results/phase4_8/**/*.png
+results/phase4_8/**/b_recompute/*_trace.csv
+results/phase4_8/**/b_recompute/*_pace.csv
+results/phase4_8/**/b_test/pace_test.csv
+results/phase4_8/**/c_failcase/*_alerts.jsonl
