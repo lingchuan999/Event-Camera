@@ -8,7 +8,13 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [总体技术路线](ROADMAP.md)
+
+> [!TIP]
+> **Phase 4.7 追踪回放一致性、区分度实验与新版 30m/2h 正式长测（2026-12-18，冻结提交 `5d5b8b4`，详见 [docs/phase4-7-report.md](docs/phase4-7-report.md)）**：
+> - **新版 30 分钟与 2 小时 Jetson 正式长测全部 6/6 PASS**：`long_30m`（`1800.85 s`，`96,915` 帧，`53.82 FPS`，`0.0% <30s`，YOLO P95 `15.07 ms`，VLM `597/597` P95 `2.410 s`，峰值内存 `4994 MiB`）与 `long_2h`（`7200.26 s`，`379,185` 帧，`52.66 FPS`，`0.0% <30s`，YOLO P95 `15.40 ms`，VLM `2381+2+2/2385` `partition_valid=true` P95 `2.431 s`，峰值内存 `4943 MiB`，最高温 `64.5 ℃`）；
+> - **追踪回放等价性与候选定案**：`replay_tracker` 补齐 `color_bgr` 后 `KITTI` 154/154 逐帧精确一致；ROI 补检使检测 P95 升至 `35.6–53.6 ms`（超 20 ms 红线），故默认保留 `YOLO11n-640 (conf=0.35, roi_cap=0)` 与 `kalman (low_conf=0.10)`；
+> - **诚实披露与待办**：原速 30 FPS 完整秒 `≥30 FPS` 为 `83.05%`（未达 95% 严口径）；真实 `warn=0`；Logitech C922 Pro 尚未到货，暂不宣称实机或生产就绪。
 
 > [!TIP]
 > **Phase 4 告警复核与软件补验实测亮点（2026-12-17，Jetson Orin Nano Super，`YOLO11n-640` FP16 + `Qwen3.5-2B`，详见 [docs/phase4-report.md](docs/phase4-report.md) 与 [docs/phase4-alert-review.md](docs/phase4-alert-review.md)）**：

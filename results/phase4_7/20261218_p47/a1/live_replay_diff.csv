@@ -1,0 +1,5 @@
+sequence,total_frames_checked,exact_match_frames,mismatched_frames,exact_equivalence,max_box_diff_px,first_diff
+MOT17-02-FRCNN,600,573,27,False,0,"{""frame_idx"": 16, ""live_count"": 11, ""replay_count"": 12, ""live_sample"": [[1, 0, ""person"", 583, 445, 92, 263, 0, 1, 0], [2, 0, ""person"", 1463, 417, 113, 382, 0, 1, 0]], ""replay_sample"": [[1, 0, ""person"", 583, 445, 92, 263, 0, 1, 0], [2, 0, ""person"", 1463, 417, 113, 382, 0, 1, 0]]}"
+MOT17-04-FRCNN,1050,1030,20,False,1,"{""frame_idx"": 25, ""live_count"": 17, ""replay_count"": 16, ""live_sample"": [[1, 2, ""car"", 1193, 315, 267, 255, 0, 1, 0], [2, 0, ""person"", 382, 386, 80, 238, 0, 1, 0]], ""replay_sample"": [[1, 2, ""car"", 1193, 315, 267, 255, 0, 1, 0], [2, 0, ""person"", 382, 386, 80, 238, 0, 1, 0]]}"
+MOT17-09-FRCNN,525,510,15,False,1,"{""frame_idx"": 52, ""live_count"": 11, ""replay_count"": 11, ""live_sample"": [[1, 0, ""person"", 400, 274, 314, 582, 0, 1, 0], [2, 0, ""person"", 1563, 360, 175, 424, 0, 1, 0]], ""replay_sample"": [[1, 0, ""person"", 400, 274, 314, 582, 0, 1, 0], [2, 0, ""person"", 1563, 360, 175, 424, 0, 1, 0]]}"
+KITTI-0000,154,154,0,True,0,
