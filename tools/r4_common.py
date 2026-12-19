@@ -26,11 +26,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_BASE = Path("/home/cuizhekai/Projects/EventCamera-R4-Evidence")
 #: Remote build tree. Unique per driver process so two concurrent runs never
 #: overwrite each other's compiled artefacts on the Jetson.
-REMOTE_BUILD = f"/tmp/r4build-{os.getpid()}"
+REMOTE_BUILD = f"/tmp/r4build-{os.getpid()}-{os.urandom(3).hex()}"
 REMOTE_FIXTURES = "/tmp/r4fixtures"
 REMOTE_WORK = "/tmp/r4work"
 VENV_PY = ROOT / ".venv-r3" / "bin" / "python"
-SSH = ["ssh", "-o", "ConnectTimeout=8", "jetson"]
+#: SSH host for the Jetson. The lab link to the Jetson is selectable because the
+#: USB RNDIS path is known to flap (one re-enumeration was observed during the
+#: 1960 s run, which froze every client for 1.55 s); R4_SSH_HOST=jetson-wifi
+#: selects the stable Wi-Fi path for the measurement transport.
+SSH_HOST = os.environ.get("R4_SSH_HOST", "jetson")
+SSH = ["ssh", "-o", "ConnectTimeout=8", SSH_HOST]
 
 
 def log(msg: str):
@@ -112,7 +117,7 @@ def deploy_tree(source: str = "working", sha: Optional[str] = None,
                    f"-o -name '*.html' \\) | sort | xargs sha256sum | sha256sum").stdout.decode().split()[0]
     log(f"deployed in {time.time() - t0:.1f}s binary_sha={bin_sha[:12]} tree_hash={src_hash[:12]}")
     return {"remote_dir": REMOTE_BUILD, "binary_sha256": bin_sha, "tree_hash": src_hash,
-            "source": source, "sha": sha}
+            "source": source, "sha": sha, "ssh_host": SSH_HOST}
 
 
 def ensure_fixture(mode: str = "main", frames: Optional[int] = None) -> Dict[str, Any]:
@@ -240,7 +245,7 @@ class JetsonStack:
         self.local_port = free_local_port()
         self.tunnel = subprocess.Popen(
             ["ssh", "-N", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=15",
-             "-L", f"127.0.0.1:{self.local_port}:127.0.0.1:{gw}", "jetson"],
+             "-L", f"127.0.0.1:{self.local_port}:127.0.0.1:{gw}", SSH_HOST],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         self.base = f"http://127.0.0.1:{self.local_port}"
         deadline = time.time() + 30
