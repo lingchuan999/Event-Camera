@@ -143,6 +143,9 @@ class FormalWatchLab:
         self.captures: List[Dict[str, Any]] = []
         self.probe_index: Dict[str, int] = {t["terminal_id"]: 0 for t in self.terminals}
         self.browser_version = ""
+        # Telemetry honesty counters reported by the page itself.
+        self.telemetry_notes: Dict[str, Dict[str, int]] = {
+            t["terminal_id"]: {"sample_unusable": 0, "clock_jump": 0} for t in self.terminals}
 
     # ---- file helpers -----------------------------------------------------
     def open_handles(self):
@@ -305,7 +308,13 @@ class FormalWatchLab:
         for key, file_key in (("buckets", "buckets"), ("samples", "samples"),
                               ("clocks", "clock"), ("heartbeats", "heartbeats"),
                               ("events", "events")):
-            self.write_rows(tid, file_key, data.get(key) or [])
+            rows = data.get(key) or []
+            if key == "events":
+                for row in rows:
+                    kind = str(row.get("kind") or "")
+                    if kind in self.telemetry_notes.get(tid, {}):
+                        self.telemetry_notes[tid][kind] += 1
+            self.write_rows(tid, file_key, rows)
 
     def capture_terminal(self, tid: str, seg: int, seq_hint: int):
         page = self.pages[tid]
@@ -394,6 +403,7 @@ class FormalWatchLab:
                 "end_state": end_states.get(tid) or {"reason": "interrupted"},
                 "page_errors": self.page_errors[tid],
                 "console_errors": self.console_errors[tid],
+                "telemetry_dropped": dict(self.telemetry_notes.get(tid, {})),
             }
         summary = {
             "schema_revision": "p50r4", "run_id": self.run_id,
@@ -410,6 +420,7 @@ class FormalWatchLab:
             "terminals": terms,
             "probe_count": dict(self.probe_index),
             "capture_count": len(self.captures),
+            "telemetry_dropped": {k: dict(v) for k, v in self.telemetry_notes.items()},
             "interrupted": interrupted,
         }
         p = self.work / "browser" / "browser_summary.json"

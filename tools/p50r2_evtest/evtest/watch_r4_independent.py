@@ -879,7 +879,10 @@ def recompute_watch_r4(evidence_root: str, environment_kind: str = "simulated") 
         if not (isinstance(li.get("frames"), int) and li["frames"] > 0):
             qp.append("live_frames")
         det = q.get("detail") if isinstance(q.get("detail"), dict) else {}
-        if not (isinstance(det.get("frames_hd"), int) and det["frames_hd"] >= S.THRESHOLDS["quality_frames_min"] and
+        det_hd_frames = det.get("frames_hd")
+        if det_hd_frames is None:
+            det_hd_frames = det.get("frames_raw")
+        if not (isinstance(det_hd_frames, int) and det_hd_frames >= S.THRESHOLDS["quality_frames_min"] and
                 isinstance(det.get("frames_neg"), int) and det["frames_neg"] >= S.THRESHOLDS["quality_frames_min"]):
             qp.append("detail_frames")
         hdm, ngm = det.get("hd_retention_median"), det.get("neg_retention_median")

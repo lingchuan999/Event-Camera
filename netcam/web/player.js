@@ -445,10 +445,25 @@
       const gw = (unix) => unix + offset_s;
       const pub = stage.source_publish_unix;
       if (Number.isFinite(pub) && pub > 0) {
-        rec.publish_to_recv_ms = Math.max(0, (gw(stage.recv_unix) - pub) * 1000);
-        rec.publish_to_decode_ms = Math.max(0, (gw(stage.decode_done_unix) - pub) * 1000);
-        rec.publish_to_draw_ms = Math.max(0, (gw(stage.draw_unix) - pub) * 1000);
-        rec.publish_to_raf_ms = Math.max(0, (gw(stage.raf_unix) - pub) * 1000);
+        // Raw (signed) stage deltas: a negative publish->draw value means the
+        // calibrated cross-machine reference is broken (the canvas commit would
+        // have to precede the frame publication). Such a record is not a
+        // measurement, so it is flagged unusable instead of being clamped to 0:
+        // a clamped 0 would contradict the raw timestamps it is derived from.
+        const raw_recv = (gw(stage.recv_unix) - pub) * 1000;
+        const raw_decode = (gw(stage.decode_done_unix) - pub) * 1000;
+        const raw_draw = (gw(stage.draw_unix) - pub) * 1000;
+        const raw_raf = (gw(stage.raf_unix) - pub) * 1000;
+        if (raw_recv < 0 || raw_decode < 0 || raw_draw < 0 || raw_raf < 0) {
+          rec.latency_usable = false;
+          rec.latency_unusable_reason = 'clock_reference_negative_delta';
+          this.unusableSamples = (this.unusableSamples || 0) + 1;
+          return rec;
+        }
+        rec.publish_to_recv_ms = raw_recv;
+        rec.publish_to_decode_ms = raw_decode;
+        rec.publish_to_draw_ms = raw_draw;
+        rec.publish_to_raf_ms = raw_raf;
         rec.e2e_latency_ms = rec.publish_to_draw_ms;
         rec.e2e_basis = 'calibrated_clock';
         rec.e2e_error_ms = cal.error_ms;
@@ -509,7 +524,14 @@
           cal.error_ms >= 0) {
         const e2e = (rec.client_display_unix + cal.offset_ms / 1000 -
                      rec.source_publish_unix) * 1000;
-        rec.e2e_latency_ms = Math.max(0, e2e);
+        if (e2e < 0) {
+          // Broken cross-machine reference: not a measurement, never clamped to 0.
+          rec.latency_usable = false;
+          rec.latency_unusable_reason = 'clock_reference_negative_delta';
+          this.unusableSamples = (this.unusableSamples || 0) + 1;
+          return rec;
+        }
+        rec.e2e_latency_ms = e2e;
         rec.e2e_basis = 'calibrated_clock';
         rec.e2e_error_ms = cal.error_ms;
         rec.clock_offset_ms = cal.offset_ms;

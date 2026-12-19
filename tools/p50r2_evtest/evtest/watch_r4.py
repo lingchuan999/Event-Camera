@@ -1133,7 +1133,13 @@ def judge_watch_r4(evidence_root: str, environment_kind: str = "simulated",
         if not (_int(li.get("frames"), 0) and _int(li.get("frames"), 0) > 0):
             q_problems.append("live_isolation_frames")
         det = q.get("detail") or {}
-        if (_int(det.get("frames_hd"), 0) or 0) < S.THRESHOLDS["quality_frames_min"] or \
+        # The B2 producer writes the HD frame count as "frames_raw"; older
+        # evidence used "frames_hd". Both names denote the same measured
+        # quantity, so either is accepted (the threshold itself is unchanged).
+        det_hd_frames = det.get("frames_hd")
+        if det_hd_frames is None:
+            det_hd_frames = det.get("frames_raw")
+        if (_int(det_hd_frames, 0) or 0) < S.THRESHOLDS["quality_frames_min"] or \
                 (_int(det.get("frames_neg"), 0) or 0) < S.THRESHOLDS["quality_frames_min"]:
             q_problems.append("detail_frames")
         hd_med = _num(det.get("hd_retention_median"))
