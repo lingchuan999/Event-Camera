@@ -62,6 +62,7 @@ test: build/test_gate build/test_tracker
 	./build/test_gate
 	./build/test_tracker
 	python3 -B -m unittest discover -s tests
+	python3 -B -m unittest discover -s tools/p50r2_evtest/tests -t tools/p50r2_evtest
 
 build/test_gate: tests/trigger_gate.cpp src/trigger_gate.h src/trt_detector.h
 	@mkdir -p build

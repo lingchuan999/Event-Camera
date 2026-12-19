@@ -70,3 +70,7 @@ results/phase4_8/**/b_recompute/*_trace.csv
 results/phase4_8/**/b_recompute/*_pace.csv
 results/phase4_8/**/b_test/pace_test.csv
 results/phase4_8/**/c_failcase/*_alerts.jsonl
+
+# Phase 5.0-R2 integrated acceptance tool: generated evidence/output stays untracked
+tools/p50r2_evtest/out/
+tools/p50r2_evtest/**/__pycache__/
