@@ -257,9 +257,9 @@ RUNID=run_c4e19a7b3f25d801
 |---|---|
 | 远端 | `git@github.com:lingchuan999/Event-Camera.git` |
 | 分支 | `feat/network-camera-v1`（**未合并 `main`**；`main` 保持 `38dad8c`，本轮未动其内容） |
-| 本轮推送 | `51734e4 → 8dd49119aed87ceeca12c19f010c298d3d5caf7c`（4 个提交：`20b18da` 产品修复 → `41ffc8a` 测试修复 → `8dd4911` 报告/证据索引 → 见下） |
+| 本轮推送 | `51734e4 → 8dd4911`（报告/证据索引/截图入库）`→ 89aa520`（补全交付记录）；此前还有 `95a1252`（并发隔离）、`18c6d20`（链路可选）、`20b18da`（产品修复）、`41ffc8a`（测试修复，冻结候选）、`88f51d5`/`4c087ed`/`86864f2`/`0657a1c` |
 | 冻结候选 | `41ffc8a692a7349ed4a31b67443f0fc7ba072c58`（全部正式实验的部署点） |
-| CI | GitHub Actions `EventCamera CI`，运行 #20，`head_sha=8dd4911`，**结论 success**（https://github.com/lingchuan999/Event-Camera/actions/runs/50497036682），用时约 3.7 min |
+| CI | GitHub Actions `EventCamera CI`：**运行 #20（`head_sha=8dd4911`）success**（https://github.com/lingchuan999/Event-Camera/actions/runs/50497036682，约 3.7 min）、**运行 #21（`head_sha=89aa520`）success**（https://github.com/lingchuan999/Event-Camera/actions/runs/50497539388）；报告最后落笔后的任何后续提交同样触发该工作流，结果以 GitHub Actions 页面为准（未使用跳过） |
 | CI 覆盖 | 构建 CPU 目标与笔记本发送端 → `make test`（C++/Python 单测）→ 安装 Playwright + Chromium → 真实浏览器播放器冒烟 `tests.test_r4_browser` → 端到端集成测试 → 术语一致性检查 |
 | 草稿 PR | **未创建**（本轮未获授权创建 PR；`main` 未合并） |
 
