@@ -147,6 +147,10 @@ class Harness:
         self.manifest = Manifest(self.work / "process_manifest.json", self.run_id)
         self.lock = InstanceLock(self.work / "instance.lock")
         self.children: list[tuple[str, subprocess.Popen]] = []
+        # Log handles opened for children. They must be closed explicitly: a Popen keeps
+        # the descriptor open in the parent, and leaving them open leaks one file object
+        # per spawned process (surfaced as ResourceWarning under -W always).
+        self._log_handles: dict[int, object] = {}
         self._stopping = False
 
     # -- lifecycle ---------------------------------------------------------
@@ -165,12 +169,25 @@ class Harness:
     def spawn(self, name: str, argv: list[str], log_name: str) -> subprocess.Popen:
         log_path = self.work / log_name
         fh = open(log_path, "ab")
-        proc = subprocess.Popen(argv, cwd=str(ROOT), stdout=fh, stderr=subprocess.STDOUT,
-                                start_new_session=True)
+        try:
+            proc = subprocess.Popen(argv, cwd=str(ROOT), stdout=fh,
+                                    stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError:
+            fh.close()
+            raise
         self.children.append((name, proc))
+        self._log_handles[proc.pid] = fh
         self.manifest.add(name, proc.pid, argv)
         log(f"started {name} pid={proc.pid} log={log_path.name}")
         return proc
+
+    def _close_log(self, pid: int):
+        fh = self._log_handles.pop(pid, None)
+        if fh is not None:
+            try:
+                fh.close()
+            except OSError:
+                pass
 
     def alive(self, proc: subprocess.Popen) -> bool:
         return proc.poll() is None
@@ -183,16 +200,19 @@ class Harness:
         # Reverse order: consumers (gateway, backend) before producers (mock source).
         for name, proc in reversed(self.children):
             if proc.poll() is not None:
+                self._close_log(proc.pid)
                 self.manifest.remove(proc.pid)
                 continue
             # Re-verify identity before signalling: the PID could have been recycled.
             if not self._owns(proc.pid):
                 log(f"skip {name} pid={proc.pid}: no longer identifiable as ours")
+                self._close_log(proc.pid)
                 self.manifest.remove(proc.pid)
                 continue
             try:
                 proc.terminate()
             except ProcessLookupError:
+                self._close_log(proc.pid)
                 self.manifest.remove(proc.pid)
                 continue
             try:
@@ -201,7 +221,11 @@ class Harness:
             except subprocess.TimeoutExpired:
                 log(f"{name} pid={proc.pid} did not exit in {self.args.stop_timeout}s; "
                     "recording and leaving it for manual inspection")
+            self._close_log(proc.pid)
             self.manifest.remove(proc.pid)
+        # Any handle still open (e.g. a child that was skipped) must be released too.
+        for pid in list(self._log_handles):
+            self._close_log(pid)
         self.lock.release()
 
     def _owns(self, pid: int) -> bool:

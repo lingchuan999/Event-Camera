@@ -134,8 +134,8 @@ class RealFieldWriteTests(EvidenceFixture):
              "e2e_basis": "calibrated_clock", "e2e_error_ms": 18.0,
              "visible": True, "frame_fresh": True, "network_kind": "cellular"},
             {"event": "client_event", "client_seq": 4, "client_mono_ms": 6500.0,
-             "kind": "network_change", "detail": "wifi_to_cellular",
-             "network_kind": "cellular", "visible": True},
+             "source_frame_seq": 135, "kind": "network_change",
+             "detail": "wifi_to_cellular", "network_kind": "cellular", "visible": True},
         ]
         accepted = self.intake.report("ses_a", tid, cid, tid, batch)
         self.assertEqual(accepted, 4)
@@ -268,22 +268,26 @@ class DuplicateAndOrderTests(EvidenceFixture):
                             for r in self.rejects()))
 
     def test_out_of_order_client_seq_rejected(self):
+        """R2 requires a contiguous sequence, so both a rollback and a gap are refused."""
         tid = self.enroll()
         cid = self.open_conn(tid)
-        self.intake.report("ses_a", tid, cid, tid, [self._hb(5)])
-        with self.assertRaises(Rejected):
-            self.intake.report("ses_a", tid, cid, tid, [self._hb(3)])
+        self.intake.report("ses_a", tid, cid, tid, [self._hb(1), self._hb(2),
+                                                    self._hb(3), self._hb(4), self._hb(5)])
+        for bad in (3, 4, 5, 7):
+            with self.subTest(seq=bad):
+                with self.assertRaises(Rejected):
+                    self.intake.report("ses_a", tid, cid, tid, [self._hb(bad)])
 
     def test_whole_batch_rejected_on_one_bad_record(self):
         tid = self.enroll()
         cid = self.open_conn(tid)
         with self.assertRaises(Rejected):
             self.intake.report("ses_a", tid, cid, tid,
-                               [self._hb(1), self._hb(2), self._hb(1)])
+                               [self._hb(1), self._hb(2), self._hb(2)])
         # Nothing from the rejected batch may be written.
         self.assertEqual(self.records(), [])
 
-    def test_strictly_increasing_batches_accepted(self):
+    def test_contiguous_batches_accepted(self):
         tid = self.enroll()
         cid = self.open_conn(tid)
         self.intake.report("ses_a", tid, cid, tid, [self._hb(1), self._hb(2)])
@@ -344,6 +348,7 @@ class DataQualityTests(EvidenceFixture):
             self.intake.report("ses_a", tid, cid, tid, [{
                 "event": "latency_sample", "client_seq": 1, "sample_index": 1,
                 "source_frame_seq": 1, "client_display_mono_ms": 1.0,
+                "visible": True, "frame_fresh": True,
                 "e2e_latency_ms": 100.0, "e2e_basis": None}])
         self.assertEqual(ctx.exception.status, 400)
 
@@ -354,6 +359,7 @@ class DataQualityTests(EvidenceFixture):
             self.intake.report("ses_a", tid, cid, tid, [{
                 "event": "latency_sample", "client_seq": 1, "sample_index": 1,
                 "source_frame_seq": 1, "client_display_mono_ms": 1.0,
+                "visible": True, "frame_fresh": True,
                 "e2e_latency_ms": 100.0, "e2e_basis": "calibrated_clock"}])
 
     def test_e2e_may_be_absent(self):
@@ -374,7 +380,7 @@ class DataQualityTests(EvidenceFixture):
         with self.assertRaises(Rejected):
             self.intake.report("ses_a", tid, cid, tid, [
                 {"event": "client_first_display", "client_seq": 1,
-                 "source_frame_seq": 1}])
+                 "source_frame_seq": 1, "visible": True, "frame_fresh": True}])
 
     def test_unknown_network_kind_rejected(self):
         tid = self.enroll()
@@ -395,14 +401,14 @@ class DataQualityTests(EvidenceFixture):
         with self.assertRaises(Rejected):
             self.intake.report("ses_a", tid, cid, tid, [
                 {"event": "client_event", "client_seq": 1, "client_mono_ms": 1.0,
-                 "kind": "something_else"}])
+                 "source_frame_seq": 1, "kind": "something_else"}])
 
     def test_manual_refresh_is_recorded(self):
         tid = self.enroll()
         cid = self.open_conn(tid)
         self.intake.report("ses_a", tid, cid, tid, [
             {"event": "client_event", "client_seq": 1, "client_mono_ms": 1.0,
-             "kind": "manual_refresh", "visible": True}])
+             "source_frame_seq": 1, "kind": "manual_refresh", "visible": True}])
         self.assertEqual(self.records()[-1]["kind"], "manual_refresh")
 
     def test_offline_stale_frame_is_recorded_not_dropped(self):
@@ -429,10 +435,6 @@ class RateLimitTests(EvidenceFixture):
     def test_rate_limit_enforced(self):
         tid = self.enroll()
         cid = self.open_conn(tid)
-        batch = [{"event": "playback_heartbeat", "client_seq": i + 1,
-                  "client_mono_ms": float(i), "source_frame_seq": i,
-                  "visible": True, "frame_fresh": True, "displayed_frames": i,
-                  "stall_count": 0, "stall_ms": 0} for i in range(1, 2)]
         hits = 0
         with self.assertRaises(Rejected) as ctx:
             for i in range(60):
@@ -451,7 +453,7 @@ class ConstantsTests(unittest.TestCase):
         self.assertEqual(HEARTBEAT_MAX_GAP_MS, 3000.0)
 
     def test_schema_revision(self):
-        self.assertEqual(SCHEMA_REVISION, "p50r1")
+        self.assertEqual(SCHEMA_REVISION, "p50r2")
 
     def test_clock_id_changes_per_process(self):
         a, b = new_clock_id(), new_clock_id()

@@ -198,6 +198,14 @@ class GatewayHarness:
             self.proc.wait(5)
         except subprocess.TimeoutExpired:
             self.proc.kill()
+            self.proc.wait(5)
+        # The child's stdout pipe must be closed explicitly, otherwise the parent keeps a
+        # file object open and -W always::ResourceWarning reports it after the run.
+        if self.proc.stdout is not None:
+            try:
+                self.proc.stdout.close()
+            except OSError:
+                pass
         self.backend.shutdown()
         self.backend.server_close()
         self.tmp.cleanup()
@@ -420,8 +428,8 @@ class GatewayTests(unittest.TestCase):
             self.assertIn(field, first)
 
 
-    def test_session_id_is_preserved_in_logs(self):
-        """session_id must stay readable so first_frame/session_end rows can be correlated."""
+    def test_evidence_log_carries_no_session_identifier(self):
+        """R2 section 1: correlation is by connection_id, never by session identifier."""
         token, _ = self.h.login("viewer1", "viewer-password-1", device="corr-check")
         req = urllib.request.Request(self.h.url("/api/v1/stream/live"))
         req.add_header("Authorization", f"Bearer {token}")
@@ -436,8 +444,13 @@ class GatewayTests(unittest.TestCase):
         events = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l]
         first = [e for e in events if e.get("event") == "proxy_first_frame"]
         self.assertTrue(first)
-        self.assertNotEqual(first[-1]["session_id"], "***")
-        self.assertEqual(first[-1]["session_id"], token)
+        row = first[-1]
+        self.assertNotIn("session_id", row)
+        self.assertIn("connection_id", row)
+        self.assertTrue(row["connection_id"].startswith("con_"))
+        # The session token itself must never appear anywhere in the evidence log.
+        text = path.read_text(encoding="utf-8")
+        self.assertNotIn(token, text)
 
     def test_health_reports_disk_headroom(self):
         status, payload, _ = self.h.request("/api/v1/health")
@@ -500,7 +513,7 @@ class GatewayTests(unittest.TestCase):
         self.assertIn("pid", starts[-1])
 
 
-    # -- Phase 5.0-R1 client evidence over HTTP ---------------------------
+    # -- Phase 5.0-R2 client evidence over HTTP ---------------------------
     def _register_terminal(self, tid="T01", kind="desktop", network="lan",
                            method="operator_photo_and_serial"):
         atoken, _ = self.h.login("admin1", "admin-password-1")
@@ -513,7 +526,7 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(status, 200, payload)
         return json.loads(payload)
 
-    def test_r1_registry_requires_admin(self):
+    def test_r2_registry_requires_admin(self):
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
         status, _, _ = self.h.request("/api/v1/test/registry", method="POST", token=vtoken,
                                       body={"terminal_id": "T01", "expected_kind": "desktop",
@@ -521,7 +534,7 @@ class GatewayTests(unittest.TestCase):
                                             "verification_method": "none"})
         self.assertEqual(status, 403)
 
-    def test_r1_registry_code_never_appears_in_logs(self):
+    def test_r2_registry_code_never_appears_in_logs(self):
         result = self._register_terminal("T01")
         code = result["terminal_code"]
         self.assertTrue(code)
@@ -531,7 +544,7 @@ class GatewayTests(unittest.TestCase):
             if path.is_file():
                 self.assertNotIn(code, path.read_text(encoding="utf-8"))
 
-    def test_r1_enroll_and_report_round_trip(self):
+    def test_r2_enroll_and_report_round_trip(self):
         result = self._register_terminal("T02", "mobile", "cellular")
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
         status, _, _ = self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
@@ -547,7 +560,7 @@ class GatewayTests(unittest.TestCase):
             cid = resp.headers.get("X-Connection-Id")
             self.assertTrue(cid and cid.startswith("con_"))
             self.assertEqual(resp.headers.get("X-Terminal-Id"), "T02")
-            self.assertEqual(resp.headers.get("X-Schema-Revision"), "p50r1")
+            self.assertEqual(resp.headers.get("X-Schema-Revision"), "p50r2")
             self.assertTrue(resp.headers.get("X-Gateway-Clock-Id", "").startswith("gwc_"))
             self.assertTrue(resp.headers.get("X-Run-Id", "").startswith("run_"))
             resp.readline()
@@ -565,7 +578,7 @@ class GatewayTests(unittest.TestCase):
         finally:
             resp.close()
 
-    def test_r1_report_without_enrollment_rejected(self):
+    def test_r2_report_without_enrollment_rejected(self):
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
         status, _, _ = self.h.request("/api/v1/test/report", method="POST", token=vtoken,
                                       body={"connection_id": "con_" + "0" * 16,
@@ -577,14 +590,14 @@ class GatewayTests(unittest.TestCase):
                                                  "stall_ms": 0}]})
         self.assertEqual(status, 409)
 
-    def test_r1_enroll_wrong_code_rejected(self):
+    def test_r2_enroll_wrong_code_rejected(self):
         self._register_terminal("T03")
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
         status, _, _ = self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
                                       body={"terminal_id": "T03", "terminal_code": "wrong"})
         self.assertEqual(status, 403)
 
-    def test_r1_double_enroll_rejected(self):
+    def test_r2_double_enroll_rejected(self):
         result = self._register_terminal("T04")
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
         self.assertEqual(self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
@@ -595,7 +608,7 @@ class GatewayTests(unittest.TestCase):
                                             "terminal_code": result["terminal_code"]})
         self.assertEqual(status, 409)
 
-    def test_r1_network_self_report_cannot_claim_cellular(self):
+    def test_r2_network_self_report_cannot_claim_cellular(self):
         """A self-declared label alone is never accepted as proof."""
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
         status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
@@ -609,10 +622,10 @@ class GatewayTests(unittest.TestCase):
                                       body={"network_kind": "unknown", "method": "none"})
         self.assertEqual(status, 204)
 
-    def test_r1_accept_page_requires_auth(self):
+    def test_r2_accept_page_requires_auth(self):
         self.assertEqual(self.h.request("/accept.html")[0], 401)
 
-    def test_r1_revoked_session_cannot_report(self):
+    def test_r2_revoked_session_cannot_report(self):
         result = self._register_terminal("T05")
         vtoken, vdata = self.h.login("viewer1", "viewer-password-1")
         atoken, _ = self.h.login("admin1", "admin-password-1")

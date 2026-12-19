@@ -47,6 +47,7 @@ from netcam.logrotate import RotatingJsonlLog  # noqa: E402
 from netcam.evidence import (  # noqa: E402
     MAX_BODY_BYTES,
     SCHEMA_REVISION,
+    E2eImportStore,
     EvidenceIntake,
     Rejected,
     TerminalRegistry,
@@ -201,6 +202,9 @@ class GatewayState:
             self.run_id, self.candidate_sha, self.scenario, self.gateway_clock_id)
         self.intake = EvidenceIntake(
             self.registry, self.evidence_log, self.reject_log,
+            self.run_id, self.candidate_sha, self.scenario, self.gateway_clock_id)
+        self.e2e_store = E2eImportStore(
+            self.e2e_log, self.reject_log,
             self.run_id, self.candidate_sha, self.scenario, self.gateway_clock_id)
 
     def stop(self):
@@ -818,31 +822,21 @@ def make_handler(state: GatewayState):
                     body = self._read_json_body(started, session)
                     if body is None:
                         return
-                    samples = body.get("samples")
-                    if not isinstance(samples, list) or not samples:
-                        self._error(400, "bad_request", "samples must be a non-empty list")
-                        self._audit(session, 400, started)
-                        return
-                    for sample in samples:
-                        if not isinstance(sample, dict):
-                            self._error(400, "bad_request", "each sample must be an object")
-                            self._audit(session, 400, started)
-                            return
-                        for field in ("source_frame_seq", "e2e_latency_ms", "e2e_error_ms"):
-                            if sample.get(field) is None:
-                                self._error(400, "bad_request", f"sample requires {field}")
-                                self._audit(session, 400, started)
-                                return
-                    state.e2e_log.emit(
-                        "e2e_import", schema_revision=SCHEMA_REVISION, run_id=state.run_id,
-                        terminal_id=body.get("terminal_id"),
-                        connection_id=body.get("connection_id"),
-                        method=str(body.get("method", "same_screen_video")),
-                        evidence_ref=body.get("evidence_ref"),
-                        samples=len(samples), operator=session.username,
-                        verified_unix=body.get("verified_unix"))
-                    self._send_json(204, {})
-                    self._audit(session, 204, started)
+                    result = state.e2e_store.import_batch(
+                        state.intake,
+                        str(body.get("connection_id", "")),
+                        str(body.get("terminal_id", "")),
+                        str(body.get("batch_id", "")),
+                        str(body.get("method", "same_screen_video")),
+                        body.get("evidence_ref"),
+                        body.get("samples"),
+                        session.username,
+                        body.get("verified_unix"))
+                    # Distinguish accepted / duplicate / rejected so a caller can tell a
+                    # fresh import from an identical retry (R2 M1.3).
+                    status = 200 if result["status"] == "accepted" else 208
+                    self._send_json(status, result)
+                    self._audit(session, status, started)
                     return
 
                 self._error(404, "not_found", "unknown test endpoint")
@@ -985,9 +979,18 @@ def make_handler(state: GatewayState):
                     # closes the connection far sooner.
                     if state.sessions.revocation_epoch != epoch or \
                             state.sessions.is_device_revoked(session.device_id):
-                        state.session_log.emit("stream_cut", session_id=session.session_id,
-                                               device_id=session.device_id, reason="revoked",
-                                               frames=frames)
+                        # R2 section 1: correlation is by connection_id. session_id is
+                        # token-adjacent and must not appear in the evidence log.
+                        state.session_log.emit("stream_cut",
+                                               schema_revision=SCHEMA_REVISION,
+                                               run_id=state.run_id,
+                                               candidate_sha=state.candidate_sha,
+                                               scenario=state.scenario,
+                                               gateway_clock_id=state.gateway_clock_id,
+                                               terminal_id=session.terminal_id or "",
+                                               connection_id=connection_id,
+                                               device_id=session.device_id,
+                                               reason="revoked", frames=frames)
                         break
                     line = resp.fp.readline(65536)
                     if not line:
@@ -1025,7 +1028,6 @@ def make_handler(state: GatewayState):
                             gateway_clock_id=state.gateway_clock_id,
                             terminal_id=session.terminal_id or "",
                             connection_id=connection_id,
-                            session_id=session.session_id,
                             device_id=session.device_id,
                             client_kind=session.client_kind,
                             transport=session.transport,
@@ -1081,7 +1083,6 @@ def make_handler(state: GatewayState):
                         scenario=state.scenario, gateway_clock_id=state.gateway_clock_id,
                         terminal_id=session.terminal_id or "",
                         connection_id=connection_id,
-                        session_id=session.session_id,
                         device_id=session.device_id,
                         duration_mono=round(mono_now() - connect_mono, 6),
                         frames_received=frames,

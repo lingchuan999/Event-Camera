@@ -27,7 +27,7 @@ from pathlib import Path
 
 from netcam.auth import JsonlLog, hash_password, mono_now, unix_now, verify_password
 
-SCHEMA_REVISION = "p50r1"
+SCHEMA_REVISION = "p50r2"
 TERMINAL_ID_RE = re.compile(r"^T[0-9]{2}$")
 CONNECTION_ID_RE = re.compile(r"^con_[0-9a-f]{16}$")
 RUN_ID_RE = re.compile(r"^run_[0-9a-f]{16}$")
@@ -210,6 +210,12 @@ class EvidenceIntake:
                 "last_client_seq": 0,
                 "closed": False,
                 "saw_end": False,
+                # Source frames this connection actually displayed in a latency_sample.
+                # An offline import may only attach values to these frames (R2 section 4).
+                "displayed_latency_frames": set(),
+                # batch_id -> content digest, so an identical retry is de-duplicated and a
+                # conflicting retry is refused (R2 M1.3).
+                "import_batches": {},
             }
             if terminal_id:
                 self.registry._active_connection[terminal_id] = cid
@@ -316,24 +322,39 @@ class EvidenceIntake:
                          "latency_sample", "client_event"):
             raise Rejected(400, "bad_request", f"unexpected event {event!r}")
 
+        # R2 section 3: client_seq is MANDATORY on every client record. R1 only checked it
+        # when present, so a client could omit the sequence entirely and still produce
+        # records that looked continuous. It must be a positive integer (never a bool,
+        # float or string) and must be strictly increasing with no gaps, because a gap
+        # would let a dropped batch masquerade as continuous evidence.
         seq = raw.get("client_seq")
-        if seq is not None:
-            if not isinstance(seq, int) or isinstance(seq, bool) or seq < 1:
-                self._reject(connection_id, "bad_client_seq", repr(seq))
-                raise Rejected(400, "bad_request", "client_seq must be a positive integer")
-            if seq <= last_seq:
-                # Duplicate or out-of-order reports are refused outright.
-                self._reject(connection_id, "client_seq_not_increasing",
-                             f"{seq}<={last_seq}")
-                raise Rejected(400, "bad_request",
-                               "client_seq must strictly increase")
+        if seq is None:
+            self._reject(connection_id, "client_seq_missing", event)
+            raise Rejected(400, "bad_request",
+                           "client_seq is required on every client record")
+        if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+            self._reject(connection_id, "bad_client_seq", repr(seq))
+            raise Rejected(400, "bad_request",
+                           "client_seq must be a positive integer")
+        expected = last_seq + 1
+        if seq != expected:
+            reason = ("client_seq_not_increasing" if seq <= last_seq
+                      else "client_seq_gap")
+            self._reject(connection_id, reason, f"{seq}!={expected}")
+            raise Rejected(400, "bad_request",
+                           f"client_seq must be {expected} (got {seq})")
 
+        # R2 section 1: a verifier must be able to attribute every record to a displayed
+        # source frame, so source_frame_seq is mandatory on all client record types.
         source_seq = raw.get("source_frame_seq")
-        if source_seq is not None:
-            if not isinstance(source_seq, int) or isinstance(source_seq, bool) \
-                    or source_seq < 0:
-                self._reject(connection_id, "bad_source_frame_seq", repr(source_seq))
-                raise Rejected(400, "bad_request", "source_frame_seq must be a non-negative int")
+        if source_seq is None:
+            self._reject(connection_id, "source_frame_seq_missing", event)
+            raise Rejected(400, "bad_request",
+                           "source_frame_seq is required on every client record")
+        if isinstance(source_seq, bool) or not isinstance(source_seq, int) \
+                or source_seq < 0:
+            self._reject(connection_id, "bad_source_frame_seq", repr(source_seq))
+            raise Rejected(400, "bad_request", "source_frame_seq must be a non-negative int")
 
         # Durations and counters must be non-negative. clock_offset_ms is deliberately
         # excluded: a clock offset is signed by nature (the client may run ahead of or
@@ -383,12 +404,29 @@ class EvidenceIntake:
             if kind not in VALID_CLIENT_EVENTS:
                 raise Rejected(400, "bad_request", f"client_event kind invalid: {kind!r}")
 
-        if event == "client_first_display":
-            for required in ("client_request_start_mono_ms", "client_first_display_mono_ms",
-                             "first_display_latency_ms", "source_frame_seq"):
-                if raw.get(required) is None:
-                    raise Rejected(400, "bad_request",
-                                   f"client_first_display requires {required}")
+        # Per-event required fields. A heartbeat without visibility, freshness or a
+        # displayed-frame count cannot prove that anything was actually shown, so it is
+        # refused rather than recorded as if it could.
+        required_by_event = {
+            "client_first_display": ("client_request_start_mono_ms",
+                                     "client_first_display_mono_ms",
+                                     "first_display_latency_ms", "visible", "frame_fresh"),
+            "playback_heartbeat": ("client_mono_ms", "visible", "frame_fresh",
+                                   "displayed_frames", "stall_count", "stall_ms"),
+            "latency_sample": ("sample_index", "client_display_mono_ms",
+                               "visible", "frame_fresh"),
+            "client_event": ("client_mono_ms", "kind"),
+        }
+        for required in required_by_event.get(event, ()):
+            if raw.get(required) is None:
+                self._reject(connection_id, f"{event}_missing_{required}")
+                raise Rejected(400, "bad_request", f"{event} requires {required}")
+
+        if event == "playback_heartbeat":
+            for flag in ("visible", "frame_fresh"):
+                if not isinstance(raw.get(flag), bool):
+                    self._reject(connection_id, f"bad_{flag}", repr(raw.get(flag)))
+                    raise Rejected(400, "bad_request", f"{flag} must be a boolean")
 
         rec = {k: v for k, v in raw.items() if k != "event"}
         # Server-owned fields always win over anything the client sent.
@@ -402,6 +440,14 @@ class EvidenceIntake:
             "connection_id": connection_id,
             "_event": event,
         })
+        if event == "latency_sample":
+            # Remember which source frames really produced a latency sample on this
+            # connection, so an offline import can be attached to a displayed frame
+            # instead of an arbitrary frame number.
+            with self._lock:
+                state = self._connections.get(connection_id)
+                if state is not None:
+                    state["displayed_latency_frames"].add(source_seq)
         return rec
 
     def session_end(self, session_id: str, session_terminal_id: str, connection_id: str,
@@ -437,3 +483,188 @@ class EvidenceIntake:
                       displayed_frames=displayed_frames, stall_count=stall_count,
                       stall_ms=stall_ms,
                       duration_client_mono_ms=duration_client_mono_ms)
+
+
+class E2eImportStore:
+    """Offline end-to-end latency import with per-frame persistence (R2 section 4).
+
+    The R1 defect this replaces: the gateway logged only `samples=len(samples)`, so every
+    per-frame value, error bound, source frame sequence and evidence reference was thrown
+    away and a "20 samples" claim could not be checked against anything.
+
+    Rules enforced here:
+
+    * The whole batch is validated before anything is written, so a failed write can
+      never leave a half batch that would be miscounted.
+    * Each sample must attach to a source frame that this connection really displayed in
+      a `latency_sample`; an unknown frame is refused.
+    * A retry with the same batch id and identical content is de-duplicated; the same
+      batch id with different content is refused.
+    * Every sample row keeps its own value, error bound, source frame, measurement
+      method, evidence reference and locating frame, plus the full correlation keys.
+    """
+
+    MAX_SAMPLES_PER_BATCH = 500
+    BATCH_ID_RE = re.compile(r"^imp_[0-9a-f]{16}$")
+
+    def __init__(self, log: JsonlLog, reject_log: JsonlLog, run_id: str,
+                 candidate_sha: str, scenario: str, gateway_clock_id: str):
+        self.log = log
+        self.reject_log = reject_log
+        self.run_id = run_id
+        self.candidate_sha = candidate_sha
+        self.scenario = scenario
+        self.gateway_clock_id = gateway_clock_id
+        self._lock = threading.Lock()
+
+    def _reject(self, batch_id, reason: str, detail: str = ""):
+        self.reject_log.emit("e2e_import_rejected", schema_revision=SCHEMA_REVISION,
+                             run_id=self.run_id, batch_id=batch_id,
+                             reason=reason, detail=str(detail)[:160])
+
+    @staticmethod
+    def _digest(samples: list) -> str:
+        import hashlib
+        canonical = json.dumps(samples, sort_keys=True, ensure_ascii=False,
+                               separators=(",", ":"))
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def _validate_sample(self, sample, index: int, batch_id: str) -> dict:
+        if not isinstance(sample, dict):
+            self._reject(batch_id, "sample_not_object", index)
+            raise Rejected(400, "bad_request", f"sample {index} must be an object")
+        seq = sample.get("source_frame_seq")
+        if isinstance(seq, bool) or not isinstance(seq, int) or seq < 0:
+            self._reject(batch_id, "bad_source_frame_seq", repr(seq))
+            raise Rejected(400, "bad_request",
+                           f"sample {index}: source_frame_seq must be a non-negative int")
+        for field in ("e2e_latency_ms", "e2e_error_ms"):
+            value = sample.get(field)
+            if not _is_finite_number(value) or float(value) < 0:
+                self._reject(batch_id, f"bad_{field}", repr(value))
+                raise Rejected(400, "bad_request",
+                               f"sample {index}: {field} must be a non-negative finite number")
+        frame_ref = sample.get("frame_ref")
+        if not isinstance(frame_ref, str) or not frame_ref.strip():
+            self._reject(batch_id, "missing_frame_ref", index)
+            raise Rejected(400, "bad_request",
+                           f"sample {index}: frame_ref is required to locate the measured frame")
+        method = sample.get("method")
+        if method is not None and method not in ("same_screen_video", "calibrated_clock"):
+            self._reject(batch_id, "bad_method", repr(method))
+            raise Rejected(400, "bad_request", f"sample {index}: invalid method")
+        return {
+            "source_frame_seq": seq,
+            "e2e_latency_ms": float(sample["e2e_latency_ms"]),
+            "e2e_error_ms": float(sample["e2e_error_ms"]),
+            "frame_ref": frame_ref.strip()[:MAX_STRING_LENGTH],
+            "method": method or "same_screen_video",
+        }
+
+    def import_batch(self, intake: "EvidenceIntake", connection_id: str, terminal_id: str,
+                     batch_id: str, method: str, evidence_ref, samples: list,
+                     operator: str, verified_unix) -> dict:
+        """Validate and persist a whole batch. Returns an accepted/duplicate summary."""
+        if not self.BATCH_ID_RE.match(batch_id or ""):
+            self._reject(batch_id, "bad_batch_id", repr(batch_id))
+            raise Rejected(400, "bad_request", "batch_id must match imp_<16hex>")
+        if not isinstance(samples, list) or not samples:
+            self._reject(batch_id, "empty_batch")
+            raise Rejected(400, "bad_request", "samples must be a non-empty list")
+        if len(samples) > self.MAX_SAMPLES_PER_BATCH:
+            self._reject(batch_id, "batch_too_large", len(samples))
+            raise Rejected(413, "payload_too_large", "too many samples in one batch")
+        if method not in ("same_screen_video", "calibrated_clock"):
+            self._reject(batch_id, "bad_method", repr(method))
+            raise Rejected(400, "bad_request", "method must be same_screen_video or calibrated_clock")
+        if not isinstance(evidence_ref, str) or not evidence_ref.strip():
+            self._reject(batch_id, "missing_evidence_ref")
+            raise Rejected(400, "bad_request", "evidence_ref is required")
+
+        state = intake.connection_state(connection_id)
+        if state is None:
+            self._reject(batch_id, "unknown_connection", connection_id)
+            raise Rejected(409, "conflict", "unknown connection_id")
+        if state["terminal_id"] != terminal_id:
+            self._reject(batch_id, "connection_terminal_mismatch",
+                         f"{state['terminal_id']}!={terminal_id}")
+            raise Rejected(409, "conflict", "connection_id was issued for another terminal")
+
+        validated = [self._validate_sample(s, i, batch_id) for i, s in enumerate(samples)]
+
+        # Every sample must attach to a frame this connection actually displayed.
+        displayed = state["displayed_latency_frames"]
+        unknown = [v["source_frame_seq"] for v in validated
+                   if v["source_frame_seq"] not in displayed]
+        if unknown:
+            self._reject(batch_id, "unknown_source_frame", unknown[:8])
+            raise Rejected(409, "conflict",
+                           "sample references a source frame this connection never displayed")
+
+        seen = set()
+        for v in validated:
+            if v["source_frame_seq"] in seen:
+                self._reject(batch_id, "duplicate_source_frame", v["source_frame_seq"])
+                raise Rejected(400, "bad_request",
+                               "a source frame may only be imported once per batch")
+            seen.add(v["source_frame_seq"])
+
+        digest = self._digest(validated)
+        with self._lock:
+            previous = state["import_batches"].get(batch_id)
+            if previous is not None:
+                if previous == digest:
+                    # Identical retry: accepted before, must not be counted twice.
+                    return {"status": "duplicate", "batch_id": batch_id,
+                            "samples": len(validated), "digest": digest}
+                self._reject(batch_id, "batch_content_conflict")
+                raise Rejected(409, "conflict",
+                               "batch_id already used with different content")
+
+            # Write the batch atomically: build every row first, then emit them all.
+            # A failure part-way through would otherwise leave a countable half batch.
+            rows = []
+            for v in validated:
+                rows.append({
+                    "schema_revision": SCHEMA_REVISION,
+                    "run_id": self.run_id,
+                    "candidate_sha": self.candidate_sha,
+                    "scenario": self.scenario,
+                    "gateway_clock_id": self.gateway_clock_id,
+                    "terminal_id": terminal_id,
+                    "connection_id": connection_id,
+                    "event": "e2e_import_sample",
+                    "batch_id": batch_id,
+                    "method": v["method"],
+                    "batch_method": method,
+                    "evidence_ref": evidence_ref,
+                    "source_frame_seq": v["source_frame_seq"],
+                    "e2e_latency_ms": v["e2e_latency_ms"],
+                    "e2e_error_ms": v["e2e_error_ms"],
+                    "e2e_basis": "same_screen_import" if method == "same_screen_video"
+                                 else "calibrated_clock",
+                    "frame_ref": v["frame_ref"],
+                    "operator": operator,
+                    "verified_unix": verified_unix,
+                    "batch_digest": digest,
+                    "batch_size": len(validated),
+                })
+            try:
+                for row in rows:
+                    self.log.emit("e2e_import_sample", **{k: v for k, v in row.items()
+                                                          if k != "event"})
+                self.log.emit("e2e_import_batch", schema_revision=SCHEMA_REVISION,
+                              run_id=self.run_id, candidate_sha=self.candidate_sha,
+                              scenario=self.scenario,
+                              gateway_clock_id=self.gateway_clock_id,
+                              terminal_id=terminal_id, connection_id=connection_id,
+                              batch_id=batch_id, method=method,
+                              evidence_ref=evidence_ref, samples=len(rows),
+                              batch_digest=digest, operator=operator,
+                              verified_unix=verified_unix)
+            except Exception as exc:
+                self._reject(batch_id, "write_failed", f"{type(exc).__name__}: {exc}")
+                raise Rejected(500, "internal", "import could not be persisted") from exc
+            state["import_batches"][batch_id] = digest
+        return {"status": "accepted", "batch_id": batch_id,
+                "samples": len(validated), "digest": digest}

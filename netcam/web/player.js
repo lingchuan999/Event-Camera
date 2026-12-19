@@ -166,8 +166,12 @@
       try {
         bitmap = await createImageBitmap(blob);
       } catch (err) {
+        // R2 section 4: every client record must carry source_frame_seq, including a
+        // decode failure, otherwise the record cannot be tied to a displayed frame.
         this.pending.push({ event: 'client_event', client_seq: ++this.clientSeq,
-                            client_mono_ms: nowMonoMs(), kind: 'decode_error',
+                            client_mono_ms: nowMonoMs(),
+                            source_frame_seq: sourceSeq < 0 ? 0 : sourceSeq,
+                            kind: 'decode_error',
                             detail: String(err).slice(0, 120), visible: this.visible });
         return;
       }
@@ -237,7 +241,9 @@
     noteEvent(kind, detail, networkKind) {
       this.pending.push({
         event: 'client_event', client_seq: ++this.clientSeq,
-        client_mono_ms: nowMonoMs(), kind: kind,
+        client_mono_ms: nowMonoMs(),
+        source_frame_seq: this.lastSourceSeq === null ? 0 : this.lastSourceSeq,
+        kind: kind,
         detail: (detail || '').slice(0, 120),
         network_kind: networkKind || 'unknown', visible: this.visible,
       });
@@ -245,6 +251,12 @@
 
     setVisible(visible) {
       this.visible = visible;
+    }
+
+    /* A manual refresh must be reported, never absorbed: the acceptance rule cuts the
+     * continuous interval at a refresh, so hiding it would fabricate continuity. */
+    noteManualRefresh(networkKind) {
+      this.noteEvent('manual_refresh', 'user_reloaded_stream', networkKind);
     }
 
     drain() {
