@@ -32,6 +32,12 @@ sys.path.insert(0, str(ROOT))
 from netcam.auth import hash_password  # noqa: E402
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/r2samples")
+# The frozen contract samples were generated against this candidate. Keep it fixed so
+# the recorded SHA does not drift. Re-running regenerates equivalent samples but with
+# fresh timestamps, so the DELIVERED files (fixed by SHA256SUMS) are the canonical set;
+# do not overwrite the hand-off samples with a new run.
+CANDIDATE_SHA = os.environ.get("R2_CANDIDATE_SHA") or \
+    "2e70fd9dd15edf838a6d3f020509da5d1ae48ebd"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -109,13 +115,23 @@ def main():
     threading.Thread(target=backend.serve_forever, daemon=True).start()
 
     gw_port = free_port()
+    # Record the candidate code SHA so the frozen samples name the exact code that
+    # produced them. An explicit R2_CANDIDATE_SHA wins over HEAD.
+    candidate = CANDIDATE_SHA
+    if not candidate:
+        import subprocess as _sp
+        try:
+            candidate = _sp.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                          stderr=_sp.DEVNULL, timeout=5).decode().strip()
+        except Exception:
+            candidate = "0" * 40
     proc = subprocess.Popen(
         [sys.executable, "-B", str(ROOT / "netcam" / "gateway.py"),
          "--host", "127.0.0.1", "--port", str(gw_port),
          "--backend-host", "127.0.0.1", "--backend-port", str(backend_port),
          "--users", str(users_path), "--log-dir", str(log_dir),
          "--run-id", "run_" + "0a1b2c3d4e5f6071",
-         "--candidate-sha", "2e70fd9dd15edf838a6d3f020509da5d1ae48ebd",
+         "--candidate-sha", candidate,
          "--scenario", "simulated"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
