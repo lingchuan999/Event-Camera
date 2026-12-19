@@ -35,7 +35,14 @@ python3 -B -m evtest a2 --evidence-root <dir> --environment simulated
 
 Preflight exit codes: 0 = software preflight ok and formal A2 PASS; 10 = ok but formal A2
 not PASS (normal for simulated / insufficient evidence); 20 = contract or hash mismatch;
-21 = required evidence missing/unparseable; 22 = main vs independent disagreement.
+21 = required evidence / input seal missing or unparseable; 22 = main vs independent
+disagreement; 23 = input file or batch integrity mismatch (seal hash, digest, counts, structure).
+
+R3 additions (2026-12-19): strict batch block validation (trailing summary required,
+canonical digest rebuilt from raw rows in file order, counts/batch_size/association,
+duplicate/unknown frames invalidate the whole batch) in both `a2.py` and `independent.py`;
+`input_manifest.json` sealed-input verification in preflight (legacy R2 `SHA256SUMS`
+supported by checking input entries only); 28 new tests in `tests/test_r3_integrity.py`.
 
 ## Boundary
 

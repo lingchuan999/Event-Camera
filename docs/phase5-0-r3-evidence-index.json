@@ -1,0 +1,462 @@
+{
+  "schema_revision": "p50r3-evidence-index",
+  "generated_utc": "2026-12-19T08:36:00Z",
+  "project": "EventCamera",
+  "branch": "feat/network-camera-v1",
+  "candidate_commit": "8f714843ad08079a04529a499a04288464d3fb7a",
+  "environment": "SIMULATED: Jetson /tmp/r3build temp tree + 127.0.0.1 gateway + loopback-only SSH tunnel + synthetic 1280x720@25 numbered RTSP source; three headless Chrome contexts on one laptop; not physical devices/camera/cellular",
+  "browser": {
+    "engine": "chromium/Chrome",
+    "version": "159.0.8154.58",
+    "headless": true,
+    "automation": "Playwright 1.66.1"
+  },
+  "local_evidence_root": "/home/cuizhekai/Projects/EventCamera-R3-Evidence",
+  "baseline_r2_reproduction": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/baseline_r2/run_r2_baseline_20261219T061742Z",
+    "original": {
+      "exit": 10,
+      "software_preflight_ok": true,
+      "algorithm_verdict": "PASS",
+      "formal": "BLOCKED"
+    },
+    "no_summary": {
+      "exit": 10,
+      "software_preflight_ok": true,
+      "algorithm_verdict": "PASS",
+      "formal": "BLOCKED"
+    },
+    "tamper_value_120_to_10": {
+      "exit": 10,
+      "software_preflight_ok": true,
+      "algorithm_verdict": "PASS",
+      "formal": "BLOCKED"
+    },
+    "fixed_tool_recheck_dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/baseline_r2/new_tool_check_20261219T062739Z",
+    "fixed_tool": {
+      "original_exit": 10,
+      "no_summary_exit": 23,
+      "tamper_value_exit": 23
+    }
+  },
+  "tests": {
+    "product_network": {
+      "command": "python3 -B -W always::ResourceWarning -m unittest discover -s tests -p 'test_net*.py'",
+      "passed": 175,
+      "baseline": 169,
+      "warnings": 0
+    },
+    "evtest": {
+      "command": "python3 -B -m unittest discover -s tools/p50r2_evtest/tests -t tools/p50r2_evtest",
+      "passed": 392,
+      "baseline": 364
+    },
+    "browser": {
+      "command": ".venv-r3/bin/python -B -m unittest tests.test_r3_browser",
+      "passed": 7,
+      "note": "system python skips 1 real-Chrome smoke when Playwright/Pillow absent; 6 static checks still run"
+    },
+    "full_tests_in_venv": {
+      "command": ".venv-r3/bin/python -B -m unittest discover -s tests",
+      "ran": 301,
+      "result": "OK",
+      "skipped": 2,
+      "skipped_reason": "pre-existing OpenCV-dependent tests in venv without OpenCV; CI installs python3-opencv"
+    }
+  },
+  "short_run": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_short_official_8f71",
+    "run_id": "run_3528f7c3930f8798",
+    "duration_active_s": 105,
+    "preflight_exit": 10,
+    "software_preflight_ok": true,
+    "files_ok": true,
+    "integrity_ok": true,
+    "diff_ok": true,
+    "formal_a2_status": "FAIL",
+    "algorithm_verdict": "FAIL",
+    "overlap_duration_s": 103.063094000001,
+    "fatal_reasons": [
+      "T03:latency_samples_18_below_20",
+      "overlap_103.063s_below_1800s"
+    ],
+    "blocked_reasons": [],
+    "import_readback": {
+      "requested": 18,
+      "persisted_samples": 18,
+      "all_match": true,
+      "mismatches": [],
+      "summary_rows": 1
+    },
+    "browser_probe_summary": {
+      "T01": {
+        "probes": 53,
+        "ocr_ok": 53,
+        "ocr_success_rate": 1.0,
+        "unique_visible_frames": 3,
+        "visible_probes": 53,
+        "mismatch_count": 0
+      },
+      "T02": {
+        "probes": 53,
+        "ocr_ok": 53,
+        "ocr_success_rate": 1.0,
+        "unique_visible_frames": 4,
+        "visible_probes": 53,
+        "mismatch_count": 0
+      },
+      "T03": {
+        "probes": 53,
+        "ocr_ok": 53,
+        "ocr_success_rate": 1.0,
+        "unique_visible_frames": 4,
+        "visible_probes": 53,
+        "mismatch_count": 0
+      }
+    },
+    "capture_summary": {
+      "count": 18,
+      "png_ok": 18,
+      "js_png_agree": 18,
+      "timecode_ok": 18,
+      "errors": []
+    },
+    "pixel_mapping": {
+      "modulus_frames": 150,
+      "samples_checked": 159,
+      "residues": [
+        1
+      ],
+      "consistent": true,
+      "offset": 1
+    },
+    "latency": {
+      "T01": {
+        "path": "calibrated_clock",
+        "n": 102,
+        "p95": {
+          "lower": 6.0376496456242394,
+          "mid": 10.287106037139887,
+          "upper": 14.460840084283083
+        },
+        "p95_status": "PASS",
+        "first_frame_ms": 35.100000001490116,
+        "display_fps": 25.19068998269851,
+        "stall_count": 0,
+        "stall_ms": 0.0
+      },
+      "T02": {
+        "path": "calibrated_clock",
+        "n": 101,
+        "p95": {
+          "lower": 6.664634650813996,
+          "mid": 10.901451110839844,
+          "upper": 15.274837784224674
+        },
+        "p95_status": "PASS",
+        "first_frame_ms": 21.800000000745058,
+        "display_fps": 25.187097086428626,
+        "stall_count": 0,
+        "stall_ms": 0.0
+      },
+      "T03": {
+        "path": "same_screen_import",
+        "n": 18,
+        "p95": {
+          "lower": 6.284299999999999,
+          "mid": 10.56725,
+          "upper": 14.850200000000001
+        },
+        "p95_status": "PASS",
+        "first_frame_ms": 20.5,
+        "display_fps": 25.15728095690099,
+        "stall_count": 0,
+        "stall_ms": 0.0
+      }
+    },
+    "seal": {
+      "manifest": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_short_official_8f71/evidence/input_manifest.json",
+      "manifest_sha256": "ee6906a6421e382a3c1c679933dccee8f55326b8989d12e8ff1e52e7b28806a0",
+      "files": 34,
+      "total_bytes": 1815049
+    },
+    "cleanup_remaining": []
+  },
+  "long_run": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_long_official_8f71",
+    "run_id": "run_48df3cd43cb2dfa0",
+    "duration_active_s": 1960,
+    "preflight_exit": 10,
+    "software_preflight_ok": true,
+    "files_ok": true,
+    "integrity_ok": true,
+    "diff_ok": true,
+    "formal_a2_status": "BLOCKED",
+    "algorithm_verdict": "PASS",
+    "overlap_duration_s": 1957.9916300000004,
+    "window_mono": [
+      24190.849804,
+      26148.841434
+    ],
+    "fatal_reasons": [],
+    "blocked_reasons": [],
+    "integrity_violations": [],
+    "diff_ok_items": true,
+    "latency": {
+      "T01": {
+        "path": "calibrated_clock",
+        "n": 1957,
+        "p95": {
+          "lower": 6.0799452479873795,
+          "mid": 10.603427886962887,
+          "upper": 15.275990248149085
+        },
+        "p95_status": "PASS",
+        "first_frame_ms": 61.69999999925494,
+        "display_fps": 24.9925195447251,
+        "stall_count": 0,
+        "stall_ms": 0.0
+      },
+      "T02": {
+        "path": "calibrated_clock",
+        "n": 1954,
+        "p95": {
+          "lower": 6.203536572028401,
+          "mid": 10.749852657318115,
+          "upper": 15.361796088905372
+        },
+        "p95_status": "PASS",
+        "first_frame_ms": 43.599999997764826,
+        "display_fps": 24.992013319131818,
+        "stall_count": 0,
+        "stall_ms": 0.0
+      },
+      "T03": {
+        "path": "same_screen_import",
+        "n": 30,
+        "p95": {
+          "lower": 6.428750000000001,
+          "mid": 10.877049999999999,
+          "upper": 16.0204
+        },
+        "p95_status": "PASS",
+        "first_frame_ms": 26.5,
+        "display_fps": 24.992515843124583,
+        "stall_count": 0,
+        "stall_ms": 0.0
+      }
+    },
+    "six_segment_sample_counts": {
+      "T01": [
+        326,
+        326,
+        326,
+        325,
+        326,
+        328
+      ],
+      "T02": [
+        325,
+        326,
+        326,
+        325,
+        326,
+        326
+      ],
+      "T03": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "browser_probe_summary": {
+      "T01": {
+        "probes": 981,
+        "ocr_ok": 981,
+        "ocr_success_rate": 1.0,
+        "unique_visible_frames": 6,
+        "visible_probes": 981,
+        "mismatch_count": 0
+      },
+      "T02": {
+        "probes": 981,
+        "ocr_ok": 981,
+        "ocr_success_rate": 1.0,
+        "unique_visible_frames": 5,
+        "visible_probes": 981,
+        "mismatch_count": 0
+      },
+      "T03": {
+        "probes": 981,
+        "ocr_ok": 981,
+        "ocr_success_rate": 1.0,
+        "unique_visible_frames": 6,
+        "visible_probes": 981,
+        "mismatch_count": 0
+      }
+    },
+    "capture_summary": {
+      "count": 30,
+      "png_ok": 30,
+      "js_png_agree": 30,
+      "timecode_ok": 30,
+      "errors": []
+    },
+    "pixel_mapping": {
+      "modulus_frames": 150,
+      "samples_checked": 2943,
+      "residues": [
+        1
+      ],
+      "consistent": true,
+      "offset": 1
+    },
+    "import_readback": {
+      "requested": 30,
+      "persisted_samples": 30,
+      "all_match": true,
+      "mismatches": [],
+      "summary_rows": 1
+    },
+    "seal": {
+      "manifest": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_long_official_8f71/evidence/input_manifest.json",
+      "manifest_sha256": "b656129d1fe8bb22de03c224474130546b77e1d9929488962d963444a07fb028",
+      "files": 46,
+      "total_bytes": 15499973
+    },
+    "readonly_copy": {
+      "path": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_long_official_8f71/readonly_reference",
+      "files": 47,
+      "manifest_sha256": "b656129d1fe8bb22de03c224474130546b77e1d9929488962d963444a07fb028"
+    },
+    "cleanup": {
+      "killed_pids": {
+        "mock": 51170,
+        "backend": 51201,
+        "gateway": 51251
+      },
+      "remaining_after_kill": [],
+      "matched_processes_after": [],
+      "cleanup_at_unix": 1797669118.002254
+    },
+    "recompute_from_readonly_copy": {
+      "exit": 10,
+      "software_preflight_ok": true,
+      "algorithm_verdict": "PASS",
+      "formal": "BLOCKED"
+    }
+  },
+  "fault_injection": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults",
+    "passed": 8,
+    "total": 8,
+    "scenarios": [
+      {
+        "scenario": "connection_switch",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/connection_switch_20261219T075716Z_3161",
+        "old_connection": "con_4bfa96c72ead5509",
+        "new_connection": "con_fe251ae0a1b35cdd",
+        "switch_delay_s": 0.51,
+        "seq_restarts_at_1": true
+      },
+      {
+        "scenario": "corrupted_image",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/corrupted_image_20261219T075621Z_0441",
+        "displayed_frames": 2,
+        "decode_error_events": 1
+      },
+      {
+        "scenario": "frozen_old_frames",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/frozen_old_frames_20261219T075539Z_412c",
+        "frozen_probes": 34,
+        "unique_visible_frames": 1,
+        "displayed_delta": 0,
+        "header_seq": [
+          310,
+          725
+        ],
+        "frame_fresh_values": [
+          false
+        ]
+      },
+      {
+        "scenario": "gateway_restart",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/gateway_restart_20261219T075820Z_20f7",
+        "offline_delay_s": 0.402,
+        "redirect_to_login_s": 2.81,
+        "old_cookie_status": 401,
+        "gateway_clock_ids": [
+          "gwc_408cbc8e0491a9c4",
+          "gwc_6b1315ab74b70bd3"
+        ],
+        "old_connection_reused_in_new_clock": false
+      },
+      {
+        "scenario": "hidden_page",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/hidden_page_20261219T075624Z_52b1",
+        "heartbeats": 6,
+        "heartbeats_visible_false": 3,
+        "note": "headless Chrome pages all report visible; the page's real visibilitychange handler is exercised with visibilityState overridden (limitation recorded, not an OS tab hide)"
+      },
+      {
+        "scenario": "lost_heartbeat",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/lost_heartbeat_20261219T075743Z_985b",
+        "heartbeats": 16,
+        "max_gap_s": 7.589,
+        "displayed_frames_advance": 375
+      },
+      {
+        "scenario": "manual_refresh",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/manual_refresh_20261219T075651Z_9a1b",
+        "manual_refresh_rows": 1,
+        "page_unload_rows": 1
+      },
+      {
+        "scenario": "stream_drop_recovery",
+        "pass": true,
+        "dir": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/stream_drop_20261219T075513Z_ad7e",
+        "offline_delay_s": 0.401,
+        "recovery_delay_s": 1.9,
+        "old_connection_changed": true
+      }
+    ]
+  },
+  "preserved_failure_or_tuning_records": [
+    {
+      "path": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_long_official",
+      "status": "FAIL",
+      "note": "candidate 95aae4b; one heartbeat freshness break at ~450s; longest common interval 1507.975s; also import batch rejected display_outside_window (exit 23). Preserved."
+    },
+    {
+      "path": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/runs/r3_official_short",
+      "status": "INVALID/exit23",
+      "note": "early script reused same run directory causing mixed evidence; new preflight correctly flagged integrity violation; directory reuse now refused. Preserved."
+    },
+    {
+      "path": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/gateway_restart_20261219T065601Z_6db3",
+      "status": "FAIL(test script polling)",
+      "note": "browser actually redirected; Playwright page.url not pumped; test polling fixed."
+    },
+    {
+      "path": "/home/cuizhekai/Projects/EventCamera-R3-Evidence/faults/gateway_restart_20261219T065732Z_805f",
+      "status": "FAIL(test script polling)",
+      "note": "same polling issue; fixed."
+    }
+  ],
+  "git": {
+    "candidate_commit": "8f714843ad08079a04529a499a04288464d3fb7a",
+    "base_commit": "bf877f421af2bf5b68d46f0d35904c02fa968d61",
+    "main": "38dad8c3daa1a2058c3d6beb139f68a5b9d02207",
+    "main_merged": false
+  }
+}

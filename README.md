@@ -8,7 +8,20 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [Phase 4.8 报告](docs/phase4-8-report.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [Phase 4.8 报告](docs/phase4-8-report.md) · [Phase 5.0-R3 报告](docs/phase5-0-r3-report.md) · [总体技术路线](ROADMAP.md)
+
+> [!WARNING]
+> **Phase 5.0-R2 历史说明勘误（2026-12-19，详见 [docs/phase5-0-r3-report.md](docs/phase5-0-r3-report.md)）**：
+> - `RESULT-R2.md` 的 **1899.207 s 模拟三端演练是传输层记录**：`tools/r2_rehearsal.py` 用 Python 按 MJPEG 字节读取计数，并未做浏览器解码/Canvas 绘制验证；卡顿字段为固定 0，T03 延迟为导入值 `120+i ms`，T01/T02 为同机发布到读取差值，**不得作为浏览器或实机性能依据**；
+> - R2 验收工具存在两处完整性漏洞（删除 `e2e_import_batch` 汇总行、或修改逐帧 `e2e_latency_ms` 不更新摘要时仍可 PASS），已在 R3 修复并加入版本化封存输入清单与退出码 23；
+> - R2 的正式 A2 仍为 **BLOCKED**（模拟逻辑终端，不是三台物理设备），本次未改变该结论。
+
+> [!TIP]
+> **Phase 5.0-R3 状态（2026-12-19，候选代码提交 `8f71484`，详见 [docs/phase5-0-r3-report.md](docs/phase5-0-r3-report.md) 与 [脱敏证据索引](docs/phase5-0-r3-evidence-index.json)）**：
+> - **A 完整性修复**：批次块级校验（唯一尾部汇总、逐帧摘要按文件顺序从原始 JSON 数值重算、counts/batch_size/关联键/重复帧/未知帧、失败批次不得被合格样本掩盖）已同时落入主判定器与独立复算器；新增 `input_manifest.json` 输入封存清单（兼容旧 R2 `SHA256SUMS`，忽略输出条目）。基线 2 个反例由旧版 `exit 10/software=true/PASS` 变为 `exit 23/software=false/FAIL`，并报告精确文件名与批号；
+> - **B 真实浏览器播放**：三个隔离的无头 Google Chrome 159 上下文经真实网关打开 `login.html`→`accept.html` 并运行 `player.js`（`createImageBitmap` 解码 + Canvas `drawImage` 提交），修复 `TextDecoder('latin-1')` 报错、重连定时器与初始误报人工刷新；像素级 OCR 核对合成帧号/时间码（150 帧循环，映射一致），加入基于 `/api/v1/test/clock-sync` 的真实时钟校准、冻结画面检测与重连自动恢复；
+> - **C/D 实测（全为模拟环境：Jetson 环回网关 + 本机 127.0.0.1 SSH 隧道 + 合成 RTSP 1280×720@25）**：105 s 联合短测三端解码/绘制/终态/导入读回全部通过（软件预检 OK、算法因时长/样本阈值按预期 FAIL）；8 个故障注入场景（断流恢复、冻结旧帧、损坏图像、隐藏页面、手动刷新、连接切换、丢失心跳、网关重启）全部通过；**1960 s 长测有效共同观看 1957.992 s**，三端显示约 24.99 FPS、卡顿 0 次，P95 发布→Canvas 提交约 10.6/10.7/10.9 ms（误差界约 6–16 ms，仅本机环回软件路径），T03 30 帧像素取证离线导入逐帧读回一致；主判定与独立复算结论一致，正式 A2 仍为 **BLOCKED（模拟场景）**；
+> - **边界**：全部为无头浏览器软件绘制与环回网络模拟，**不是**两台实体电脑+关闭 Wi-Fi 手机的蜂窝实机验收，未验证物理屏幕点亮、真实相机采集端到端或 24 小时长期运行；真实户外摄像头远程观看仍需真实相机、实体终端/蜂窝、授权私网入口与常驻部署。
 
 > [!TIP]
 > **Phase 4.8 阶段性交付（旧账号快速收尾，2026-12-18，板端候选 `d7d3dfc`，详见 [docs/phase4-8-report.md](docs/phase4-8-report.md)）**：
