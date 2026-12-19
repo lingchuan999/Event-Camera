@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import shutil
 import socket
@@ -23,7 +24,9 @@ from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_BASE = Path("/home/cuizhekai/Projects/EventCamera-R4-Evidence")
-REMOTE_BUILD = "/tmp/r4build"
+#: Remote build tree. Unique per driver process so two concurrent runs never
+#: overwrite each other's compiled artefacts on the Jetson.
+REMOTE_BUILD = f"/tmp/r4build-{os.getpid()}"
 REMOTE_FIXTURES = "/tmp/r4fixtures"
 REMOTE_WORK = "/tmp/r4work"
 VENV_PY = ROOT / ".venv-r3" / "bin" / "python"
@@ -185,7 +188,10 @@ class JetsonStack:
         self.gateway_extra = gateway_extra
         self.start_mock = start_mock
         self.start_backend = start_backend
-        self.rdir = f"{REMOTE_WORK}/{name}"
+        # unique per run: a crashed/parallel run must never share a work dir,
+        # otherwise one run's cleanup can kill the other run's processes
+        token = re.sub(r"[^A-Za-z0-9_.-]", "", run_id)[:24] or "run"
+        self.rdir = f"{REMOTE_WORK}/{name}-{token}"
         self.pids: Dict[str, int] = {}
         self.tunnel: Optional[subprocess.Popen] = None
         self.ports: Dict[str, int] = {}
@@ -363,32 +369,64 @@ class JetsonStack:
             except OSError:
                 pass
 
-    def stop(self) -> Dict[str, Any]:
-        killed = []
-        # identify every pid owned by this stack's work dir: initial pids + any restarted pid files
+    def _owned_pids(self) -> List[int]:
+        """PIDs that provably belong to THIS stack.
+
+        Ownership needs two independent facts, both required:
+          * the PID is recorded in one of this stack's pid files, or its command
+            line references one of this stack's unique ports, and
+          * the live command line of that PID still references one of those
+            ports (guards against PID reuse after another run recycled it).
+
+        Never matches on the shared build directory: a concurrent run must not
+        be able to kill (or be killed by) an unrelated stack.
+        """
+        ports = [str(p) for p in self.ports.values() if p]
+        if not ports:
+            return []
+        alt = "|".join(re.escape(p) for p in ports)
         pid_files = ("mock", "backend", "gateway", "backend_restart", "gateway_restart")
         cmd = (f"for n in {' '.join(pid_files)}; do f={self.rdir}/$n.pid; "
                f"[ -f $f ] && cat $f; done; echo ---; "
-               f"ps -eo pid,args | grep -E 'event_sim|mock_rtsp_source|gateway.py' | grep '{self.rdir}\\|{REMOTE_BUILD}' | grep -v grep || true")
+               f"ps -eo pid,args | grep -E 'event_sim|mock_rtsp_source|gateway.py' | "
+               f"grep -E -- '--port ({alt})($| )' | grep -v grep || true")
         out = ssh(cmd, check=False).stdout.decode("utf-8", "replace")
         head, _, tail = out.partition("---")
-        pids = []
+        candidates: List[int] = []
         for tok in head.split():
-            if tok.isdigit() and int(tok) not in pids:
-                pids.append(int(tok))
+            if tok.isdigit() and int(tok) not in candidates:
+                candidates.append(int(tok))
+        for line in tail.splitlines():
+            parts = line.strip().split(None, 1)
+            if len(parts) == 2 and parts[0].isdigit() and int(parts[0]) not in candidates:
+                candidates.append(int(parts[0]))
+        owned: List[int] = []
+        for pid in candidates:
+            live = ssh(f"tr '\\0' ' ' < /proc/{pid}/cmdline 2>/dev/null || true",
+                       check=False).stdout.decode("utf-8", "replace")
+            if any(f"--port {p}" in live for p in ports):
+                owned.append(pid)
+        return owned
+
+    def stop(self) -> Dict[str, Any]:
+        killed = []
+        ports = [str(p) for p in self.ports.values() if p]
+        alt = "|".join(re.escape(p) for p in ports) if ports else "NO_PORTS"
+        pids = self._owned_pids()
         for pid in pids:
             ssh(f"kill {pid} 2>/dev/null || true", check=False)
             killed.append(pid)
         time.sleep(1.0)
-        # verify identities before any SIGKILL
+        # re-verify ownership before any SIGKILL (the PID may have been recycled)
         for pid in pids:
-            r = ssh(f"ps -o args= -p {pid} 2>/dev/null || true", check=False).stdout.decode().strip()
-            if r and any(w in r for w in ("event_sim", "mock_rtsp_source", "gateway.py")):
+            live = ssh(f"tr '\\0' ' ' < /proc/{pid}/cmdline 2>/dev/null || true",
+                       check=False).stdout.decode("utf-8", "replace")
+            if any(f"--port {p}" in live for p in ports):
                 ssh(f"kill -9 {pid} 2>/dev/null || true", check=False)
         time.sleep(0.8)
         leftover = ssh(
             f"ps -eo pid,args | grep -E 'event_sim|mock_rtsp_source|gateway.py' | "
-            f"grep '{self.rdir}\\|{REMOTE_BUILD}' | grep -v grep || true", check=False
+            f"grep -E -- '--port ({alt})($| )' | grep -v grep || true", check=False
         ).stdout.decode("utf-8", "replace").strip()
         if self.tunnel is not None:
             try:
@@ -401,8 +439,7 @@ class JetsonStack:
                     pass
             self.tunnel = None
         return {"killed_pids": killed, "leftover_after_stop": leftover.splitlines() if leftover else [],
-                "stopped_unix": time.time()}
-
+                "stopped_unix": time.time(), "owned_pids_matched": len(pids)}
 
 def seal_evidence(evidence_root: Path) -> Dict[str, Any]:
     root = Path(evidence_root)
@@ -459,6 +496,20 @@ def gateway_clock_id_from_logs(evidence_logs: Path) -> str:
     return ""
 
 
-def cleanup_stale_remote_work():
-    """Remove our own temporary workspace dirs left by crashed runs (never ~/EventCamera)."""
-    ssh(f"rm -rf {REMOTE_WORK} 2>/dev/null || true", check=False)
+def cleanup_stale_remote_work(keep: str = "") -> Dict[str, Any]:
+    """Remove our own temporary workspace dirs left by crashed runs (never ~/EventCamera).
+
+    A directory is only removed when none of the PIDs it recorded are still
+    alive, so a directory belonging to a running stack is never touched.
+    """
+    keep = keep or ""
+    cmd = (f"for d in {REMOTE_WORK}/*; do "
+           f"[ -d \"$d\" ] || continue; "
+           f"case \"$d\" in *{keep}*) continue;; esac; "
+           f"live=0; "
+           f"for f in \"$d\"/*.pid; do [ -f \"$f\" ] || continue; "
+           f"p=$(cat \"$f\" 2>/dev/null); "
+           f"[ -n \"$p\" ] && [ -d \"/proc/$p\" ] && live=1; done; "
+           f"[ $live -eq 0 ] && rm -rf \"$d\" && echo REMOVED:$d; done")
+    out = ssh(cmd, check=False).stdout.decode("utf-8", "replace")
+    return {"removed": [l.split(":", 1)[1] for l in out.splitlines() if l.startswith("REMOVED:")]}
