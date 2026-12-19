@@ -485,6 +485,7 @@ window.__player=p; p.start();
         try: browser.close(); pw.stop()
         except Exception: pass
         srv.shutdown()
+        srv.server_close()
     (work / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
     log(f"[corrupted_image] pass={res['pass']} -> {work / 'result.json'}")
     return res

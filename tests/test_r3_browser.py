@@ -170,6 +170,7 @@ window.__player = p; p.start();
                 if pw: pw.stop()
             except Exception: pass
             srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":
