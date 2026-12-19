@@ -215,6 +215,8 @@ def main() -> int:
         caps = args.captures_per_segment or 2
     tag = args.run_tag or f"r3_{args.mode}_{utc}_{os.urandom(3).hex()}"
     run_root = EVIDENCE_BASE / "runs" / tag
+    if run_root.exists():
+        raise SystemExit(f"run directory already exists (use a fresh --run-tag): {run_root}")
     evidence_root = run_root / "evidence"
     eval_dir = run_root / "eval"
     runtime_dir = run_root / "runtime"
