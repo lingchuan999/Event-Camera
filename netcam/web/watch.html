@@ -349,8 +349,13 @@ function bucketFor(gwUnix) {
       decode_errors: 0, dimension_mismatches: 0, header_mismatches: 0,
       first_seq: null, last_seq: null, max_draw_gap_ms: 0,
       last_draw_gw_unix: null, first_draw_gw_unix: null,
-      decoded_width: 0, decoded_height: 0, header_width: 0, header_height: 0,
-      canvas_width: 0, canvas_height: 0, layout: '', stream_tier: '',
+      decoded_width: player ? (player.decodedWidth || 0) : 0,
+      decoded_height: player ? (player.decodedHeight || 0) : 0,
+      header_width: player ? (player.headerWidth || 0) : 0,
+      header_height: player ? (player.headerHeight || 0) : 0,
+      canvas_width: canvas.width || 0, canvas_height: canvas.height || 0,
+      layout: player ? (player.layout || '') : '',
+      stream_tier: player ? (player.streamTier || '') : '',
     };
     tel.buckets.set(key, b);
     tel.bucketSeq.set(key, new Set());
@@ -465,6 +470,16 @@ function flushBuckets(includeCurrent) {
     // per terminal per second, never a duplicate).
     if (!includeCurrent && k >= nowKey - 1) break;
     const b = tel.buckets.get(k);
+    // A partial second before the first valid frame has no geometry yet; drop it
+    // rather than emitting an invalid bucket. (Offline/frozen seconds have valid
+    // geometry from the previous frame and are kept so continuity still breaks.)
+    if ((b.valid_frames || 0) === 0 && (b.rendered_callbacks || 0) === 0 &&
+        (b.header_width || 0) === 0) {
+      tel.buckets.delete(k);
+      tel.bucketSeq.delete(k);
+      tel.flushedKeys.add(k);
+      continue;
+    }
     b.connection_id = b.connection_id || (player ? player.connectionId : '');
     tel.queue.buckets.push(b);
     tel.buckets.delete(k);
