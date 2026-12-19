@@ -181,5 +181,6 @@ python3 -B -m evtest preflight \
 ## 10. 交付提交与 CI
 
 - 代码候选（用于全部正式运行）：`8f714843ad08079a04529a499a04288464d3fb7a`（在 `bf877f4` 基础上 4 个本地提交：`772c21f`、`1ce3843`、`95aae4b`、`8f71484`）。
-- 长测后仅做了测试/脚本资源关闭小修（`server_close`）与文档/索引提交，不改变候选产品运行行为；具体提交与 GitHub CI 结果见下方补充记录（推送后回填）。
-- `CI_STATUS_PENDING`
+- 长测后仅做了测试/脚本关闭本地 HTTP server socket 的小修（`47d04e9`）与文档/索引提交（`14fa550`），不改变候选产品运行行为。
+- 已按授权正常推送 `feat/network-camera-v1`（fast-forward，未强推）：远端 `14fa5506e87fe64950f1e8c59df2338daeed2dd3`，与本地一致；`main` 保持 `38dad8c3daa1a2058c3d6beb139f68a5b9d02207` 未合并、未改动。
+- GitHub Actions `build-and-test` 对 `14fa550` 结果 **success**（workflow run `50466084546` / job `155716439581`，https://github.com/lingchuan999/Event-Camera/actions/runs/50466084546）。后续仅文档勘误提交不改变代码候选与本次实测结论。
