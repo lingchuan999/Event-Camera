@@ -597,15 +597,15 @@ def build_summary(meta: dict, pf: dict, evidence_root: Path) -> dict:
         readback["summary_rows"] = len(summary_rows)
         mism = []
         by_seq = {int(r["source_frame_seq"]): r for r in sample_rows}
-        for s in req_samples:
-            got = by_seq.get(int(s["source_frame_seq"]))
+        for smp in req_samples:
+            got = by_seq.get(int(smp["source_frame_seq"]))
             if not got:
-                mism.append({"seq": s["source_frame_seq"], "reason": "missing_row"})
+                mism.append({"seq": smp["source_frame_seq"], "reason": "missing_row"})
                 continue
             for k in ("e2e_latency_ms", "e2e_error_ms", "frame_ref", "method"):
-                if got.get(k) != s.get(k):
-                    mism.append({"seq": s["source_frame_seq"], "field": k,
-                                 "requested": s.get(k), "persisted": got.get(k)})
+                if got.get(k) != smp.get(k):
+                    mism.append({"seq": smp["source_frame_seq"], "field": k,
+                                 "requested": smp.get(k), "persisted": got.get(k)})
         readback["mismatches"] = mism[:20]
         readback["all_match"] = (not mism and len(req_samples) == len(sample_rows)
                                  and len(summary_rows) == 1)
