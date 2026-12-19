@@ -1,0 +1,1825 @@
+{
+  "schema_revision": "p50r4-evidence-index",
+  "generated_utc": "2026-12-19T14:04:52Z",
+  "project": "EventCamera",
+  "branch": "feat/network-camera-v1",
+  "candidate_commit": "41ffc8a692a7349ed4a31b67443f0fc7ba072c58",
+  "base_commit": "51734e45cd693abe6eb79edc7312bf99e532120a",
+  "environment": "SIMULATED: Jetson /tmp/r4build temp tree + 127.0.0.1 stack + loopback-only SSH tunnels + synthetic RTSP/H.264 fixtures; three headless Chrome contexts on one laptop; not physical phones/cameras/desktop background",
+  "browser": {
+    "engine": "chromium",
+    "version": "159.0.8154.58",
+    "headless": true,
+    "automation": "Playwright 1.66.1"
+  },
+  "local_evidence_root": "/home/cuizhekai/Projects/EventCamera-R4-Evidence",
+  "r4_plan": "evtest/watch_r4_spec.py (frozen thresholds / terminal plan)",
+  "quality": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/quality/r4_quality_official4",
+    "run_id": "run_c4e19a7b3f25d801",
+    "candidate_sha": "41ffc8a692a7349ed4a31b67443f0fc7ba072c58",
+    "passed": true,
+    "dims": {
+      "raw": {
+        "width": 1280,
+        "height": 720,
+        "decoded_ok": true,
+        "jpeg_ok": true,
+        "frames": 42
+      },
+      "sd": {
+        "width": 640,
+        "height": 360,
+        "decoded_ok": true,
+        "jpeg_ok": true,
+        "frames": 42
+      },
+      "live": {
+        "total": [
+          1280,
+          360
+        ],
+        "color": [
+          640,
+          360
+        ],
+        "event": [
+          640,
+          360
+        ],
+        "decoded_ok": true,
+        "frames": 3
+      },
+      "passed": true
+    },
+    "fov": {
+      "passed": true,
+      "marks": {
+        "corners": true,
+        "center": true,
+        "left_right_motion": true,
+        "orientation": true,
+        "frame_text": true,
+        "timecode": true
+      },
+      "raw_has_overlay": false,
+      "sd_has_overlay": false,
+      "raw_vs_ref_mae": 2.598
+    },
+    "detail": {
+      "passed": true,
+      "hd_retention_median": 1.0007,
+      "neg_retention_median": 0.6846,
+      "margin_pp": 31.61,
+      "hd_frame_pass_ratio": 1.0,
+      "frames_raw": 42,
+      "frames_neg": 42,
+      "retention_metric": "rms_horizontal_gradient_energy_ratio_vs_pre_encode_reference"
+    },
+    "live_isolation": {
+      "passed": true,
+      "det_on": {
+        "det_count": 2,
+        "det_summary": "#1 person(0.92), #2 chair(0.16)",
+        "trt_loaded": true
+      },
+      "det_off": {
+        "det_count": 0,
+        "trt_loaded": false
+      },
+      "raw_diff": {
+        "mae": 0.2767,
+        "changed_gt25": 0
+      },
+      "sd_diff": {
+        "mae": 0.2931,
+        "changed_gt25": 0
+      },
+      "live_left_overlay_diff": {
+        "changed_gt25": 4278,
+        "fraction": 0.01857,
+        "max": 209.0
+      },
+      "detection_on_off_tested": true,
+      "deterministic_overlay_seen": true,
+      "raw_sd_no_overlay_with_detection": true,
+      "live_differs_from_raw": true,
+      "frames": 4
+    },
+    "bandwidth": {
+      "passed": true,
+      "duration_s": 125.0,
+      "hd_mean_mbps": 11.352,
+      "sd_mean_mbps": 4.714,
+      "ratio": 0.4153,
+      "sd_over_hd": 0.4153,
+      "hd_p95_sec_mbps": 11.8168,
+      "sd_p95_sec_mbps": 4.7561,
+      "raw_frames": 3124,
+      "sd_frames": 3125,
+      "dims_ok": true
+    },
+    "seal": {
+      "sha256": "28019741e6331b92d7cb0198ca230f4c7633a09ac3fa10d0655b3b3894e35d14",
+      "files": 45
+    }
+  },
+  "short_run": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_short_official6",
+    "run_id": "run_dd681fc1e7ef4bcb",
+    "candidate_sha": "41ffc8a692a7349ed4a31b67443f0fc7ba072c58",
+    "lab_duration_s": 150.0,
+    "overlap_s": 150.0,
+    "preflight_exit": 21,
+    "software_status": "FAIL",
+    "formal_a2_status": "FAIL",
+    "short_window_ok": true,
+    "fatal_reasons": [
+      {
+        "check_id": "R4.display_continuity",
+        "notes": [
+          "overlap_150.000s_below_1800.0"
+        ]
+      }
+    ],
+    "terminals": {
+      "T01": {
+        "samples": 149,
+        "distinct_frames": 149,
+        "segments": [
+          25,
+          25,
+          25,
+          25,
+          25,
+          24
+        ],
+        "p95_lower_ms": 14.718093741227225,
+        "p95_mid_ms": 20.456790924072266,
+        "p95_upper_ms": 26.24301842811399,
+        "p95_render_mid_ms": 24.74212646484375,
+        "p95_render_upper_ms": 24.74212646484375,
+        "invalid": 0
+      },
+      "T02": {
+        "samples": 150,
+        "distinct_frames": 150,
+        "segments": [
+          25,
+          25,
+          25,
+          25,
+          25,
+          25
+        ],
+        "p95_lower_ms": 11.96420579377559,
+        "p95_mid_ms": 17.969572544097893,
+        "p95_upper_ms": 24.685665741863502,
+        "p95_render_mid_ms": 26.33497714996338,
+        "p95_render_upper_ms": 26.33497714996338,
+        "invalid": 0
+      },
+      "T03": {
+        "samples": 150,
+        "distinct_frames": 150,
+        "segments": [
+          25,
+          25,
+          25,
+          25,
+          25,
+          25
+        ],
+        "p95_lower_ms": 7.846809253150942,
+        "p95_mid_ms": 14.575028419494629,
+        "p95_upper_ms": 20.222561938260068,
+        "p95_render_mid_ms": 24.09209012985229,
+        "p95_render_upper_ms": 24.09209012985229,
+        "invalid": 0
+      }
+    },
+    "switch_probe": {
+      "run_id": "run_3871edab06f648c6",
+      "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_short_official6/switch",
+      "transitions": [
+        {
+          "tier": "raw",
+          "first_frame_after_click_s": 0.0,
+          "decoded_width": 1280,
+          "decoded_height": 720,
+          "layout": "single;source=1280x720",
+          "connection_id": "con_57f2c5e514e97489",
+          "ok": true
+        },
+        {
+          "tier": "sd",
+          "first_frame_after_click_s": 0.067,
+          "decoded_width": 640,
+          "decoded_height": 360,
+          "layout": "single;scale=0.5;source=1280x720;out=640x360",
+          "connection_id": "con_31db4fd1b15d423d",
+          "ok": true
+        },
+        {
+          "tier": "live",
+          "first_frame_after_click_s": 0.066,
+          "decoded_width": 1280,
+          "decoded_height": 360,
+          "layout": "side_by_side;color=640x360;event=640x360;total=1280x360",
+          "connection_id": "con_cc3fd45587eddb2b",
+          "ok": true
+        },
+        {
+          "tier": "raw",
+          "first_frame_after_click_s": 0.072,
+          "decoded_width": 1280,
+          "decoded_height": 720,
+          "layout": "single;source=1280x720",
+          "connection_id": "con_b4ad312664d86425",
+          "ok": true
+        }
+      ],
+      "rapid_p95_s": 0.1293,
+      "rapid_max_s": 0.132,
+      "rapid_ok": true,
+      "page_errors": [],
+      "logout_ok": true
+    },
+    "seal": {
+      "manifest": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_short_official6/evidence/input_manifest.json",
+      "sha256": "708870c39d1946a3991dc32667187936e2d0feca9d0229af8d62a89794563b87",
+      "files": 44,
+      "bytes": 3072783
+    },
+    "cleanup": {
+      "killed_pids": [
+        158993,
+        159024,
+        159076
+      ],
+      "leftover_after_stop": [],
+      "stopped_unix": 1797686161.8307402,
+      "owned_pids_matched": 3
+    }
+  },
+  "resources": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/resources/r4_resources_official3",
+    "run_tag": "r4_resources_official3",
+    "duration_s": 122.0,
+    "all_pass": true,
+    "scenarios": {
+      "single_hd": {
+        "pass": true,
+        "backend": {
+          "duration_measured_s": 123.23,
+          "source_frames_decoded": 3105,
+          "source_pull_fps": 25.196,
+          "tier_encoded_delta": {
+            "raw": 3052,
+            "sd": 0,
+            "live": 0
+          },
+          "tier_encodes_per_s": {
+            "raw": 24.766,
+            "sd": 0.0,
+            "live": 0.0
+          },
+          "tier_overwrites_delta": {
+            "raw": 0,
+            "sd": 0
+          },
+          "max_subscribers": {
+            "raw": 1,
+            "sd": 0,
+            "live": 0
+          },
+          "source_fps_expected": 25.0,
+          "stats_start": {
+            "tier_encoded": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "tier_overwrites": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "source_frame_seq": 184,
+            "encoded_fps": 0.0,
+            "tier_fps": {
+              "raw": 0.0,
+              "sd": 0.0,
+              "live": 0.0
+            },
+            "tier_subscribers": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            }
+          },
+          "stats_end": {
+            "tier_encoded": {
+              "raw": 3052,
+              "sd": 0,
+              "live": 0
+            },
+            "tier_overwrites": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "source_frame_seq": 3289,
+            "encoded_fps": 24.938687,
+            "tier_fps": {
+              "raw": 24.938687,
+              "sd": 0.0,
+              "live": 0.0
+            },
+            "tier_subscribers": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            }
+          }
+        },
+        "system": {
+          "cpu_busy_pct_avg": 28.69,
+          "load_avg_end": [
+            1.7,
+            1.49,
+            1.12
+          ],
+          "nproc": null,
+          "mem_avail_mib_end": 4862,
+          "mem_total_mib": 7619,
+          "thermal_c_end": {
+            "cpu-thermal:thermal_zone0": 50,
+            "gpu-thermal:thermal_zone1": 49,
+            "soc0-thermal:thermal_zone5": 49,
+            "soc1-thermal:thermal_zone6": 50,
+            "soc2-thermal:thermal_zone7": 48,
+            "tj-thermal:thermal_zone8": 50
+          },
+          "gpu_pct_end": null,
+          "gpu_note": "tegrastats GR3D_FREQ when available; CPU-only event pipeline otherwise"
+        },
+        "criteria": {
+          "hd_encodes_shared_near_source_fps": true,
+          "subscriber_count_reflects_viewers": true,
+          "no_client_errors": true
+        },
+        "clients": [
+          {
+            "tier": "raw",
+            "frames": 3046,
+            "mean_mbps": 11.279,
+            "dims": [
+              1280,
+              720
+            ]
+          }
+        ],
+        "outbound_mean_mbps_by_tier": {
+          "raw": 11.172
+        }
+      },
+      "two_hd": {
+        "pass": true,
+        "backend": {
+          "duration_measured_s": 124.14,
+          "source_frames_decoded": 3138,
+          "source_pull_fps": 25.278,
+          "tier_encoded_delta": {
+            "raw": 3054,
+            "sd": 0,
+            "live": 0
+          },
+          "tier_encodes_per_s": {
+            "raw": 24.601,
+            "sd": 0.0,
+            "live": 0.0
+          },
+          "tier_overwrites_delta": {
+            "raw": 0,
+            "sd": 0
+          },
+          "max_subscribers": {
+            "raw": 2,
+            "sd": 0,
+            "live": 0
+          },
+          "source_fps_expected": 25.0,
+          "stats_start": {
+            "tier_encoded": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "tier_overwrites": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "source_frame_seq": 194,
+            "encoded_fps": 0.0,
+            "tier_fps": {
+              "raw": 0.0,
+              "sd": 0.0,
+              "live": 0.0
+            },
+            "tier_subscribers": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            }
+          },
+          "stats_end": {
+            "tier_encoded": {
+              "raw": 3054,
+              "sd": 0,
+              "live": 0
+            },
+            "tier_overwrites": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "source_frame_seq": 3332,
+            "encoded_fps": 25.00775,
+            "tier_fps": {
+              "raw": 25.00775,
+              "sd": 0.0,
+              "live": 0.0
+            },
+            "tier_subscribers": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            }
+          }
+        },
+        "system": {
+          "cpu_busy_pct_avg": 26.91,
+          "load_avg_end": [
+            1.46,
+            1.51,
+            1.18
+          ],
+          "nproc": null,
+          "mem_avail_mib_end": 4852,
+          "mem_total_mib": 7619,
+          "thermal_c_end": {
+            "cpu-thermal:thermal_zone0": 50,
+            "gpu-thermal:thermal_zone1": 49,
+            "soc0-thermal:thermal_zone5": 49,
+            "soc1-thermal:thermal_zone6": 50,
+            "soc2-thermal:thermal_zone7": 48,
+            "tj-thermal:thermal_zone8": 50
+          },
+          "gpu_pct_end": null,
+          "gpu_note": "tegrastats GR3D_FREQ when available; CPU-only event pipeline otherwise"
+        },
+        "criteria": {
+          "hd_encodes_shared_near_source_fps": true,
+          "subscriber_count_reflects_viewers": true,
+          "second_hd_viewer_does_not_double_encode": true,
+          "no_client_errors": true
+        },
+        "clients": [
+          {
+            "tier": "raw",
+            "frames": 3051,
+            "mean_mbps": 11.303,
+            "dims": [
+              1280,
+              720
+            ]
+          },
+          {
+            "tier": "raw",
+            "frames": 3049,
+            "mean_mbps": 11.294,
+            "dims": [
+              1280,
+              720
+            ]
+          }
+        ],
+        "outbound_mean_mbps_by_tier": {
+          "raw": 22.21
+        }
+      },
+      "two_hd_sd": {
+        "pass": true,
+        "backend": {
+          "duration_measured_s": 124.51,
+          "source_frames_decoded": 3150,
+          "source_pull_fps": 25.3,
+          "tier_encoded_delta": {
+            "raw": 3053,
+            "sd": 3055,
+            "live": 0
+          },
+          "tier_encodes_per_s": {
+            "raw": 24.521,
+            "sd": 24.537,
+            "live": 0.0
+          },
+          "tier_overwrites_delta": {
+            "raw": 0,
+            "sd": 0
+          },
+          "max_subscribers": {
+            "raw": 2,
+            "sd": 1,
+            "live": 0
+          },
+          "source_fps_expected": 25.0,
+          "stats_start": {
+            "tier_encoded": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "tier_overwrites": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "source_frame_seq": 192,
+            "encoded_fps": 0.0,
+            "tier_fps": {
+              "raw": 0.0,
+              "sd": 0.0,
+              "live": 0.0
+            },
+            "tier_subscribers": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            }
+          },
+          "stats_end": {
+            "tier_encoded": {
+              "raw": 3053,
+              "sd": 3055,
+              "live": 0
+            },
+            "tier_overwrites": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            },
+            "source_frame_seq": 3342,
+            "encoded_fps": 25.051187,
+            "tier_fps": {
+              "raw": 25.007849,
+              "sd": 25.051187,
+              "live": 0.0
+            },
+            "tier_subscribers": {
+              "raw": 0,
+              "sd": 0,
+              "live": 0
+            }
+          }
+        },
+        "system": {
+          "cpu_busy_pct_avg": 32.39,
+          "load_avg_end": [
+            1.91,
+            1.74,
+            1.32
+          ],
+          "nproc": null,
+          "mem_avail_mib_end": 4856,
+          "mem_total_mib": 7619,
+          "thermal_c_end": {
+            "cpu-thermal:thermal_zone0": 50,
+            "gpu-thermal:thermal_zone1": 49,
+            "soc0-thermal:thermal_zone5": 49,
+            "soc1-thermal:thermal_zone6": 50,
+            "soc2-thermal:thermal_zone7": 48,
+            "tj-thermal:thermal_zone8": 50
+          },
+          "gpu_pct_end": null,
+          "gpu_note": "tegrastats GR3D_FREQ when available; CPU-only event pipeline otherwise"
+        },
+        "criteria": {
+          "hd_encodes_shared_near_source_fps": true,
+          "subscriber_count_reflects_viewers": true,
+          "second_hd_viewer_does_not_double_encode": true,
+          "sd_encodes_present": true,
+          "no_client_errors": true
+        },
+        "clients": [
+          {
+            "tier": "raw",
+            "frames": 3049,
+            "mean_mbps": 11.296,
+            "dims": [
+              1280,
+              720
+            ]
+          },
+          {
+            "tier": "raw",
+            "frames": 3049,
+            "mean_mbps": 11.296,
+            "dims": [
+              1280,
+              720
+            ]
+          },
+          {
+            "tier": "sd",
+            "frames": 3050,
+            "mean_mbps": 4.653,
+            "dims": [
+              640,
+              360
+            ]
+          }
+        ],
+        "outbound_mean_mbps_by_tier": {
+          "raw": 22.138,
+          "sd": 4.563
+        }
+      }
+    }
+  },
+  "faults": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/faults/r4_faults_official3",
+    "run_tag": "r4_faults_official3",
+    "passed": [
+      "stream_drop",
+      "frozen_frames",
+      "legal_static_scene",
+      "right_half_motion",
+      "corrupted_jpeg",
+      "rapid_tier_clicks",
+      "manual_refresh",
+      "auth_revoke",
+      "slow_client",
+      "ai_offline",
+      "gateway_restart"
+    ],
+    "failed": [],
+    "blocked_items": [
+      "background_visibility"
+    ],
+    "results": {
+      "stream_drop": {
+        "scenario": "stream_drop",
+        "pass": true,
+        "criteria": {
+          "offline_within_5s": true,
+          "recovered_within_30s": true,
+          "new_connection_id": true
+        },
+        "offline_delay_s": 0.434,
+        "recovery_delay_s": 3.822
+      },
+      "frozen_frames": {
+        "scenario": "frozen_frames",
+        "pass": true,
+        "criteria": {
+          "visible_picture_frozen": true,
+          "valid_draw_counter_stops": true,
+          "bytes_still_arriving": true,
+          "stale_or_offline_indicator": true
+        },
+        "frozen_probe_count": 29
+      },
+      "legal_static_scene": {
+        "scenario": "legal_static_scene",
+        "pass": true,
+        "criteria": {
+          "playback_continues": true,
+          "no_offline_overlay": true,
+          "fresh_most_probes": true,
+          "no_stall": true,
+          "no_page_errors": true
+        },
+        "displayed_delta": 233
+      },
+      "right_half_motion": {
+        "scenario": "right_half_motion",
+        "pass": true,
+        "criteria": {
+          "displayed": true,
+          "decodeErrors": true,
+          "left_frozen_right_moving_detected": true
+        }
+      },
+      "corrupted_jpeg": {
+        "scenario": "corrupted_jpeg",
+        "pass": true,
+        "criteria": {
+          "displayed": true,
+          "decodeErrors": true,
+          "decode_error_recorded": true
+        }
+      },
+      "rapid_tier_clicks": {
+        "scenario": "rapid_tier_clicks",
+        "pass": true,
+        "criteria": {
+          "settled_on_last_tier": true,
+          "real_sd_dims": true,
+          "settle_within_8s": true,
+          "no_dimension_or_header_mismatch": true,
+          "old_connections_reclaimed": true
+        },
+        "settle_s": 0.004
+      },
+      "manual_refresh": {
+        "scenario": "manual_refresh",
+        "pass": true,
+        "criteria": {
+          "new_connection_after_reload": true,
+          "first_frame_within_8s": true,
+          "page_ready": true
+        },
+        "recovery_s": 0.084
+      },
+      "auth_revoke": {
+        "scenario": "auth_revoke",
+        "pass": true,
+        "criteria": {
+          "revoked_within_60s": true,
+          "browser_redirected_to_login": true,
+          "old_cookie_refused_all_tiers": true
+        },
+        "stop_and_redirect_s": 1.959
+      },
+      "slow_client": {
+        "scenario": "slow_client",
+        "pass": true,
+        "criteria": {
+          "stream_opened": true,
+          "slow_client_reclaimed": true,
+          "no_remaining_subscriber": true
+        },
+        "reclaimed_after_s": 9.82
+      },
+      "background_visibility": {
+        "scenario": "background_visibility",
+        "pass": false,
+        "criteria": {
+          "hidden_state_observed": true,
+          "restored": true
+        },
+        "simulated_pass": true
+      },
+      "ai_offline": {
+        "scenario": "ai_offline",
+        "pass": true,
+        "criteria": {
+          "ai_marked_offline": true,
+          "raw_playback_continues": true,
+          "no_offline_overlay": true,
+          "live_badge_stays_realtime": true
+        },
+        "displayed_delta": 131
+      },
+      "gateway_restart": {
+        "scenario": "gateway_restart",
+        "pass": true,
+        "criteria": {
+          "offline_within_5s": true,
+          "old_session_refused": true,
+          "browser_forced_to_login": true,
+          "new_connection_id_differs": true
+        },
+        "offline_delay_s": 0.73,
+        "redirect_delay_s": 2.389
+      }
+    }
+  },
+  "screenshots": {
+    "evidence_dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/report_assets/r4_screenshots_official4",
+    "docs_dir": "docs/figures/r4",
+    "files": {
+      "desktop_hd_page.png": "watch.html default desktop HD raw (1366x768)",
+      "desktop_hd_canvas.png": "real 1280x720 decoded raw canvas",
+      "desktop_fullscreen.png": "watch page in fullscreen stage",
+      "desktop_sd_page.png": "watch.html desktop SD (640x360) view",
+      "desktop_sd_canvas.png": "real 640x360 decoded SD canvas",
+      "desktop_live_page.png": "watch.html live overlay + event composite view",
+      "desktop_live_canvas.png": "real 1280x360 side-by-side live canvas",
+      "desktop_offline_overlay.png": "offline overlay with last-frame time + reconnect banner",
+      "mobile_portrait_sd_page.png": "mobile portrait 390x844 default SD layout",
+      "mobile_landscape_sd_page.png": "mobile landscape 844x390 SD layout",
+      "detail_hd_vs_sd_comparison.png": "top: HD native 1280x720 canvas detail region; bottom: SD 640x360 upscaled 2x (blurred)"
+    },
+    "copied": [
+      "desktop_hd_page.png",
+      "desktop_sd_page.png",
+      "desktop_live_page.png",
+      "mobile_portrait_sd_page.png",
+      "mobile_landscape_sd_page.png",
+      "desktop_offline_overlay.png",
+      "detail_hd_vs_sd_comparison.png"
+    ],
+    "checks": {
+      "desktop_hd": {
+        "viewport": {
+          "w": 1366,
+          "h": 768
+        },
+        "doc_width": 1366,
+        "horizontal_overflow": false,
+        "buttons": [
+          {
+            "id": "logout",
+            "w": 64,
+            "h": 44
+          },
+          {
+            "id": "tier-raw",
+            "w": 86,
+            "h": 44
+          },
+          {
+            "id": "tier-sd",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "tier-live",
+            "w": 100,
+            "h": 44
+          },
+          {
+            "id": "fullscreen",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "retry",
+            "w": 58,
+            "h": 44
+          }
+        ],
+        "min_button_w": 58,
+        "min_button_h": 44,
+        "tier_selected": "raw",
+        "decoded": [
+          1280,
+          720
+        ],
+        "overlay_visible": false,
+        "scroll_y_max": 1081
+      },
+      "fullscreen_entered": true,
+      "fullscreen_exited": true,
+      "desktop_sd": {
+        "viewport": {
+          "w": 1366,
+          "h": 768
+        },
+        "doc_width": 1366,
+        "horizontal_overflow": false,
+        "buttons": [
+          {
+            "id": "logout",
+            "w": 64,
+            "h": 44
+          },
+          {
+            "id": "tier-raw",
+            "w": 86,
+            "h": 44
+          },
+          {
+            "id": "tier-sd",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "tier-live",
+            "w": 100,
+            "h": 44
+          },
+          {
+            "id": "fullscreen",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "retry",
+            "w": 58,
+            "h": 44
+          }
+        ],
+        "min_button_w": 58,
+        "min_button_h": 44,
+        "tier_selected": "sd",
+        "decoded": [
+          640,
+          360
+        ],
+        "overlay_visible": false,
+        "scroll_y_max": 1056
+      },
+      "desktop_live": {
+        "viewport": {
+          "w": 1366,
+          "h": 768
+        },
+        "doc_width": 1366,
+        "horizontal_overflow": false,
+        "buttons": [
+          {
+            "id": "logout",
+            "w": 64,
+            "h": 44
+          },
+          {
+            "id": "tier-raw",
+            "w": 86,
+            "h": 44
+          },
+          {
+            "id": "tier-sd",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "tier-live",
+            "w": 100,
+            "h": 44
+          },
+          {
+            "id": "fullscreen",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "retry",
+            "w": 58,
+            "h": 44
+          }
+        ],
+        "min_button_w": 58,
+        "min_button_h": 44,
+        "tier_selected": "live",
+        "decoded": [
+          1280,
+          360
+        ],
+        "overlay_visible": false,
+        "scroll_y_max": 768
+      },
+      "offline_overlay_shown": true,
+      "desktop_page_errors": [],
+      "mobile_portrait": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc_width": 390,
+        "horizontal_overflow": false,
+        "buttons": [
+          {
+            "id": "logout",
+            "w": 64,
+            "h": 44
+          },
+          {
+            "id": "tier-raw",
+            "w": 86,
+            "h": 44
+          },
+          {
+            "id": "tier-sd",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "tier-live",
+            "w": 100,
+            "h": 44
+          },
+          {
+            "id": "fullscreen",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "retry",
+            "w": 58,
+            "h": 44
+          }
+        ],
+        "min_button_w": 58,
+        "min_button_h": 44,
+        "tier_selected": "sd",
+        "decoded": [
+          640,
+          360
+        ],
+        "overlay_visible": false,
+        "scroll_y_max": 916
+      },
+      "mobile_portrait_page_errors": [],
+      "mobile_landscape": {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "doc_width": 844,
+        "horizontal_overflow": false,
+        "buttons": [
+          {
+            "id": "logout",
+            "w": 64,
+            "h": 44
+          },
+          {
+            "id": "tier-raw",
+            "w": 86,
+            "h": 44
+          },
+          {
+            "id": "tier-sd",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "tier-live",
+            "w": 100,
+            "h": 44
+          },
+          {
+            "id": "fullscreen",
+            "w": 58,
+            "h": 44
+          },
+          {
+            "id": "retry",
+            "w": 58,
+            "h": 44
+          }
+        ],
+        "min_button_w": 58,
+        "min_button_h": 44,
+        "tier_selected": "sd",
+        "decoded": [
+          640,
+          360
+        ],
+        "overlay_visible": false,
+        "scroll_y_max": 722
+      },
+      "mobile_landscape_page_errors": []
+    }
+  },
+  "negatives": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/report_assets/negatives",
+    "tests_run": 26,
+    "ok": true,
+    "cases": [
+      {
+        "case": "tests.test_watch_r4.ContinuityAndCoverageTests.test_drawimage_only_without_render_callbacks_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.ContinuityAndCoverageTests.test_frozen_seconds_break_continuity",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.ContinuityAndCoverageTests.test_hidden_period_splits_interval",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.ContinuityAndCoverageTests.test_only_first_minute_blocks_overlap",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_copied_single_terminal_probes_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_corrupt_png_rejected_even_with_resigned_hash",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_file_layer_tamper_without_reseal_rejected_exit23",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_missing_png_rejected_with_terminal_and_file",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_missing_quality_evidence_blocked",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_missing_terminal_probes_blocked",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.FileAndEvidenceMissingTests.test_remove_browser_dir_and_manifest_entries_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.LegacyCompatibilityTests.test_legacy_preflight_mode_does_not_accept_watch_r4_without_browser",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.LegacyCompatibilityTests.test_watch_r4_rejects_r3_style_manifest_without_browser",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.MeasurementProvenanceTests.test_copied_auto_value_as_independent_same_screen_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.MeasurementProvenanceTests.test_cross_machine_uncalibrated_subtraction_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PageTierAndQualityTests.test_accept_page_instead_of_watch_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PageTierAndQualityTests.test_fake_720p_header_but_360_decoded_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PageTierAndQualityTests.test_hd_label_but_sd_decoded_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PageTierAndQualityTests.test_ocr_frame_timecode_and_loop_offset_conflict_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PageTierAndQualityTests.test_raw_with_event_composite_or_overlay_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PositiveAndThresholdTests.test_manifest_threshold_override_rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PositiveAndThresholdTests.test_positive_real_scenario_and_environment_can_formal_pass",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PositiveAndThresholdTests.test_positive_simulated_passes_software_but_not_formal",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PositiveAndThresholdTests.test_threshold_lower_exceeds_is_fail",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PositiveAndThresholdTests.test_threshold_straddle_is_blocked",
+        "status": "PASS"
+      },
+      {
+        "case": "tests.test_watch_r4.PositiveAndThresholdTests.test_threshold_upper_bound_pass",
+        "status": "PASS"
+      }
+    ],
+    "positive_diff_ok": true,
+    "positive_diff_items": 20
+  },
+  "preserved_long_runs": [
+    {
+      "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official",
+      "run_id": null,
+      "candidate_sha": null,
+      "preflight_exit": null,
+      "status": null,
+      "formal_a2_status": null,
+      "overlap_s": null,
+      "fatal_reasons": null
+    },
+    {
+      "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official2",
+      "run_id": "run_7c3d91e5a2b84f06",
+      "candidate_sha": "86864f2fc0d0fc9011966c499e187c7f1500a418",
+      "preflight_exit": 23,
+      "status": "FAIL",
+      "formal_a2_status": "FAIL",
+      "overlap_s": 981.0,
+      "fatal_reasons": [
+        {
+          "check_id": "R4.gateway_sessions",
+          "notes": [
+            "stream_open_missing:T01",
+            "stream_open_missing:T02",
+            "stream_open_missing:T03"
+          ]
+        },
+        {
+          "check_id": "R4.display_continuity",
+          "notes": [
+            "overlap_981.000s_below_1800.0",
+            "T01:heartbeat_bad:count=983:gap=1.00:bad=1",
+            "T02:heartbeat_bad:count=983:gap=1.00:bad=2",
+            "T03:heartbeat_bad:count=982:gap=1.00:bad=1"
+          ]
+        },
+        {
+          "check_id": "R4.tier_dimensions",
+          "notes": [
+            "T01:connection_id,header_tier,decoded_dims,header_dims,layout:seqNone",
+            "T01:connection_id,header_tier,decoded_dims,header_dims,layout:seqNone",
+            "T01:connection_id,header_tier,decoded_dims,header_dims,layout:seqNone",
+            "T01:connection_id,header_tier,decoded_dims,header_dims,layout:seqNone"
+          ]
+        },
+        {
+          "check_id": "R4.render_evidence",
+          "notes": [
+            "T01:render_callbacks=0:displayed=0",
+            "T01:render_callbacks=0:displayed=0",
+            "T01:render_callbacks=0:displayed=0",
+            "T01:render_callbacks=0:displayed=0"
+          ]
+        },
+        {
+          "check_id": "R4.captures_identity",
+          "notes": [
+            "T01:capture_ocr_not_agreed:browser/captures/T01/seg3_None.png",
+            "T01:capture_seq_missing:browser/captures/T01/seg3_None.png",
+            "T02:capture_ocr_not_agreed:browser/captures/T02/seg3_None.png",
+            "T02:capture_seq_missing:browser/captures/T02/seg3_None.png"
+          ]
+        },
+        {
+          "check_id": "R4.quality_b2",
+          "notes": [
+            "detail_frames"
+          ]
+        }
+      ]
+    },
+    {
+      "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official3_invalidated_by_stale_cleanup",
+      "run_id": null,
+      "candidate_sha": null,
+      "preflight_exit": null,
+      "status": null,
+      "formal_a2_status": null,
+      "overlap_s": null,
+      "fatal_reasons": null
+    },
+    {
+      "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official4",
+      "run_id": "run_r4longfinal02",
+      "candidate_sha": "86864f2fc0d0fc9011966c499e187c7f1500a418",
+      "preflight_exit": 23,
+      "status": "FAIL",
+      "formal_a2_status": "FAIL",
+      "overlap_s": 1549.0,
+      "fatal_reasons": [
+        {
+          "check_id": "R4.input_manifest",
+          "notes": [
+            "run_id"
+          ]
+        },
+        {
+          "check_id": "R4.display_continuity",
+          "notes": [
+            "overlap_1549.000s_below_1800.0",
+            "T02:heartbeat_bad:count=1551:gap=1.00:bad=1"
+          ]
+        },
+        {
+          "check_id": "R4.captures_identity",
+          "notes": [
+            "T01:capture_outside_overlap:browser/captures/T01/seg0_2226.png",
+            "T01:capture_outside_overlap:browser/captures/T01/seg0_6310.png",
+            "T01:capture_outside_overlap:browser/captures/T01/seg1_10393.png",
+            "T02:capture_outside_overlap:browser/captures/T02/seg0_2227.png"
+          ]
+        },
+        {
+          "check_id": "R4.quality_b2",
+          "notes": [
+            "run_id_mismatch",
+            "detail_frames"
+          ]
+        }
+      ]
+    },
+    {
+      "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official5",
+      "run_id": "run_7c3d91e5a2b84f06",
+      "candidate_sha": "86864f2fc0d0fc9011966c499e187c7f1500a418",
+      "preflight_exit": 23,
+      "status": "FAIL",
+      "formal_a2_status": "FAIL",
+      "overlap_s": 1961.0,
+      "fatal_reasons": [
+        {
+          "check_id": "R4.latency_measurement",
+          "notes": [
+            "T01:seq7475:e2e_consistency,e2e_field_consistency",
+            "T01:seq7500:e2e_consistency,e2e_field_consistency",
+            "T01:seq7525:e2e_consistency,e2e_field_consistency",
+            "T01:seq7550:e2e_consistency,e2e_field_consistency"
+          ]
+        },
+        {
+          "check_id": "R4.quality_b2",
+          "notes": [
+            "detail_frames"
+          ]
+        }
+      ]
+    }
+  ],
+  "long_run": {
+    "dir": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official6",
+    "run_id": "run_c4e19a7b3f25d801",
+    "candidate_sha": "41ffc8a692a7349ed4a31b67443f0fc7ba072c58",
+    "preflight_exit": 10,
+    "software_status": "PASS",
+    "evidence_complete": true,
+    "browser_playback_ok": true,
+    "latency_comparable_ok": true,
+    "software_preflight_ok": true,
+    "formal_a2_status": "BLOCKED",
+    "diff_ok": true,
+    "checks_statuses": {
+      "R4.input_manifest": "PASS",
+      "R4.browser_summary": "PASS",
+      "R4.gateway_sessions": "PASS",
+      "R4.terminal_probes": "PASS",
+      "R4.display_continuity": "PASS",
+      "R4.ocr_identity": "PASS",
+      "R4.tier_dimensions": "PASS",
+      "R4.render_evidence": "PASS",
+      "R4.latency_measurement": "PASS",
+      "R4.measurement_provenance": "PASS",
+      "R4.captures_identity": "PASS",
+      "R4.bandwidth_sd_hd": "PASS",
+      "R4.quality_b2": "PASS",
+      "R4.terminal_end_state": "PASS"
+    },
+    "fatal_reasons": [],
+    "blocked_reasons": [],
+    "overlap_s": 1961.0,
+    "terminals": {
+      "T01": {
+        "samples": 1961,
+        "distinct_frames": 1961,
+        "segments": [
+          327,
+          327,
+          327,
+          327,
+          326,
+          327
+        ],
+        "p95_lower_ms": 10.785532218499824,
+        "p95_mid_ms": 16.928434371948242,
+        "p95_upper_ms": 23.353640330389563,
+        "p95_render_mid_ms": 29.68597412109375,
+        "p95_render_upper_ms": 29.68597412109375,
+        "invalid": 0
+      },
+      "T02": {
+        "samples": 1960,
+        "distinct_frames": 1960,
+        "segments": [
+          327,
+          327,
+          326,
+          327,
+          327,
+          326
+        ],
+        "p95_lower_ms": 10.798958328863732,
+        "p95_mid_ms": 16.697239875793453,
+        "p95_upper_ms": 23.071169681832554,
+        "p95_render_mid_ms": 27.985644340515137,
+        "p95_render_upper_ms": 27.985644340515137,
+        "invalid": 0
+      },
+      "T03": {
+        "samples": 1960,
+        "distinct_frames": 1960,
+        "segments": [
+          326,
+          327,
+          327,
+          327,
+          327,
+          326
+        ],
+        "p95_lower_ms": 6.966743725369221,
+        "p95_mid_ms": 12.901020050048828,
+        "p95_upper_ms": 19.10354669116626,
+        "p95_render_mid_ms": 25.50661563873291,
+        "p95_render_upper_ms": 25.50661563873291,
+        "invalid": 0
+      }
+    },
+    "display": {
+      "overlap_s": 1961.0,
+      "fps": {
+        "T01": {
+          "seconds": 1961,
+          "valid_frames": 49009,
+          "mean_fps": 24.991840897501273,
+          "seconds_ge_23": 1960,
+          "ratio_ge_23": 0.9994900560938297
+        },
+        "T02": {
+          "seconds": 1961,
+          "valid_frames": 49010,
+          "mean_fps": 24.992350841407447,
+          "seconds_ge_23": 1960,
+          "ratio_ge_23": 0.9994900560938297
+        },
+        "T03": {
+          "seconds": 1961,
+          "valid_frames": 49003,
+          "mean_fps": 24.988781234064252,
+          "seconds_ge_23": 1959,
+          "ratio_ge_23": 0.9989801121876594
+        }
+      },
+      "probe_coverage": {
+        "T01": {
+          "probes": 981,
+          "expected": 980,
+          "ratio": 1.0010204081632652,
+          "max_gap_s": 2.004295825958252
+        },
+        "T02": {
+          "probes": 981,
+          "expected": 980,
+          "ratio": 1.0010204081632652,
+          "max_gap_s": 2.0220000743865967
+        },
+        "T03": {
+          "probes": 981,
+          "expected": 980,
+          "ratio": 1.0010204081632652,
+          "max_gap_s": 2.190062999725342
+        }
+      },
+      "heartbeats": {
+        "T01": {
+          "count": 1961,
+          "max_gap_s": 1.0039997100830078,
+          "bad": 0
+        },
+        "T02": {
+          "count": 1960,
+          "max_gap_s": 1.003000020980835,
+          "bad": 0
+        },
+        "T03": {
+          "count": 1960,
+          "max_gap_s": 1.0016498565673828,
+          "bad": 0
+        }
+      }
+    },
+    "bandwidth": {
+      "per_terminal": {
+        "T01": {
+          "bytes": 2768950614,
+          "mean_mbps": 11.296075936766956,
+          "seconds_with_bytes": 1961
+        },
+        "T02": {
+          "bytes": 2769005419,
+          "mean_mbps": 11.296299516573178,
+          "seconds_with_bytes": 1961
+        },
+        "T03": {
+          "bytes": 1140968721,
+          "mean_mbps": 4.6546403712391635,
+          "seconds_with_bytes": 1961
+        }
+      },
+      "sd_over_hd_min": 0.4120581693408274,
+      "duration_s": 1961.0
+    },
+    "browser": {
+      "browser": {
+        "engine": "chromium",
+        "version": "159.0.8154.58",
+        "executable": "/usr/bin/google-chrome",
+        "headless": true,
+        "automation": "Playwright"
+      },
+      "started_unix": 1797687098.1993988,
+      "ended_unix": 1797689060.6350613,
+      "probe_count": {
+        "T01": 981,
+        "T02": 981,
+        "T03": 981
+      },
+      "capture_count": 36,
+      "terminals": {
+        "T01": {
+          "tier": "raw",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "connection_id": "con_e796ab4d4cbf9ae7",
+          "after_login_url_path": "/",
+          "first_display": {
+            "source_frame_seq": 203,
+            "latency_ms": 113.29999999701977
+          },
+          "final_state": {
+            "displayed_frames": 49026,
+            "received_frames": 49026,
+            "decoded_frames": 49026,
+            "render_callbacks": 49025,
+            "decoded_width": 1280,
+            "decoded_height": 720,
+            "overlay_visible": false,
+            "url_path": "/",
+            "reconnect_count": 0,
+            "stall_count": 0
+          },
+          "end_state": {
+            "reason": "user_logout",
+            "logged_out": true,
+            "ended_unix": 1797689060.4726272
+          }
+        },
+        "T02": {
+          "tier": "raw",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "connection_id": "con_686b986bb53628b0",
+          "after_login_url_path": "/",
+          "first_display": {
+            "source_frame_seq": 216,
+            "latency_ms": 63
+          },
+          "final_state": {
+            "displayed_frames": 49014,
+            "received_frames": 49014,
+            "decoded_frames": 49014,
+            "render_callbacks": 49014,
+            "decoded_width": 1280,
+            "decoded_height": 720,
+            "overlay_visible": false,
+            "url_path": "/",
+            "reconnect_count": 0,
+            "stall_count": 0
+          },
+          "end_state": {
+            "reason": "user_logout",
+            "logged_out": true,
+            "ended_unix": 1797689060.5522134
+          }
+        },
+        "T03": {
+          "tier": "sd",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "connection_id": "con_dbacb59737f744b3",
+          "after_login_url_path": "/",
+          "first_display": {
+            "source_frame_seq": 227,
+            "latency_ms": 59.20000000298023
+          },
+          "final_state": {
+            "displayed_frames": 49003,
+            "received_frames": 49003,
+            "decoded_frames": 49003,
+            "render_callbacks": 49003,
+            "decoded_width": 640,
+            "decoded_height": 360,
+            "overlay_visible": false,
+            "url_path": "/",
+            "reconnect_count": 0,
+            "stall_count": 0
+          },
+          "end_state": {
+            "reason": "user_logout",
+            "logged_out": true,
+            "ended_unix": 1797689060.6350133
+          }
+        }
+      }
+    },
+    "seal": {
+      "manifest": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official6/evidence/input_manifest.json",
+      "sha256": "6b8ccd2fa7abc5dcfe0e61572c4cb2136e8d874d5c7b7c38cdef7fc8df578d91",
+      "files": 64,
+      "bytes": 25482542
+    },
+    "readonly_copy": {
+      "path": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/runs/r4_long_official6/readonly_reference",
+      "files": 65
+    },
+    "cleanup": {
+      "killed_pids": [
+        177570,
+        177601,
+        177653
+      ],
+      "leftover_after_stop": [],
+      "stopped_unix": 1797689069.552539,
+      "owned_pids_matched": 3
+    },
+    "deploy": {
+      "remote_dir": "/tmp/r4build-2580-0eb61f",
+      "binary_sha256": "07073341e1c6a86eb6b29881883d48380bed19b7e2cce03cd47472c6b595cbf9",
+      "tree_hash": "64bf05abe062dcfa82a1f7c91c96450d24e397045c81fb356898cb95b5347db3",
+      "source": "commit",
+      "sha": "41ffc8a692a7349ed4a31b67443f0fc7ba072c58",
+      "ssh_host": "jetson-wifi"
+    },
+    "fixture": {
+      "sha256": "1bdb46ce71aecbf9703c27e40e57803d5a835d9ffb3204d190148dab2a5fd1f4",
+      "frames": 750,
+      "fps": 25,
+      "bytes": 1886764
+    },
+    "diff_items": [
+      {
+        "item": "status",
+        "main": "PASS",
+        "independent": "PASS",
+        "ok": true
+      },
+      {
+        "item": "evidence_complete",
+        "main": true,
+        "independent": true,
+        "ok": true
+      },
+      {
+        "item": "browser_playback_ok",
+        "main": true,
+        "independent": true,
+        "ok": true
+      },
+      {
+        "item": "latency_comparable_ok",
+        "main": true,
+        "independent": true,
+        "ok": true
+      },
+      {
+        "item": "formal_a2_status",
+        "main": "BLOCKED",
+        "independent": "BLOCKED",
+        "ok": true
+      },
+      {
+        "item": "terminals",
+        "main": [
+          "T01",
+          "T02",
+          "T03"
+        ],
+        "independent": [
+          "T01",
+          "T02",
+          "T03"
+        ],
+        "ok": true
+      },
+      {
+        "item": "overlap_duration_s",
+        "main": 1961.0,
+        "independent": 1961.0,
+        "ok": true
+      },
+      {
+        "item": "check_statuses",
+        "main": {
+          "R4.input_manifest": "PASS",
+          "R4.browser_summary": "PASS",
+          "R4.gateway_sessions": "PASS",
+          "R4.terminal_probes": "PASS",
+          "R4.display_continuity": "PASS",
+          "R4.ocr_identity": "PASS",
+          "R4.tier_dimensions": "PASS",
+          "R4.render_evidence": "PASS",
+          "R4.latency_measurement": "PASS",
+          "R4.measurement_provenance": "PASS",
+          "R4.captures_identity": "PASS",
+          "R4.bandwidth_sd_hd": "PASS",
+          "R4.quality_b2": "PASS",
+          "R4.terminal_end_state": "PASS"
+        },
+        "independent": {
+          "R4.input_manifest": "PASS",
+          "R4.browser_summary": "PASS",
+          "R4.gateway_sessions": "PASS",
+          "R4.terminal_probes": "PASS",
+          "R4.ocr_identity": "PASS",
+          "R4.tier_dimensions": "PASS",
+          "R4.render_evidence": "PASS",
+          "R4.display_continuity": "PASS",
+          "R4.latency_measurement": "PASS",
+          "R4.measurement_provenance": "PASS",
+          "R4.captures_identity": "PASS",
+          "R4.bandwidth_sd_hd": "PASS",
+          "R4.quality_b2": "PASS",
+          "R4.terminal_end_state": "PASS"
+        },
+        "ok": true
+      },
+      {
+        "item": "p95_mid_ms:T01",
+        "main": 16.928434371948242,
+        "independent": 16.928434371948242,
+        "ok": true
+      },
+      {
+        "item": "p95_upper_ms:T01",
+        "main": 23.353640330389563,
+        "independent": 23.353640330389563,
+        "ok": true
+      },
+      {
+        "item": "samples:T01",
+        "main": 1961,
+        "independent": 1961,
+        "ok": true
+      },
+      {
+        "item": "mean_fps:T01",
+        "main": 24.991840897501273,
+        "independent": 24.991840897501273,
+        "ok": true
+      },
+      {
+        "item": "p95_mid_ms:T02",
+        "main": 16.697239875793453,
+        "independent": 16.697239875793453,
+        "ok": true
+      },
+      {
+        "item": "p95_upper_ms:T02",
+        "main": 23.071169681832554,
+        "independent": 23.071169681832554,
+        "ok": true
+      },
+      {
+        "item": "samples:T02",
+        "main": 1960,
+        "independent": 1960,
+        "ok": true
+      },
+      {
+        "item": "mean_fps:T02",
+        "main": 24.992350841407447,
+        "independent": 24.992350841407447,
+        "ok": true
+      },
+      {
+        "item": "p95_mid_ms:T03",
+        "main": 12.901020050048828,
+        "independent": 12.901020050048828,
+        "ok": true
+      },
+      {
+        "item": "p95_upper_ms:T03",
+        "main": 19.10354669116626,
+        "independent": 19.10354669116626,
+        "ok": true
+      },
+      {
+        "item": "samples:T03",
+        "main": 1960,
+        "independent": 1960,
+        "ok": true
+      },
+      {
+        "item": "mean_fps:T03",
+        "main": 24.988781234064252,
+        "independent": 24.988781234064252,
+        "ok": true
+      }
+    ],
+    "quality_source": "/home/cuizhekai/Projects/EventCamera-R4-Evidence/quality/r4_quality_official4",
+    "recheck_readonly": {
+      "exit_code": 10,
+      "software_preflight_ok": true,
+      "status": "PASS",
+      "formal_a2_status": "BLOCKED",
+      "diff_ok": true
+    }
+  }
+}

@@ -8,7 +8,7 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
 
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [Phase 4.8 报告](docs/phase4-8-report.md) · [Phase 5.0-R3 报告](docs/phase5-0-r3-report.md) · [总体技术路线](ROADMAP.md)
+[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [Phase 4.8 报告](docs/phase4-8-report.md) · [Phase 5.0-R3 报告](docs/phase5-0-r3-report.md) · [Phase 5.0-R4 报告](docs/phase5-0-r4-report.md) · [总体技术路线](ROADMAP.md)
 
 > [!WARNING]
 > **Phase 5.0-R2 历史说明勘误（2026-12-19，详见 [docs/phase5-0-r3-report.md](docs/phase5-0-r3-report.md)）**：
@@ -22,6 +22,16 @@
 > - **B 真实浏览器播放**：三个隔离的无头 Google Chrome 159 上下文经真实网关打开 `login.html`→`accept.html` 并运行 `player.js`（`createImageBitmap` 解码 + Canvas `drawImage` 提交），修复 `TextDecoder('latin-1')` 报错、重连定时器与初始误报人工刷新；像素级 OCR 核对合成帧号/时间码（150 帧循环，映射一致），加入基于 `/api/v1/test/clock-sync` 的真实时钟校准、冻结画面检测与重连自动恢复；
 > - **C/D 实测（全为模拟环境：Jetson 环回网关 + 本机 127.0.0.1 SSH 隧道 + 合成 RTSP 1280×720@25）**：105 s 联合短测三端解码/绘制/终态/导入读回全部通过（软件预检 OK、算法因时长/样本阈值按预期 FAIL）；8 个故障注入场景（断流恢复、冻结旧帧、损坏图像、隐藏页面、手动刷新、连接切换、丢失心跳、网关重启）全部通过；**1960 s 长测有效共同观看 1957.992 s**，三端显示约 24.99 FPS、卡顿 0 次，P95 发布→Canvas 提交约 10.6/10.7/10.9 ms（误差界约 6–16 ms，仅本机环回软件路径），T03 30 帧像素取证离线导入逐帧读回一致；主判定与独立复算结论一致，正式 A2 仍为 **BLOCKED（模拟场景）**；
 > - **边界**：全部为无头浏览器软件绘制与环回网络模拟，**不是**两台实体电脑+关闭 Wi-Fi 手机的蜂窝实机验收，未验证物理屏幕点亮、真实相机采集端到端或 24 小时长期运行；真实户外摄像头远程观看仍需真实相机、实体终端/蜂窝、授权私网入口与常驻部署。
+
+> [!TIP]
+> **Phase 5.0-R4 状态（2026-12-19，运行候选 `41ffc8a`，详见 [docs/phase5-0-r4-report.md](docs/phase5-0-r4-report.md) 与 [脱敏证据索引](docs/phase5-0-r4-evidence-index.json)）**：
+> - **分档真实输出**：`/api/v1/stream/raw` 原生 **1280×720** 干净全幅、`/sd` **640×360** 等比、`/live` **1280×360**（彩色 640×360 + 事件 640×360 并排）；后端按档按需共享编码（1 路相机输入），帧头/尺寸/帧号/时间戳同快照，客户端解码尺寸与头不符即拒绝（`dimension_mismatch`）不显示；
+> - **B2 画质**：四角/中心/帧号/时间码/左右运动块与参考 MAE 2.598；HD 条纹细节保留中位 **1.0007** vs 640×360 放大负对照 **0.6846**（差 **31.61pp**，42+42 帧）；TensorRT 检测到 person(0.92) 时 live 左半幅 4278 像素出现叠加而 raw/sd 变化 0；125 s 同场对照 HD **11.35 Mbps** / SD **4.71 Mbps**（比值 **0.415**，1 s 桶 P95 11.82/4.76）；
+> - **正式页**：普通 viewer 登录→`/`（`watch.html`）直接播放，HD/SD/live 切换（10 次连点 P95 0.069 s）、全屏进出、重试、退出；1366×768/390×844/844×390 无横向溢出、按钮最小 58×44；离线旧画面遮罩+时间、恢复等待新有效帧、401/撤权清画布并引导登录；
+> - **联合短测/故障**：150 s 三端正式页热身短测项全过（正式 1800 s 门因时长不足正确拒绝，`R4.latency_measurement` 本轮即 PASS、0 无效样本）；12 类故障 11 通过 + 真实桌面后台切换 1 项 BLOCKED（JS 模拟单列通过）；三组资源对照双 HD 观看 raw 编码 **24.60/s** 不翻倍，CPU 27–32%，温度 49–50 °C；
+> - **长测**：冻结候选 `41ffc8a`，三端正式页**连续共同窗口 1961.0 s**（≥1800 s），`watch_r4` **14/14 检查全部 PASS**，主判定与独立复算一致，**软件判定 PASS（exit 10）**；发布→Canvas 提交 P95 中位 **16.93 / 16.70 / 12.90 ms**（上界 23.35 / 23.07 / 19.10 ms），有效样本 1961/1960/1960、**无效样本 0**，秒桶均值 24.99 FPS、卡顿 0；长测窗口同口径 HD **11.296 Mbps** vs SD **4.655 Mbps**（比值 **0.4121**）；
+> - **过程中定位并修复的真实缺陷**：① 测量框架工作目录/构建目录共享导致旧轮次收尾误杀新轮次的 Jetson 栈（已按 run_id 隔离 + 按 `/proc/<pid>/cmdline` 校验归属）；② 跨机时钟参考阶跃时客户端把"测不出来"的延迟钳成 **0 ms** 上报（已改为剔除并计数，证据中可见剔除数）；③ B2 质量产物字段名 `frames_raw` 与验证器读取的 `frames_hd` 不一致导致 `R4.quality_b2` 恒判 FAIL（已兼容，阈值未动）。失败轮次全部原样保留并附根因分析；
+> - **边界**：全部为无头 Chrome 软件绘制 + 环回模拟，**不是**实机相机/两实体电脑/关闭 Wi‑Fi 手机蜂窝/物理屏幕验收，真实 A2 仍 **BLOCKED**；跨机毫秒级延迟测量在两机独立授时的实验台上不具长期稳定性（详见报告 §7.2 / §9）。
 
 > [!TIP]
 > **Phase 4.8 阶段性交付（旧账号快速收尾，2026-12-18，板端候选 `d7d3dfc`，详见 [docs/phase4-8-report.md](docs/phase4-8-report.md)）**：
