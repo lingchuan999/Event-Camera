@@ -56,15 +56,27 @@ class PlayerSourceTests(unittest.TestCase):
         self.assertIn("x-frame-fresh", self.src)
 
     def test_e2e_latency_is_not_fabricated(self):
-        """R3: e2e is filled only from a live clockProvider calibration, never a constant."""
+        """R3/R4: e2e is filled only from a live clockProvider calibration, never a constant."""
         self.assertIn("clockProvider", self.src)
-        self.assertIn("rec.e2e_latency_ms = Math.max(0, e2e)", self.src)
+        self.assertIn("rec.e2e_latency_ms = e2e", self.src)
         self.assertIn("rec.client_display_unix + cal.offset_ms / 1000 -", self.src)
         self.assertNotIn("120.0 + i", self.src)
         # e2e fields stay absent when no calibration provider is configured.
         gate = self.src.index("if (!this.clockProvider || !Number.isFinite(rec.source_publish_unix)")
-        assign = self.src.index("rec.e2e_latency_ms = Math.max(0, e2e)")
+        assign = self.src.index("rec.e2e_latency_ms = e2e")
         self.assertLess(gate, assign)
+
+    def test_unmeasurable_latency_is_dropped_not_clamped(self):
+        """R4: a broken cross-machine reference must never be published as a 0 ms latency.
+
+        Clamping a physically impossible negative publish->draw delta to 0 would
+        contradict the raw timestamps the value is derived from, so such a sample
+        is marked unusable and dropped by the telemetry instead.
+        """
+        self.assertIn("latency_usable = false", self.src)
+        self.assertIn("clock_reference_negative_delta", self.src)
+        self.assertNotIn("Math.max(0, e2e)", self.src)
+        self.assertNotIn("Math.max(0, (gw(stage.draw_unix) - pub) * 1000)", self.src)
 
     def test_decode_failure_is_reported_not_swallowed(self):
         self.assertIn("decode_error", self.src)
