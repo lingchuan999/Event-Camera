@@ -457,6 +457,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("screenshots", help="capture formal page screenshots & quality crops")
     common(s)
+    s.add_argument("--docs-dir", default="")
     s.set_defaults(func=op_screenshots)
     return p
 

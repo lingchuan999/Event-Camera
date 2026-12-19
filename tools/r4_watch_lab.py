@@ -541,24 +541,39 @@ def run_switch_probe(base: str, work_dir: Path, run_id: str, sha: str,
                 time.sleep(0.05)
             return None, None, None, None
 
-        # initial raw already playing
-        st0, ocr0, _ = snapshot()
+        # initial raw already playing (recorded as-is; subsequent transitions click)
+        st0, ocr0, data_url0 = snapshot()
         seq = 0
-        for tier in ("raw", "sd", "live", "raw"):
+        init_rec = {
+            "tier": "raw", "clicked_unix": time.time(),
+            "first_frame_after_click_s": 0.0,
+            "previous_connection_id": None,
+            "connection_id": st0.get("connection_id"),
+            "decoded_width": st0.get("decoded_width"),
+            "decoded_height": st0.get("decoded_height"),
+            "header_width": st0.get("header_width"),
+            "header_height": st0.get("header_height"),
+            "layout": st0.get("layout"),
+            "stream_tier_header": st0.get("stream_tier_header"),
+            "stream_url_expected": "/api/v1/stream/raw",
+            "ocr": ocr0,
+            "ok": bool(st0.get("decoded_width") == 1280 and st0.get("decoded_height") == 720
+                       and st0.get("stream_tier_header") == "raw" and ocr0.get("ok")),
+        }
+        out["transitions"].append(init_rec)
+        seq = 1
+        for tier in ("sd", "live", "raw"):
             t_click = time.time()
-            if tier == "raw" and st0.get("tier_selected") == "raw":
-                dt, st, ocr, data_url = 0.0, st0, ocr0, None
-                prev_conn = st0.get("connection_id")
-                page.wait_for_timeout(600)
-            else:
-                prev_conn = page.evaluate("window.__netcamWatch.getState().connection_id")
-                page.click(f"#tier-{tier}")
-                dt, st, ocr, data_url = wait_tier(tier, prev_conn)
-                if dt is not None and data_url:
-                    raw = base64.b64decode(data_url.split(",", 1)[1])
-                    fp = caps / f"switch_{seq}_{tier}.png"
-                    fp.write_bytes(raw)
+            prev_conn = page.evaluate("window.__netcamWatch.getState().connection_id")
+            page.click(f"#tier-{tier}")
+            dt, st, ocr, data_url = wait_tier(tier, prev_conn)
+            if dt is not None and data_url:
+                raw = base64.b64decode(data_url.split(",", 1)[1])
+                fp = caps / f"switch_{seq}_{tier}.png"
+                fp.write_bytes(raw)
             seq += 1
+            exp_w = {"raw": 1280, "sd": 640, "live": 1280}[tier]
+            exp_h = {"raw": 720, "sd": 360, "live": 360}[tier]
             rec = {"tier": tier, "clicked_unix": t_click,
                    "first_frame_after_click_s": round(dt, 3) if dt is not None else None,
                    "previous_connection_id": prev_conn,
@@ -571,10 +586,10 @@ def run_switch_probe(base: str, work_dir: Path, run_id: str, sha: str,
                    "stream_tier_header": (st or {}).get("stream_tier_header"),
                    "stream_url_expected": "/api/v1/stream/" + tier,
                    "ocr": ocr,
-                   "ok": bool(dt is not None and (st or {}).get("decoded_width") == {
-                       "raw": 1280, "sd": 640, "live": 1280}[tier]
-                       and (st or {}).get("stream_tier_header") == tier
-                       and (st or {}).get("connection_id") != prev_conn or tier == "raw" and seq == 1)}
+                   "ok": bool(dt is not None and (st or {}).get("decoded_width") == exp_w
+                              and (st or {}).get("decoded_height") == exp_h
+                              and (st or {}).get("stream_tier_header") == tier
+                              and (st or {}).get("connection_id") != prev_conn)}
             out["transitions"].append(rec)
             log(f"switch -> {tier}: {rec['first_frame_after_click_s']}s dims="
                 f"{rec['decoded_width']}x{rec['decoded_height']} conn={rec['connection_id']}")
