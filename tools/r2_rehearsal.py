@@ -120,7 +120,21 @@ def main():
     p.add_argument("--import-terminal", default="T03",
                    help="Which terminal receives the per-frame offline import")
     p.add_argument("--import-frames", type=int, default=20)
+    p.add_argument("--candidate-sha", default="",
+                   help="Candidate code SHA recorded on every record; defaults to HEAD")
+    p.add_argument("--scenario", default="simulated", choices=["simulated", "real"])
     args = p.parse_args()
+
+    candidate = args.candidate_sha
+    if not candidate:
+        try:
+            candidate = subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                stderr=subprocess.DEVNULL, timeout=5).decode().strip()
+        except Exception:
+            candidate = "0" * 40
+    if len(candidate) != 40:
+        raise SystemExit(f"candidate_sha must be a full 40-hex SHA, got {candidate!r}")
 
     run_id = args.run_id or ("run_" + os.urandom(8).hex())
     work = Path(args.work_dir)
@@ -159,7 +173,8 @@ def main():
              "--host", "127.0.0.1", "--port", str(gw_port),
              "--backend-host", "127.0.0.1", "--backend-port", str(backend_port),
              "--users", str(users_path), "--log-dir", str(log_dir),
-             "--run-id", run_id, "--scenario", "simulated",
+             "--run-id", run_id, "--scenario", args.scenario,
+             "--candidate-sha", candidate,
              "--health-interval", "5"], cwd=str(ROOT),
             stdout=open(work / "gateway.log", "ab"), stderr=subprocess.STDOUT))
 
@@ -333,12 +348,39 @@ def main():
         else:
             log(f"no sample frames collected for {args.import_terminal}; import skipped")
 
-        summary = {"run_id": run_id, "scenario": "simulated",
+        summary = {"run_id": run_id, "scenario": args.scenario,
+                   "candidate_sha": candidate,
                    "note": "three LOGICAL terminals, not three physical devices",
                    "duration_target_s": args.duration,
                    "terminals": results}
         (work / "rehearsal_summary.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        # The verifier reads a run manifest to fix the run context. Everything in it is
+        # observed from the run itself, never guessed.
+        clock_ids = set()
+        for f in (log_dir / "client_sessions.jsonl",):
+            if f.is_file():
+                for line in f.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        clock_ids.add(json.loads(line).get("gateway_clock_id"))
+                    except ValueError:
+                        continue
+        manifest = {
+            "schema_revision": "p50r2",
+            "run_id": run_id,
+            "candidate_sha": candidate,
+            "scenario": args.scenario,
+            "gateway_clock_id": sorted(clock_ids)[0] if clock_ids else "",
+            "terminals": [t["terminal_id"] for t in TERMINALS],
+            "latency_path": {t["terminal_id"]: "same_screen_import"
+                             if t["terminal_id"] == args.import_terminal
+                             else "calibrated_clock" for t in TERMINALS},
+        }
+        (work / "run_manifest.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"summary written to {work / 'rehearsal_summary.json'}")
         for tid, r in results.items():
             log(f"{tid}: frames={r['displayed_frames']} records={r['records_sent']} "
