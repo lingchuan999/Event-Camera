@@ -610,17 +610,40 @@ class GatewayTests(unittest.TestCase):
 
     def test_r2_network_self_report_cannot_claim_cellular(self):
         """A self-declared label alone is never accepted as proof."""
+        result = self._register_terminal("T06", "mobile", "cellular")
         vtoken, _ = self.h.login("viewer1", "viewer-password-1")
-        status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
-                                      token=vtoken,
-                                      body={"network_kind": "cellular",
-                                            "method": "client_self_report"})
-        self.assertEqual(status, 400)
-        # unknown is always allowed.
-        status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
-                                      token=vtoken,
-                                      body={"network_kind": "unknown", "method": "none"})
-        self.assertEqual(status, 204)
+        self.h.request("/api/v1/test/enroll", method="POST", token=vtoken,
+                       body={"terminal_id": "T06",
+                             "terminal_code": result["terminal_code"]})
+        req = urllib.request.Request(self.h.url("/api/v1/stream/live"))
+        req.add_header("Authorization", f"Bearer {vtoken}")
+        resp = urllib.request.urlopen(req, timeout=10)
+        try:
+            cid = resp.headers.get("X-Connection-Id")
+            resp.readline()
+            status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
+                                          token=vtoken,
+                                          body={"connection_id": cid,
+                                                "network_kind": "cellular",
+                                                "method": "client_self_report"})
+            self.assertEqual(status, 400)
+            # unknown with no independent evidence is allowed, but still needs an owned
+            # connection so the proof can be matched to a viewing window.
+            status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
+                                          token=vtoken,
+                                          body={"connection_id": cid,
+                                                "network_kind": "unknown", "method": "none"})
+            self.assertEqual(status, 204)
+            # Evidence naming a connection that does not exist is refused.
+            status, _, _ = self.h.request("/api/v1/test/network-evidence", method="POST",
+                                          token=vtoken,
+                                          body={"connection_id": "con_" + "0" * 16,
+                                                "network_kind": "cellular",
+                                                "method": "operator_photo",
+                                                "evidence_ref": "evidence/x.jpg"})
+            self.assertEqual(status, 409)
+        finally:
+            resp.close()
 
     def test_r2_accept_page_requires_auth(self):
         self.assertEqual(self.h.request("/accept.html")[0], 401)

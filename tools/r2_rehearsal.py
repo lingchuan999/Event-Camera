@@ -119,6 +119,9 @@ def main():
     p.add_argument("--run-id", default="")
     p.add_argument("--import-terminal", default="T03",
                    help="Which terminal receives the per-frame offline import")
+    p.add_argument("--import-terminals", default="",
+                   help="Comma-separated terminals that receive a per-frame offline import; "
+                        "overrides --import-terminal")
     p.add_argument("--import-frames", type=int, default=20)
     p.add_argument("--candidate-sha", default="",
                    help="Candidate code SHA recorded on every record; defaults to HEAD")
@@ -137,6 +140,12 @@ def main():
         raise SystemExit(f"candidate_sha must be a full 40-hex SHA, got {candidate!r}")
 
     run_id = args.run_id or ("run_" + os.urandom(8).hex())
+    import_terminals = [t.strip() for t in
+                        (args.import_terminals or args.import_terminal).split(",")
+                        if t.strip()]
+    unknown_t = [t for t in import_terminals if t not in {"T01", "T02", "T03"}]
+    if unknown_t:
+        raise SystemExit(f"unknown import terminal(s): {unknown_t}")
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
     log_dir = work / "logs"
@@ -246,12 +255,25 @@ def main():
             shown = 0
             first = True
             start_mono = time.monotonic()
+            if t["network"] == "cellular":
+                # The phone needs independent network proof covering its viewing
+                # interval; a self-reported label alone is not accepted.
+                s_net, p_net = call("/api/v1/test/network-evidence", "POST", {
+                    "connection_id": cid, "network_kind": "cellular",
+                    "method": "operator_photo",
+                    "evidence_ref": f"evidence/network/{tid}-cellular.jpg",
+                    "verified_from_unix": time.time() - 10,
+                    "verified_to_unix": time.time() + args.duration + 120,
+                    "note": "Wi-Fi closed, cellular icon visible (simulated rehearsal)"},
+                    tok)
+                if s_net != 204:
+                    log(f"{tid} network evidence rejected {s_net}: {p_net[:120]}")
             last_source = 0
             last_beat = 0.0
             last_flush = 0.0
             sent = 0
             samples = []
-            target_samples = args.import_frames if tid == args.import_terminal else 20
+            target_samples = args.import_frames if tid in import_terminals else 20
 
             def emit(rec):
                 nonlocal seq
@@ -285,12 +307,23 @@ def main():
                               "network_kind": t["network"]})
                     if frame["fresh"] and shown % 25 == 0 and len(samples) < target_samples:
                         samples.append(last_source)
-                        emit({"event": "latency_sample",
-                              "sample_index": len(samples),
-                              "source_frame_seq": last_source,
-                              "source_publish_unix": frame["publish_unix"],
-                              "client_display_mono_ms": (now - start_mono) * 1000.0,
-                              "visible": True, "frame_fresh": True})
+                        rec = {"event": "latency_sample",
+                               "sample_index": len(samples),
+                               "source_frame_seq": last_source,
+                               "source_publish_unix": frame["publish_unix"],
+                               "client_display_mono_ms": (now - start_mono) * 1000.0,
+                               "visible": True, "frame_fresh": True}
+                        if tid not in import_terminals:
+                            # calibrated_clock terminal: report the measured value with its
+                            # error bound. The same host means publish and display clocks
+                            # are comparable here; the run is still labelled simulated.
+                            e2e = max(0.0, (time.time() - frame["publish_unix"]) * 1000.0)
+                            rec.update({
+                                "clock_offset_ms": 0.0, "clock_error_ms": 2.0,
+                                "e2e_latency_ms": round(e2e, 3),
+                                "e2e_basis": "calibrated_clock",
+                                "e2e_error_ms": 2.0, "network_kind": t["network"]})
+                        emit(rec)
                     # Flush on the same cadence as the browser player (every 2 s), not
                     # only when a batch fills up. Batching to 20 records delayed every
                     # heartbeat by ~20 s, which broke the <=3 s adjacency requirement.
@@ -328,10 +361,13 @@ def main():
             th.join(timeout=args.duration + 120)
         stop.set()
 
-        # Per-frame offline import for the designated terminal.
-        imp = results.get(args.import_terminal, {})
-        frames = imp.get("sample_frames", [])[:args.import_frames]
-        if frames:
+        # Per-frame offline import for each designated terminal.
+        for imp_tid in import_terminals:
+            imp = results.get(imp_tid, {})
+            frames = imp.get("sample_frames", [])[:args.import_frames]
+            if not frames:
+                log(f"no sample frames collected for {imp_tid}; import skipped")
+                continue
             samples = [{"source_frame_seq": f,
                         "e2e_latency_ms": 120.0 + i,
                         "e2e_error_ms": 20.0,
@@ -339,14 +375,12 @@ def main():
                         "method": "same_screen_video"} for i, f in enumerate(frames)]
             s, payload = call("/api/v1/test/e2e-import", "POST",
                               {"connection_id": imp["connection_id"],
-                               "terminal_id": args.import_terminal,
+                               "terminal_id": imp_tid,
                                "batch_id": "imp_" + os.urandom(8).hex(),
                                "method": "same_screen_video",
-                               "evidence_ref": f"evidence/e2e/{args.import_terminal}.mp4",
+                               "evidence_ref": f"evidence/e2e/{imp_tid}.mp4",
                                "verified_unix": time.time(), "samples": samples}, atok)
-            log(f"offline import for {args.import_terminal}: {s} {payload[:120]}")
-        else:
-            log(f"no sample frames collected for {args.import_terminal}; import skipped")
+            log(f"offline import for {imp_tid}: {s} {payload[:120]}")
 
         summary = {"run_id": run_id, "scenario": args.scenario,
                    "candidate_sha": candidate,
@@ -376,7 +410,7 @@ def main():
             "gateway_clock_id": sorted(clock_ids)[0] if clock_ids else "",
             "terminals": [t["terminal_id"] for t in TERMINALS],
             "latency_path": {t["terminal_id"]: "same_screen_import"
-                             if t["terminal_id"] == args.import_terminal
+                             if t["terminal_id"] in import_terminals
                              else "calibrated_clock" for t in TERMINALS},
         }
         (work / "run_manifest.json").write_text(

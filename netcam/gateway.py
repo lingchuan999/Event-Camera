@@ -802,14 +802,48 @@ def make_handler(state: GatewayState):
                                     "use unknown when unverified")
                         self._audit(session, 400, started)
                         return
+                    if session.terminal_id is None:
+                        self._error(409, "conflict",
+                                    "session has not enrolled a terminal")
+                        self._audit(session, 409, started)
+                        return
+                    conn_id = str(body.get("connection_id") or "")
+                    conn_state = state.intake.connection_state(conn_id) \
+                        if conn_id else None
+                    if conn_state is None or \
+                            conn_state.get("session_id") != session.session_id:
+                        self._error(409, "conflict",
+                                    "network evidence requires a connection_id owned "
+                                    "by this session")
+                        self._audit(session, 409, started)
+                        return
+                    v_from = body.get("verified_from_unix")
+                    v_to = body.get("verified_to_unix")
+                    if (v_from is not None and not isinstance(v_from, (int, float))) or \
+                            (v_to is not None and not isinstance(v_to, (int, float))):
+                        self._error(400, "bad_request",
+                                    "verified_from_unix/verified_to_unix must be numbers")
+                        self._audit(session, 400, started)
+                        return
+                    if v_from is not None and v_to is not None and float(v_from) > float(v_to):
+                        self._error(400, "bad_request",
+                                    "verified_from_unix must not be after verified_to_unix")
+                        self._audit(session, 400, started)
+                        return
+                    # R2 section 1: a network proof must be attributable to this exact run,
+                    # clock instance and connection, otherwise it cannot be matched against
+                    # the viewing window.
                     state.network_log.emit(
                         "network_evidence", schema_revision=SCHEMA_REVISION,
-                        run_id=state.run_id, terminal_id=session.terminal_id,
-                        connection_id=body.get("connection_id"),
+                        run_id=state.run_id, candidate_sha=state.candidate_sha,
+                        scenario=state.scenario,
+                        gateway_clock_id=state.gateway_clock_id,
+                        terminal_id=session.terminal_id,
+                        connection_id=conn_id,
                         network_kind=network_kind, method=method_value,
                         evidence_ref=body.get("evidence_ref"),
-                        verified_from_unix=body.get("verified_from_unix"),
-                        verified_to_unix=body.get("verified_to_unix"),
+                        verified_from_unix=v_from,
+                        verified_to_unix=v_to,
                         note=str(body.get("note", ""))[:160])
                     self._send_json(204, {})
                     self._audit(session, 204, started)
