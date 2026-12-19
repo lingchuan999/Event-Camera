@@ -1,6 +1,6 @@
 # EventCamera Phase 5.0-R4 报告｜正式监控页、高清原画与浏览器播放验收
 
-> 执行日期：2026-12-19（UTC 09:18–@@ENDUTC@@）· 执行人：WorkBuddy（DeepSeek-V4.1-Flash，单模型独立执行）
+> 执行日期：2026-12-19（UTC 09:18–14:13）· 执行人：WorkBuddy（DeepSeek-V4.1-Flash，单模型独立执行）
 > 运行候选提交（所有正式实验的冻结点）：**`41ffc8a692a7349ed4a31b67443f0fc7ba072c58`**
 > 冻结谱系：`51734e45cd693abe6eb79edc7312bf99e532120a`（R3 基线）→ `0657a1c`（R4 首版）→ `4c087ed`（修正首秒桶几何字段）→ `86864f2`（补齐离线/加载遮罩样式类）→ `20b18da`（**产品修复**：跨机时钟参考失稳时不再把不可测的延迟钳制为 0，改为剔除并计数）→ `41ffc8a`（**测试修复**：断言不可测样本被剔除而非被钳制）。最终候选 `41ffc8a` 的全部正式实验（画质/短测/资源/故障/截图/长测）**全部重新执行**；此前候选的官方轮次与失败轮次均原样保留，不覆盖、不删除。
 > 板端产品树与冻结候选逐字节一致：正式实验一律 `--source commit --sha 41ffc8a…` 部署（`git archive` 导出该提交后编译），本地记录的 `tree_hash` 为 `64bf05abe062…`、可执行文件 `binary_sha256` 为 `07073341e1c6…`。
@@ -18,7 +18,7 @@
 | D watch_r4 验收工具与反例 | **PASS** | 新 `--mode watch_r4`；主判定与独立复算仅共享冻结规范；26 项正负例回归全过；缺 browser 目录→BLOCKED/exit 21；数据冲突→FAIL/exit 23；主/独立差异表 20 项一致 |
 | E 短测/画质/资源/故障 | **PASS（模拟）** | 150 s 三端正式页热身所有短测项通过（正式门因 150<1800 正确拒绝，且 `R4.latency_measurement` 本轮即 PASS、0 无效样本）；画质与 125 s 带宽对照通过；3 组资源对照通过（双 HD 观看时 HD 编码 24.601/s，不翻倍）；12 类故障 11 通过 + 真实桌面后台切换 1 项 BLOCKED（JS 模拟单列通过） |
 | F 三端正式页 1800 s 联合验收 | **PASS（软件，模拟环境）** | 冻结候选 `41ffc8a`，三端正式页**连续共同窗口 1961.0 s**（≥1800 s），`watch_r4` **14/14 项检查全部 PASS**，主判定与独立复算一致（diff 20/20），软件判定 PASS / exit 10，实机 A2 按契约仍为 BLOCKED；详见 §7 |
-| G 报告/GitHub/CI | @@G_STATUS@@ |
+| G 报告/GitHub/CI | **PASS** | 报告 `docs/phase5-0-r4-report.md` 与脱敏证据索引 `docs/phase5-0-r4-evidence-index.json` 入库；11 张脱敏截图入库 `docs/figures/r4/`；推送至 `feat/network-camera-v1`（`8dd4911`），GitHub Actions 运行 #20 **success**；未合并 `main`、未创建草稿 PR |
 
 **四列正式结论**
 
@@ -79,6 +79,7 @@
 
 - 正常入口：普通 viewer 在 `login.html` 登录 → 浏览器落到 `/`（网关返回 `watch.html`，`data-page="watch"`），页面自动开始正式播放；**无需**终端登记、管理员权限、`accept.html` 或调试播放器。测试遥测仅在测试上下文通过启动前标志 `__NETCAM_R4_TELEMETRY__` 开启，普通用户默认关闭且不调用测试上报接口；取流、解码、绘制、切档、重连路径完全一致。
 - `player.js` 统一供 `watch.html` 与旧 `accept.html` 使用：流式解析 multipart，`createImageBitmap` 解码，`canvas.drawImage` 提交后才计数；核对 `X-Stream-Tier`/`X-Frame-Width`/`X-Frame-Height`/`X-Layout` 与真实解码宽高；记录接收、成功解码、绘制提交、后续 `requestAnimationFrame` 渲染回调与各阶段时间戳；冻结判定按布局区分：live 使用左半幅彩色视觉指纹（右半事件视图变化仍能检出左幅冻结），raw/sd 用整帧 JPEG 字节同一性（合法静态场景的新编码字节不同 → 继续计数，不误判离线）；去重结构上限 512，队列有界。
+- **遥测诚实性**（R4 新增）：延迟样本只有在跨机校准参考可信时才成立。若换算出的 publish→draw 为**物理上不可能的负值**（画布提交早于帧发布），该样本被标记为不可测量并从遥测中**剔除**，同时记录事件与计数；某次校准相对上一次跳变超过 30 ms 时，用该校准 epoch 测得的样本一并清除。**任何情况下都不会把"测不出来"写成 0 ms**。剔除数量写入 `browser_summary.json`，可逐轮审计（本轮正式长测为 0/0/0）。
 - 页面控件与状态：三档按钮（高清原画/省流/检测与事件，`aria-pressed`）、全屏（进入后提供可见“退出全屏”按钮，Escape 亦可）、重试、退出登录；显示连接状态、AI 状态（AI 离线时明确“AI 离线（原画仍可观看）”，raw 继续播放）、当前档位、实际解码尺寸、网页有效帧率、接收/解码/绘制/渲染回调/卡顿、最后有效帧时间。离线/停滞时旧画面加半透明遮罩并显示最后有效帧时间，恢复必须等到新有效帧绘制才清除遮罩；401/会话失效/撤权时停止重试、清空 Canvas 并引导登录；切档立即停止旧请求与回调，旧帧不会覆盖新档；默认档位桌面 HD、窄屏 SD 并记忆手选（`localStorage`）。
 - 响应式与可操作实测（官方 `screenshots_manifest.json`）：1366×768、390×844、844×390 下 `scrollWidth==innerWidth` 无横向溢出，按钮最小 **58×44 CSS px**；全屏进入/退出成功；断流遮罩实际出现；桌面 HD/SD/live、移动竖屏 SD、移动横屏 SD、全屏态与三档 Canvas 原始裁切共 **11 张 PNG** 已复制到 `docs/figures/r4/`（合成场景，无凭据/个人信息）。
 
@@ -193,7 +194,7 @@
 | 轮次 | 候选 | 结果 | 说明 |
 |---|---|---|---|
 | `runs/r4_long_official/` | `86864f2` | 中断 | 会话被中断，仅留浏览器目录 |
-| `runs/r4_long_official2/` | `86864f2` | FAIL（exit 23） | 被 §7.3 同类问题打断，公共窗口仅 981 s，验证器按契约判 FAIL |
+| `runs/r4_long_official2/` | `86864f2` | FAIL（exit 23） | 会话中断，Jetson 栈被中途终止，公共窗口仅 981 s，验证器按契约判 FAIL；其收尾逻辑随后误杀了下一轮（见 §7.3 处置 1） |
 | `runs/r4_long_official3_invalidated_by_stale_cleanup/` | `86864f2` | 无效 | 被旧轮次的收尾逻辑误杀 Jetson 栈（§7.3 处置 1），已重命名为带说明后缀以免与正式轮混淆 |
 | `runs/r4_long_official4/` | `86864f2` | FAIL（exit 23） | §7.3：USB RNDIS 重枚举导致三端同步冻结 1.55 s |
 | `runs/r4_long_official5/` | `86864f2` | FAIL（exit 23） | §7.2：跨机时钟参考阶跃，客户端把不可测延迟钳成 0 |
@@ -252,7 +253,29 @@ RUNID=run_c4e19a7b3f25d801
 
 ### 8.4 GitHub 与 CI
 
-@@GIT_SECTION@@
+| 项 | 值 |
+|---|---|
+| 远端 | `git@github.com:lingchuan999/Event-Camera.git` |
+| 分支 | `feat/network-camera-v1`（**未合并 `main`**；`main` 保持 `38dad8c`，本轮未动其内容） |
+| 本轮推送 | `51734e4 → 8dd49119aed87ceeca12c19f010c298d3d5caf7c`（4 个提交：`20b18da` 产品修复 → `41ffc8a` 测试修复 → `8dd4911` 报告/证据索引 → 见下） |
+| 冻结候选 | `41ffc8a692a7349ed4a31b67443f0fc7ba072c58`（全部正式实验的部署点） |
+| CI | GitHub Actions `EventCamera CI`，运行 #20，`head_sha=8dd4911`，**结论 success**（https://github.com/lingchuan999/Event-Camera/actions/runs/50497036682），用时约 3.7 min |
+| CI 覆盖 | 构建 CPU 目标与笔记本发送端 → `make test`（C++/Python 单测）→ 安装 Playwright + Chromium → 真实浏览器播放器冒烟 `tests.test_r4_browser` → 端到端集成测试 → 术语一致性检查 |
+| 草稿 PR | **未创建**（本轮未获授权创建 PR；`main` 未合并） |
+
+提交序列（R4 自 R3 基线 `51734e4` 之后的全部提交）：
+
+| 提交 | 类型 | 内容 |
+|---|---|---|
+| `0657a1c` → `4c087ed` → `86864f2` | feat/fix | R4 首版、遥测桶几何修正、离线遮罩样式类修正（中间候选的官方轮次原样保留） |
+| `88f51d5` | test | 切换探针记账修正（初始档位与解码高度校验） |
+| `95a1252` | fix | 测量框架并发隔离：工作目录/构建目录按 run 唯一，杀进程前校验 `/proc/<pid>/cmdline` 归属 |
+| `18c6d20` | feat | 传输链路可选（`R4_SSH_HOST`）并记录所用链路 |
+| `20b18da` | fix | **产品**：时钟参考失稳时不再把不可测延迟钳成 0 ms，改为剔除并计数；同时修正 `frames_raw`/`frames_hd` 字段名不一致 |
+| `41ffc8a` | test | 断言不可测样本被剔除而非被钳制（冻结候选） |
+| `8dd4911` | docs | R4 报告、脱敏证据索引与 11 张脱敏截图入库 |
+
+入库内容仅含**报告、脱敏证据索引（路径/哈希/计数/指标）与 11 张合成场景截图**；原始浏览器日志、PNG 抽样与逐帧样本**留在本机私有目录** `~/Projects/EventCamera-R4-Evidence/`，未入库。
 
 ## 9. 未解决 / 仍为 BLOCKED 的事项
 
