@@ -44,6 +44,7 @@ class R3StaticChecks(unittest.TestCase):
         self.assertIn("duplicateVisual", self.src)
         self.assertIn("!duplicateVisual", self.src)
         self.assertIn("(!effectiveFresh)", self.src)
+        self.assertIn("frame_fresh: recent", self.src)
 
     def test_explicit_sample_hook_for_pixel_evidence(self):
         self.assertIn("sampleNow()", self.src)

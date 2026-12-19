@@ -334,13 +334,18 @@
 
     heartbeat(networkKind) {
       const now = nowMonoMs();
+      // "frame_fresh" means a new valid frame was actually committed/painted within
+      // the 1 s stall threshold. Basing it on the last valid paint time (rather than
+      // an instantaneous per-packet flag) keeps a single duplicated transport frame
+      // from cutting an otherwise continuous interval, while a real freeze or stale
+      // resend stops updating lastDisplayMonoMs and still reports false after 1 s.
       const recent = this.lastDisplayMonoMs !== null &&
-                     (now - this.lastDisplayMonoMs) < STALL_THRESHOLD_MS * 1.5;
+                     (now - this.lastDisplayMonoMs) < STALL_THRESHOLD_MS;
       this.pending.push({
         event: 'playback_heartbeat', client_seq: ++this.clientSeq,
         client_mono_ms: now,
         source_frame_seq: this.lastSourceSeq === null ? 0 : this.lastSourceSeq,
-        visible: this.visible, frame_fresh: this.frameFresh && recent,
+        visible: this.visible, frame_fresh: recent,
         displayed_frames: this.displayedFrames,
         stall_count: this.stallCount, stall_ms: Math.round(this.stallMs),
         network_kind: networkKind || 'unknown',
