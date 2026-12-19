@@ -107,3 +107,15 @@ class RotatingJsonlLog:
         if due:
             rotate_if_needed(self.path, max_bytes=self.max_bytes, keep=self.keep)
         return record
+
+    def emit_many(self, entries):
+        """Forward batched writes so e2e-import logs keep the same rotating policy."""
+        records = self._inner.emit_many(entries)
+        with self._lock:
+            self._writes += len(entries)
+            due = self._writes >= self.check_every
+            if due:
+                self._writes = 0
+        if due:
+            rotate_if_needed(self.path, max_bytes=self.max_bytes, keep=self.keep)
+        return records

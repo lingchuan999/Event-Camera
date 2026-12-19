@@ -1,5 +1,6 @@
 """Log rotation tests: size trigger, compression, bounded generations, no data loss."""
 import gzip
+import json
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,19 @@ class RotateTests(unittest.TestCase):
             with gzip.open(gz, "rt", encoding="utf-8") as f:
                 contents.add(f.read())
         self.assertEqual(contents, {f"gen{i}" for i in range(6)})
+
+    def test_rotating_log_emit_many_batch_atomic_lines(self):
+        logger = RotatingJsonlLog(self.log, max_bytes=1024, keep=1000, check_every=10)
+        entries = [("e2e_import_sample", {"batch_id": "imp_0000000000000001", "i": i})
+                   for i in range(4)]
+        entries.append(("e2e_import_batch", {"batch_id": "imp_0000000000000001",
+                                             "samples": 4}))
+        records = logger.emit_many(entries)
+        self.assertEqual(len(records), 5)
+        lines = self.log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 5)
+        self.assertEqual([json.loads(l)["event"] for l in lines],
+                         ["e2e_import_sample"] * 4 + ["e2e_import_batch"])
 
 
 if __name__ == "__main__":

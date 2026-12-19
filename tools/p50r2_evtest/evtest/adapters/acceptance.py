@@ -204,6 +204,7 @@ def build_acceptance(
         "imports": a2_out.detail.get("imports"),
         "device_coverage": a2_out.detail.get("device_coverage"),
         "latency": a2_out.detail.get("latency"),
+        "import_integrity": a2_out.detail.get("import_integrity"),
         "sub_check_statuses": {ck.check_id: ck.status for ck in a2_checks},
     }
     a2_notes = list(non_pass_notes)

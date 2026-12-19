@@ -395,6 +395,7 @@ def import_rows_from_rows(rows: List[Dict[str, Any]],
         val, e_val = strict_num("e2e_latency_ms")
         err, e_err = strict_num("e2e_error_ms")
         btotal, e_btotal = strict_int("batch_total")
+        summary_samples, e_summary_samples = strict_int("samples")
         raw_complete = _pick_alias(r, "batch_complete")
         bcomplete, e_bc = None, None
         if raw_complete is not _MISSING and raw_complete is not None:
@@ -405,7 +406,7 @@ def import_rows_from_rows(rows: List[Dict[str, Any]],
         te = [f"{k}:{v}" for k, v in
               (("source_frame_seq", e_sfs), ("e2e_latency_ms", e_val),
                ("e2e_error_ms", e_err), ("batch_total", e_btotal),
-               ("batch_complete", e_bc)) if v]
+               ("batch_complete", e_bc), ("samples", e_summary_samples)) if v]
 
         out.append(a2.ImportRow(
             line=i + 1, file=file,
@@ -427,6 +428,7 @@ def import_rows_from_rows(rows: List[Dict[str, Any]],
             e2e_error_ms=err,
             batch_total=btotal,
             batch_complete=bcomplete,
+            summary_samples=summary_samples,
             batch_digest=strict_str("batch_digest"),
             batch_method=strict_str("batch_method"),
             e2e_basis=strict_str("e2e_basis"),

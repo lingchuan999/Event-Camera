@@ -136,6 +136,27 @@ class JsonlLog:
                 pass
         return record
 
+    def emit_many(self, entries) -> list:
+        """Append several records in one write, raising OSError on failure.
+
+        Used for atomic-ish batches such as per-frame offline imports: a batch is
+        serialised first and appended with one file open/write, so a failure cannot
+        silently look like success and a retry does not leave duplicate rows behind.
+        """
+        lines = []
+        records = []
+        for event, fields in entries:
+            record = {"ts_unix": unix_now(), "ts_mono": mono_now(), "event": event}
+            record.update(redact(fields))
+            records.append(record)
+            lines.append(json.dumps(record, ensure_ascii=False) + "\n")
+        payload = "".join(lines)
+        with self._lock:
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.write(payload)
+                f.flush()
+        return records
+
 
 # ---------------------------------------------------------------------------
 # Users and devices

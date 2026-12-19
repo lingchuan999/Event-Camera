@@ -93,6 +93,111 @@ let player = null;
 let sent = 0;
 let heartbeatTimer = null;
 let flushTimer = null;
+let autoReconnect = false;
+let reconnectTimer = null;
+let reconnectDelayMs = 2000;
+let desiredRunning = false;
+
+// ---- R3 browser clock calibration (real measurements, never fixed values) ----
+// (server_unix - client_unix) offset is estimated from /api/v1/test/clock-sync
+// round trips; the error bound is RTT/2 + timestamp quantization + measured drift.
+const clockState = {
+  offset_ms: null, base_error_ms: null, rtt_ms: null, updated_unix: null,
+  drift_rate_ms_per_s: 0, ok: false,
+};
+const clockHistory = [];
+const clockRounds = [];
+
+async function clockRound() {
+  const t0u = Date.now() / 1000;
+  const t0m = performance.now();
+  const res = await post('/api/v1/test/clock-sync', {
+    client_send_unix: t0u, client_send_mono_ms: t0m,
+  });
+  const t1u = Date.now() / 1000;
+  const t1m = performance.now();
+  if (!res.ok) return null;
+  const j = await res.json();
+  const s0 = Number(j.server_recv_unix), s1 = Number(j.server_send_unix);
+  if (!Number.isFinite(s0) || !Number.isFinite(s1)) return null;
+  const rtt_s = Math.max(0, (t1u - t0u) - (s1 - s0));
+  const offset_s = ((s0 - t0u) + (s1 - t1u)) / 2;
+  // Date.now() is millisecond-quantised on both ends; floor the bound at 2 ms.
+  const error_ms = rtt_s * 1000 / 2 + 2.0;
+  return {
+    t_client_unix: (t0u + t1u) / 2, t0_unix: t0u, t1_unix: t1u,
+    client_rtt_ms: (t1u - t0u) * 1000, server_span_ms: (s1 - s0) * 1000,
+    rtt_ms: rtt_s * 1000, offset_ms: offset_s * 1000, error_ms,
+    server_recv_unix: s0, server_send_unix: s1,
+  };
+}
+
+async function syncClock() {
+  if (document.visibilityState !== 'visible') return clockState;
+  const rounds = [];
+  for (let i = 0; i < 5; i++) {
+    try {
+      const r = await clockRound();
+      if (r) { rounds.push(r); clockRounds.push(r); if (clockRounds.length > 60) clockRounds.shift(); }
+    } catch (_) {}
+  }
+  if (!rounds.length) return clockState;
+  rounds.sort((a, b) => a.rtt_ms - b.rtt_ms);
+  const best = rounds[0];
+  let drift = clockState.drift_rate_ms_per_s || 0;
+  if (Number.isFinite(clockState.offset_ms) && Number.isFinite(clockState.updated_unix)) {
+    const dt = best.t_client_unix - clockState.updated_unix;
+    if (dt >= 2.0) {
+      const obs = Math.abs(best.offset_ms - clockState.offset_ms) / dt;
+      drift = Math.max(drift, obs);
+    }
+  }
+  clockState.offset_ms = best.offset_ms;
+  clockState.base_error_ms = best.error_ms;
+  clockState.rtt_ms = best.rtt_ms;
+  clockState.updated_unix = best.t_client_unix;
+  clockState.drift_rate_ms_per_s = Math.min(drift, 2.0);
+  clockState.ok = true;
+  clockHistory.push({
+    t_unix: best.t_client_unix, offset_ms: best.offset_ms,
+    rtt_ms: best.rtt_ms, error_ms: best.error_ms,
+    drift_rate_ms_per_s: clockState.drift_rate_ms_per_s,
+  });
+  if (clockHistory.length > 600) clockHistory.shift();
+  return clockState;
+}
+
+function clockProvider() {
+  if (!clockState.ok || !Number.isFinite(clockState.offset_ms)) return null;
+  const age = Math.max(0, Date.now() / 1000 - clockState.updated_unix);
+  const error_ms = clockState.base_error_ms + clockState.drift_rate_ms_per_s * age + 1.0;
+  return { offset_ms: clockState.offset_ms, error_ms };
+}
+setInterval(() => { syncClock(); }, 8000);
+syncClock();
+
+const pageState = {
+  openCount: 0, firstDisplay: null, lastFrame: null, lastState: null,
+  offlineShownAt: null, lastOnlineAt: null, sendErrors: 0, decodeErrors: 0,
+};
+window.__netcamR3 = {
+  getPlayer: () => player,
+  getState: () => pageState,
+  getClockState: () => Object.assign({}, clockState),
+  getClockHistory: () => clockHistory.slice(),
+  getClockRounds: () => clockRounds.slice(),
+  syncClock: () => syncClock(),
+  getSent: () => sent,
+  noteManualRefresh: () => {
+    if (player) {
+      player.noteManualRefresh($('network').value);
+      flush();
+    }
+  },
+  noteEvent: (kind, detail) => {
+    if (player) { player.noteEvent(kind, detail || '', $('network').value); flush(); }
+  },
+};
 
 function say(text) { msg.textContent = text; }
 
@@ -123,14 +228,14 @@ $('enroll').onclick = async () => {
   } catch (_) { say('网络错误'); }
 };
 
-async function flush() {
-  if (!player || !player.connectionId) return;
-  const batch = player.drain();
+async function flushFor(pl, buffer) {
+  if (!pl || !pl.connectionId) return;
+  const batch = pl.drain();
   if (!batch.length) return;
   try {
     const res = await post('/api/v1/test/report', {
-      connection_id: player.connectionId,
-      terminal_id: player.terminalId,
+      connection_id: pl.connectionId,
+      terminal_id: pl.terminalId,
       records: batch,
     });
     if (res.ok) {
@@ -139,64 +244,114 @@ async function flush() {
       $('sent').textContent = String(sent);
     } else {
       const j = await res.json().catch(() => ({}));
+      pageState.sendErrors++;
       say('上报被拒：' + (j.message || res.status) + '（记录保留，稍后重试）');
       player.pending = batch.concat(player.pending);
     }
   } catch (_) {
+    pageState.sendErrors++;
     player.pending = batch.concat(player.pending);
   }
-  $('pending').textContent = String(player.pending.length);
+  $('pending').textContent = String(pl.pending.length);
 }
 
-$('start').onclick = () => {
-  if (player) player.stop();
-  player = new VerifiablePlayer({
+function flush() { return flushFor(player, null); }
+
+function scheduleReconnect(pl) {
+  if (!autoReconnect || !desiredRunning) return;
+  if (reconnectTimer) return;
+  pageState.offlineShownAt = Date.now() / 1000;
+  say('连接中断，正在自动重连…');
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (autoReconnect && desiredRunning) startStream(true);
+  }, reconnectDelayMs);
+}
+
+function wirePlayer(pl, isReconnect) {
+  pl.onState = s => {
+    pageState.lastState = Object.assign({ at_unix: Date.now() / 1000 }, s);
+    if (s.kind === 'open') {
+      pageState.openCount++;
+      pageState.lastOnlineAt = Date.now() / 1000;
+      $('conn').textContent = s.connectionId.slice(0, 12) + '…';
+      say(isReconnect ? '已重新连接，继续逐帧记录' : '已连接，开始逐帧记录');
+      if (isReconnect) pl.noteEvent('stream_reconnect', 'auto_reconnect', $('network').value);
+    } else if (s.kind === 'unauthorized') {
+      say('会话失效，请重新登录');
+      autoReconnect = false;
+      setTimeout(() => location.replace('/login.html'), 1500);
+    } else if (s.kind === 'error' || s.kind === 'eof' || s.kind === 'closed') {
+      pageState.offlineShownAt = Date.now() / 1000;
+      say('连接中断：' + (s.kind === 'eof' ? '流结束' : (s.error || s.status || s.kind)));
+      scheduleReconnect(pl);
+    }
+  };
+  pl.onFirstDisplay = d => {
+    pageState.firstDisplay = Object.assign({ at_unix: Date.now() / 1000 }, d);
+    pl.pending.push(Object.assign({ event: 'client_first_display',
+                                    client_seq: ++player.clientSeq }, d));
+    say('首帧已显示，延迟 ' + Math.round(d.first_display_latency_ms) + ' ms');
+  };
+  pl.onFrame = f => {
+    pageState.lastFrame = Object.assign({ at_unix: Date.now() / 1000 }, f);
+    $('seq').textContent = String(f.source_frame_seq);
+    $('shown').textContent = String(f.displayed_frames);
+    $('fresh').textContent = f.frame_fresh ? '是' : '否（重复旧帧）';
+    if (f.stale) pageState.decodeErrors = pageState.decodeErrors;
+  };
+}
+
+function startStream(isReconnect) {
+  const pl = new VerifiablePlayer({
     canvas: $('stage'),
     url: '/api/v1/stream/live?t=' + Date.now(),
-    onState: s => {
-      if (s.kind === 'open') {
-        $('conn').textContent = s.connectionId.slice(0, 12) + '…';
-        say('已连接，开始逐帧记录');
-      } else if (s.kind === 'unauthorized') {
-        say('会话失效，请重新登录');
-        setTimeout(() => location.replace('/login.html'), 1500);
-      } else if (s.kind === 'error' || s.kind === 'eof') {
-        say('连接中断：' + (s.kind === 'eof' ? '流结束' : (s.error || s.status)));
-      }
-    },
-    onFirstDisplay: d => {
-      player.pending.push(Object.assign({ event: 'client_first_display',
-                                         client_seq: ++player.clientSeq }, d));
-      say('首帧已显示，延迟 ' + Math.round(d.first_display_latency_ms) + ' ms');
-    },
-    onFrame: f => {
-      $('seq').textContent = String(f.source_frame_seq);
-      $('shown').textContent = String(f.displayed_frames);
-      $('fresh').textContent = f.frame_fresh ? '是' : '否（重复旧帧）';
-    },
+    clockProvider: clockProvider,
   });
+  player = pl;
+  wirePlayer(pl, isReconnect);
   $('start').disabled = true;
   $('stop').disabled = false;
-  player.start();
-  // Starting a run by hand is a manual refresh; the interval must be cut there.
-  setTimeout(() => { if (player) player.noteManualRefresh($('network').value); }, 200);
+  $('conn').textContent = '—';
+  pl.start();
+  // Timers always refer to the current player so reconnect creates a fresh
+  // connection with its own heartbeats and report flushing instead of going silent.
+  if (heartbeatTimer) clearInterval(heartbeatTimer);
+  if (flushTimer) clearInterval(flushTimer);
   heartbeatTimer = setInterval(() => {
-    if (!player) return;
+    if (!player || player.stopped) return;
     player.heartbeat($('network').value);
     $('stalls').textContent = String(player.stallCount);
     $('stallMs').textContent = String(Math.round(player.stallMs));
     $('vis').textContent = player.visible ? '前台' : '后台';
   }, NETCAM_HEARTBEAT_INTERVAL_MS);
-  flushTimer = setInterval(flush, 2000);
+  flushTimer = setInterval(() => {
+    if (player && !player.stopped) flushFor(player, null);
+  }, 2000);
+  return pl;
+}
+
+$('start').onclick = async () => {
+  if (player) { player.stop(); }
+  if (!clockState.ok) { await syncClock(); }
+  autoReconnect = true;
+  desiredRunning = true;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  pageState.firstDisplay = null;
+  startStream(false);
 };
 
 $('stop').onclick = async () => {
+  autoReconnect = false;
+  desiredRunning = false;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  if (flushTimer) { clearInterval(flushTimer); flushTimer = null; }
   if (!player) return;
-  clearInterval(heartbeatTimer);
-  clearInterval(flushTimer);
-  await flush();
+  await flushFor(player, null);
   const payload = player.endPayload('client_closed');
-  player.stop();
+  const pl = player;
+  pl.stop();
   try {
     const res = await post('/api/v1/test/session-end', payload);
     say(res.ok ? '已上报终态，验收播放结束' : '终态上报失败：' + res.status);
@@ -207,10 +362,18 @@ $('stop').onclick = async () => {
 
 $('netEvidence').onclick = async () => {
   const kind = $('network').value;
+  if (!player || !player.connectionId) { say('请先开始验收播放再登记网络证据'); return; }
+  const tid = player.terminalId || $('terminalId').value.trim();
   try {
     const res = await post('/api/v1/test/network-evidence', {
+      connection_id: player.connectionId,
+      terminal_id: tid,
       network_kind: kind,
       method: kind === 'unknown' ? 'none' : 'operator_photo',
+      evidence_ref: kind === 'unknown' ? null
+        : ('evidence/network/' + tid + '-' + kind + '.jpg'),
+      verified_from_unix: Date.now() / 1000 - 60,
+      verified_to_unix: Date.now() / 1000 + 3600,
       note: '由验收页面登记',
     });
     say(res.ok ? '网络证据已登记' : '登记失败：' + res.status);
@@ -218,8 +381,8 @@ $('netEvidence').onclick = async () => {
 };
 
 document.addEventListener('visibilitychange', () => {
-  if (!player) return;
   const visible = document.visibilityState === 'visible';
+  if (!player) return;
   player.setVisible(visible);
   player.noteEvent('visibility_change', visible ? 'hidden_to_visible' : 'visible_to_hidden',
                    $('network').value);
@@ -228,7 +391,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Explicit terminal state on unload; never fabricate one when it was not sent.
 window.addEventListener('pagehide', () => {
-  if (!player || !player.connectionId) return;
+  if (!player || !player.connectionId || player.stopped) return;
   const payload = JSON.stringify(player.endPayload('page_unload'));
   try {
     navigator.sendBeacon('/api/v1/test/session-end',

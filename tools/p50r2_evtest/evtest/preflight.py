@@ -33,14 +33,16 @@ EXIT_SOFTWARE_OK_NOT_FORMAL = 10
 EXIT_CONTRACT_MISMATCH = 20
 EXIT_EVIDENCE_MISSING = 21
 EXIT_DIFF_MISMATCH = 22
+EXIT_FILE_INTEGRITY = 23
 EXIT_INTERNAL_ERROR = 1
 
 EXIT_CODES = {
     0: "software preflight OK and formal A2 == PASS",
     10: "software preflight OK, formal A2 != PASS (simulated / insufficient evidence / threshold)",
     20: "contract or hash mismatch",
-    21: "required evidence missing / unparseable / schema mismatch",
+    21: "required evidence / input seal missing, unparseable or schema mismatch",
     22: "main vs independent recompute disagreement",
+    23: "input file / batch integrity mismatch (seal hash, digest, counts or batch structure)",
     1: "internal error",
 }
 
@@ -70,6 +72,142 @@ def _find_interface(contract_path: Path, explicit: Optional[str]) -> Optional[Pa
         if c.is_file():
             return c
     return None
+
+
+_LEGACY_IGNORED_OUTPUTS = {
+    "preflight.json", "preflight.md", "diff.json", "independent_result.json",
+    "main_a2.json", "a2_result.json", "rehearsal_summary.json", "SHA256SUMS",
+}
+
+
+def _safe_rel(path: str) -> bool:
+    if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path:
+        return False
+    parts = Path(path).parts
+    return all(p not in ("", ".", "..") for p in parts)
+
+
+def check_input_files(evidence_root: str,
+                      manifest: Any) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    """Verify the sealed input file manifest (R3) or legacy R2 SHA256SUMS.
+
+    New batches carry `input_manifest.json` covering only original inputs. Legacy R2
+    `SHA256SUMS` mixes inputs and generated outputs; for compatibility only its raw
+    input entries (run_manifest.json and logs/*) are required to exist and match, so
+    a fresh copy can be re-evaluated without pre-existing report output files.
+    """
+    from . import a2_ingest
+    d = Path(evidence_root)
+    probs: List[Dict[str, Any]] = []
+    needed = ["run_manifest.json", "logs/client_sessions.jsonl",
+              "logs/test_registry.jsonl", "logs/test_network_evidence.jsonl"]
+    lp = {}
+    if manifest is not None:
+        lp = dict(manifest.latency_path or {})
+        if "same_screen_import" in lp.values():
+            needed.append("logs/test_e2e_import.jsonl")
+    info: Dict[str, Any] = {
+        "root": str(d.resolve()), "manifest": None, "verified": False,
+        "files_checked": 0, "ignored_output_entries": 0, "problems": probs,
+    }
+    new_manifest = d / "input_manifest.json"
+    legacy = d / "SHA256SUMS"
+
+    def verify(rel: str, expected: str, label: str):
+        fp = d / rel
+        if not fp.is_file():
+            probs.append({"code": "input_file_missing", "file": rel,
+                          "manifest": label})
+            return False
+        got = _sha256_file(fp)
+        if got != expected.lower():
+            probs.append({"code": "input_file_mismatch", "file": rel,
+                          "expected": expected.lower(), "actual": got,
+                          "manifest": label})
+            return False
+        return True
+
+    if new_manifest.is_file():
+        label = "input_manifest.json"
+        info["manifest"] = label
+        try:
+            raw = json.loads(new_manifest.read_text(encoding="utf-8"))
+        except Exception as exc:
+            probs.append({"code": "input_manifest_unparseable",
+                          "file": label, "detail": str(exc)})
+            return info, probs
+        files = raw.get("files") if isinstance(raw, dict) else None
+        if not isinstance(files, list) or not files:
+            probs.append({"code": "input_manifest_unparseable",
+                          "file": label, "detail": "missing non-empty files list"})
+            return info, probs
+        entries: Dict[str, str] = {}
+        for item in files:
+            if not isinstance(item, dict):
+                probs.append({"code": "input_manifest_unparseable",
+                              "file": label, "detail": "file entry is not an object"})
+                continue
+            rel = item.get("path")
+            sha = item.get("sha256")
+            if not _safe_rel(rel) or not isinstance(sha, str) or \
+                    len(sha) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha):
+                probs.append({"code": "input_manifest_unparseable", "file": str(rel),
+                              "detail": "bad path or sha256"})
+                continue
+            if rel in entries:
+                probs.append({"code": "input_manifest_unparseable", "file": rel,
+                              "detail": "duplicate path in manifest"})
+                continue
+            entries[rel] = sha.lower()
+        info["files_checked"] = len(entries)
+        for rel, sha in entries.items():
+            verify(rel, sha, label)
+        for rel in needed:
+            if rel not in entries:
+                probs.append({"code": "input_manifest_incomplete", "file": rel,
+                              "manifest": label})
+        logs_dir = d / "logs"
+        if logs_dir.is_dir():
+            for fp in sorted(logs_dir.iterdir()):
+                if fp.is_file() and fp.suffix in (".jsonl", ".json"):
+                    rel = f"logs/{fp.name}"
+                    if rel not in entries:
+                        probs.append({"code": "input_file_unlisted", "file": rel,
+                                      "manifest": label})
+    elif legacy.is_file():
+        label = "SHA256SUMS(legacy)"
+        info["manifest"] = label
+        entries = {}
+        for line in legacy.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                probs.append({"code": "input_manifest_unparseable",
+                              "file": label, "detail": line[:80]})
+                continue
+            sha, rel = parts[0].lower(), parts[1].lstrip("*").strip()
+            if rel.startswith("./"):
+                rel = rel[2:]
+            if rel == "run_manifest.json" or rel.startswith("logs/"):
+                entries[rel] = sha
+            else:
+                info["ignored_output_entries"] += 1
+        if not entries:
+            probs.append({"code": "input_manifest_unverifiable", "file": label})
+        info["files_checked"] = len(entries)
+        for rel, sha in entries.items():
+            verify(rel, sha, label)
+        for rel in needed:
+            if rel not in entries:
+                probs.append({"code": "input_manifest_incomplete", "file": rel,
+                              "manifest": label})
+    else:
+        probs.append({"code": "input_manifest_missing",
+                      "file": "input_manifest.json"})
+    info["verified"] = not probs
+    return info, probs
 
 
 def run_preflight(
@@ -144,6 +282,11 @@ def run_preflight(
         "latency_path": dict(manifest.latency_path),
         "source": manifest.file,
     } if manifest else None)
+
+    # 封存文件清单：新批次 input_manifest.json；兼容旧 R2 SHA256SUMS（忽略产物条目）
+    files_info, files_probs = check_input_files(evidence_root, manifest)
+    result["file_integrity"] = files_info
+    problems.extend(files_probs)
 
     # 五类证据
     chosen_paths = set((manifest.latency_path if manifest else {}).values())
@@ -252,15 +395,43 @@ def run_preflight(
     result["diff"] = diff
     diff_ok = bool(diff.get("ok"))
 
+    # ---------- 导入批次完整性违规（主算法 + 独立复算） ----------
+    a2_obs = (a2_check.observed if a2_check else {}) or {}
+    main_imp_viol = ((a2_obs.get("import_integrity") or {}).get("violations") or [])
+    ind_imp_viol = list(ind.get("integrity_violations") or [])
+    all_viol = []
+    seen_v = set()
+    for v in list(main_imp_viol) + list(ind_imp_viol):
+        key = (v.get("terminal_id"), v.get("batch_id"),
+               tuple(v.get("codes", [])), tuple(v.get("lines", [])))
+        if key in seen_v:
+            continue
+        seen_v.add(key)
+        all_viol.append(v)
+    if all_viol:
+        problems.append({"code": "evidence_integrity_violation",
+                         "count": len(all_viol), "examples": all_viol[:10]})
+    integrity_ok = not all_viol
+    result["integrity"] = {"ok": integrity_ok, "violations": all_viol}
+
     # ---------- 退出码与结论 ----------
     formal_status = a2_check.status if a2_check else "NOT_RUN"
     formal_alg = (a2_check.observed or {}).get("algorithm_verdict") if a2_check else None
-    software_ok = contract_ok and evidence_ok and diff_ok
+    files_ok = bool(files_info.get("verified"))
+    missing_file_codes = ("input_manifest_missing", "input_file_missing",
+                          "input_manifest_incomplete", "input_manifest_unparseable",
+                          "input_manifest_unverifiable")
+    files_missing = any(p.get("code") in missing_file_codes for p in files_probs)
+    files_mismatch = any(p.get("code") in ("input_file_mismatch", "input_file_unlisted")
+                         for p in files_probs)
+    software_ok = contract_ok and evidence_ok and files_ok and integrity_ok and diff_ok
 
     if not contract_ok:
         code = EXIT_CONTRACT_MISMATCH
-    elif not evidence_ok:
+    elif not evidence_ok or files_missing:
         code = EXIT_EVIDENCE_MISSING
+    elif files_mismatch or not integrity_ok:
+        code = EXIT_FILE_INTEGRITY
     elif not diff_ok:
         code = EXIT_DIFF_MISMATCH
     elif formal_status == "PASS":
@@ -271,6 +442,8 @@ def run_preflight(
     result["summary"] = {
         "contract_ok": contract_ok,
         "evidence_ok": evidence_ok,
+        "files_ok": files_ok,
+        "integrity_ok": integrity_ok,
         "diff_ok": diff_ok,
         "software_preflight_ok": software_ok,
         "formal_a2_status": formal_status,
@@ -327,6 +500,13 @@ def render_markdown(result: Dict[str, Any]) -> str:
              "| 类别 | 必需 | 存在 | 行数 | 文件 |", "|---|---|---|---|---|"]
     for k, v in result["evidence_classes"].items():
         lines.append(f"| {k} | {v['required']} | {v['present']} | {v['rows']} | {v.get('file') or '—'} |")
+    fi = result.get("file_integrity") or {}
+    lines += ["", "## 封存文件清单", "",
+              f"- 清单：`{fi.get('manifest')}`，已核验输入 {fi.get('files_checked', 0)} 个，"
+              f"忽略旧清单产物条目 {fi.get('ignored_output_entries', 0)} 个，"
+              f"结果：**{'通过' if fi.get('verified') else '未通过'}**"]
+    for p in (fi.get("problems") or [])[:10]:
+        lines.append(f"- `{p.get('code')}` {p.get('file')} {p.get('expected', '')}".rstrip())
     lines += ["", "## 版本与时钟", ""]
     vc = result["version_and_clock"]
     lines.append(f"- schema 计数：{vc['record_schema_counts']}")

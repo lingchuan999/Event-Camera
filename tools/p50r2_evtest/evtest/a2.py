@@ -31,7 +31,10 @@ R2 相对 R1 的关键整改：
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -47,6 +50,13 @@ VALID_NETWORK_METHODS = ("operator_photo", "gateway_ip_observation")
 
 #: 离线导入允许的测量方法
 IMPORT_METHODS = ("same_screen_video", "same_screen_import", "same_screen")
+
+#: R2 gateway writes batch ids as imp_<16 hex>; digests are SHA-256 hex.
+IMPORT_BATCH_ID_RE = re.compile(r"^imp_[0-9a-f]{16}$")
+SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+IMPORT_ASSOC_FIELDS = ("schema_revision", "run_id", "candidate_sha", "scenario",
+                       "gateway_clock_id", "terminal_id", "connection_id",
+                       "batch_id")
 
 #: 4 类客户端事件共用 client_seq
 CLIENT_EVENT_TYPES = ("client_first_display", "playback_heartbeat",
@@ -210,6 +220,7 @@ class ImportRow:
     e2e_error_ms: Optional[float] = None
     batch_total: Optional[int] = None
     batch_complete: Optional[bool] = None
+    summary_samples: Optional[int] = None
     batch_digest: Optional[str] = None
     batch_method: Optional[str] = None
     e2e_basis: Optional[str] = None
@@ -1279,6 +1290,18 @@ def judge_a2(
             term_qual_conn[tid] = iv.connection_id
 
     # ---------- 6. 逐端：首帧 / 终态 / 网络 / 延迟 ----------
+    # 导入完整性先做全局块级校验（跨终端、跨批次），再进入逐端绑定。
+    known_import_terminals: Set[str] = {e.terminal_id for e in deduped}
+    if manifest is not None:
+        known_import_terminals |= set(manifest.terminals)
+    import_analysis = _analyze_import_blocks(imports, manifest,
+                                             known_import_terminals or None)
+    detail["import_batches"] = {
+        tid: [dict(e) for e in ents]
+        for tid, ents in import_analysis.get("batches_by_tid", {}).items()
+    }
+    detail["_import_binding_violations"] = []
+
     for spec in specs:
         tid = spec.terminal_id
         if tid not in present_terminals:
@@ -1360,8 +1383,35 @@ def judge_a2(
             spec, tid, dev_ev, dev_recs, latency_all, imports, manifest,
             declared, coverages=coverages, win=win,
             qual_conn=term_qual_conn.get(tid), gates=g,
-            checks=checks, detail=detail)
+            checks=checks, detail=detail, import_analysis=import_analysis)
         detail["latency"][tid]["first_frame_ms"] = ff_val
+
+    # 导入完整性违规汇总：任何坏批次/篡改/缺摘要都不得被其他合格样本掩盖。
+    all_imp_viol = list(import_analysis.get("violations", []))
+    all_imp_viol.extend(detail.pop("_import_binding_violations", []))
+    deduped_viol = []
+    seen_viol = set()
+    for v in all_imp_viol:
+        key = (v.get("terminal_id"), v.get("batch_id"),
+               tuple(sorted(v.get("codes", []))), tuple(v.get("lines", [])))
+        if key in seen_viol:
+            continue
+        seen_viol.add(key)
+        deduped_viol.append(v)
+    detail["import_integrity"] = {
+        "violations": deduped_viol,
+        "batch_count": sum(len(v) for v in
+                           import_analysis.get("batches_by_tid", {}).values()),
+    }
+    if deduped_viol:
+        checks.append(_mk(
+            "A2.import_integrity", False,
+            "逐帧导入批次完整、摘要可重算且逐帧内容一致",
+            deduped_viol[:20], evidence=ev_all,
+            notes=["导入批次完整性违规："
+                   + "；".join(f"{v.get('terminal_id')}/{v.get('batch_id')}:"
+                              f"{','.join(v.get('codes', []))}"
+                              for v in deduped_viol[:5])]))
 
     # ---------- 7. 无人工刷新 ----------
     if manual_refresh_events:
@@ -1645,7 +1695,8 @@ def _judge_latency(spec: RegistryEntry, tid: str, dev_ev: List[str],
                    dev_recs: Sequence[Rec], latency_all: Sequence[Rec],
                    imports: Sequence[ImportRow], manifest: Optional[RunManifest],
                    declared: Dict[str, Any], *, coverages, win, qual_conn,
-                   gates: Dict[str, Any], checks: List[Check], detail) -> None:
+                   gates: Dict[str, Any], checks: List[Check], detail,
+                   import_analysis: Optional[Dict[str, Any]] = None) -> None:
     g = gates
     cov = coverages.get(tid)
 
@@ -1697,10 +1748,14 @@ def _judge_latency(spec: RegistryEntry, tid: str, dev_ev: List[str],
 
     # 2a) 离线导入：原始统计与校验（无论路径都用同一函数，保留原始信息）
     imp = _evaluate_imports(tid, imports, dev_recs, samples, manifest,
-                            target_conn=target_conn, win=win)
+                            target_conn=target_conn, win=win,
+                            analysis=import_analysis)
     lat["import"] = {k: imp.get(k, 0) for k in
                      ("rows", "sample_rows", "summary_rows", "valid_bound",
-                      "excluded", "reasons", "batches", "bound_by_conn")}
+                      "excluded", "reasons", "batches", "bound_by_conn",
+                      "valid_batch_ids", "integrity_violations")}
+    for v in imp.get("integrity_violations", []):
+        detail.setdefault("_import_binding_violations", []).append(v)
 
     # 3) 按固定路径选值
     chosen: List[Tuple[float, float, int, str]] = []  # (value, error, seq, src)
@@ -1837,24 +1892,451 @@ def _judge_latency(spec: RegistryEntry, tid: str, dev_ev: List[str],
     lat["stall_ms"] = sum((e.stall_ms or 0.0) for e in ends)
 
 
+def _raw_num_ok(v: Any) -> bool:
+    return (isinstance(v, (int, float)) and not isinstance(v, bool)
+            and math.isfinite(float(v)))
+
+
+def _canonical_import_digest(sample_rows: Sequence[ImportRow]) -> str:
+    """Rebuild the frozen canonical sample array from raw log rows and SHA-256 it.
+
+    Field order in each object is fixed by the contract, numbers keep the exact JSON
+    integer/float type that was persisted, and rows stay in file order (never sorted
+    by frame sequence, so reordering is detectable).
+    """
+    samples = []
+    for r in sample_rows:
+        raw = r.raw if isinstance(r.raw, dict) else {}
+        samples.append({
+            "source_frame_seq": raw.get("source_frame_seq"),
+            "e2e_latency_ms": raw.get("e2e_latency_ms"),
+            "e2e_error_ms": raw.get("e2e_error_ms"),
+            "frame_ref": raw.get("frame_ref"),
+            "method": raw.get("method"),
+        })
+    canonical = json.dumps(samples, sort_keys=True, ensure_ascii=False,
+                           separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _import_assoc_mismatches(obj: Any, man: Optional[RunManifest]) -> List[str]:
+    if man is None:
+        return ["run_manifest_missing"]
+    out = []
+    for f in ("schema_revision", "run_id", "candidate_sha", "scenario",
+              "gateway_clock_id"):
+        ov = getattr(obj, f, None)
+        mv = getattr(man, f, None)
+        if f == "candidate_sha":
+            if not (isinstance(ov, str) and isinstance(mv, str)
+                    and len(ov) == 40 and ov == mv):
+                out.append(f)
+        elif ov != mv:
+            out.append(f)
+    return out
+
+
+def _import_assoc_equal(a: Any, b: Any) -> List[str]:
+    out = []
+    for f in IMPORT_ASSOC_FIELDS:
+        if getattr(a, f, None) != getattr(b, f, None):
+            out.append(f)
+    return out
+
+
+def _validate_import_block(rows: Sequence[ImportRow], summary: ImportRow,
+                           manifest: Optional[RunManifest],
+                           known_terminals: Optional[Set[str]]
+                           ) -> Tuple[Dict[str, Any], List[ImportRow]]:
+    """Validate one contiguous sample block plus its closing summary row.
+
+    Returns (entry, valid_rows_if_ok). Any single defect invalidates the whole batch.
+    """
+    reasons: Dict[str, int] = {}
+
+    def bump(code: str, n: int = 1):
+        reasons[code] = reasons.get(code, 0) + n
+
+    raw_s = summary.raw if isinstance(summary.raw, dict) else {}
+    tid = summary.terminal_id or (rows[0].terminal_id if rows else "") or ""
+    bid = summary.batch_id or (rows[0].batch_id if rows else "") or ""
+    first_line = min([r.line for r in rows] + [summary.line])
+    last_line = max([r.line for r in rows] + [summary.line])
+
+    # ---- summary row ----
+    if summary.type_errors:
+        bump("type_error")
+    for f in _import_assoc_mismatches(summary, manifest):
+        bump(f"association_mismatch:{f}")
+    if not isinstance(summary.batch_id, str) or not IMPORT_BATCH_ID_RE.match(summary.batch_id):
+        bump("bad_batch_id")
+    if summary.terminal_id is None:
+        bump("association_mismatch:terminal_id")
+    elif known_terminals is not None and summary.terminal_id not in known_terminals:
+        bump("unknown_import_terminal")
+    if summary.connection_id is None:
+        bump("association_mismatch:connection_id")
+    if not isinstance(summary.method, str) or summary.method not in IMPORT_METHODS:
+        bump("invalid_method")
+    if not isinstance(raw_s.get("evidence_ref"), str) or not raw_s.get("evidence_ref", "").strip():
+        bump("missing_evidence_ref")
+    n_decl = summary.summary_samples
+    if type(n_decl) is not int or n_decl <= 0:
+        bump("bad_summary_samples")
+    sdig = raw_s.get("batch_digest")
+    if not isinstance(sdig, str) or not SHA256_HEX_RE.match(sdig):
+        bump("missing_or_bad_digest")
+    if not isinstance(raw_s.get("operator"), str) or not raw_s.get("operator", "").strip():
+        bump("missing_operator")
+    if "verified_unix" in raw_s and not _raw_num_ok(raw_s.get("verified_unix")):
+        bump("bad_verified_unix")
+
+    # ---- per sample row ----
+    unique_frames: Set[int] = set()
+    row_digests: Set[str] = set()
+    duplicates = 0
+    for r in rows:
+        raw = r.raw if isinstance(r.raw, dict) else {}
+        if r.type_errors:
+            bump("type_error")
+        for f in _import_assoc_mismatches(r, manifest):
+            bump(f"association_mismatch:{f}")
+        for f in IMPORT_ASSOC_FIELDS:
+            val = getattr(r, f, None)
+            if val is None or val == "":
+                bump(f"missing_association:{f}")
+        if not isinstance(r.batch_id, str) or not IMPORT_BATCH_ID_RE.match(r.batch_id):
+            bump("bad_batch_id")
+        if r.terminal_id is None:
+            bump("association_mismatch:terminal_id")
+        elif known_terminals is not None and r.terminal_id not in known_terminals:
+            bump("unknown_import_terminal")
+        if r.connection_id is None:
+            bump("association_mismatch:connection_id")
+
+        # exact association must match the closing summary row
+        for f in _import_assoc_equal(r, summary):
+            bump(f"association_mismatch:{f}")
+
+        # source frame sequence: strict non-negative integer, unique inside batch
+        if type(r.source_frame_seq) is not int or r.source_frame_seq < 0:
+            bump("bad_source_frame_seq")
+        else:
+            if r.source_frame_seq in unique_frames:
+                duplicates += 1
+                bump("duplicate_source_frame")
+            unique_frames.add(r.source_frame_seq)
+
+        # numeric measurements: presence, strict type, finite and non-negative.
+        raw_lat = raw.get("e2e_latency_ms", _MISSING_FIELD)
+        if raw_lat is _MISSING_FIELD or raw_lat is None:
+            bump("missing_or_invalid_value")
+        elif not _raw_num_ok(raw_lat) or float(raw_lat) < 0:
+            bump("bad_e2e_latency_ms")
+        raw_err = raw.get("e2e_error_ms", _MISSING_FIELD)
+        if raw_err is _MISSING_FIELD or raw_err is None:
+            bump("missing_error_basis")
+        elif not _raw_num_ok(raw_err) or float(raw_err) < 0:
+            bump("bad_e2e_error_ms")
+
+        if not isinstance(raw.get("frame_ref"), str) or not raw.get("frame_ref", "").strip():
+            bump("missing_frame_ref")
+        if not isinstance(raw.get("evidence_ref"), str) or not raw.get("evidence_ref", "").strip():
+            bump("missing_evidence_ref")
+        if raw.get("evidence_ref") != raw_s.get("evidence_ref"):
+            bump("batch_metadata_mismatch:evidence_ref")
+        if "operator" in raw and raw.get("operator") != raw_s.get("operator"):
+            bump("batch_metadata_mismatch:operator")
+        if "verified_unix" in raw and raw.get("verified_unix") != raw_s.get("verified_unix"):
+            bump("batch_metadata_mismatch:verified_unix")
+
+        rmethod = raw.get("method")
+        if not isinstance(rmethod, str) or rmethod not in IMPORT_METHODS:
+            bump("invalid_method")
+        rbm = raw.get("batch_method")
+        if rbm is not None and not isinstance(rbm, str):
+            bump("invalid_batch_method")
+        elif isinstance(rbm, str) and isinstance(summary.method, str) and rbm != summary.method:
+            bump("batch_method_mismatch")
+
+        basis = raw.get("e2e_basis")
+        if basis is not None and basis != "same_screen_import":
+            bump("invalid_e2e_basis")
+
+        rdig = raw.get("batch_digest")
+        if not isinstance(rdig, str) or not SHA256_HEX_RE.match(rdig):
+            bump("missing_or_bad_digest")
+        else:
+            row_digests.add(rdig)
+
+        bs = r.batch_total
+        if type(bs) is not int or bs < 0:
+            bump("bad_batch_size")
+        elif type(n_decl) is int and bs != n_decl:
+            bump("batch_size_mismatch")
+            bump("incomplete_batch")
+
+    # ---- counts: summary.samples == row count == unique frame count == row batch_size ----
+    n_rows = len(rows)
+    n_unique = len(unique_frames)
+    if type(n_decl) is int:
+        if n_rows != n_decl:
+            bump("incomplete_batch")
+            bump("count_mismatch")
+        if n_unique != n_decl:
+            bump("count_mismatch")
+        if duplicates:
+            bump("count_mismatch")
+        for r in rows:
+            if type(r.batch_total) is int and r.batch_total != n_rows:
+                # already recorded per row, ensure the incomplete marker exists
+                if "incomplete_batch" not in reasons:
+                    bump("incomplete_batch")
+
+    # ---- digest: all rows + summary must carry one value equal to recomputation ----
+    if len(row_digests) > 1:
+        bump("digest_mismatch")
+    if isinstance(sdig, str) and row_digests and (
+            len(row_digests) > 1 or next(iter(row_digests)) != sdig):
+        bump("digest_mismatch")
+    try:
+        recomputed = _canonical_import_digest(rows)
+    except Exception:
+        recomputed = None
+        bump("digest_recompute_failed")
+    if isinstance(sdig, str) and recomputed is not None and recomputed != sdig:
+        bump("digest_mismatch")
+
+    status = "ok"
+    if reasons:
+        conflict_codes = ("duplicate_batch", "summary_batch_mismatch",
+                          "summary_without_samples", "summary_before_rows")
+        if any(c in reasons for c in conflict_codes):
+            status = "conflict"
+        elif "incomplete_batch" in reasons:
+            status = "incomplete"
+        else:
+            status = "invalid"
+    entry: Dict[str, Any] = {
+        "batch_id": bid, "terminal_id": tid, "rows": n_rows,
+        "unique_frames": n_unique, "total_declared": n_decl,
+        "digest": sdig if isinstance(sdig, str) else None,
+        "status": status, "reasons": reasons,
+        "lines": [first_line, last_line],
+    }
+    return entry, (list(rows) if status == "ok" else [])
+
+
+def _analyze_import_blocks(imports: Sequence[ImportRow],
+                           manifest: Optional[RunManifest],
+                           known_terminals: Optional[Set[str]] = None
+                           ) -> Dict[str, Any]:
+    """Validate the import log as ordered batch blocks (global, terminal-independent).
+
+    Returns invalid batch entries, valid rows per terminal, and a violations list so
+    a bad batch can never be hidden by other good batches.
+    """
+    batches_by_tid: Dict[str, List[Dict[str, Any]]] = {}
+    valid_rows_by_tid: Dict[str, List[ImportRow]] = {}
+    violations: List[Dict[str, Any]] = []
+    closed_or_tainted: Set[str] = set()
+    seen_open_ids: Set[str] = set()
+
+    def record_entry(entry: Dict[str, Any]):
+        tid = entry.get("terminal_id") or "(unknown)"
+        batches_by_tid.setdefault(tid, []).append(entry)
+        if entry["status"] != "ok":
+            violations.append({
+                "terminal_id": tid, "batch_id": entry.get("batch_id") or "",
+                "codes": sorted(entry.get("reasons", {}).keys()),
+                "lines": entry.get("lines", []),
+                "stage": entry.get("stage", "block"),
+            })
+
+    def incomplete_entry(block: Dict[str, Any], code: str,
+                         extra_reason: Optional[str] = None) -> Dict[str, Any]:
+        brows = block["rows"]
+        bid = block.get("batch_id") or ""
+        first = min([r.line for r in brows] + ([block["start_line"]] if block.get("start_line") else []))
+        last = max([r.line for r in brows] + ([block["start_line"]] if block.get("start_line") else []))
+        reasons = {"incomplete_batch": max(len(brows), 1), code: max(len(brows), 1)}
+        if extra_reason:
+            reasons[extra_reason] = reasons.get(extra_reason, 0) + 1
+        tid = next((r.terminal_id for r in brows if r.terminal_id), "") or ""
+        entry = {
+            "batch_id": bid, "terminal_id": tid,
+            "rows": len(brows),
+            "unique_frames": len({r.source_frame_seq for r in brows
+                                  if type(r.source_frame_seq) is int}),
+            "total_declared": block.get("declared"),
+            "digest": block.get("digest"),
+            "status": "incomplete", "reasons": reasons,
+            "lines": [first, last], "stage": "structure",
+        }
+        if block.get("tainted") or bid in closed_or_tainted:
+            entry["status"] = "conflict"
+            entry["reasons"]["duplicate_batch"] = 1
+        return entry
+
+    open_block: Optional[Dict[str, Any]] = None
+    for r in imports:
+        if r.is_summary:
+            if open_block is None:
+                entry = {
+                    "batch_id": r.batch_id or "",
+                    "terminal_id": r.terminal_id or "",
+                    "rows": 0, "unique_frames": 0,
+                    "total_declared": r.summary_samples,
+                    "digest": (r.raw or {}).get("batch_digest") if isinstance(r.raw, dict) else None,
+                    "status": "conflict",
+                    "reasons": {"summary_without_samples": 1, "conflict_batch": 1},
+                    "lines": [r.line, r.line], "stage": "structure",
+                }
+                if r.batch_id:
+                    closed_or_tainted.add(r.batch_id)
+                record_entry(entry)
+                continue
+            if r.batch_id != open_block.get("batch_id"):
+                # A summary for another batch arrived while this block was open:
+                # close the open block as incomplete and reject the stray summary.
+                ent = incomplete_entry(open_block, "summary_batch_mismatch")
+                ent["status"] = "conflict"
+                ent["reasons"]["summary_batch_mismatch"] = 1
+                record_entry(ent)
+                if open_block.get("batch_id"):
+                    closed_or_tainted.add(open_block["batch_id"])
+                stray = {
+                    "batch_id": r.batch_id or "",
+                    "terminal_id": r.terminal_id or "",
+                    "rows": 0, "unique_frames": 0,
+                    "total_declared": r.summary_samples,
+                    "digest": (r.raw or {}).get("batch_digest") if isinstance(r.raw, dict) else None,
+                    "status": "conflict",
+                    "reasons": {"summary_batch_mismatch": 1, "conflict_batch": 1},
+                    "lines": [r.line, r.line], "stage": "structure",
+                }
+                if r.batch_id:
+                    closed_or_tainted.add(r.batch_id)
+                record_entry(stray)
+                open_block = None
+                continue
+            rows = list(open_block["rows"])
+            entry, valid_rows = _validate_import_block(rows, r, manifest, known_terminals)
+            if open_block.get("tainted") or (r.batch_id in closed_or_tainted and entry["status"] == "ok"):
+                entry["status"] = "conflict" if entry["reasons"] else "conflict"
+                entry["reasons"]["duplicate_batch"] = entry["reasons"].get("duplicate_batch", 0) + 1
+                valid_rows = []
+            if entry["status"] == "ok":
+                tid = entry["terminal_id"] or ""
+                valid_rows_by_tid.setdefault(tid, []).extend(valid_rows)
+                closed_or_tainted.add(entry["batch_id"])
+            else:
+                if entry.get("batch_id"):
+                    closed_or_tainted.add(entry["batch_id"])
+                record_entry(entry)
+            if entry["status"] == "ok":
+                tid = entry["terminal_id"] or ""
+                batches_by_tid.setdefault(tid, []).append(entry)
+            open_block = None
+            continue
+
+        if r.is_sample:
+            if not r.batch_id:
+                entry = {
+                    "batch_id": "", "terminal_id": r.terminal_id or "",
+                    "rows": 1, "unique_frames": 0, "total_declared": None,
+                    "digest": None, "status": "invalid",
+                    "reasons": {"missing_batch_id": 1},
+                    "lines": [r.line, r.line], "stage": "structure",
+                }
+                record_entry(entry)
+                continue
+            if open_block is None:
+                tainted = r.batch_id in closed_or_tainted
+                open_block = {"batch_id": r.batch_id, "rows": [r],
+                              "start_line": r.line, "tainted": tainted}
+            elif r.batch_id == open_block["batch_id"]:
+                open_block["rows"].append(r)
+                if r.batch_id in closed_or_tainted:
+                    open_block["tainted"] = True
+            else:
+                # previous block never got its closing summary: incomplete + tainted
+                ent = incomplete_entry(open_block, "missing_batch_summary")
+                record_entry(ent)
+                if open_block.get("batch_id"):
+                    closed_or_tainted.add(open_block["batch_id"])
+                tainted = r.batch_id in closed_or_tainted
+                open_block = {"batch_id": r.batch_id, "rows": [r],
+                              "start_line": r.line, "tainted": tainted}
+            continue
+
+        # unknown event row inside import evidence: never silently ignored
+        entry = {
+            "batch_id": r.batch_id or "",
+            "terminal_id": r.terminal_id or "",
+            "rows": 1, "unique_frames": 0,
+            "total_declared": None, "digest": None,
+            "status": "invalid",
+            "reasons": {"unknown_import_event": 1},
+            "lines": [r.line, r.line], "stage": "structure",
+        }
+        record_entry(entry)
+
+    if open_block is not None:
+        ent = incomplete_entry(open_block, "missing_batch_summary")
+        record_entry(ent)
+        if open_block.get("batch_id"):
+            closed_or_tainted.add(open_block["batch_id"])
+
+    return {"batches_by_tid": batches_by_tid,
+            "valid_rows_by_tid": valid_rows_by_tid,
+            "violations": violations}
+
+
+_MISSING_FIELD = object()
+
+
 def _evaluate_imports(tid: str, imports: Sequence[ImportRow],
                       dev_recs: Sequence[Rec], samples: Sequence[Rec],
-                      manifest: Optional[RunManifest], *, target_conn, win
+                      manifest: Optional[RunManifest], *, target_conn, win,
+                      analysis: Optional[Dict[str, Any]] = None
                       ) -> Dict[str, Any]:
     """校验并绑定该终端的逐帧离线导入。返回统计与 bound 列表。"""
     out: Dict[str, Any] = {"rows": 0, "sample_rows": 0, "summary_rows": 0,
                            "valid_bound": 0, "excluded": 0,
                            "reasons": {}, "batches": [], "bound": [],
-                           "bound_by_conn": {}}
+                           "bound_by_conn": {},
+                           "integrity_violations": [],
+                           "valid_batch_ids": []}
 
-    def _bump(reason: str):
-        out["reasons"][reason] = out["reasons"].get(reason, 0) + 1
-        out["excluded"] += 1
+    def _bump(reason: str, n: int = 1):
+        out["reasons"][reason] = out["reasons"].get(reason, 0) + n
+        out["excluded"] += n
 
     rows = [r for r in imports if r.terminal_id == tid]
     out["rows"] = len(rows)
+    if not rows and analysis is None:
+        return out
+    if analysis is None:
+        analysis = _analyze_import_blocks(imports, manifest, None)
     if not rows:
         return out
+
+    out["sample_rows"] = sum(1 for r in rows if r.is_sample)
+    out["summary_rows"] = sum(1 for r in rows if r.is_summary)
+
+    entries = list(analysis.get("batches_by_tid", {}).get(tid, []))
+    out["batches"] = [dict(e) for e in entries]
+    for e in entries:
+        if e.get("status") != "ok":
+            for code, cnt in (e.get("reasons") or {}).items():
+                out["reasons"][code] = out["reasons"].get(code, 0) + int(cnt)
+            out["excluded"] += max(int(e.get("rows", 0)), 1)
+            out["integrity_violations"].append({
+                "terminal_id": tid, "batch_id": e.get("batch_id") or "",
+                "codes": sorted((e.get("reasons") or {}).keys()),
+                "lines": e.get("lines", []), "stage": e.get("stage", "block"),
+            })
 
     # 连接 -> 该连接 latency_sample 按 source_frame_seq 索引（真实显示记录）
     display_index: Dict[Tuple[str, int], Rec] = {}
@@ -1863,153 +2345,74 @@ def _evaluate_imports(tid: str, imports: Sequence[ImportRow],
         if s.connection_id and s.source_frame_seq is not None:
             display_index[(s.connection_id, int(s.source_frame_seq))] = s
 
-    # 逐行基础校验
-    valid_rows: List[ImportRow] = []
-    for r in rows:
-        if r.is_summary:
-            out["summary_rows"] += 1
-            continue
-        if not r.is_sample:
-            _bump("unknown_import_event")
-            continue
-        out["sample_rows"] += 1
-        if r.type_errors:
-            _bump("type_error:" + ",".join(sorted({e.split(":")[0] for e in r.type_errors})))
-            continue
-        mm: List[str] = []
-        if manifest is not None:
-            mm = _assoc_mismatches(r, manifest)
-        else:
-            mm = ["run_manifest_missing"]
-        if r.connection_id is None or r.connection_id not in conn_ids:
-            mm = list(mm) + ["connection_id"]
-        if mm:
-            _bump("association_mismatch:" + ",".join(mm))
-            continue
-        if not r.batch_id:
-            _bump("missing_batch_id")
-            continue
-        if not r.method or r.method not in IMPORT_METHODS:
-            _bump("invalid_method")
-            continue
-        if r.e2e_basis is not None and r.e2e_basis != "same_screen_import":
-            _bump("invalid_e2e_basis")
-            continue
-        if not r.evidence_ref:
-            _bump("missing_evidence_ref")
-            continue
-        if not r.frame_ref:
-            _bump("missing_frame_ref")
-            continue
-        if r.source_frame_seq is None or r.source_frame_seq < 0:
-            _bump("bad_source_frame_seq")
-            continue
-        if r.e2e_latency_ms is None or r.e2e_latency_ms < 0:
-            _bump("missing_or_invalid_value")
-            continue
-        if r.e2e_error_ms is None or r.e2e_error_ms < 0:
-            _bump("missing_error_basis")
-            continue
-        valid_rows.append(r)
+    valid_rows = list(analysis.get("valid_rows_by_tid", {}).get(tid, []))
+    if not valid_rows:
+        return out
 
-    # 批次：幂等重试计一次、冲突隔离、完整性
-    batches: Dict[str, List[ImportRow]] = {}
+    # Bind per batch: one unknown/out-of-window/not-visible frame invalidates the
+    # entire batch, not just that row, so a partially valid batch cannot be counted.
+    by_batch: Dict[str, List[ImportRow]] = {}
     for r in valid_rows:
-        batches.setdefault(r.batch_id or "", []).append(r)
+        by_batch.setdefault(r.batch_id or "", []).append(r)
 
-    good_rows: List[ImportRow] = []
-    for bid, brows in sorted(batches.items()):
-        canon = {}
-        conflict = False
-        total_declared = None
-        complete_flag = None
-        digests: Set[str] = set()
-        conns_in_batch: Set[Optional[str]] = set()
+    bound_candidates: List[ImportRow] = []
+    for bid, brows in by_batch.items():
+        batch_bad: Dict[str, int] = {}
         for r in brows:
-            sig = (r.source_frame_seq, r.e2e_latency_ms, r.e2e_error_ms,
-                   r.frame_ref, r.method, r.evidence_ref, r.connection_id)
-            key = r.source_frame_seq
-            if key in canon and canon[key] != sig:
-                conflict = True
-            canon[key] = sig
-            if r.batch_total is not None:
-                if total_declared is not None and total_declared != r.batch_total:
-                    conflict = True
-                total_declared = r.batch_total
-            if r.batch_complete is not None:
-                if complete_flag is None:
-                    complete_flag = r.batch_complete
-                elif complete_flag != r.batch_complete:
-                    conflict = True
-            if r.batch_digest:
-                digests.add(r.batch_digest)
-            conns_in_batch.add(r.connection_id)
-        if len(digests) > 1 or len(conns_in_batch) > 1:
-            conflict = True
-        entry = {"batch_id": bid, "rows": len(brows),
-                 "unique_frames": len(canon), "total_declared": total_declared,
-                 "complete_flag": complete_flag,
-                 "digests": sorted(digests),
-                 "connections": sorted(x for x in conns_in_batch if x)}
-        if conflict:
-            entry["status"] = "conflict"
-            out["batches"].append(entry)
-            _bump("conflict_batch")
+            conn = r.connection_id
+            disp = display_index.get((conn or "", int(r.source_frame_seq)))  # type: ignore[arg-type]
+            reason = None
+            if disp is None:
+                reason = "no_display_record"
+            elif win is not None and (disp.ts_mono is None or not (
+                    win[0] - 1e-9 <= float(disp.ts_mono) <= win[1] + 1e-9)):
+                reason = "display_outside_window"
+            elif disp.visible is not True or disp.frame_fresh is not True:
+                reason = "display_not_valid"
+            elif target_conn is not None and conn != target_conn:
+                reason = "display_not_in_qualified_connection"
+            if reason:
+                batch_bad[reason] = batch_bad.get(reason, 0) + 1
+        if batch_bad:
+            for code, cnt in batch_bad.items():
+                out["reasons"][code] = out["reasons"].get(code, 0) + cnt
+            out["excluded"] += len(brows)
+            out["integrity_violations"].append({
+                "terminal_id": tid, "batch_id": bid or "",
+                "codes": sorted(batch_bad.keys()),
+                "lines": [brows[0].line, brows[-1].line], "stage": "binding",
+            })
+            for e in out["batches"]:
+                if (e.get("batch_id") or "") == bid and e.get("status") == "ok":
+                    e["status"] = "unbound"
+                    e["reasons"] = dict(batch_bad)
             continue
-        if complete_flag is False:
-            entry["status"] = "incomplete"
-            out["batches"].append(entry)
-            _bump("incomplete_batch")
-            continue
-        if total_declared is not None and len(canon) != total_declared:
-            entry["status"] = "incomplete"
-            out["batches"].append(entry)
-            _bump("incomplete_batch")
-            continue
-        entry["status"] = "ok"
-        out["batches"].append(entry)
-        # 幂等重试：同批同内容只取一次（每帧一条）
-        seen = set()
-        for r in brows:
-            if r.source_frame_seq in seen:
-                continue
-            seen.add(r.source_frame_seq)
-            good_rows.append(r)
+        bound_candidates.extend(brows)
 
-    # 绑定：必须关联到同连接真实显示的 latency_sample 源帧
+    # 同源帧跨批次只计一次；同帧不同值 -> 冲突并拒绝该帧（且构成违规）
     per_frame: Dict[int, ImportRow] = {}
     conflicts: Set[int] = set()
-    for r in good_rows:
-        conn = r.connection_id
-        disp = display_index.get((conn or "", int(r.source_frame_seq)))  # type: ignore[arg-type]
-        if disp is None:
-            _bump("no_display_record")
-            continue
-        # 显示时间必须在合格窗口内（不能用导入时间顶替显示时间）
-        if win is not None:
-            if disp.ts_mono is None or not (win[0] - 1e-9 <= float(disp.ts_mono)
-                                            <= win[1] + 1e-9):
-                _bump("display_outside_window")
-                continue
-        if disp.visible is not True or disp.frame_fresh is not True:
-            _bump("display_not_valid")
-            continue
-        if target_conn is not None and conn != target_conn:
-            _bump("display_not_in_qualified_connection")
-            continue
+    for r in bound_candidates:
         key = int(r.source_frame_seq)  # type: ignore[arg-type]
         if key in per_frame:
             prev = per_frame[key]
             if (prev.e2e_latency_ms != r.e2e_latency_ms or
                     prev.e2e_error_ms != r.e2e_error_ms):
                 conflicts.add(key)
-                _bump("conflicting_frame_value")
-                continue
-            continue  # 同源帧只计一次
+                out["reasons"]["conflicting_frame_value"] = \
+                    out["reasons"].get("conflicting_frame_value", 0) + 1
+                out["integrity_violations"].append({
+                    "terminal_id": tid,
+                    "batch_id": r.batch_id or "",
+                    "codes": ["conflicting_frame_value"],
+                    "lines": [prev.line, r.line], "stage": "cross_batch",
+                })
+            continue
         per_frame[key] = r
 
     for key in conflicts:
         per_frame.pop(key, None)
+        out["excluded"] += 1
 
     bound = []
     for key in sorted(per_frame):
@@ -2026,6 +2429,7 @@ def _evaluate_imports(tid: str, imports: Sequence[ImportRow],
         })
     out["bound"] = bound
     out["valid_bound"] = len(bound)
+    out["valid_batch_ids"] = sorted({r.batch_id for r in per_frame.values() if r.batch_id})
     by_conn: Dict[str, int] = {}
     for r in per_frame.values():
         by_conn[r.connection_id or ""] = by_conn.get(r.connection_id or "", 0) + 1

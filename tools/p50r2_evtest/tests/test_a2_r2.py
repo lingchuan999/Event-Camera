@@ -55,7 +55,7 @@ def base_real():
     return F.positive_case(scenario="real")
 
 
-def import_case(*, values=100.0, errors=5.0, n=20, batch_id="imp_t01_0001",
+def import_case(*, values=100.0, errors=5.0, n=20, batch_id="imp_0000000000000001",
                 scenario="real", include_auto_e2e=False,
                 path="same_screen_import", batch_total="auto",
                 extra_imports=None, terminal="T01"):
@@ -447,26 +447,30 @@ class TestR2_E_OfflineImport(unittest.TestCase):
         self.assertGreater(reasons.get("missing_frame_ref", 0), 0)
 
     def test_conflicting_batch_isolated(self):
+        """R3: a conflicting/duplicate append is an integrity violation, not PASS."""
         c = import_case()
         conflict = copy.deepcopy(c["imports"][:20])
         for r in conflict:
             r["e2e_latency_ms"] = 99.0  # 同批不同内容
-            r["batch_digest"] = "different_digest"
+            r["batch_digest"] = "a" * 64
         c["imports"] = c["imports"] + conflict
         out = run(c)
-        self.assertEqual(st(out, "A2.T01.latency_samples"), "FAIL")
+        self.assertEqual(st(out, "A2.import_integrity"), "FAIL")
         batches = out.detail["latency"]["T01"]["import"]["batches"]
-        self.assertTrue(any(b["status"] == "conflict" for b in batches))
+        self.assertTrue(any(b["status"] in ("conflict", "incomplete") for b in batches))
+        self.assertEqual(out.status, "FAIL")
         self.assertNotEqual(out.status, "PASS")
 
     def test_import_for_undisplayed_frame(self):
         c = import_case()
-        # 把一条导入的源帧改成 T01 从未显示过的序号
+        # 把一条导入的源帧改成 T01 从未显示过的序号，并保持摘要自洽（测绑定层）
         c["imports"][0]["source_frame_seq"] = 999999
+        F.rebind_import_digest(c["imports"])
         out = run(c)
         reasons = out.detail["latency"]["T01"]["import"]["reasons"]
         self.assertGreater(reasons.get("no_display_record", 0), 0)
         self.assertEqual(st(out, "A2.T01.latency_samples"), "FAIL")
+        self.assertEqual(st(out, "A2.import_integrity"), "FAIL")
         self.assertNotEqual(out.status, "PASS")
 
     def test_import_field_missing_connection(self):
@@ -511,23 +515,33 @@ class TestR2_F_DualSource(unittest.TestCase):
         self.assertEqual(lat["valid_unique_in_window"], 20)
 
     def test_import_row_order_does_not_change_result(self):
+        """R3: reordering log rows changes canonical order/summary position -> reject."""
         c1 = import_case()
         c2 = import_case()
-        c2["imports"] = list(reversed(c2["imports"]))
+        # 保持摘要仍在末尾，只把样本行倒序：顺序改变必须使摘要失配。
+        c2["imports"] = list(reversed(c2["imports"][:-1])) + [c2["imports"][-1]]
         o1, o2 = run(c1), run(c2)
-        l1, l2 = o1.detail["latency"]["T01"], o2.detail["latency"]["T01"]
-        self.assertEqual(l1["valid_frame_ids"], l2["valid_frame_ids"])
-        self.assertEqual(l1["p95_ms"], l2["p95_ms"])
-        self.assertEqual(o1.status, o2.status)
+        self.assertEqual(o1.status, "PASS")
+        self.assertEqual(st(o2, "A2.import_integrity"), "FAIL")
+        self.assertNotEqual(o2.status, "PASS")
+        imp2 = o2.detail["latency"]["T01"]["import"]
+        self.assertEqual(imp2["valid_bound"], 0)
+        self.assertIn("digest_mismatch", imp2["reasons"])
+        # 整段倒序（摘要前置）也必须被拦截。
+        c3 = import_case()
+        c3["imports"] = list(reversed(c3["imports"]))
+        o3 = run(c3)
+        self.assertEqual(st(o3, "A2.import_integrity"), "FAIL")
+        self.assertNotEqual(o3.status, "PASS")
 
     def test_duplicate_import_batch_retry_counts_once(self):
+        """R3: duplicated log block (second summary) is rejected; gateway retries stay idempotent."""
         c = import_case()
         c["imports"] = c["imports"] + copy.deepcopy(c["imports"])
         out = run(c)
-        lat = out.detail["latency"]["T01"]
-        self.assertEqual(lat["valid_unique_in_window"], 20)
-        self.assertEqual(len(lat["valid_frame_ids"]), 20)
-        self.assertEqual(out.status, "PASS")
+        self.assertEqual(st(out, "A2.import_integrity"), "FAIL")
+        self.assertEqual(out.status, "FAIL")
+        self.assertNotEqual(out.status, "PASS")
 
 
 # ==========================================================================

@@ -37,6 +37,7 @@
       this.onState = opts.onState || (() => {});
       this.onFirstDisplay = opts.onFirstDisplay || (() => {});
       this.onFrame = opts.onFrame || (() => {});
+      this.clockProvider = opts.clockProvider || null;
       this.token = 0;
       this.reset();
     }
@@ -55,6 +56,11 @@
       this.lastDisplayMonoMs = null;
       this.lastSourceSeq = null;
       this.frameFresh = false;
+      this.lastBodyHash = null;
+      this.lastBodyLen = -1;
+      this.lastVisualHash = null;
+      this.smallCanvas = null;
+      this.seenSourceSeqs = new Set();
       this.visible = document.visibilityState === 'visible';
       this.samples = 0;
       this.pending = [];
@@ -86,6 +92,9 @@
       } catch (err) {
         if (token !== this.token) return;
         if (err && err.name === 'AbortError') { this.onState({ kind: 'closed' }); return; }
+        // Close the HTTP body so the gateway releases this terminal connection before
+        // the page attempts to reconnect (otherwise a new stream gets 409 conflict).
+        try { if (this.controller) this.controller.abort(); } catch (_) {}
         this.onState({ kind: 'error', error: String(err) });
       }
     }
@@ -98,7 +107,6 @@
 
     async _pump(reader, token) {
       let buf = new Uint8Array(0);
-      const decoder = new TextDecoder('latin-1');
       for (;;) {
         const { value, done } = await reader.read();
         if (token !== this.token) return;
@@ -124,7 +132,7 @@
       const headerStart = marker + 7;
       const headerEnd = this._indexOf(buf, [13, 10, 13, 10], headerStart);
       if (headerEnd < 0) return null;
-      const headerText = new TextDecoder('latin-1').decode(buf.subarray(headerStart, headerEnd));
+      const headerText = new TextDecoder('iso-8859-1').decode(buf.subarray(headerStart, headerEnd));
       const headers = {};
       for (const line of headerText.split('\r\n')) {
         const idx = line.indexOf(':');
@@ -156,11 +164,49 @@
       return VerifiablePlayer._indexOf(buf, needle, from);
     }
 
+    static _hashBytes(bytes) {
+      // FNV-1a over the encoded JPEG: detecting a byte-identical repeated picture
+      // stops frozen-but-still-streaming bytes from counting as new frames.
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < bytes.length; i++) {
+        h ^= bytes[i];
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    _visualHash() {
+      // Downsample ONLY the colour half (left side) of the backend preview into a
+      // 32x18 grid and hash it. Repeated frozen source pictures hash identically
+      // even when the event-visualisation half or JPEG bytes keep changing.
+      if (!this.smallCanvas) {
+        this.smallCanvas = document.createElement('canvas');
+        this.smallCanvas.width = 32;
+        this.smallCanvas.height = 18;
+      }
+      const sc = this.smallCanvas.getContext('2d', { willReadFrequently: true });
+      const halfW = Math.max(1, Math.floor(this.canvas.width / 2));
+      sc.drawImage(this.canvas, 0, 0, halfW, this.canvas.height, 0, 0, 32, 18);
+      const data = sc.getImageData(0, 0, 32, 18).data;
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < data.length; i += 4) {
+        h ^= data[i]; h = Math.imul(h, 16777619) >>> 0;
+        h ^= data[i + 1]; h = Math.imul(h, 16777619) >>> 0;
+        h ^= data[i + 2]; h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
     async _display(frame, token) {
       if (!frame.body) return;
       const sourceSeq = parseInt(frame.headers['x-frame-seq'] || '-1', 10);
-      const fresh = frame.headers['x-frame-fresh'] === '1';
+      const headerFresh = frame.headers['x-frame-fresh'] === '1';
       const publishUnix = parseFloat(frame.headers['x-frame-unix'] || '0');
+      const bodyHash = VerifiablePlayer._hashBytes(frame.body);
+      const duplicateBody = (bodyHash === this.lastBodyHash &&
+                             frame.body.length === this.lastBodyLen);
+      this.lastBodyHash = bodyHash;
+      this.lastBodyLen = frame.body.length;
       const blob = new Blob([frame.body], { type: 'image/jpeg' });
       let bitmap;
       try {
@@ -168,6 +214,7 @@
       } catch (err) {
         // R2 section 4: every client record must carry source_frame_seq, including a
         // decode failure, otherwise the record cannot be tied to a displayed frame.
+        this.frameFresh = false;
         this.pending.push({ event: 'client_event', client_seq: ++this.clientSeq,
                             client_mono_ms: nowMonoMs(),
                             source_frame_seq: sourceSeq < 0 ? 0 : sourceSeq,
@@ -186,13 +233,31 @@
       bitmap.close();
 
       const displayMono = nowMonoMs();
+      const displayUnix = Date.now() / 1000;
+      const duplicateSeq = this.seenSourceSeqs.has(sourceSeq);
+      const visualHash = this._visualHash();
+      const duplicateVisual = (visualHash === this.lastVisualHash);
+      this.lastVisualHash = visualHash;
+      const effectiveFresh = headerFresh && !duplicateBody && !duplicateVisual &&
+                             !duplicateSeq && sourceSeq >= 0;
+      if (sourceSeq >= 0) this.lastSourceSeq = sourceSeq;
+      this.frameFresh = effectiveFresh;
+      if (!effectiveFresh) {
+        // Frozen / repeated / stale picture: bytes may still arrive, but this is not
+        // a new valid displayed frame, so displayedFrames and valid-sample counts stay.
+        this.onFrame({ source_frame_seq: sourceSeq, frame_fresh: false,
+                       displayed_frames: this.displayedFrames, stale: true });
+        return;
+      }
       this._accountStall(displayMono);
       this.displayedFrames++;
+      this.seenSourceSeqs.add(sourceSeq);
       this.lastDisplayMonoMs = displayMono;
-      this.lastSourceSeq = sourceSeq;
-      this.frameFresh = fresh;
+      this.lastValidSourceSeq = sourceSeq;
+      this.lastValidDisplayUnix = displayUnix;
+      this.lastValidPublishUnix = publishUnix;
 
-      if (this.firstDisplayMonoMs === null && fresh) {
+      if (this.firstDisplayMonoMs === null) {
         this.firstDisplayMonoMs = displayMono;
         this.onFirstDisplay({
           client_request_start_mono_ms: this.requestStartMonoMs,
@@ -201,19 +266,22 @@
           source_frame_seq: sourceSeq, frame_fresh: true, visible: this.visible,
         });
       }
-      this.onFrame({ source_frame_seq: sourceSeq, frame_fresh: fresh,
+      this.onFrame({ source_frame_seq: sourceSeq, frame_fresh: true,
                      displayed_frames: this.displayedFrames });
 
-      if (fresh && this.displayedFrames % SAMPLE_EVERY_N_FRAMES === 0) {
+      if (this.displayedFrames % SAMPLE_EVERY_N_FRAMES === 0) {
         this.samples++;
-        this.pending.push({
+        const rec = {
           event: 'latency_sample', client_seq: ++this.clientSeq, sample_index: this.samples,
           source_frame_seq: sourceSeq, source_publish_unix: publishUnix,
           client_display_mono_ms: displayMono,
-          client_display_unix: Date.now() / 1000,
+          client_display_unix: displayUnix,
           visible: this.visible, frame_fresh: true,
-          // e2e_latency_ms is intentionally omitted: no comparable source clock.
-        });
+        };
+        // Only a real clock calibration supplies e2e fields; without one they stay
+        // absent (never fabricated) because browser and server clocks have no shared epoch.
+        this._attachCalibratedE2e(rec);
+        this.pending.push(rec);
       }
     }
 
@@ -226,12 +294,53 @@
       }
     }
 
+    _attachCalibratedE2e(rec) {
+      if (!this.clockProvider || !Number.isFinite(rec.source_publish_unix) ||
+          rec.source_publish_unix <= 0) return rec;
+      let cal = null;
+      try { cal = this.clockProvider(); } catch (_) { cal = null; }
+      if (cal && Number.isFinite(cal.offset_ms) && Number.isFinite(cal.error_ms) &&
+          cal.error_ms >= 0) {
+        const e2e = (rec.client_display_unix + cal.offset_ms / 1000 -
+                     rec.source_publish_unix) * 1000;
+        rec.e2e_latency_ms = Math.max(0, e2e);
+        rec.e2e_basis = 'calibrated_clock';
+        rec.e2e_error_ms = cal.error_ms;
+        rec.clock_offset_ms = cal.offset_ms;
+        rec.clock_error_ms = cal.error_ms;
+      }
+      return rec;
+    }
+
+    sampleNow() {
+      // Explicit sample for an offline pixel-verified capture of the current frame
+      // (same JS task as the screenshot, so both refer to the same drawn picture).
+      if (this.lastValidSourceSeq === null || this.lastValidSourceSeq === undefined) {
+        return null;
+      }
+      const rec = {
+        event: 'latency_sample', client_seq: ++this.clientSeq,
+        sample_index: ++this.samples,
+        source_frame_seq: this.lastValidSourceSeq,
+        source_publish_unix: this.lastValidPublishUnix,
+        client_display_mono_ms: this.lastDisplayMonoMs,
+        client_display_unix: this.lastValidDisplayUnix,
+        visible: this.visible, frame_fresh: true,
+      };
+      this._attachCalibratedE2e(rec);
+      this.pending.push(rec);
+      return rec;
+    }
+
     heartbeat(networkKind) {
+      const now = nowMonoMs();
+      const recent = this.lastDisplayMonoMs !== null &&
+                     (now - this.lastDisplayMonoMs) < STALL_THRESHOLD_MS * 1.5;
       this.pending.push({
         event: 'playback_heartbeat', client_seq: ++this.clientSeq,
-        client_mono_ms: nowMonoMs(),
+        client_mono_ms: now,
         source_frame_seq: this.lastSourceSeq === null ? 0 : this.lastSourceSeq,
-        visible: this.visible, frame_fresh: this.frameFresh,
+        visible: this.visible, frame_fresh: this.frameFresh && recent,
         displayed_frames: this.displayedFrames,
         stall_count: this.stallCount, stall_ms: Math.round(this.stallMs),
         network_kind: networkKind || 'unknown',

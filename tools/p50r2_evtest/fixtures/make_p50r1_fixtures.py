@@ -311,12 +311,25 @@ def positive_case(
     }
 
 
+def canonical_import_digest(samples: Sequence[Dict[str, Any]]) -> str:
+    """Same canonical SHA-256 as the gateway: fixed 5 fields, file order, JSON types."""
+    import hashlib
+    arr = [{"source_frame_seq": s["source_frame_seq"],
+            "e2e_latency_ms": s["e2e_latency_ms"],
+            "e2e_error_ms": s["e2e_error_ms"],
+            "frame_ref": s["frame_ref"],
+            "method": s["method"]} for s in samples]
+    blob = json.dumps(arr, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":"))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
 def import_rows(
     terminal: str = "T01", *,
     source_frame_seqs: Sequence[int],
     values: Optional[Sequence[float]] = None,
     errors: Optional[Sequence[float]] = None,
-    batch_id: str = "imp_0001",
+    batch_id: str = "imp_0000000000000001",
     batch_total: Optional[int] = None,
     batch_complete: Optional[bool] = None,
     method: str = "same_screen_video",
@@ -328,16 +341,24 @@ def import_rows(
     gateway_clock_id: str = GWC, schema_revision: str = SCHEMA,
     terminal_override: Optional[str] = None,
     connection_override: Optional[str] = None,
+    include_summary: bool = True,
     **overrides,
 ) -> List[Dict[str, Any]]:
-    """构造逐帧离线导入行（logs/test_e2e_import.jsonl）。"""
+    """Construct one complete R2 offline import block (per-frame samples + closing summary).
+
+    The digest is computed from the exact persisted sample values in write order, and
+    the summary row is appended after all sample rows, mirroring the real gateway.
+    """
     seqs = list(source_frame_seqs)
     vals = list(values) if values is not None else [100.0] * len(seqs)
     errs = list(errors) if errors is not None else [0.0] * len(seqs)
     refs = list(frame_refs) if frame_refs is not None else [
         f"frame_{j:06d}" for j in range(len(seqs))]
     conn = connection_override or connection_id or CONN.get(terminal)
+    ev_ref = evidence_ref or f"evidence/e2e/{terminal}-samescreen.mp4"
+    total = batch_total if batch_total is not None else len(seqs)
     rows = []
+    sample_core = []
     for j, seq in enumerate(seqs):
         row = {
             "schema_revision": schema_revision,
@@ -351,26 +372,65 @@ def import_rows(
             "batch_id": batch_id,
             "method": method,
             "batch_method": method,
-            "evidence_ref": evidence_ref or f"evidence/e2e/{terminal}-samescreen.mp4",
+            "evidence_ref": ev_ref,
             "frame_ref": refs[j] if j < len(refs) else f"frame_{j:06d}",
             "source_frame_seq": seq,
             "e2e_latency_ms": vals[j] if j < len(vals) else vals[-1],
             "e2e_error_ms": errs[j] if j < len(errs) else errs[-1],
             "e2e_basis": "same_screen_import",
-            "ts_unix": round(BASE_UNIX + j * 60.0, 6),
-            "ts_mono": j * 60.0,
+            "ts_unix": round(BASE_UNIX + j * 0.25, 6),
+            "ts_mono": round(j * 0.25, 6),
             "operator": "admin1",
             "verified_unix": BASE_UNIX + 10.0,
-            "batch_digest": "sha256:" + __import__("hashlib").sha256(
-                json.dumps([seqs, vals, errs], sort_keys=True).encode()).hexdigest()[:16],
+            "batch_size": total,
         }
-        if batch_total is not None:
-            row["batch_size"] = batch_total
+        row.update(overrides)
+        core = {"source_frame_seq": row["source_frame_seq"],
+                "e2e_latency_ms": row["e2e_latency_ms"],
+                "e2e_error_ms": row["e2e_error_ms"],
+                "frame_ref": row["frame_ref"],
+                "method": row["method"]}
+        sample_core.append(core)
+        rows.append(row)
+    digest = canonical_import_digest(sample_core)
+    for row in rows:
+        row["batch_digest"] = digest
         if batch_complete is not None:
             row["batch_complete"] = batch_complete
-        row.update(overrides)
-        rows.append(row)
+    if include_summary:
+        rows.append({
+            "schema_revision": schema_revision,
+            "run_id": run_id,
+            "candidate_sha": candidate_sha,
+            "scenario": scenario,
+            "gateway_clock_id": gateway_clock_id,
+            "terminal_id": terminal_override or terminal,
+            "connection_id": conn,
+            "event": "e2e_import_batch",
+            "batch_id": batch_id,
+            "method": method,
+            "evidence_ref": ev_ref,
+            "samples": total,
+            "batch_digest": digest,
+            "operator": "admin1",
+            "verified_unix": BASE_UNIX + 10.0,
+            "ts_unix": round(BASE_UNIX + len(seqs) * 0.25, 6),
+            "ts_mono": round(len(seqs) * 0.25, 6),
+        })
     return rows
+
+
+def rebind_import_digest(rows: List[Dict[str, Any]]) -> None:
+    """Recompute the canonical digest after a test mutates sample rows."""
+    samples = [r for r in rows if r.get("event") == "e2e_import_sample"]
+    digest = canonical_import_digest(samples)
+    last_ts = max([float(r.get("ts_mono") or 0.0) for r in rows] or [0.0])
+    for r in samples:
+        r["batch_digest"] = digest
+    for r in rows:
+        if r.get("event") == "e2e_import_batch":
+            r["batch_digest"] = digest
+            r["samples"] = len(samples)
 
 
 def write_case(directory: str, case: Dict[str, Any]) -> Dict[str, str]:
@@ -396,4 +456,21 @@ def write_case(directory: str, case: Dict[str, Any]) -> Dict[str, str]:
     p.write_text(json.dumps(case.get("declared", {}), ensure_ascii=False,
                             indent=1), encoding="utf-8")
     files["declared.json"] = str(p)
+    # R3: sealed input manifest covering only the original evidence inputs.
+    import hashlib as _hl
+    entries = []
+    for rel in ("run_manifest.json", "logs/client_sessions.jsonl",
+                "logs/test_registry.jsonl", "logs/test_network_evidence.jsonl",
+                "logs/test_e2e_import.jsonl"):
+        fp = d / rel
+        if fp.is_file():
+            entries.append({"path": rel,
+                            "sha256": _hl.sha256(fp.read_bytes()).hexdigest(),
+                            "bytes": fp.stat().st_size})
+    seal = {"schema_revision": "p50r3-inputs",
+            "run_id": (case.get("manifest") or {}).get("run_id"),
+            "files": entries}
+    (d / "input_manifest.json").write_text(
+        json.dumps(seal, ensure_ascii=False, indent=2), encoding="utf-8")
+    files["input_manifest.json"] = str(d / "input_manifest.json")
     return files

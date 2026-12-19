@@ -56,9 +56,15 @@ class PlayerSourceTests(unittest.TestCase):
         self.assertIn("x-frame-fresh", self.src)
 
     def test_e2e_latency_is_not_fabricated(self):
-        """No comparable source clock means the automatic field must stay empty."""
-        self.assertIn("e2e_latency_ms is intentionally omitted", self.src)
-        self.assertNotIn("e2e_latency_ms:", self.src)
+        """R3: e2e is filled only from a live clockProvider calibration, never a constant."""
+        self.assertIn("clockProvider", self.src)
+        self.assertIn("rec.e2e_latency_ms = Math.max(0, e2e)", self.src)
+        self.assertIn("rec.client_display_unix + cal.offset_ms / 1000 -", self.src)
+        self.assertNotIn("120.0 + i", self.src)
+        # e2e fields stay absent when no calibration provider is configured.
+        gate = self.src.index("if (!this.clockProvider || !Number.isFinite(rec.source_publish_unix)")
+        assign = self.src.index("rec.e2e_latency_ms = Math.max(0, e2e)")
+        self.assertLess(gate, assign)
 
     def test_decode_failure_is_reported_not_swallowed(self):
         self.assertIn("decode_error", self.src)

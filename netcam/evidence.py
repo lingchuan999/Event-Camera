@@ -41,6 +41,23 @@ VALID_CLIENT_EVENTS = ("manual_refresh", "stream_disconnect", "stream_reconnect"
                        "network_change", "visibility_change", "decode_error", "clock_resync")
 VALID_E2E_BASIS = ("calibrated_clock", "same_screen_import", None)
 
+#: Fields serialised (in this logical dict, then sort_keys=True) for the import digest.
+IMPORT_DIGEST_FIELDS = ("source_frame_seq", "e2e_latency_ms", "e2e_error_ms",
+                        "frame_ref", "method")
+
+
+def canonical_import_samples(samples: list) -> list:
+    """Project validated samples onto the frozen digest fields, preserving JSON types."""
+    return [{k: s[k] for k in IMPORT_DIGEST_FIELDS} for s in samples]
+
+
+def import_batch_digest(samples: list) -> str:
+    """SHA-256 of the canonical import sample array (INTERFACE-R2 section 5)."""
+    import hashlib
+    canonical = json.dumps(canonical_import_samples(samples), sort_keys=True,
+                           ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
 # INTERFACE-R1.md section 3.5
 MAX_RECORDS_PER_BATCH = 200
 MAX_BODY_BYTES = 256 * 1024
@@ -524,10 +541,7 @@ class E2eImportStore:
 
     @staticmethod
     def _digest(samples: list) -> str:
-        import hashlib
-        canonical = json.dumps(samples, sort_keys=True, ensure_ascii=False,
-                               separators=(",", ":"))
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        return import_batch_digest(samples)
 
     def _validate_sample(self, sample, index: int, batch_id: str) -> dict:
         if not isinstance(sample, dict):
@@ -649,19 +663,28 @@ class E2eImportStore:
                     "batch_digest": digest,
                     "batch_size": len(validated),
                 })
+            summary = {
+                "schema_revision": SCHEMA_REVISION,
+                "run_id": self.run_id,
+                "candidate_sha": self.candidate_sha,
+                "scenario": self.scenario,
+                "gateway_clock_id": self.gateway_clock_id,
+                "terminal_id": terminal_id, "connection_id": connection_id,
+                "batch_id": batch_id, "method": method,
+                "evidence_ref": evidence_ref, "samples": len(rows),
+                "batch_digest": digest, "operator": operator,
+                "verified_unix": verified_unix,
+            }
+            entries = []
+            for row in rows:
+                fields = {k: v for k, v in row.items() if k != "event"}
+                entries.append(("e2e_import_sample", fields))
+            entries.append(("e2e_import_batch", summary))
             try:
-                for row in rows:
-                    self.log.emit("e2e_import_sample", **{k: v for k, v in row.items()
-                                                          if k != "event"})
-                self.log.emit("e2e_import_batch", schema_revision=SCHEMA_REVISION,
-                              run_id=self.run_id, candidate_sha=self.candidate_sha,
-                              scenario=self.scenario,
-                              gateway_clock_id=self.gateway_clock_id,
-                              terminal_id=terminal_id, connection_id=connection_id,
-                              batch_id=batch_id, method=method,
-                              evidence_ref=evidence_ref, samples=len(rows),
-                              batch_digest=digest, operator=operator,
-                              verified_unix=verified_unix)
+                # One append for the complete batch: a failed write must not be
+                # reported as accepted, and a partial residue has no summary so a
+                # verifier rejects it as incomplete instead of counting it.
+                self.log.emit_many(entries)
             except Exception as exc:
                 self._reject(batch_id, "write_failed", f"{type(exc).__name__}: {exc}")
                 raise Rejected(500, "internal", "import could not be persisted") from exc
