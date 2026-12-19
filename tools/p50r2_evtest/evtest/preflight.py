@@ -87,8 +87,21 @@ def _safe_rel(path: str) -> bool:
     return all(p not in ("", ".", "..") for p in parts)
 
 
+def _watch_r4_needed() -> List[str]:
+    from .watch_r4_spec import TERMINAL_PLAN
+    need = ["run_manifest.json", "logs/access.jsonl", "logs/client_sessions.jsonl",
+            "browser/browser_summary.json",
+            "browser/captures/captures_index.json", "quality/b2_summary.json"]
+    for p in TERMINAL_PLAN:
+        tid = p["terminal_id"]
+        for suf in ("probes", "samples", "buckets", "heartbeats", "clock"):
+            need.append(f"browser/raw/{tid}_{suf}.jsonl")
+    return need
+
+
 def check_input_files(evidence_root: str,
-                      manifest: Any) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+                      manifest: Any,
+                      mode: str = "legacy") -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """Verify the sealed input file manifest (R3) or legacy R2 SHA256SUMS.
 
     New batches carry `input_manifest.json` covering only original inputs. Legacy R2
@@ -99,13 +112,16 @@ def check_input_files(evidence_root: str,
     from . import a2_ingest
     d = Path(evidence_root)
     probs: List[Dict[str, Any]] = []
-    needed = ["run_manifest.json", "logs/client_sessions.jsonl",
-              "logs/test_registry.jsonl", "logs/test_network_evidence.jsonl"]
-    lp = {}
-    if manifest is not None:
-        lp = dict(manifest.latency_path or {})
-        if "same_screen_import" in lp.values():
-            needed.append("logs/test_e2e_import.jsonl")
+    if mode == "watch_r4":
+        needed = _watch_r4_needed()
+    else:
+        needed = ["run_manifest.json", "logs/client_sessions.jsonl",
+                  "logs/test_registry.jsonl", "logs/test_network_evidence.jsonl"]
+        lp = {}
+        if manifest is not None:
+            lp = dict(manifest.latency_path or {})
+            if "same_screen_import" in lp.values():
+                needed.append("logs/test_e2e_import.jsonl")
     info: Dict[str, Any] = {
         "root": str(d.resolve()), "manifest": None, "verified": False,
         "files_checked": 0, "ignored_output_entries": 0, "problems": probs,
@@ -219,7 +235,13 @@ def run_preflight(
     environment_kind: str = "simulated",
     interface_path: Optional[str] = None,
     run_id: str = "preflight",
+    mode: str = "legacy",
 ) -> Dict[str, Any]:
+    if mode == "watch_r4":
+        return _run_watch_r4_preflight(
+            evidence_root, out_dir, contract_path=contract_path,
+            declared_path=declared_path, environment_kind=environment_kind,
+            interface_path=interface_path, run_id=run_id)
     from . import a2_ingest, independent
 
     out = Path(out_dir)
@@ -487,7 +509,250 @@ def run_preflight(
     return result
 
 
+def _diff_watch_r4(main: Dict[str, Any], ind: Dict[str, Any]) -> Dict[str, Any]:
+    items: List[Dict[str, Any]] = []
+
+    def add(item: str, a: Any, b: Any, ok: bool):
+        items.append({"item": item, "main": a, "independent": b, "ok": bool(ok)})
+
+    add("status", main.get("status"), ind.get("status"),
+        main.get("status") == ind.get("status"))
+    add("evidence_complete", main.get("evidence_complete"), ind.get("evidence_complete"),
+        bool(main.get("evidence_complete")) == bool(ind.get("evidence_complete")))
+    add("browser_playback_ok", main.get("browser_playback_ok"), ind.get("browser_playback_ok"),
+        bool(main.get("browser_playback_ok")) == bool(ind.get("browser_playback_ok")))
+    add("latency_comparable_ok", main.get("latency_comparable_ok"), ind.get("latency_comparable_ok"),
+        bool(main.get("latency_comparable_ok")) == bool(ind.get("latency_comparable_ok")))
+    add("formal_a2_status", main.get("formal_a2_status"), ind.get("formal_a2_status"),
+        main.get("formal_a2_status") == ind.get("formal_a2_status"))
+    mt = sorted((main.get("terminals") or {}).keys())
+    it = sorted((ind.get("terminals") or {}).keys())
+    add("terminals", mt, it, mt == it)
+    ov_m = float(main.get("overlap_duration_s") or 0.0)
+    ov_i = float(ind.get("overlap_duration_s") or 0.0)
+    add("overlap_duration_s", ov_m, ov_i, abs(ov_m - ov_i) <= 0.001)
+    cm = main.get("checks_statuses") or {}
+    ci = ind.get("checks_statuses") or {}
+    diffs = {k: [cm.get(k), ci.get(k)] for k in sorted(set(cm) | set(ci))
+             if cm.get(k) != ci.get(k)}
+    add("check_statuses", cm, ci, not diffs)
+    for tid in sorted(set(mt) | set(it)):
+        a = (main.get("terminals") or {}).get(tid) or {}
+        b = (ind.get("terminals") or {}).get(tid) or {}
+        am, bm = a.get("p95_mid_ms"), b.get("p95_mid_ms")
+        if am is None and bm is None:
+            ok = a.get("samples", 0) == b.get("samples", 0)
+        elif am is None or bm is None:
+            ok = False
+        else:
+            ok = abs(float(am) - float(bm)) <= 1.0
+        add(f"p95_mid_ms:{tid}", am, bm, ok)
+        add(f"p95_upper_ms:{tid}", a.get("p95_upper_ms"), b.get("p95_upper_ms"),
+            (a.get("p95_upper_ms") is None and b.get("p95_upper_ms") is None) or
+            (a.get("p95_upper_ms") is not None and b.get("p95_upper_ms") is not None and
+             abs(float(a["p95_upper_ms"]) - float(b["p95_upper_ms"])) <= 1.0))
+        add(f"samples:{tid}", a.get("samples"), b.get("samples"),
+            a.get("samples") == b.get("samples"))
+        af = ((main.get("display") or {}).get("fps") or {}).get(tid, {}) or {}
+        bf = ((ind.get("display") or {}).get("fps") or {}).get(tid, {}) or {}
+        add(f"mean_fps:{tid}", af.get("mean_fps"), bf.get("mean_fps"),
+            (af.get("mean_fps") is None and bf.get("mean_fps") is None) or
+            (af.get("mean_fps") is not None and bf.get("mean_fps") is not None and
+             abs(float(af["mean_fps"]) - float(bf["mean_fps"])) <= 0.01))
+    return {"ok": all(it["ok"] for it in items), "items": items,
+            "check_status_diffs": diffs}
+
+
+def _run_watch_r4_preflight(evidence_root: str, out_dir: str, *,
+                            contract_path: Optional[str] = None,
+                            declared_path: Optional[str] = None,
+                            environment_kind: str = "simulated",
+                            interface_path: Optional[str] = None,
+                            run_id: str = "preflight") -> Dict[str, Any]:
+    from . import watch_r4, watch_r4_independent
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    cpath = Path(contract_path) if contract_path else DEFAULT_CONTRACT_PATH
+    contract = load_contract(str(cpath))
+    raw = contract.raw or {}
+    result: Dict[str, Any] = {
+        "tool": "evtest.preflight", "version": "2.0.0-r4", "mode": "watch_r4",
+        "evidence_root": str(Path(evidence_root).resolve()),
+        "out_dir": str(out.resolve()),
+        "credentials": {"contract_path": str(cpath)},
+    }
+    problems: List[Dict[str, Any]] = []
+    contract_info: Dict[str, Any] = {
+        "path": str(cpath), "sha256": _sha256_file(cpath) if cpath.is_file() else None,
+    }
+    r2 = raw.get("interface_r2") or {}
+    expected_sha = r2.get("sha256")
+    interface_file = _find_interface(cpath, interface_path)
+    if interface_file is not None:
+        got = _sha256_file(interface_file)
+        contract_info["interface_r2"] = {"path": str(interface_file), "sha256": got,
+                                         "expected": expected_sha, "match": got == expected_sha}
+        if expected_sha and got != expected_sha:
+            problems.append({"code": "contract_sha_mismatch", "expected": expected_sha, "actual": got})
+    else:
+        contract_info["interface_r2"] = {"path": None, "expected": expected_sha, "match": None,
+                                         "note": "INTERFACE-R2.md not found; contract expected sha only"}
+        if not expected_sha:
+            problems.append({"code": "contract_expected_sha_missing"})
+    contract_ok = (not problems) and bool(expected_sha)
+    result["contract_info"] = contract_info
+
+    # sealed input file manifest (R4 mode has its own required-file list)
+    files_info, files_probs = check_input_files(evidence_root, None, mode="watch_r4")
+    result["file_integrity"] = files_info
+    problems.extend(files_probs)
+    files_ok = bool(files_info.get("verified"))
+    missing_file_codes = ("input_manifest_missing", "input_file_missing",
+                          "input_manifest_incomplete", "input_manifest_unparseable",
+                          "input_manifest_unverifiable")
+    files_missing = any(p.get("code") in missing_file_codes for p in files_probs)
+    files_mismatch = any(p.get("code") in ("input_file_mismatch", "input_file_unlisted")
+                         for p in files_probs)
+
+    main = watch_r4.judge_watch_r4(str(evidence_root), environment_kind, None)
+    ind = watch_r4_independent.recompute_watch_r4(str(evidence_root), environment_kind)
+    diff = _diff_watch_r4(main, ind)
+    diff_ok = bool(diff.get("ok"))
+    result["watch_r4"] = {
+        "status": main.get("status"), "software_status": main.get("software_status"),
+        "formal_a2_status": main.get("formal_a2_status"),
+        "software_preflight_ok": main.get("software_preflight_ok"),
+        "evidence_complete": main.get("evidence_complete"),
+        "browser_playback_ok": main.get("browser_playback_ok"),
+        "latency_comparable_ok": main.get("latency_comparable_ok"),
+        "overlap_duration_s": main.get("overlap_duration_s"),
+        "checks_statuses": main.get("checks_statuses"),
+        "fatal_reasons": main.get("fatal_reasons"),
+        "blocked_reasons": main.get("blocked_reasons"),
+        "terminals": main.get("terminals"),
+        "display": main.get("display"),
+        "bandwidth": main.get("bandwidth"),
+    }
+    result["independent"] = {
+        "algorithm": ind.get("algorithm"), "status": ind.get("status"),
+        "formal_a2_status": ind.get("formal_a2_status"),
+        "overlap_duration_s": ind.get("overlap_duration_s"),
+        "terminals": ind.get("terminals"),
+        "checks_statuses": ind.get("checks_statuses"),
+    }
+    result["diff"] = diff
+    detail = main.get("detail") or {}
+    result["manifest"] = None
+    rmp = Path(evidence_root) / "run_manifest.json"
+    if rmp.is_file():
+        try:
+            result["manifest"] = json.loads(rmp.read_text(encoding="utf-8"))
+        except Exception:
+            result["manifest"] = None
+
+    # ---- summary + exit code ----
+    if main.get("status") == "INTERRUPTED":
+        code = EXIT_EVIDENCE_MISSING
+    elif not contract_ok:
+        code = EXIT_CONTRACT_MISMATCH
+    elif not files_ok:
+        code = EXIT_EVIDENCE_MISSING if files_missing else EXIT_FILE_INTEGRITY
+    elif not main.get("evidence_complete"):
+        code = EXIT_EVIDENCE_MISSING
+    elif main.get("status") == "FAIL":
+        code = EXIT_FILE_INTEGRITY
+    elif not diff_ok:
+        code = EXIT_DIFF_MISMATCH
+    elif main.get("software_preflight_ok"):
+        code = EXIT_OK_FORMAL_PASS if main.get("formal_a2_status") == "PASS" else EXIT_SOFTWARE_OK_NOT_FORMAL
+    else:
+        code = EXIT_EVIDENCE_MISSING if main.get("blocked_reasons") else EXIT_FILE_INTEGRITY
+    software_ok = bool(contract_ok and files_ok and diff_ok and main.get("software_preflight_ok"))
+    result["summary"] = {
+        "mode": "watch_r4",
+        "contract_ok": contract_ok,
+        "evidence_ok": bool(main.get("evidence_complete")),
+        "files_ok": files_ok,
+        "integrity_ok": files_ok and main.get("status") != "FAIL",
+        "diff_ok": diff_ok,
+        "software_preflight_ok": software_ok,
+        "status": main.get("status"),
+        "software_status": main.get("status"),
+        "evidence_complete": bool(main.get("evidence_complete")),
+        "browser_playback_ok": bool(main.get("browser_playback_ok")),
+        "latency_comparable_ok": bool(main.get("latency_comparable_ok")),
+        "formal_a2_status": main.get("formal_a2_status"),
+        "formal_a2_algorithm_verdict": main.get("status"),
+        "formal_a2_pass": main.get("formal_a2_status") == "PASS",
+        "exit_code": code,
+        "exit_code_meaning": EXIT_CODES.get(code),
+        "problems": problems,
+        "fatal_reasons": main.get("fatal_reasons") or [],
+        "blocked_reasons": main.get("blocked_reasons") or [],
+        "checks_statuses": main.get("checks_statuses") or {},
+    }
+    result["exit_codes"] = {str(k): v for k, v in EXIT_CODES.items()}
+    result["commands"] = {
+        "watch_r4_main": (
+            f"python3 -B -m evtest preflight --mode watch_r4 --evidence-root "
+            f"{Path(evidence_root).resolve()} --environment {environment_kind} --out {out.resolve()}"),
+        "independent": (
+            f"python3 -B -m evtest watch-r4-recompute --evidence-root "
+            f"{Path(evidence_root).resolve()} --environment {environment_kind} --out {out.resolve()}"),
+    }
+    (out / "preflight.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "watch_r4_main.json").write_text(json.dumps(main, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "watch_r4_independent.json").write_text(json.dumps(ind, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "watch_r4_diff.json").write_text(json.dumps(diff, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "diff.json").write_text(json.dumps(diff, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "independent_result.json").write_text(json.dumps(ind, ensure_ascii=False, indent=2), encoding="utf-8")
+    return result
+
+
+def _render_watch_r4_md(result: Dict[str, Any]) -> str:
+    s = result["summary"]
+    lines = ["# Watch R4 Preflight", "",
+             f"- mode: `watch_r4`",
+             f"- evidence: `{result['evidence_root']}`",
+             f"- software status: **{s.get('status')}**",
+             f"- evidence complete: `{s.get('evidence_complete')}`; browser playback OK: `{s.get('browser_playback_ok')}`; "
+             f"latency OK: `{s.get('latency_comparable_ok')}`",
+             f"- formal watch A2 status: **{s.get('formal_a2_status')}**",
+             f"- software_preflight_ok: `{s.get('software_preflight_ok')}`",
+             f"- exit code: **{s.get('exit_code')}** ({s.get('exit_code_meaning')})", "",
+             "## checks", ""]
+    for cid, st in (s.get("checks_statuses") or {}).items():
+        lines.append(f"- {cid}: **{st}**")
+    if s.get("fatal_reasons"):
+        lines += ["", "## fatal reasons", ""]
+        for r in s["fatal_reasons"]:
+            lines.append(f"- {r.get('check_id')}: {r.get('notes')}")
+    if s.get("blocked_reasons"):
+        lines += ["", "## blocked reasons", ""]
+        for r in s["blocked_reasons"]:
+            lines.append(f"- {r.get('check_id')}: {r.get('notes')}")
+    fi = result.get("file_integrity") or {}
+    lines += ["", "## sealed inputs", "",
+              f"- manifest `{fi.get('manifest')}` checked {fi.get('files_checked', 0)} files; "
+              f"verified={fi.get('verified')}"]
+    for p in (fi.get("problems") or [])[:10]:
+        lines.append(f"- `{p.get('code')}` {p.get('file')}")
+    diff = result.get("diff") or {}
+    lines += ["", "## main vs independent", "",
+              f"- consistent: **{diff.get('ok')}**"]
+    for it in diff.get("items") or []:
+        if not it.get("ok"):
+            lines.append(f"- DIFF {it['item']}: main={it['main']} independent={it['independent']}")
+    lines += ["", "## exit codes", ""]
+    for k, v in (result.get("exit_codes") or {}).items():
+        lines.append(f"- `{k}`: {v}")
+    return "\n".join(lines) + "\n"
+
+
 def render_markdown(result: Dict[str, Any]) -> str:
+    if result.get("mode") == "watch_r4":
+        return _render_watch_r4_md(result)
     s = result["summary"]
     lines = ["# Preflight 报告", "",
              f"- 证据根：`{result['evidence_root']}`",

@@ -259,7 +259,8 @@ def cmd_preflight(args) -> int:
     res = preflight.run_preflight(
         args.evidence_root, args.out, contract_path=args.contract,
         declared_path=args.declared, environment_kind=args.environment,
-        interface_path=args.interface_r2, run_id=args.run_id)
+        interface_path=args.interface_r2, run_id=args.run_id,
+        mode=getattr(args, "mode", "legacy"))
     Path(args.out).mkdir(parents=True, exist_ok=True)
     md = preflight.render_markdown(res)
     (Path(args.out) / "preflight.md").write_text(md, encoding="utf-8")
@@ -275,6 +276,21 @@ def cmd_preflight(args) -> int:
     print(f"EXIT_CODE={summ['exit_code']} ({summ['exit_code_meaning']})")
     print(f"-> {Path(args.out) / 'preflight.json'}")
     return int(summ["exit_code"])
+
+
+def cmd_watch_r4_recompute(args) -> int:
+    """Independent recomputation of watch_r4 evidence (no main verdict imported)."""
+    from . import watch_r4_independent
+    res = watch_r4_independent.recompute_watch_r4(args.evidence_root, args.environment)
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "watch_r4_independent.json").write_text(
+            json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({k: res.get(k) for k in (
+        "algorithm", "status", "formal_a2_status", "overlap_duration_s",
+        "checks_statuses")}, ensure_ascii=False, indent=2))
+    return 0 if res.get("status") in ("PASS", "BLOCKED") else 1
 
 
 def cmd_acceptance(args) -> int:
@@ -444,7 +460,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help="INTERFACE-R2.md 路径（默认自动查找）")
     s.add_argument("--run-id", default="preflight")
     s.add_argument("--out", required=True)
+    s.add_argument("--mode", default="legacy", choices=["legacy", "watch_r4"],
+                   help="legacy = R2/R3 evidence pipeline; watch_r4 = formal watch-page R4 gate")
     s.set_defaults(func=cmd_preflight)
+
+    s = sub.add_parser("watch-r4-recompute",
+                       help="独立复算 R4 正式监控页证据（只读，不调用主判定）")
+    s.add_argument("--evidence-root", required=True)
+    s.add_argument("--environment", default="simulated", choices=["simulated", "real"])
+    s.add_argument("--out", default=None)
+    s.set_defaults(func=cmd_watch_r4_recompute)
 
     s = sub.add_parser("acceptance", help="产出 Phase 5.0 A1–A7 acceptance.json")
     s.add_argument("--evidence-root", default=None,

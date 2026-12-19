@@ -86,7 +86,24 @@ RELAYED_FRAME_HEADERS = (
     ("x-source-state", "X-Source-State"),
     ("x-ai-state", "X-AI-State"),
     ("x-frame-fresh", "X-Frame-Fresh"),
+    # Phase 5.0-R4: tier and real output geometry from the same published snapshot.
+    ("x-stream-tier", "X-Stream-Tier"),
+    ("x-frame-width", "X-Frame-Width"),
+    ("x-frame-height", "X-Frame-Height"),
+    ("x-layout", "X-Layout"),
 )
+
+#: Gateway tier paths -> (tier label, loopback backend stream path). R3 clients
+#: used /api/v1/stream/raw and /live; R4 adds /sd and keeps legacy /stream as live.
+STREAM_PATH_MAP = {
+    "/api/v1/stream/raw": ("raw", "/stream/raw"),
+    "/api/v1/stream/sd": ("sd", "/stream/sd"),
+    "/api/v1/stream/live": ("live", "/stream/live"),
+    "/stream/raw": ("raw", "/stream/raw"),
+    "/stream/sd": ("sd", "/stream/sd"),
+    "/stream/live": ("live", "/stream/live"),
+    "/stream": ("live", "/stream/live"),
+}
 
 SAFE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
@@ -550,8 +567,9 @@ def make_handler(state: GatewayState):
                 if path.startswith("/api/v1/test/"):
                     self._handle_test(path, method, session, started)
                     return
-                if path == "/api/v1/stream/live" or path == "/api/v1/stream/raw":
-                    self._proxy_stream(path, session, started)
+                if path in STREAM_PATH_MAP:
+                    tier, backend_stream = STREAM_PATH_MAP[path]
+                    self._proxy_stream(backend_stream, session, started, tier=tier)
                     return
                 if path.startswith("/api/v1/alerts"):
                     self._proxy_json("/api/alerts", session, started)
@@ -577,8 +595,9 @@ def make_handler(state: GatewayState):
                 if not self._require_role(session, role):
                     self._audit(session, 403, started)
                     return
-                if path.startswith("/stream"):
-                    self._proxy_stream("/stream", session, started)
+                if path in STREAM_PATH_MAP:
+                    tier, backend_stream = STREAM_PATH_MAP[path]
+                    self._proxy_stream(backend_stream, session, started, tier=tier)
                     return
                 self._proxy_passthrough(backend_path, session, started)
             except (BrokenPipeError, ConnectionResetError):
@@ -961,10 +980,17 @@ def make_handler(state: GatewayState):
             self.wfile.write(payload)
             self._audit(session, status, started, bytes_out=len(payload))
 
-        def _proxy_stream(self, gateway_path: str, session, started: float):
-            """Relay the backend MJPEG stream, enforcing revocation while it runs."""
-            backend_path = "/stream"
+        def _proxy_stream(self, backend_path: str, session, started: float,
+                          tier: str = "live"):
+            """Relay one backend MJPEG tier, enforcing revocation while it runs."""
             connect_mono = mono_now()
+            # Slow-client reclamation: a client that stops reading fills the socket
+            # send buffer; the write then times out instead of holding this relay
+            # (and a backend stream) open indefinitely.
+            try:
+                self.connection.settimeout(5.0)
+            except OSError:
+                pass
             # Phase 5.0-R1: the server issues the connection id, so a client can never
             # attribute its reports to somebody else's stream. An enrolled terminal may
             # hold only one active connection, which is what stops one device with three
@@ -985,6 +1011,19 @@ def make_handler(state: GatewayState):
                 self._audit(session, 503, started)
                 return
             state.sessions.note_stream_open(session.session_id)
+            # R4: a neutral gateway-side record of which tier this connection asked for,
+            # tied to run/clock/connection/user-session identity (never a token).
+            state.session_log.emit(
+                "stream_open",
+                schema_revision=SCHEMA_REVISION,
+                run_id=state.run_id, candidate_sha=state.candidate_sha,
+                scenario=state.scenario, gateway_clock_id=state.gateway_clock_id,
+                terminal_id=session.terminal_id or "",
+                connection_id=connection_id, device_id=session.device_id,
+                username=session.username, role=session.role,
+                client_kind=session.client_kind, tier=tier,
+                path=redact_query(self.path), connect_mono=round(connect_mono, 6),
+            )
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
             self.send_header("Cache-Control", "no-cache, no-store")
@@ -1024,7 +1063,23 @@ def make_handler(state: GatewayState):
                                                terminal_id=session.terminal_id or "",
                                                connection_id=connection_id,
                                                device_id=session.device_id,
+                                               tier=tier,
                                                reason="revoked", frames=frames)
+                        break
+                    if not state.sessions.is_session_active(session.session_id):
+                        # Logout or expiry must also stop an already-running relay, so a
+                        # logged-out viewer cannot keep receiving frames until reconnect.
+                        state.session_log.emit("stream_cut",
+                                               schema_revision=SCHEMA_REVISION,
+                                               run_id=state.run_id,
+                                               candidate_sha=state.candidate_sha,
+                                               scenario=state.scenario,
+                                               gateway_clock_id=state.gateway_clock_id,
+                                               terminal_id=session.terminal_id or "",
+                                               connection_id=connection_id,
+                                               device_id=session.device_id,
+                                               tier=tier,
+                                               reason="session_ended", frames=frames)
                         break
                     line = resp.fp.readline(65536)
                     if not line:
@@ -1121,6 +1176,7 @@ def make_handler(state: GatewayState):
                         duration_mono=round(mono_now() - connect_mono, 6),
                         frames_received=frames,
                         stall_count=stall_count,
+                        tier=tier,
                         reason="closed",
                     )
                 self._audit(session, 200, started, bytes_out=bytes_out)

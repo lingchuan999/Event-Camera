@@ -293,6 +293,18 @@ class SessionStore:
             session.last_seen_mono = mono_now()
             return session
 
+    def is_session_active(self, session_id: str) -> bool:
+        """True while the session exists, is not revoked and has not expired.
+
+        Streaming relays poll this so logout / expiry / device revocation stops
+        delivery of new frames instead of keeping a valid bearer session alive.
+        """
+        with self._lock:
+            session = self._sessions.get(session_id)
+            return (session is not None and not session.revoked
+                    and session.device_id not in self._revoked_devices
+                    and not session.expired())
+
     def logout(self, session_id: str) -> bool:
         with self._lock:
             session = self._sessions.pop(session_id, None)

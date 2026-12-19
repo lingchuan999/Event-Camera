@@ -315,6 +315,36 @@ private:
     std::vector<uchar> buf_;
 };
 
+// Phase 5.0-R4 layered video distribution: raw (native HD), sd (half scale) and
+// live (detection overlay + event view). Each tier is encoded on demand, once per
+// snapshot, and shared by every viewer subscribed to that tier.
+enum StreamTier { TIER_RAW = 0, TIER_SD = 1, TIER_LIVE = 2, TIER_COUNT = 3 };
+
+struct TierPending {
+    cv::Mat bgr;
+    cv::Mat polarity;
+    std::string meta;
+    uint64_t source_seq = 0;
+    bool live_side = false;
+    int polar_cols = 0;
+    int polar_rows = 0;
+};
+
+struct TierSnapshot {
+    bool valid = false;
+    std::vector<uchar> jpeg;
+    cv::Mat polarity;
+    std::string meta;
+    std::string layout;
+    std::string x_shape;
+    uint64_t source_seq = 0;
+    uint64_t publish_seq = 0;
+    double publish_unix = 0.0;
+    double publish_mono = 0.0;
+    int width = 0;
+    int height = 0;
+};
+
 // Interactive HTTP Monitoring Console + MJPEG Streamer + JSON API
 class WebConsoleServer : public std::enable_shared_from_this<WebConsoleServer> {
 public:
@@ -354,14 +384,18 @@ public:
 
         running_ = true;
         accept_thread_ = std::thread(&WebConsoleServer::accept_loop, this);
-        encode_thread_ = std::thread(&WebConsoleServer::encode_loop, this);
+        for (int t = 0; t < TIER_COUNT; ++t) {
+            tier_threads_[t] = std::thread(&WebConsoleServer::tier_loop, this, t);
+        }
         return true;
     }
 
     void stop() {
         running_ = false;
-        encode_cv_.notify_all();
-        if (encode_thread_.joinable()) encode_thread_.join();
+        for (int t = 0; t < TIER_COUNT; ++t) tier_cv_[t].notify_all();
+        for (int t = 0; t < TIER_COUNT; ++t) {
+            if (tier_threads_[t].joinable()) tier_threads_[t].join();
+        }
         if (server_fd_ >= 0) {
             ::shutdown(server_fd_, SHUT_RDWR);
         }
@@ -380,81 +414,155 @@ public:
     uint64_t preview_published() const { return preview_published_.load(); }
     uint64_t preview_overwrites() const { return preview_overwrites_.load(); }
 
-    // Async capacity=1 Drop-Oldest preview submission. Skips encoding when no stream/evidence clients.
-    void update_frame(const cv::Mat& bgr, int64_t ms, const EventStats& stats, const cv::Mat& polarity, bool async_mode = true) {
-        if (stream_clients_.load() <= 0) return;
-        std::string meta = std::to_string(ms) + "," + std::to_string(stats.on_events) + "," + std::to_string(stats.off_events);
+    bool tier_active(int t) const {
+        return running_.load() && t >= 0 && t < TIER_COUNT && tier_subs_[t].load() > 0;
+    }
+    int tier_subscribers(int t) const { return tier_subs_[t].load(); }
+
+    // Async capacity=1 Drop-Oldest per-tier submission. Encoding only runs while that
+    // tier has at least one subscriber, so an unwatched tier costs no JPEG work.
+    void submit_tier(int t, const cv::Mat& bgr, const cv::Mat& polarity,
+                     const std::string& meta, uint64_t source_seq, bool live_side,
+                     int polar_cols, int polar_rows, bool async_mode = true) {
+        if (t < 0 || t >= TIER_COUNT || !tier_active(t) || bgr.empty()) return;
         if (!async_mode) {
-            encode_and_publish(bgr, meta, polarity);
+            TierPending p;
+            bgr.copyTo(p.bgr);
+            if (t == TIER_LIVE && !polarity.empty()) polarity.copyTo(p.polarity);
+            p.meta = meta; p.source_seq = source_seq; p.live_side = live_side;
+            p.polar_cols = polar_cols; p.polar_rows = polar_rows;
+            encode_tier(t, std::move(p));
             return;
         }
         {
-            std::lock_guard<std::mutex> lk(enc_mu_);
-            if (has_pending_) ++preview_overwrites_;
-            bgr.copyTo(pending_bgr_);
-            polarity.copyTo(pending_polarity_);
-            pending_meta_ = std::move(meta);
-            has_pending_ = true;
+            std::lock_guard<std::mutex> lk(tier_mu_[t]);
+            if (tier_has_pending_[t]) ++tier_overwrites_[t];
+            bgr.copyTo(tier_pending_[t].bgr);
+            if (t == TIER_LIVE && !polarity.empty()) polarity.copyTo(tier_pending_[t].polarity);
+            tier_pending_[t].meta = meta;
+            tier_pending_[t].source_seq = source_seq;
+            tier_pending_[t].live_side = live_side;
+            tier_pending_[t].polar_cols = polar_cols;
+            tier_pending_[t].polar_rows = polar_rows;
+            tier_has_pending_[t] = true;
         }
-        encode_cv_.notify_one();
+        tier_cv_[t].notify_one();
     }
 
 private:
-    void encode_and_publish(const cv::Mat& bgr, const std::string& meta, const cv::Mat& polarity) {
-        int max_w = 1280, quality = 80;
-        {
-            std::lock_guard<std::mutex> lk(params_.mu);
-            max_w = std::clamp(params_.preview_max_width, 320, 1920);
-            quality = std::clamp(params_.preview_quality, 40, 95);
-        }
-        cv::Mat preview;
-        const cv::Mat* src = &bgr;
-        if (bgr.cols > max_w) {
-            int out_h = std::max(2, (bgr.rows * max_w + bgr.cols / 2) / bgr.cols);
-            cv::resize(bgr, preview, cv::Size(max_w, out_h), 0, 0, cv::INTER_AREA);
-            src = &preview;
-        }
-        std::vector<uchar> buf;
-        std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, quality};
-        if (cv::imencode(".jpg", *src, buf, enc_params)) {
-            std::lock_guard<std::mutex> lk(mu_);
-            meta_ = meta;
-            polarity.copyTo(latest_polarity_);
-            latest_jpeg_.swap(buf);
-            ++frame_seq_;
-            ++enc_count_;
-            ++preview_published_;
-            // Phase 5.0: publish-time clocks for the INTERFACE.md frame headers.
-            publish_unix_ = netcam::EventLog::unix_now();
-            publish_mono_ = netcam::EventLog::mono_now();
-            auto now = std::chrono::steady_clock::now();
-            double dt = std::chrono::duration<double>(now - enc_fps_t0_).count();
-            if (dt >= 1.0) {
-                encoded_fps_.store((enc_count_ - enc_fps_base_) / dt);
-                enc_fps_base_ = enc_count_;
-                enc_fps_t0_ = now;
-            }
+    static const char* tier_name_of(int t) {
+        return t == TIER_RAW ? "raw" : (t == TIER_SD ? "sd" : "live");
+    }
+
+    void tier_unsubscribe(int t) {
+        int left = tier_subs_[t].fetch_sub(1) - 1;
+        if (left <= 0) {
+            // No viewers left: drop any queued frame so memory is released immediately.
+            std::lock_guard<std::mutex> lk(tier_mu_[t]);
+            tier_has_pending_[t] = false;
+            tier_pending_[t] = TierPending();
         }
     }
 
-    void encode_loop() {
-        enc_fps_t0_ = std::chrono::steady_clock::now();
+    void encode_tier(int t, TierPending&& p) {
+        if (p.bgr.empty()) return;
+        int quality = 80, max_w = 1280;
+        {
+            std::lock_guard<std::mutex> lk(params_.mu);
+            quality = std::clamp(params_.preview_quality, 40, 95);
+            max_w = std::clamp(params_.preview_max_width, 320, 1920);
+        }
+        cv::Mat scaled, out;
+        std::string layout;
+        const int src_w = p.bgr.cols, src_h = p.bgr.rows;
+        if (t == TIER_RAW) {
+            // Native clean source frame: full geometry, full field of view, no overlay
+            // and no artificial upscaling (below-720p input keeps its real size).
+            cv::Mat(p.bgr).copyTo(out);
+            layout = "single;source=" + std::to_string(out.cols) + "x" + std::to_string(out.rows);
+        } else if (t == TIER_SD) {
+            int w = std::max(2, (src_w + 1) / 2);
+            int h = std::max(2, (src_h + 1) / 2);
+            cv::resize(p.bgr, out, cv::Size(w, h), 0, 0, cv::INTER_AREA);
+            layout = "single;scale=0.5;source=" + std::to_string(src_w) + "x" +
+                     std::to_string(src_h) + ";out=" + std::to_string(out.cols) + "x" +
+                     std::to_string(out.rows);
+        } else {
+            const cv::Mat* src = &p.bgr;
+            if (p.bgr.cols > max_w) {
+                int out_h = std::max(2, (int)((long long)p.bgr.rows * max_w / p.bgr.cols));
+                cv::resize(p.bgr, scaled, cv::Size(max_w, out_h), 0, 0, cv::INTER_AREA);
+                src = &scaled;
+            }
+            cv::Mat(*src).copyTo(out);
+            if (p.live_side) {
+                int cw = out.cols / 2, ew = out.cols - cw;
+                layout = "side_by_side;color=" + std::to_string(cw) + "x" + std::to_string(out.rows) +
+                         ";event=" + std::to_string(ew) + "x" + std::to_string(out.rows) +
+                         ";total=" + std::to_string(out.cols) + "x" + std::to_string(out.rows);
+            } else {
+                layout = "single;event=" + std::to_string(out.cols) + "x" + std::to_string(out.rows);
+            }
+        }
+        std::vector<uchar> buf;
+        std::vector<int> enc_params = {cv::IMWRITE_JPEG_QUALITY, quality};
+        if (!cv::imencode(".jpg", out, buf, enc_params)) return;
+        const double pub_unix = netcam::EventLog::unix_now();
+        const double pub_mono = netcam::EventLog::mono_now();
+        {
+            std::lock_guard<std::mutex> lk(snap_mu_[t]);
+            TierSnapshot& s = tier_snap_[t];
+            s.jpeg.swap(buf);
+            if (t == TIER_LIVE) {
+                if (!p.polarity.empty()) p.polarity.copyTo(s.polarity);
+                else s.polarity.release();
+            } else {
+                s.polarity.release();
+            }
+            s.meta = p.meta;
+            s.layout = layout;
+            s.source_seq = p.source_seq;
+            s.publish_seq += 1;
+            s.publish_unix = pub_unix;
+            s.publish_mono = pub_mono;
+            s.width = out.cols;
+            s.height = out.rows;
+            s.x_shape = std::to_string(p.polar_cols) + "," + std::to_string(p.polar_rows) +
+                        "," + std::to_string(s.publish_seq);
+            s.valid = true;
+        }
+        ++tier_encoded_[t];
+        if (t == TIER_LIVE) {
+            ++preview_published_;
+        }
+        auto now = std::chrono::steady_clock::now();
+        double dt = std::chrono::duration<double>(now - tier_fps_t0_[t]).count();
+        if (dt >= 1.0) {
+            tier_fps_[t].store((double)(tier_encoded_[t].load() - tier_fps_base_[t]) / dt);
+            tier_fps_base_[t] = tier_encoded_[t].load();
+            tier_fps_t0_[t] = now;
+            if (t == TIER_LIVE) encoded_fps_.store(tier_fps_[t].load());
+        }
+    }
+
+    void tier_loop(int t) {
+        tier_fps_t0_[t] = std::chrono::steady_clock::now();
         while (running_ && g_running) {
-            cv::Mat bgr, pol;
-            std::string meta;
+            TierPending p;
             {
-                std::unique_lock<std::mutex> lk(enc_mu_);
-                encode_cv_.wait_for(lk, std::chrono::milliseconds(100), [&] { return !running_ || !g_running || has_pending_; });
+                std::unique_lock<std::mutex> lk(tier_mu_[t]);
+                tier_cv_[t].wait_for(lk, std::chrono::milliseconds(100), [&] {
+                    return !running_ || !g_running || tier_has_pending_[t];
+                });
                 if (!running_ || !g_running) break;
-                if (!has_pending_) continue;
-                std::swap(bgr, pending_bgr_);
-                std::swap(pol, pending_polarity_);
-                meta = std::move(pending_meta_);
-                has_pending_ = false;
+                if (!tier_has_pending_[t]) continue;
+                p = std::move(tier_pending_[t]);
+                tier_pending_[t] = TierPending();
+                tier_has_pending_[t] = false;
             }
-            if (!bgr.empty()) {
-                encode_and_publish(bgr, meta, pol);
-            }
+            if (p.bgr.empty()) continue;
+            if (tier_subs_[t].load() <= 0) continue;  // last viewer left while queued
+            encode_tier(t, std::move(p));
         }
     }
     void accept_loop() {
@@ -642,8 +750,16 @@ private:
         // Web playback rate and attached stream clients belong to this console server,
         // not to the pipeline telemetry. The gateway needs both so camera input, AI
         // processing and web playback can be reported as three separate rates.
-        const double web_fps = encoded_fps_.load();
         const int stream_clients = stream_clients_.load();
+        const double live_fps = tier_fps_[TIER_LIVE].load();
+        const bool live_watched = tier_subs_[TIER_LIVE].load() > 0;
+        double web_fps = live_fps;
+        if (!live_watched) {
+            web_fps = std::max(tier_fps_[TIER_RAW].load(), tier_fps_[TIER_SD].load());
+        }
+        const int sub_raw = tier_subs_[TIER_RAW].load();
+        const int sub_sd = tier_subs_[TIER_SD].load();
+        const int sub_live = tier_subs_[TIER_LIVE].load();
         if (std::chrono::steady_clock::now()-t_copy.last_frame>std::chrono::seconds(2)) {
             t_copy.fps=0;
             t_copy.activity_pct=t_copy.mevs=0;
@@ -716,6 +832,18 @@ private:
            << ",\"ai_online\":" << (t_copy.ai_online ? "true" : "false")
            << ",\"encoded_fps\":" << web_fps
            << ",\"stream_clients\":" << stream_clients
+           // Phase 5.0-R4 per-tier distribution telemetry
+           << ",\"tier_subscribers\":{\"raw\":" << sub_raw
+           << ",\"sd\":" << sub_sd << ",\"live\":" << sub_live << "}"
+           << ",\"tier_encoded\":{\"raw\":" << tier_encoded_[TIER_RAW].load()
+           << ",\"sd\":" << tier_encoded_[TIER_SD].load()
+           << ",\"live\":" << tier_encoded_[TIER_LIVE].load() << "}"
+           << ",\"tier_overwrites\":{\"raw\":" << tier_overwrites_[TIER_RAW].load()
+           << ",\"sd\":" << tier_overwrites_[TIER_SD].load()
+           << ",\"live\":" << tier_overwrites_[TIER_LIVE].load() << "}"
+           << ",\"tier_fps\":{\"raw\":" << tier_fps_[TIER_RAW].load()
+           << ",\"sd\":" << tier_fps_[TIER_SD].load()
+           << ",\"live\":" << tier_fps_[TIER_LIVE].load() << "}"
            << "}";
         return ss.str();
     }
@@ -932,8 +1060,20 @@ private:
             return;
         }
 
-        // Local recorder only. Normal browser streams remain standard MJPEG.
-        bool evidence=path=="/evidence";
+        // Local recorder only. Normal browser streams use the layered MJPEG tiers:
+        //   /stream/raw  -> native full-frame clean colour (HD raw)
+        //   /stream/sd   -> half-scale full-frame colour (bandwidth-saving preview)
+        //   /stream/live -> detection overlay + event view composite (legacy /stream)
+        //   /evidence    -> loopback recorder only, live + appended polarity bytes
+        bool evidence = (path == "/evidence");
+        int tier = -1;
+        {
+            std::string base_path = path.substr(0, path.find('?'));
+            if (evidence) tier = TIER_LIVE;
+            else if (base_path == "/stream/raw") tier = TIER_RAW;
+            else if (base_path == "/stream/sd") tier = TIER_SD;
+            else if (base_path == "/stream/live" || base_path == "/stream") tier = TIER_LIVE;
+        }
         if (evidence) {
             sockaddr_in peer{};
             socklen_t len=sizeof(peer);
@@ -942,7 +1082,12 @@ private:
                 return;
             }
         }
-        if (!evidence && path.rfind("/stream", 0) != 0) {
+        if (tier < 0) {
+            if (path.rfind("/stream", 0) == 0) {
+                const std::string nf = "HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n";
+                send_all(fd, nf.data(), nf.size());
+                return;
+            }
             std::string html = build_dashboard_html();
             std::string resp =
                 "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
@@ -966,78 +1111,94 @@ private:
             explicit StreamGuard(std::atomic<int>& x) : c(x) { ++c; }
             ~StreamGuard() { --c; }
         } guard(stream_clients_);
+        struct SubGuard {
+            WebConsoleServer* srv; int t;
+            SubGuard(WebConsoleServer* s_, int t_) : srv(s_), t(t_) { ++srv->tier_subs_[t]; }
+            ~SubGuard() { srv->tier_unsubscribe(t); }
+        } sub_guard(this, tier);
 
-        uint64_t last_seq = 0;
-        // Phase 5.0: when the camera stops delivering frames the connection must stay
-        // alive and keep re-sending the last valid frame with an offline marker, so a
-        // viewer sees "offline + last valid frame time" instead of a silent freeze.
+        uint64_t last_pub_seq = 0;
+        // Phase 5.0: when the camera stops delivering frames the connection stays alive
+        // and re-sends the last valid snapshot with X-Frame-Fresh: 0, so a viewer sees
+        // "offline + last valid frame time" instead of a silent freeze.
         auto last_send = std::chrono::steady_clock::now();
         const auto resend_interval = std::chrono::milliseconds(1000);
         while (running_ && g_running) {
-            cv::Mat polar;
-            std::string meta;
+            std::string meta, layout, x_shape;
             std::vector<uchar> jpg;
+            cv::Mat polar;
             bool is_fresh = false;
+            bool have = false;
+            uint64_t source_seq = 0, pub_seq = 0;
+            int out_w = 0, out_h = 0;
+            double publish_unix = 0.0, publish_mono = 0.0;
             {
-                std::lock_guard<std::mutex> lk(mu_);
-                if (frame_seq_ != last_seq && !latest_jpeg_.empty()) {
-                    if (evidence) latest_polarity_.copyTo(polar);
-                    meta=meta_;
-                    jpg = latest_jpeg_;
-                    last_seq = frame_seq_;
-                    is_fresh = true;
-                } else if (!evidence && !latest_jpeg_.empty() &&
+                std::lock_guard<std::mutex> lk(snap_mu_[tier]);
+                const TierSnapshot& snap = tier_snap_[tier];
+                if (snap.valid && snap.publish_seq != last_pub_seq) {
+                    jpg = snap.jpeg;
+                    meta = snap.meta; layout = snap.layout; x_shape = snap.x_shape;
+                    source_seq = snap.source_seq; pub_seq = snap.publish_seq;
+                    publish_unix = snap.publish_unix; publish_mono = snap.publish_mono;
+                    out_w = snap.width; out_h = snap.height;
+                    is_fresh = true; have = true;
+                    if (evidence) snap.polarity.copyTo(polar);
+                } else if (snap.valid &&
                            std::chrono::steady_clock::now() - last_send >= resend_interval) {
-                    // No new decoded frame: repeat the last valid picture so the viewer
-                    // keeps a picture and can read the current source state.
-                    meta = meta_;
-                    jpg = latest_jpeg_;
-                    is_fresh = false;
+                    jpg = snap.jpeg;
+                    meta = snap.meta; layout = snap.layout; x_shape = snap.x_shape;
+                    source_seq = snap.source_seq; pub_seq = snap.publish_seq;
+                    publish_unix = snap.publish_unix; publish_mono = snap.publish_mono;
+                    out_w = snap.width; out_h = snap.height;
+                    is_fresh = false; have = true;
+                    if (evidence) snap.polarity.copyTo(polar);
                 }
             }
-            if (jpg.empty()) {
+            if (!have) {
                 char ch;
                 ssize_t rc=::recv(fd,&ch,1,MSG_PEEK | MSG_DONTWAIT);
                 if (rc==0 || (rc<0 && errno!=EAGAIN && errno!=EWOULDBLOCK && errno!=EINTR)) break;
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
                 continue;
             }
+            // A snapshot older than 1 s is a legacy/repeated picture, not a fresh frame.
+            if (is_fresh && (netcam::EventLog::mono_now() - publish_mono) > 1.0) {
+                is_fresh = false;
+            }
             std::string source_state = "online";
             std::string ai_state = "offline";
-            uint64_t source_seq = 0;
-            double publish_unix = 0.0, publish_mono = 0.0;
             {
                 std::lock_guard<std::mutex> lk(telemetry_.mu);
                 source_state = telemetry_.stream_state;
                 ai_state = telemetry_.ai_online ? "online" : "offline";
-                source_seq = telemetry_.source_frame_seq;
-            }
-            {
-                std::lock_guard<std::mutex> lk(mu_);
-                publish_unix = publish_unix_;
-                publish_mono = publish_mono_;
             }
             std::ostringstream part;
             part << "--frame\r\n"
                  << "Content-Type: image/jpeg\r\n"
                  << "X-Event: " << meta << "\r\n"
-                 << "X-Shape: " << polar.cols << "," << polar.rows << "," << last_seq << "\r\n"
+                 << "X-Shape: " << x_shape << "\r\n"
                  // INTERFACE.md section 3.3 frame headers. X-Frame-Seq is the DECODED
-                 // source frame sequence: it must not advance while the source is offline,
-                 // so a client can tell a live picture from a repeated one.
+                 // source frame sequence: it must not advance while the source is offline.
                  << "X-Frame-Seq: " << source_seq << "\r\n"
-                 << "X-Preview-Seq: " << last_seq << "\r\n"
+                 << "X-Preview-Seq: " << pub_seq << "\r\n"
                  << "X-Frame-Unix: " << std::fixed << std::setprecision(6) << publish_unix << "\r\n"
                  << "X-Frame-Mono: " << std::fixed << std::setprecision(6) << publish_mono << "\r\n"
                  << "X-Source-State: " << source_state << "\r\n"
                  << "X-AI-State: " << ai_state << "\r\n"
                  << "X-Frame-Fresh: " << (is_fresh ? "1" : "0") << "\r\n"
-                 << "Content-Length: " << jpg.size()+polar.total() << "\r\n\r\n";
+                 // Phase 5.0-R4: tier, real output size and sub-view layout come from the
+                 // same published snapshot as the JPEG, seq and timestamps above.
+                 << "X-Stream-Tier: " << tier_name_of(tier) << "\r\n"
+                 << "X-Frame-Width: " << out_w << "\r\n"
+                 << "X-Frame-Height: " << out_h << "\r\n"
+                 << "X-Layout: " << layout << "\r\n"
+                 << "Content-Length: " << (jpg.size() + (evidence ? polar.total() : 0)) << "\r\n\r\n";
             std::string p = part.str();
             if (!send_all(fd,p.data(),p.size())) break;
             if (!send_all(fd,jpg.data(),jpg.size())) break;
             if (evidence && !send_all(fd,polar.data,polar.total())) break;
             if (::send(fd, "\r\n", 2, MSG_NOSIGNAL) <= 0) break;
+            last_pub_seq = pub_seq;
             last_send = std::chrono::steady_clock::now();
         }
     }
@@ -1053,24 +1214,22 @@ private:
     std::atomic<uint64_t> preview_published_{0};
     std::atomic<uint64_t> preview_overwrites_{0};
     std::thread accept_thread_;
-    std::thread encode_thread_;
-    std::mutex enc_mu_;
-    std::condition_variable encode_cv_;
-    cv::Mat pending_bgr_, pending_polarity_;
-    std::string pending_meta_;
-    bool has_pending_ = false;
-    uint64_t enc_count_ = 0, enc_fps_base_ = 0;
-    std::chrono::steady_clock::time_point enc_fps_t0_{};
+    std::thread tier_threads_[TIER_COUNT];
+    std::mutex tier_mu_[TIER_COUNT];
+    std::condition_variable tier_cv_[TIER_COUNT];
+    TierPending tier_pending_[TIER_COUNT];
+    bool tier_has_pending_[TIER_COUNT] = {false, false, false};
+    std::mutex snap_mu_[TIER_COUNT];
+    TierSnapshot tier_snap_[TIER_COUNT];
+    std::atomic<int> tier_subs_[TIER_COUNT] = {0, 0, 0};
+    std::atomic<uint64_t> tier_encoded_[TIER_COUNT] = {0, 0, 0};
+    std::atomic<uint64_t> tier_overwrites_[TIER_COUNT] = {0, 0, 0};
+    std::atomic<double> tier_fps_[TIER_COUNT] = {0.0, 0.0, 0.0};
+    uint64_t tier_fps_base_[TIER_COUNT] = {0, 0, 0};
+    std::chrono::steady_clock::time_point tier_fps_t0_[TIER_COUNT];
     std::mutex clients_mu_;
     std::condition_variable finished_;
     std::set<int> clients_;
-    std::mutex mu_;
-    cv::Mat latest_polarity_;
-    std::string meta_;
-    std::vector<uchar> latest_jpeg_;
-    uint64_t frame_seq_ = 0;
-    double publish_unix_ = 0.0;
-    double publish_mono_ = 0.0;
 };
 
 // CPU DVS Event Simulator + Double-Buffered Deterministic BAF + Time Surface + Color Overlay
@@ -2391,43 +2550,69 @@ int main(int argc, char** argv) {
             telemetry.ai_online = ai_heartbeat_fresh();
         }
 
-        if (server && server->active_stream_clients() > 0) {
-            cv::Mat left_vis = color_bgr.clone();
-            if (!quiet.empty()) {
-                cv::Rect area(cvRound(quiet.x*cfg.width),cvRound(quiet.y*cfg.height),
-                              cvRound(quiet.width*cfg.width),cvRound(quiet.height*cfg.height));
-                cv::rectangle(left_vis,area,cv::Scalar(0,170,255),2);
+        if (server && (server->tier_active(TIER_RAW) || server->tier_active(TIER_SD) ||
+                       server->tier_active(TIER_LIVE))) {
+            const std::string cap_meta =
+                std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(
+                    now.time_since_epoch()).count()) + "," +
+                std::to_string(st.on_events) + "," + std::to_string(st.off_events);
+            uint64_t cap_source_seq = 0;
+            {
+                std::lock_guard<std::mutex> lk(telemetry.mu);
+                cap_source_seq = telemetry.source_frame_seq;
             }
-            if (st.motion_roi.area() > 64 && activity_pct >= 0.3) {
-                cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
-                cv::rectangle(left_vis, st.motion_roi, box_color, 1);
+            // HD raw and SD preview use the clean camera frame BEFORE any overlay is drew
+            // and before the event view is concatenated; colour_bgr is copied in submit.
+            if (server->tier_active(TIER_RAW)) {
+                server->submit_tier(TIER_RAW, color_bgr, cv::Mat(), cap_meta,
+                                    cap_source_seq, false, cfg.width, cfg.height,
+                                    cfg.async_preview);
             }
-            for (const auto& d : last_dets) {
-                if (!tracker.has(d.track_id)) continue;
-                cv::Scalar c = d.is_predicted ? cv::Scalar(180, 180, 180)
-                    : ((d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50));
-                cv::rectangle(left_vis, d.box, c, 2);
-                std::ostringstream lbl;
-                const auto& track=tracker.get(d.track_id);
-                for (size_t i=1;i<track.trail.size();++i)
-                    cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
-                lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
-                int ty = std::max(18, d.box.y - 6);
-                int width=cv::getTextSize(lbl.str(),cv::FONT_HERSHEY_SIMPLEX,.55,2,nullptr).width;
-                int tx=std::clamp(d.box.x,0,std::max(0,left_vis.cols-width-2));
-                cv::putText(left_vis, lbl.str(), cv::Point(tx, ty),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.55, c, 2, cv::LINE_AA);
+            if (server->tier_active(TIER_SD)) {
+                server->submit_tier(TIER_SD, color_bgr, cv::Mat(), cap_meta,
+                                    cap_source_seq, false, cfg.width, cfg.height,
+                                    cfg.async_preview);
             }
-            if (trigger_active && cfg.export_triggers) {
-                cv::putText(left_vis, "TRIGGERED -> VLM GATE", cv::Point(12, 28),
-                            cv::FONT_HERSHEY_SIMPLEX, 0.7, cv::Scalar(50, 60, 255), 2, cv::LINE_AA);
+            if (server->tier_active(TIER_LIVE)) {
+                cv::Mat left_vis = color_bgr.clone();
+                if (!quiet.empty()) {
+                    cv::Rect area(cvRound(quiet.x*cfg.width),cvRound(quiet.y*cfg.height),
+                                  cvRound(quiet.width*cfg.width),cvRound(quiet.height*cfg.height));
+                    cv::rectangle(left_vis,area,cv::Scalar(0,170,255),2);
+                }
+                if (st.motion_roi.area() > 64 && activity_pct >= 0.3) {
+                    cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
+                    cv::rectangle(left_vis, st.motion_roi, box_color, 1);
+                }
+                for (const auto& d : last_dets) {
+                    if (!tracker.has(d.track_id)) continue;
+                    cv::Scalar c = d.is_predicted ? cv::Scalar(180, 180, 180)
+                        : ((d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50));
+                    cv::rectangle(left_vis, d.box, c, 2);
+                    std::ostringstream lbl;
+                    const auto& track=tracker.get(d.track_id);
+                    for (size_t i=1;i<track.trail.size();++i)
+                        cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
+                    lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
+                    int ty = std::max(18, d.box.y - 6);
+                    int width=cv::getTextSize(lbl.str(),cv::FONT_HERSHEY_SIMPLEX,.55,2,nullptr).width;
+                    int tx=std::clamp(d.box.x,0,std::max(0,left_vis.cols-width-2));
+                    cv::putText(left_vis, lbl.str(), cv::Point(tx, ty),
+                                cv::FONT_HERSHEY_SIMPLEX, 0.55, c, 2, cv::LINE_AA);
+                }
+                if (trigger_active && cfg.export_triggers) {
+                    cv::putText(left_vis, "TRIGGERED -> VLM GATE", cv::Point(12, 28),
+                                cv::FONT_HERSHEY_SIMPLEX, 0.7, cv::Scalar(50, 60, 255), 2, cv::LINE_AA);
+                }
+                if (cfg.side_by_side) {
+                    cv::hconcat(left_vis, event_bgr, combined);
+                } else {
+                    combined = event_bgr;
+                }
+                server->submit_tier(TIER_LIVE, combined, polarity, cap_meta,
+                                    cap_source_seq, cfg.side_by_side, polarity.cols,
+                                    polarity.rows, cfg.async_preview);
             }
-            if (cfg.side_by_side) {
-                cv::hconcat(left_vis, event_bgr, combined);
-            } else {
-                combined = event_bgr;
-            }
-            server->update_frame(combined, std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count(), st, polarity, cfg.async_preview);
         }
         if (server && use_synth) {
             std::this_thread::sleep_until(now + std::chrono::microseconds(1000000/std::max(1,cfg.fps)));

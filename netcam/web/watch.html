@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-page="watch">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <title>EventCamera 实时监控</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
+  html, body { max-width: 100%; }
   body {
     margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     background: #f5f6f8; color: #1b1f24;
   }
   header {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     padding: 10px 16px; background: #fff; border-bottom: 1px solid #e2e5ea;
     position: sticky; top: 0; z-index: 5;
   }
@@ -20,97 +22,148 @@
   .spacer { flex: 1; }
   .badge {
     display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
-    border-radius: 999px; font-size: 13px; border: 1px solid transparent;
+    border-radius: 999px; font-size: 13px; border: 1px solid transparent; white-space: nowrap;
   }
   .badge.ok { background: #e7f6ec; color: #17663a; border-color: #bfe3cc; }
   .badge.warn { background: #fff4e0; color: #8a5300; border-color: #f2d59b; }
   .badge.bad { background: #fdecea; color: #a1160d; border-color: #f3bdb8; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  main { padding: 16px; max-width: 1280px; margin: 0 auto; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .tabs button {
-    padding: 8px 14px; font-size: 14px; border-radius: 8px; border: 1px solid #cfd5dd;
-    background: #fff; color: inherit; cursor: pointer;
+  main { padding: 14px 16px 24px; max-width: 1280px; margin: 0 auto; }
+  .toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
   }
-  .tabs button[aria-pressed="true"] { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+  .tier-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    min-height: 44px; min-width: 44px; padding: 8px 14px; font-size: 14px;
+    border-radius: 8px; border: 1px solid #cfd5dd; background: #fff; color: inherit;
+    cursor: pointer; line-height: 1.2;
+  }
+  button.tier[aria-pressed="true"] { background: #2f6fed; border-color: #2f6fed; color: #fff; font-weight: 600; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid #2f6fed; outline-offset: 2px; }
+  button.link { border: 0; background: none; color: #2f6fed; padding: 8px 4px; min-height: 44px; }
+  #fsExit { display: none; position: absolute; top: 10px; right: 10px; z-index: 6;
+            background: rgba(13,16,20,.72); color: #fff; border-color: rgba(255,255,255,.35); }
+  .stage:fullscreen #fsExit { display: inline-flex; align-items: center; }
+  .stage-wrap { display: block; width: 100%; }
   .stage {
-    position: relative; background: #0d1014; border-radius: 10px; overflow: hidden;
-    aspect-ratio: 16 / 9; display: grid; place-items: center;
+    position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9;
+    background: #0d1014; border-radius: 10px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
   }
-  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .stage:fullscreen { width: 100vw; height: 100vh; max-width: none; border-radius: 0; aspect-ratio: auto; }
+  .stage canvas {
+    width: 100%; height: 100%; object-fit: contain; display: block; background: #0d1014;
+  }
   .overlay {
-    position: absolute; inset: auto 0 0 0; padding: 10px 14px; color: #fff;
-    background: linear-gradient(transparent, rgba(0,0,0,.72)); font-size: 14px;
-    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    text-align: center; padding: 16px; pointer-events: none;
   }
-  .banner {
-    position: absolute; top: 12px; left: 12px; right: 12px; padding: 10px 14px;
-    border-radius: 8px; background: rgba(161,22,13,.92); color: #fff; font-size: 14px;
-    display: none;
+  .overlay.show { display: flex; }
+  .overlay.offline { background: rgba(13, 16, 20, .66); color: #fff; }
+  .overlay.offline .box {
+    background: rgba(13, 16, 20, .82); border: 1px solid rgba(255,255,255,.25);
+    border-radius: 10px; padding: 12px 16px; font-size: 14px; max-width: 92%;
   }
-  .banner.show { display: block; }
-  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
-  .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 12px 14px; }
-  .card small { display: block; color: #5b6470; font-size: 12px; margin-bottom: 4px; }
-  .card b { font-size: 18px; font-variant-numeric: tabular-nums; }
-  section { margin-top: 20px; }
-  section h2 { font-size: 15px; margin: 0 0 10px; }
+  .overlay.loading { background: rgba(13, 16, 20, .35); color: #fff; font-size: 14px; }
+  .strip {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,.68)); color: #fff;
+    font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .strip .tag {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    background: rgba(47,111,237,.9); font-size: 12px; font-weight: 600;
+  }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); margin-top: 14px; }
+  .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .card small { display: block; color: #5b6470; font-size: 12px; margin-bottom: 3px; }
+  .card b { font-size: 16px; font-variant-numeric: tabular-nums; word-break: break-word; }
+  .msg { min-height: 1.4em; font-size: 13px; color: #5b6470; margin: 8px 0 0; }
+  section { margin-top: 18px; }
+  section h2 { font-size: 15px; margin: 0 0 8px; }
   table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; overflow: hidden; }
-  th, td { text-align: left; padding: 9px 12px; font-size: 14px; border-bottom: 1px solid #eef0f3; }
+  th, td { text-align: left; padding: 8px 10px; font-size: 13px; border-bottom: 1px solid #eef0f3; }
   th { color: #5b6470; font-weight: 600; background: #fafbfc; }
   tr:last-child td { border-bottom: 0; }
   .lv-alert { color: #a1160d; font-weight: 600; }
   .lv-warn { color: #8a5300; font-weight: 600; }
   .lv-error { color: #5b6470; }
-  .empty { color: #5b6470; font-size: 14px; padding: 12px 2px; }
-  button.link { background: none; border: 0; color: #2f6fed; cursor: pointer; font-size: 14px; padding: 0; }
+  .empty { color: #5b6470; font-size: 14px; padding: 10px 2px; margin: 0; }
   @media (max-width: 600px) {
-    main { padding: 12px; }
-    .card b { font-size: 16px; }
-    th, td { padding: 8px; font-size: 13px; }
+    header { padding: 8px 10px; gap: 6px; }
+    h1 { font-size: 15px; }
+    main { padding: 10px 10px 20px; }
+    .card { padding: 8px 10px; }
+    .card b { font-size: 14px; }
+    th, td { padding: 7px 8px; font-size: 12px; }
+  }
+  @media (max-height: 430px) and (orientation: landscape) {
+    .stage { max-height: 74vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
   }
   @media (prefers-color-scheme: dark) {
     body { background: #14171c; color: #e8eaed; }
     header, .card, table { background: #1c2026; border-color: #2c323a; }
     th { background: #20252c; color: #a9b1bb; }
     td { border-color: #2c323a; }
-    .tabs button { background: #1c2026; border-color: #3a424d; }
-    .empty { color: #a9b1bb; }
+    button { background: #1c2026; border-color: #3a424d; }
+    .empty, .msg, .card small { color: #a9b1bb; }
   }
 </style>
 </head>
 <body>
 <header>
   <h1>EventCamera 实时监控</h1>
-  <span class="badge" id="srcBadge"><span class="dot"></span><span id="srcText">连接中</span></span>
+  <span class="badge" id="srcBadge"><span class="dot"></span><span id="srcText">相机检测中</span></span>
   <span class="badge" id="aiBadge"><span class="dot"></span><span id="aiText">AI 检测中</span></span>
+  <span class="badge" id="liveBadge"><span class="dot"></span><span id="liveText">连接中</span></span>
   <span class="spacer"></span>
   <button class="link" id="logout" type="button">退出登录</button>
 </header>
 
 <main>
-  <div class="tabs" role="group" aria-label="画面模式">
-    <button type="button" data-view="live" aria-pressed="true">检测叠加</button>
-    <button type="button" data-view="raw" aria-pressed="false">原画</button>
+  <div class="toolbar" role="toolbar" aria-label="播放控制">
+    <div class="tier-group" role="group" aria-label="清晰度与画面模式">
+      <button type="button" class="tier" id="tier-raw" data-tier="raw" aria-pressed="false">高清原画</button>
+      <button type="button" class="tier" id="tier-sd" data-tier="sd" aria-pressed="false">省流</button>
+      <button type="button" class="tier" id="tier-live" data-tier="live" aria-pressed="false">检测与事件</button>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" id="fullscreen" aria-pressed="false">全屏</button>
+    <button type="button" id="retry">重试</button>
   </div>
 
-  <div class="stage">
-    <img id="view" alt="实时监控画面">
-    <div class="banner" id="banner" role="alert"></div>
-    <div class="overlay">
-      <span id="lastFrame">最后有效帧：—</span>
-      <span id="seq">帧序号：—</span>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stageBox">
+      <canvas id="stage" width="1280" height="720" aria-label="实时监控画面"></canvas>
+      <div class="overlay" id="offlineOverlay" role="status">
+        <div class="box" id="offlineText"></div>
+      </div>
+      <div class="overlay" id="loadingOverlay" role="status"><div>正在连接视频流…</div></div>
+      <div class="strip">
+        <span class="tag" id="tierTag">—</span>
+        <span id="stripRes">分辨率 —</span>
+        <span id="stripSeq">源帧 —</span>
+        <span id="stripLast">最后有效帧 —</span>
+      </div>
+      <button type="button" id="fsExit" aria-label="退出全屏">退出全屏</button>
     </div>
   </div>
 
   <div class="cards">
-    <div class="card"><small>相机输入 FPS</small><b id="srcFps">—</b></div>
-    <div class="card"><small>AI 处理 FPS</small><b id="procFps">—</b></div>
-    <div class="card"><small>网页播放 FPS</small><b id="webFps">—</b></div>
-    <div class="card"><small>分辨率</small><b id="res">—</b></div>
-    <div class="card"><small>重连次数</small><b id="recon">—</b></div>
-    <div class="card"><small>在线设备</small><b id="clients">—</b></div>
+    <div class="card"><small>当前档位</small><b id="curTier">—</b></div>
+    <div class="card"><small>实际解码尺寸</small><b id="res">—</b></div>
+    <div class="card"><small>网页有效帧率</small><b id="fps">0.0</b></div>
+    <div class="card"><small>已接收帧</small><b id="rx">0</b></div>
+    <div class="card"><small>已解码帧</small><b id="dec">0</b></div>
+    <div class="card"><small>已绘制帧</small><b id="shown">0</b></div>
+    <div class="card"><small>渲染回调</small><b id="raf">0</b></div>
+    <div class="card"><small>卡顿次数 / ms</small><b id="stalls">0 / 0</b></div>
+    <div class="card"><small>最后有效画面</small><b id="lastFrame">—</b></div>
   </div>
+
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
   <section>
     <h2>最近研判</h2>
@@ -118,37 +171,353 @@
   </section>
 </main>
 
+<script src="/static/player.js"></script>
 <script>
+(function () {
+'use strict';
 const $ = id => document.getElementById(id);
-const view = $('view'), banner = $('banner');
-let currentView = 'live';
-let lastSeq = null, lastFreshAt = 0, reconnectTimer = null, streamToken = 0;
+const canvas = $('stage');
+const stageBox = $('stageBox');
+const offlineOverlay = $('offlineOverlay');
+const loadingOverlay = $('loadingOverlay');
+const msg = $('msg');
 
-// ---- stream with automatic reconnect -------------------------------------
-function startStream() {
-  const token = ++streamToken;
-  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-  view.src = '/api/v1/stream/' + currentView + '?t=' + Date.now();
-  view.onerror = () => {
-    if (token !== streamToken) return;
-    showBanner('连接中断，正在自动重连…');
-    reconnectTimer = setTimeout(() => { if (token === streamToken) startStream(); }, 3000);
-  };
-  view.onload = () => { if (token === streamToken) hideBanner(); };
-}
-function showBanner(text) { banner.textContent = text; banner.classList.add('show'); }
-function hideBanner() { banner.classList.remove('show'); }
+const TIERS = {
+  raw: { label: '高清原画', short: 'HD', url: '/api/v1/stream/raw' },
+  sd: { label: '省流', short: 'SD', url: '/api/v1/stream/sd' },
+  live: { label: '检测与事件', short: 'LIVE', url: '/api/v1/stream/live' },
+};
+const TIER_ORDER = ['raw', 'sd', 'live'];
 
-for (const btn of document.querySelectorAll('.tabs button')) {
-  btn.onclick = () => {
-    currentView = btn.dataset.view;
-    for (const b of document.querySelectorAll('.tabs button'))
-      b.setAttribute('aria-pressed', String(b === btn));
-    startStream();
-  };
+function storedTier() {
+  try {
+    const t = localStorage.getItem('ec_tier');
+    if (t && TIERS[t]) return t;
+  } catch (_) {}
+  return (window.innerWidth < 768) ? 'sd' : 'raw';
 }
 
-// ---- status polling ------------------------------------------------------
+let currentTier = storedTier();
+let player = null;
+let manualStop = false;
+let autoReconnect = true;
+let reconnectTimer = null;
+const reconnectDelayMs = 2000;
+let heartbeatTimer = null;
+let staleTimer = null;
+let uiTimer = null;
+let lastValidUnix = 0;
+let lastValidMono = null;
+let waitingFresh = false;
+let firstDisplayInfo = null;
+let reconnectCount = 0;
+let cameraInfo = { width: 0, height: 0, state: 'unknown', ai_state: 'unknown' };
+let lastStatusAt = 0;
+const recentDraws = [];
+const pageEvents = [];
+
+// ---- controlled telemetry (off by default for ordinary viewers) -------------
+// The acceptance harness sets __NETCAM_R4_TELEMETRY__ / __NETCAM_R4_CONFIG__ in
+// its own browser context; nothing here replaces the player or blocks the video.
+const tel = {
+  enabled: (window.__NETCAM_R4_TELEMETRY__ === true),
+  cfg: Object.assign({ run_id: '', candidate_sha: '', terminal_id: '',
+                       expected_tier: '', network_kind: 'unknown' },
+                     window.__NETCAM_R4_CONFIG__ || {}),
+  queue: { buckets: [], samples: [], clocks: [], heartbeats: [], events: [] },
+  buckets: new Map(),
+  bucketSeq: new Map(),
+  flushedKeys: new Set(),
+  flushedKey: 0,
+  clockTimer: null,
+  hbTimer: null,
+  flushTimer: null,
+};
+
+function emptyQueue() {
+  return { buckets: [], samples: [], clocks: [], heartbeats: [], events: [] };
+}
+
+function nowGw() {
+  const cal = clockProvider();
+  return Date.now() / 1000 + (cal ? cal.offset_ms / 1000 : 0);
+}
+
+function pushEvent(kind, detail, extra) {
+  const rec = Object.assign({
+    event: 'watch_event', run_id: tel.cfg.run_id, candidate_sha: tel.cfg.candidate_sha,
+    terminal_id: tel.cfg.terminal_id, gw_unix: nowGw(), kind: kind,
+    detail: String(detail || '').slice(0, 160),
+    tier: currentTier, visibility: document.visibilityState,
+    connection_id: player ? player.connectionId : '',
+  }, extra || {});
+  pageEvents.push(rec);
+  if (pageEvents.length > 200) pageEvents.shift();
+  if (tel.enabled) tel.queue.events.push(rec);
+}
+
+// ---- browser clock calibration via real round trips -------------------------
+const clockState = {
+  offset_ms: null, base_error_ms: null, rtt_ms: null, updated_unix: null,
+  drift_rate_ms_per_s: 0, ok: false,
+};
+async function clockRound() {
+  const t0u = Date.now() / 1000;
+  const t0m = performance.now();
+  let res;
+  try {
+    res = await fetch('/api/v1/test/clock-sync', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_send_unix: t0u, client_send_mono_ms: t0m }),
+    });
+  } catch (_) { return null; }
+  const t1u = Date.now() / 1000;
+  const t1m = performance.now();
+  if (!res.ok) return null;
+  let j;
+  try { j = await res.json(); } catch (_) { return null; }
+  const s0 = Number(j.server_recv_unix), s1 = Number(j.server_send_unix);
+  if (!Number.isFinite(s0) || !Number.isFinite(s1)) return null;
+  const rtt_s = Math.max(0, (t1u - t0u) - (s1 - s0));
+  const offset_s = ((s0 - t0u) + (s1 - t1u)) / 2;
+  const error_ms = rtt_s * 1000 / 2 + 2.0;
+  return { t_client_unix: (t0u + t1u) / 2, rtt_ms: rtt_s * 1000,
+           offset_ms: offset_s * 1000, error_ms: error_ms,
+           client_send_unix: t0u, client_end_unix: t1u,
+           server_recv_unix: s0, server_send_unix: s1 };
+}
+async function syncClock() {
+  if (document.visibilityState !== 'visible') return clockState;
+  const rounds = [];
+  for (let i = 0; i < 5; i++) {
+    const r = await clockRound();
+    if (r) rounds.push(r);
+  }
+  if (!rounds.length) return clockState;
+  rounds.sort((a, b) => a.rtt_ms - b.rtt_ms);
+  const best = rounds[0];
+  let drift = clockState.drift_rate_ms_per_s || 0;
+  if (Number.isFinite(clockState.offset_ms) && Number.isFinite(clockState.updated_unix)) {
+    const dt = best.t_client_unix - clockState.updated_unix;
+    if (dt >= 2.0) {
+      drift = Math.max(drift, Math.abs(best.offset_ms - clockState.offset_ms) / dt);
+    }
+  }
+  drift = Math.min(drift, 2.0);
+  clockState.offset_ms = best.offset_ms;
+  clockState.base_error_ms = best.error_ms;
+  clockState.rtt_ms = best.rtt_ms;
+  clockState.updated_unix = best.t_client_unix;
+  clockState.drift_rate_ms_per_s = drift;
+  clockState.ok = true;
+  if (tel.enabled) {
+    tel.queue.clocks.push({
+      event: 'watch_clock', run_id: tel.cfg.run_id, candidate_sha: tel.cfg.candidate_sha,
+      terminal_id: tel.cfg.terminal_id, t_unix: best.t_client_unix,
+      offset_ms: best.offset_ms, rtt_ms: best.rtt_ms, error_ms: best.error_ms,
+      drift_rate_ms_per_s: drift, rounds: rounds.map(r => ({
+        t_unix: r.t_client_unix, offset_ms: r.offset_ms, rtt_ms: r.rtt_ms,
+        error_ms: r.error_ms })),
+      server_recv_unix: best.server_recv_unix, server_send_unix: best.server_send_unix,
+      client_send_unix: best.client_send_unix, client_end_unix: best.client_end_unix,
+    });
+  }
+  return clockState;
+}
+function clockProvider() {
+  if (!clockState.ok || !Number.isFinite(clockState.offset_ms)) return null;
+  const age = Math.max(0, Date.now() / 1000 - clockState.updated_unix);
+  const error_ms = clockState.base_error_ms + clockState.drift_rate_ms_per_s * age + 1.0;
+  return { offset_ms: clockState.offset_ms, error_ms: error_ms };
+}
+
+// ---- telemetry bucketing (1 s absolute gateway-clock buckets) --------------
+function bucketFor(gwUnix) {
+  const key = Math.floor(gwUnix);
+  if (tel.flushedKeys.has(key)) return null;  // late event after the second was sealed
+  let b = tel.buckets.get(key);
+  if (!b) {
+    b = {
+      event: 'watch_bucket', run_id: tel.cfg.run_id,
+      candidate_sha: tel.cfg.candidate_sha, terminal_id: tel.cfg.terminal_id,
+      gw_unix: key, connection_id: player ? player.connectionId : '',
+      tier: currentTier, expected_tier: tel.cfg.expected_tier || currentTier,
+      visible: document.visibilityState === 'visible',
+      received_frames: 0, decoded_frames: 0, valid_frames: 0,
+      distinct_frames: 0, rendered_callbacks: 0, recv_bytes: 0,
+      decode_errors: 0, dimension_mismatches: 0, header_mismatches: 0,
+      first_seq: null, last_seq: null, max_draw_gap_ms: 0,
+      last_draw_gw_unix: null, first_draw_gw_unix: null,
+      decoded_width: 0, decoded_height: 0, header_width: 0, header_height: 0,
+      canvas_width: 0, canvas_height: 0, layout: '', stream_tier: '',
+    };
+    tel.buckets.set(key, b);
+    tel.bucketSeq.set(key, new Set());
+  }
+  return b;
+}
+
+function onTelemetry(kind, payload) {
+  if (!tel.enabled) return;
+  if (kind === 'recv') {
+    const cal = clockProvider();
+    const gw = payload.recv_unix + (cal ? cal.offset_ms / 1000 : 0);
+    const b = bucketFor(gw);
+    if (!b) return;
+    b.received_frames++;
+    b.recv_bytes += payload.bytes || 0;
+    b.connection_id = player ? player.connectionId : b.connection_id;
+    return;
+  }
+  if (kind === 'decoded') {
+    const cal = clockProvider();
+    const gw = payload.decode_done_unix + (cal ? cal.offset_ms / 1000 : 0);
+    const bd = bucketFor(gw);
+    if (bd) bd.decoded_frames++;
+    return;
+  }
+  if (kind === 'draw') {
+    const cal = clockProvider();
+    const gw = payload.draw_unix + (cal ? cal.offset_ms / 1000 : 0);
+    const b = bucketFor(gw);
+    if (!b) return;
+    b.valid_frames++;
+    const seqs = tel.bucketSeq.get(b.gw_unix);
+    if (seqs && !seqs.has(payload.source_frame_seq)) {
+      seqs.add(payload.source_frame_seq);
+      if (seqs.size > 512) { const first = seqs.values().next().value; seqs.delete(first); }
+      b.distinct_frames++;
+    }
+    if (payload.raf_mono_ms !== null && payload.raf_mono_ms !== undefined) {
+      b.rendered_callbacks++;
+    }
+    if (b.first_seq === null) b.first_seq = payload.source_frame_seq;
+    b.last_seq = payload.source_frame_seq;
+    if (b.first_draw_gw_unix === null) b.first_draw_gw_unix = gw;
+    if (b.last_draw_gw_unix !== null) {
+      b.max_draw_gap_ms = Math.max(b.max_draw_gap_ms, (gw - b.last_draw_gw_unix) * 1000);
+    }
+    b.last_draw_gw_unix = gw;
+    b.decoded_width = payload.decoded_width;
+    b.decoded_height = payload.decoded_height;
+    b.header_width = payload.header_width;
+    b.header_height = payload.header_height;
+    b.canvas_width = payload.canvas_width;
+    b.canvas_height = payload.canvas_height;
+    b.layout = payload.layout;
+    b.stream_tier = payload.stream_tier;
+    b.tier = currentTier;
+    b.connection_id = payload.connection_id || (player ? player.connectionId : '');
+    return;
+  }
+  if (kind === 'sample') {
+    const rec = Object.assign({}, payload);
+    rec.event = 'watch_latency_sample';
+    rec.run_id = tel.cfg.run_id;
+    rec.candidate_sha = tel.cfg.candidate_sha;
+    rec.terminal_id = tel.cfg.terminal_id;
+    rec.expected_tier = tel.cfg.expected_tier || currentTier;
+    rec.tier_selected = currentTier;
+    rec.clock_rtt_ms = clockState.rtt_ms;
+    rec.clock_updated_unix = clockState.updated_unix;
+    rec.clock_drift_ms_per_s = clockState.drift_rate_ms_per_s;
+    rec.clock_age_ms = clockState.updated_unix
+      ? Math.max(0, (Date.now() / 1000 - clockState.updated_unix) * 1000) : null;
+    rec.measurement_basis = 'calibrated_clock';
+    rec.capture_kind = 'automatic_browser';
+    tel.queue.samples.push(rec);
+    if (tel.queue.samples.length > 6000) tel.queue.samples.shift();
+    return;
+  }
+  if (kind === 'event') {
+    pushEvent(payload.kind, payload.detail, { source_frame_seq: payload.source_frame_seq });
+    return;
+  }
+  if (kind === 'stall') {
+    pushEvent('stall', 'no new valid draw >=1000ms', { gap_ms: payload.gap_ms });
+    return;
+  }
+  if (kind === 'stale') {
+    // Frozen/repeated frame: useful debugging, bounded in size.
+    if (tel.queue.events.length < 5000) {
+      tel.queue.events.push({
+        event: 'watch_event', run_id: tel.cfg.run_id,
+        candidate_sha: tel.cfg.candidate_sha, terminal_id: tel.cfg.terminal_id,
+        gw_unix: nowGw(), kind: 'stale_frame', detail: JSON.stringify({
+          header_fresh: payload.header_fresh, duplicate_body: payload.duplicate_body,
+          duplicate_visual: payload.duplicate_visual, duplicate_seq: payload.duplicate_seq }),
+        source_frame_seq: payload.source_frame_seq, tier: currentTier,
+        connection_id: player ? player.connectionId : '',
+      });
+    }
+  }
+}
+let wireClock = false;
+
+function flushBuckets(includeCurrent) {
+  const cal = clockProvider();
+  const nowKey = Math.floor(Date.now() / 1000 + (cal ? cal.offset_ms / 1000 : 0));
+  const keys = Array.from(tel.buckets.keys()).sort((a, b) => a - b);
+  for (const k of keys) {
+    // Keep the previous second open until it is at least one full second old so late
+    // rAF callbacks for a draw in that second are still attributed to it (one bucket
+    // per terminal per second, never a duplicate).
+    if (!includeCurrent && k >= nowKey - 1) break;
+    const b = tel.buckets.get(k);
+    b.connection_id = b.connection_id || (player ? player.connectionId : '');
+    tel.queue.buckets.push(b);
+    tel.buckets.delete(k);
+    tel.bucketSeq.delete(k);
+    tel.flushedKeys.add(k);
+    tel.flushedKey = Math.max(tel.flushedKey, k);
+    if (tel.flushedKeys.size > 64) {
+      const oldest = Math.min.apply(null, Array.from(tel.flushedKeys));
+      tel.flushedKeys.delete(oldest);
+    }
+  }
+  if (tel.queue.buckets.length > 20000) {
+    tel.queue.buckets.splice(0, tel.queue.buckets.length - 20000);
+  }
+  if (tel.queue.clocks.length > 2000) tel.queue.clocks.splice(0, tel.queue.clocks.length - 2000);
+  if (tel.queue.heartbeats.length > 5000) tel.queue.heartbeats.splice(0, tel.queue.heartbeats.length - 5000);
+  if (tel.queue.samples.length > 6000) tel.queue.samples.splice(0, tel.queue.samples.length - 6000);
+  if (tel.queue.events.length > 5000) tel.queue.events.splice(0, tel.queue.events.length - 5000);
+}
+
+function drainTelemetry() {
+  flushBuckets(false);
+  const out = tel.queue;
+  tel.queue = emptyQueue();
+  return out;
+}
+
+function startTelemetryTimers() {
+  if (!tel.enabled || tel.clockTimer) return;
+  syncClock();
+  tel.clockTimer = setInterval(() => { syncClock(); }, 8000);
+  tel.flushTimer = setInterval(() => { flushBuckets(false); }, 1000);
+  tel.hbTimer = setInterval(() => {
+    if (!tel.enabled) return;
+    const cal = clockProvider();
+    const gw = Date.now() / 1000 + (cal ? cal.offset_ms / 1000 : 0);
+    const recent = player && player.lastDisplayMonoMs !== null &&
+                   (performance.now() - player.lastDisplayMonoMs) < 1000;
+    tel.queue.heartbeats.push({
+      event: 'watch_heartbeat', run_id: tel.cfg.run_id,
+      candidate_sha: tel.cfg.candidate_sha, terminal_id: tel.cfg.terminal_id,
+      gw_unix: gw, visible: document.visibilityState === 'visible',
+      frame_fresh: !!recent, connection_id: player ? player.connectionId : '',
+      tier: currentTier, displayed_frames: player ? player.displayedFrames : 0,
+      render_callbacks: player ? player.renderCallbacks : 0,
+      stall_count: player ? player.stallCount : 0,
+      stall_ms: player ? Math.round(player.stallMs) : 0,
+    });
+  }, 1000);
+  wireClock = true;
+}
+
+// ---- shared UI helpers -----------------------------------------------------
 function setBadge(el, textEl, cls, text) {
   el.className = 'badge ' + cls;
   textEl.textContent = text;
@@ -157,44 +526,307 @@ function fmtTime(unix) {
   if (!unix) return '—';
   return new Date(unix * 1000).toLocaleTimeString('zh-CN');
 }
-async function poll() {
+function showOffline(text) {
+  $('offlineText').textContent = text;
+  offlineOverlay.classList.add('show');
+}
+function hideOffline() {
+  offlineOverlay.classList.remove('show');
+}
+function showLoading(show) {
+  if (show) loadingOverlay.classList.add('show');
+  else loadingOverlay.classList.remove('show');
+}
+function setLiveBadge(cls, text) {
+  setBadge($('liveBadge'), $('liveText'), cls, text);
+}
+function updateTierButtons() {
+  for (const t of TIER_ORDER) {
+    const btn = $('tier-' + t);
+    if (btn) btn.setAttribute('aria-pressed', String(t === currentTier));
+  }
+  $('tierTag').textContent = TIERS[currentTier] ? TIERS[currentTier].label : currentTier;
+  $('curTier').textContent = TIERS[currentTier] ? TIERS[currentTier].label + '（' + TIERS[currentTier].short + '）' : currentTier;
+  const aspect = (player && player.decodedWidth && player.decodedHeight)
+    ? player.decodedWidth + ' / ' + player.decodedHeight : '16 / 9';
+  stageBox.style.aspectRatio = aspect;
+}
+function updateDimsUI() {
+  if (!player) return;
+  const dw = player.decodedWidth || 0, dh = player.decodedHeight || 0;
+  $('res').textContent = dw ? dw + '×' + dh : '—';
+  $('stripRes').textContent = '分辨率 ' + (dw ? dw + '×' + dh : '—');
+  if (dw && dh) stageBox.style.aspectRatio = dw + ' / ' + dh;
+}
+
+function updateStatsUI() {
+  if (!player) return;
+  $('rx').textContent = String(player.receivedFrames || 0);
+  $('dec').textContent = String(player.decodedFrames || 0);
+  $('shown').textContent = String(player.displayedFrames || 0);
+  $('raf').textContent = String(player.renderCallbacks || 0);
+  $('stalls').textContent = (player.stallCount || 0) + ' / ' + Math.round(player.stallMs || 0);
+  const now = performance.now();
+  while (recentDraws.length && now - recentDraws[0] > 1000) recentDraws.shift();
+  $('fps').textContent = (recentDraws.length).toFixed(1);
+  $('stripSeq').textContent = '源帧 ' + (player.lastSourceSeq === null ? '—' : player.lastSourceSeq);
+  $('lastFrame').textContent = lastValidUnix ? fmtTime(lastValidUnix) : '—';
+  $('stripLast').textContent = '最后有效帧 ' + (lastValidUnix ? fmtTime(lastValidUnix) : '—');
+}
+
+// ---- playback lifecycle ----------------------------------------------------
+function expectedDimsFor(tier) {
+  const w = cameraInfo.width, h = cameraInfo.height;
+  if (!w || !h) return null;
+  if (tier === 'raw') return { width: w, height: h };
+  if (tier === 'sd') return { width: Math.max(2, Math.ceil(w / 2)), height: Math.max(2, Math.ceil(h / 2)) };
+  return null; // live declares its total size via headers; strictHeaders still required
+}
+
+function clearCanvas() {
   try {
-    const res = await fetch('/api/v1/status', { cache: 'no-store', credentials: 'same-origin',
-                                                signal: AbortSignal.timeout(6000) });
-    if (res.status === 401) { location.replace('/login.html'); return; }
-    if (!res.ok) throw new Error('status ' + res.status);
-    const d = await res.json();
-    const cam = d.camera || {}, pipe = d.pipeline || {}, st = d.stream || {};
-    const state = cam.state || 'offline';
-    if (state === 'online') {
-      setBadge($('srcBadge'), $('srcText'), 'ok', '相机在线');
-      if (banner.textContent.startsWith('相机离线')) hideBanner();
-    } else if (state === 'reconnecting' || state === 'starting') {
-      setBadge($('srcBadge'), $('srcText'), 'warn', '相机重连中');
-    } else {
-      setBadge($('srcBadge'), $('srcText'), 'bad', '相机离线');
-      showBanner('相机离线 · 最后有效帧 ' + fmtTime(cam.last_frame_unix) + ' · 恢复供流后自动重连');
-    }
-    const ai = pipe.ai_state || 'offline';
-    setBadge($('aiBadge'), $('aiText'), ai === 'online' ? 'ok' : 'warn',
-             ai === 'online' ? 'AI 在线' : 'AI 离线（原画仍可观看）');
-    $('lastFrame').textContent = '最后有效帧：' + fmtTime(cam.last_frame_unix);
-    $('seq').textContent = '帧序号：' + (st.frame_seq ?? '—');
-    $('srcFps').textContent = (cam.source_fps ?? 0).toFixed(1);
-    $('procFps').textContent = (pipe.process_fps ?? 0).toFixed(1);
-    $('webFps').textContent = (st.encoded_fps ?? 0).toFixed(1);
-    $('res').textContent = (cam.width || '—') + '×' + (cam.height || '—');
-    $('recon').textContent = String(cam.reconnect_attempts ?? 0);
-    $('clients').textContent = String(d.sessions?.active ?? 0);
-    lastSeq = st.frame_seq ?? null;
-  } catch (_) {
-    setBadge($('srcBadge'), $('srcText'), 'bad', '连接中断');
-    showBanner('与网关连接中断，正在自动重试…');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0d1014';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  } catch (_) {}
+}
+
+function stopPlayback() {
+  manualStop = true;
+  autoReconnect = false;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (player) {
+    const old = player;
+    old.onState = () => {}; old.onFirstDisplay = () => {}; old.onFrame = () => {};
+    old.onTelemetry = null;
+    old.stop();
+    player = null;
   }
 }
 
-// ---- alerts --------------------------------------------------------------
+function scheduleReconnect(reason) {
+  if (!autoReconnect || manualStop) return;
+  if (reconnectTimer) return;
+  reconnectCount++;
+  pushEvent('stream_disconnect', reason || 'connection_lost', { reconnect_count: reconnectCount });
+  setLiveBadge('bad', '离线');
+  showLoading(false);
+  const lastText = lastValidUnix ? fmtTime(lastValidUnix) : '暂无';
+  showOffline('视频连接中断 · 最后有效帧 ' + lastText + ' · 正在自动重连…');
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (!manualStop && autoReconnect) {
+      pushEvent('stream_reconnect', 'auto_reconnect');
+      startPlayback(currentTier, 'reconnect');
+    }
+  }, reconnectDelayMs);
+}
+
+function handleState(pl, s) {
+  if (pl !== player) return;
+  if (s.kind === 'open') {
+    $('stripSeq').textContent = '连接 ' + (s.connectionId || '').slice(0, 12) + '…';
+    waitingFresh = true;
+    if (!lastValidUnix) {
+      showLoading(true);
+      setLiveBadge('warn', '已连接，等待首帧');
+    } else {
+      // Reconnected: keep the old picture masked until a NEW valid frame arrives.
+      showOffline('连接已恢复，等待新画面… · 最后有效帧 ' + fmtTime(lastValidUnix));
+      setLiveBadge('warn', '等待新画面');
+    }
+    pushEvent('stream_open', s.connectionId || '', {});
+    return;
+  }
+  if (s.kind === 'unauthorized') {
+    autoReconnect = false;
+    manualStop = true;
+    clearCanvas();
+    showOffline('会话已失效或权限被撤销，请重新登录');
+    setLiveBadge('bad', '无权访问');
+    pushEvent('unauthorized', 'stream 401');
+    setTimeout(() => { location.replace('/login.html'); }, 1200);
+    return;
+  }
+  if (s.kind === 'error' || s.kind === 'eof' || s.kind === 'closed') {
+    if (manualStop) return;
+    scheduleReconnect(s.kind === 'error' ? (s.error || 'error') : s.kind);
+  }
+}
+
+function handleFirstDisplay(pl, d) {
+  if (pl !== player) return;
+  firstDisplayInfo = Object.assign({}, d);
+  hideOffline();
+  showLoading(false);
+  setLiveBadge('ok', '实时');
+  pushEvent('first_display', 'first valid frame drawn', {
+    first_display_latency_ms: d.first_display_latency_ms,
+    source_frame_seq: d.source_frame_seq,
+  });
+}
+
+function handleFrame(pl, f) {
+  if (pl !== player) return;
+  if (!f.frame_fresh) return;
+  lastValidUnix = Date.now() / 1000;
+  lastValidMono = performance.now();
+  // UI FPS window works for ordinary viewers even when test telemetry is disabled.
+  recentDraws.push(lastValidMono);
+  while (recentDraws.length && lastValidMono - recentDraws[0] > 1000) recentDraws.shift();
+  waitingFresh = false;
+  hideOffline();
+  showLoading(false);
+  setLiveBadge('ok', '实时');
+  updateDimsUI();
+  if (player) player.frameFresh = true;
+}
+
+function startPlayback(tier, reason) {
+  if (!TIERS[tier]) tier = 'raw';
+  currentTier = tier;
+  autoReconnect = true;
+  manualStop = false;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  posixClear();
+  pushEvent('tier_start', reason || 'start', { tier: tier });
+  if (player) {
+    const old = player;
+    old.onState = () => {}; old.onFirstDisplay = () => {}; old.onFrame = () => {};
+    old.onTelemetry = null;
+    old.stop();
+    player = null;
+  }
+  recentDraws.length = 0;
+  updateTierButtons();
+  const pl = new VerifiablePlayer({
+    canvas: canvas,
+    url: TIERS[tier].url + '?t=' + Date.now(),
+    tier: tier,
+    expectedDims: expectedDimsFor(tier),
+    strictHeaders: true,
+    clockProvider: tel.enabled ? clockProvider : null,
+    onState: s => handleState(pl, s),
+    onFirstDisplay: d => handleFirstDisplay(pl, d),
+    onFrame: f => handleFrame(pl, f),
+    onTelemetry: tel.enabled ? onTelemetry : null,
+  });
+  player = pl;
+  if (!lastValidUnix) showLoading(true);
+  setLiveBadge('warn', '连接中');
+  pl.start();
+}
+
+function posixClear() {
+  // A tier switch must never leave the previous tier's picture presented as live.
+  if (lastValidUnix) {
+    const text = '正在切换画面… · 上一有效帧 ' + fmtTime(lastValidUnix);
+    offlineOverlay.classList.add('show');
+    $('offlineText').textContent = text;
+  } else {
+    showLoading(true);
+  }
+}
+
+// ---- user controls ---------------------------------------------------------
+for (const t of TIER_ORDER) {
+  const btn = $('tier-' + t);
+  if (!btn) continue;
+  btn.onclick = () => {
+    if (!TIERS[t]) return;
+    if (t === currentTier && player && !player.stopped) return;
+    try { localStorage.setItem('ec_tier', t); } catch (_) {}
+    startPlayback(t, 'user_select');
+  };
+}
+
+$('retry').onclick = () => {
+  pushEvent('retry', 'user_retry');
+  startPlayback(currentTier, 'retry');
+};
+
+$('fullscreen').onclick = async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (stageBox.requestFullscreen) {
+      await stageBox.requestFullscreen();
+    }
+  } catch (_) {}
+};
+$('fsExit').onclick = async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+};
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement;
+  $('fullscreen').setAttribute('aria-pressed', String(on));
+  $('fullscreen').textContent = on ? '退出全屏' : '全屏';
+});
+
+$('logout').onclick = async () => {
+  stopPlayback();
+  try { await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
+  clearCanvas();
+  location.replace('/login.html');
+};
+
+document.addEventListener('visibilitychange', () => {
+  const visible = document.visibilityState === 'visible';
+  if (player) player.setVisible(visible);
+  pushEvent('visibility_change', visible ? 'hidden_to_visible' : 'visible_to_hidden');
+});
+
+window.addEventListener('pagehide', () => {
+  if (player) {
+    pushEvent('page_hide', 'pagehide');
+    try { player.stop(); } catch (_) {}
+  }
+  if (tel.enabled) { try { flushBuckets(true); } catch (_) {} }
+});
+
+// ---- status polling (badges + source geometry) ----------------------------
+function updateCameraBadges() {
+  const st = cameraInfo.state;
+  if (st === 'online') {
+    setBadge($('srcBadge'), $('srcText'), 'ok', '相机在线');
+  } else if (st === 'reconnecting' || st === 'starting' || st === 'unknown') {
+    setBadge($('srcBadge'), $('srcText'), 'warn', st === 'unknown' ? '相机检测中' : '相机重连中');
+  } else {
+    setBadge($('srcBadge'), $('srcText'), 'bad', '相机离线');
+  }
+  const ai = cameraInfo.ai_state;
+  setBadge($('aiBadge'), $('aiText'), ai === 'online' ? 'ok' : 'warn',
+           ai === 'online' ? 'AI 在线' : 'AI 离线（原画仍可观看）');
+}
+async function pollStatus() {
+  try {
+    const res = await fetch('/api/v1/status', {
+      cache: 'no-store', credentials: 'same-origin',
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.status === 401) { location.replace('/login.html'); return; }
+    if (!res.ok) throw new Error('status ' + res.status);
+    const d = await res.json();
+    const cam = d.camera || {}, pipe = d.pipeline || {};
+    cameraInfo.width = cam.width || 0;
+    cameraInfo.height = cam.height || 0;
+    cameraInfo.state = cam.state || 'offline';
+    cameraInfo.ai_state = pipe.ai_state || 'offline';
+    cameraInfo.source_fps = cam.source_fps || 0;
+    cameraInfo.res = (cam.width || 0) + '×' + (cam.height || 0);
+    lastStatusAt = Date.now() / 1000;
+    updateCameraBadges();
+  } catch (_) {
+    setBadge($('srcBadge'), $('srcText'), 'bad', '网关连接中断');
+  }
+}
+
+// ---- alerts ---------------------------------------------------------------
 const LEVELS = { normal: '正常', info: '正常', warn: '注意', alert: '告警', error: '研判失败' };
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 function renderAlerts(list) {
   const box = $('alerts');
   if (!Array.isArray(list) || !list.length) {
@@ -204,32 +836,179 @@ function renderAlerts(list) {
   const rows = list.slice(0, 20).map(a => {
     const lv = a.level || 'normal';
     const when = a.time ? new Date(a.time).toLocaleString('zh-CN') : '—';
-    const text = (a.text || a.description || '').toString().slice(0, 80);
-    return `<tr><td>${when}</td><td class="lv-${lv}">${LEVELS[lv] || lv}</td>` +
-           `<td>${(a.target || '—').toString().slice(0, 24)}</td><td>${text}</td></tr>`;
+    const text = escapeHtml((a.text || a.description || '').toString().slice(0, 80));
+    return '<tr><td>' + escapeHtml(when) + '</td><td class="lv-' + escapeHtml(lv) + '">' +
+      escapeHtml(LEVELS[lv] || lv) + '</td><td>' +
+      escapeHtml((a.target || '—').toString().slice(0, 24)) + '</td><td>' + text + '</td></tr>';
   }).join('');
-  box.innerHTML = '<table><thead><tr><th>时间</th><th>等级</th><th>目标</th><th>描述</th></tr></thead>' +
-                  `<tbody>${rows}</tbody></table>`;
+  box.innerHTML = '<table><thead><tr><th>时间</th><th>等级</th><th>目标</th><th>描述</th></tr></thead><tbody>' +
+    rows + '</tbody></table>';
 }
 async function pollAlerts() {
   try {
-    const res = await fetch('/api/v1/alerts', { cache: 'no-store', credentials: 'same-origin',
-                                                signal: AbortSignal.timeout(6000) });
+    const res = await fetch('/api/v1/alerts', {
+      cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(6000) });
     if (res.status === 401) { location.replace('/login.html'); return; }
     if (res.ok) renderAlerts(await res.json());
-  } catch (_) { /* keep the last list */ }
+  } catch (_) {}
 }
 
-$('logout').onclick = async () => {
-  try { await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
-  location.replace('/login.html');
+// ---- canvas OCR for synthetic numbered fixture verification ----------------
+const OCR_FONT = {
+  '0': ['01110','10001','10011','10101','11001','10001','01110'],
+  '1': ['00100','01100','00100','00100','00100','00100','01110'],
+  '2': ['01110','10001','00001','00010','00100','01000','11111'],
+  '3': ['11110','00001','00001','01110','00001','00001','11110'],
+  '4': ['00010','00110','01010','10010','11111','00010','00010'],
+  '5': ['11111','10000','11110','00001','00001','10001','01110'],
+  '6': ['00110','01000','10000','11110','10001','10001','01110'],
+  '7': ['11111','00001','00010','00100','01000','01000','01000'],
+  '8': ['01110','10001','10001','01110','10001','10001','01110'],
+  '9': ['01110','10001','10001','01111','00001','00010','01100'],
+  'F': ['11111','10000','10000','11110','10000','10000','10000'],
+  'T': ['11111','00100','00100','00100','00100','00100','00100'],
+  ':': ['00000','00100','00100','00000','00100','00100','00000'],
+  '.': ['00000','00000','00000','00000','00000','00110','00110'],
+};
+function readCanvasOCR() {
+  const w = canvas.width, h = canvas.height;
+  let sx = null;
+  if (w === 1280 && h === 720) sx = 1.0;        // raw HD native frame
+  else if (w === 640 && h === 360) sx = 0.5;    // SD preview
+  else if (w === 1280 && h === 360) sx = 0.5;   // live side-by-side (left colour half)
+  if (sx === null) return { ok: false, reason: 'unexpected_dimensions', w: w, h: h };
+  const ctx = canvas.getContext('2d');
+  let data;
+  try { data = ctx.getImageData(0, 0, w, h).data; } catch (e) {
+    return { ok: false, reason: 'read_failed', w: w, h: h };
+  }
+  function readLine(bx, by, n, baseScale) {
+    const scale = Math.max(1, Math.round(baseScale * sx));
+    const x0 = Math.round(bx * sx), y0 = Math.round(by * sx);
+    let text = '', minConf = 1.0;
+    for (let ci = 0; ci < n; ci++) {
+      let best = '?', bestScore = -1;
+      for (const ch of Object.keys(OCR_FONT)) {
+        const bits = OCR_FONT[ch];
+        let score = 0;
+        for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) {
+          const lx = x0 + ci * 6 * scale + c * scale + Math.floor(scale / 2);
+          const ly = y0 + r * scale + Math.floor(scale / 2);
+          if (lx < 0 || ly < 0 || lx >= w || ly >= h) continue;
+          const i = (ly * w + lx) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const dark = lum < 128;
+          const want = bits[r][c] === '1';
+          if (dark === want) score++;
+        }
+        if (score > bestScore) { bestScore = score; best = ch; }
+      }
+      text += best;
+      minConf = Math.min(minConf, bestScore / 35.0);
+    }
+    return { text: text, confidence: minConf };
+  }
+  const l1 = readLine(80, 40, 7, 12);
+  const l2 = readLine(80, 160, 13, 8);
+  let frame = null;
+  if (/^F[0-9]{6}$/.test(l1.text)) frame = parseInt(l1.text.slice(1), 10);
+  let tc = /^T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}$/.test(l2.text) ? l2.text : null;
+  return { ok: frame !== null && tc !== null, w: w, h: h, frame: frame,
+           frame_text: l1.text, frame_conf: l1.confidence,
+           timecode: tc, timecode_text: l2.text, timecode_conf: l2.confidence };
+}
+
+// ---- public inspection / telemetry API for harness -------------------------
+window.__netcamWatch = {
+  page: 'watch.html',
+  configure(cfg) {
+    Object.assign(tel.cfg, cfg || {});
+    if (tel.cfg.expected_tier && TIERS[tel.cfg.expected_tier] && !window.__NETCAM_R4_KEEP_TIER__) {
+      // expected_tier is metadata only; user selection still follows viewport / click.
+    }
+  },
+  enableTelemetry() {
+    tel.enabled = true;
+    startTelemetryTimers();
+  },
+  getClockState() { return Object.assign({}, clockState); },
+  syncClock() { return syncClock(); },
+  drainTelemetry() { return drainTelemetry(); },
+  finalizeTelemetry() { flushBuckets(true); return drainTelemetry(); },
+  readCanvas() { return readCanvasOCR(); },
+  getState() {
+    const p = player;
+    return {
+      page: 'watch.html', url_path: location.pathname,
+      ready: !!p, stopped: p ? p.stopped : true,
+      tier_selected: currentTier, tier_active: currentTier,
+      expected_tier: tel.cfg.expected_tier || currentTier,
+      connection_id: p ? p.connectionId : '',
+      displayed_frames: p ? p.displayedFrames : 0,
+      received_frames: p ? p.receivedFrames : 0,
+      received_bytes: p ? p.receivedBytes : 0,
+      decoded_frames: p ? p.decodedFrames : 0,
+      render_callbacks: p ? p.renderCallbacks : 0,
+      decode_errors: p ? p.decodeErrors : 0,
+      dimension_mismatches: p ? p.dimensionMismatches : 0,
+      header_mismatches: p ? p.headerMismatches : 0,
+      stall_count: p ? p.stallCount : 0,
+      stall_ms: p ? Math.round(p.stallMs) : 0,
+      last_source_seq: p ? p.lastSourceSeq : null,
+      frame_fresh: p ? p.frameFresh : false,
+      last_valid_unix: lastValidUnix,
+      last_valid_gw_unix: lastValidUnix + (clockProvider() ? clockProvider().offset_ms / 1000 : 0),
+      decoded_width: p ? p.decodedWidth : 0,
+      decoded_height: p ? p.decodedHeight : 0,
+      header_width: p ? p.headerWidth : 0,
+      header_height: p ? p.headerHeight : 0,
+      canvas_width: canvas.width,
+      canvas_height: canvas.height,
+      stream_tier_header: p ? p.streamTier : '',
+      layout: p ? p.layout : '',
+      pending: p ? p.pending.length : 0,
+      visible: document.visibilityState === 'visible',
+      overlay_visible: offlineOverlay.classList.contains('show'),
+      overlay_text: $('offlineText').textContent,
+      loading_visible: loadingOverlay.classList.contains('show'),
+      msg: msg.textContent,
+      live_badge: $('liveText').textContent,
+      reconnect_count: reconnectCount,
+      first_display: firstDisplayInfo,
+      first_display_latency_ms: firstDisplayInfo ? firstDisplayInfo.first_display_latency_ms : null,
+      clock: Object.assign({}, clockState),
+      camera: Object.assign({}, cameraInfo),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      scroll: { doc_width: document.documentElement.scrollWidth,
+                inner_width: window.innerWidth },
+      tiers: Object.assign({}, TIERS),
+      manual_refresh_count: 0,
+      telemetry_enabled: tel.enabled,
+      page_events: pageEvents.slice(-20),
+    };
+  },
 };
 
-startStream();
-poll();
+// ---- boot ------------------------------------------------------------------
+updateTierButtons();
+updateCameraBadges();
+if (tel.enabled) startTelemetryTimers();
+pollStatus();
 pollAlerts();
-setInterval(poll, 3000);
+startPlayback(currentTier, 'initial');
+setInterval(pollStatus, 3000);
 setInterval(pollAlerts, 15000);
+uiTimer = setInterval(updateStatsUI, 500);
+staleTimer = setInterval(() => {
+  if (!player || manualStop) return;
+  const now = performance.now();
+  if (lastValidMono !== null && (now - lastValidMono) > 2500) {
+    const lastText = lastValidUnix ? fmtTime(lastValidUnix) : '暂无';
+    showOffline('画面停滞或离线 · 最后有效帧 ' + lastText);
+    setLiveBadge('warn', '画面停滞');
+  }
+}, 1000);
+})();
 </script>
 </body>
 </html>

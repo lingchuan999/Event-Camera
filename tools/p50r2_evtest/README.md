@@ -50,3 +50,24 @@ Everything this tool labels `simulated` is synthetic. Three logical terminals ar
 three physical devices. A simulated pass never upgrades a formal real-device verdict.
 The real-device A2 remains BLOCKED until a real camera, two computers and a phone with
 Wi-Fi off are available through an authorised remote entry point.
+
+
+Phase 5.0-R4 additions (2026-12-19)
+-----------------------------------
+Formal watch-page acceptance uses a separate verifier mode; legacy preflight stays
+unchanged for R2/R3 evidence and never upgrades to R4 formal PASS.
+
+```
+python3 -B -m evtest preflight --mode watch_r4 --evidence-root <dir> \
+    --environment simulated --out <out_dir>
+python3 -B -m evtest watch-r4-recompute --evidence-root <dir> --out <dir>
+```
+
+`evtest/watch_r4.py` (main) and `evtest/watch_r4_independent.py` (independent
+recomputation) share only frozen constants from `evtest/watch_r4_spec.py`.
+`watch_r4` requires sealed browser evidence (probes/samples/buckets/heartbeats/
+clock/captures PNG index for T01/T02/T03 on watch.html), B2 quality evidence and
+a consistent manifest; a missing browser directory is BLOCKED (exit 21), data
+contradictions/tampering are FAIL (exit 23) and main/independent disagreements
+exit 22. `tests/test_watch_r4.py` builds a synthetic valid tree plus 25
+counterexamples exercising both the manifest hash layer and the data layer.
