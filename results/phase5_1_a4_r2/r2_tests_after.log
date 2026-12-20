@@ -1,0 +1,17 @@
+test_distinct_native_frames_are_selected_with_trace (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_distinct_native_frames_are_selected_with_trace) ... ok
+test_global_crop_cache_is_bounded (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_global_crop_cache_is_bounded) ... ok
+test_low_detail_crop_waits_without_guess (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_low_detail_crop_waits_without_guess) ... ok
+test_mirror_and_duplicate_are_not_independent_frames (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_mirror_and_duplicate_are_not_independent_frames) ... ok
+test_object_config_can_tune_native_pixel_budget (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_object_config_can_tune_native_pixel_budget) ... ok
+test_reflected_crop_is_rejected (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_reflected_crop_is_rejected) ... ok
+test_no_box_rows_and_stage_trace_are_recorded (tests.test_phase5_1_a4_r2.TestR2PipelineTrace.test_no_box_rows_and_stage_trace_are_recorded) ... ok
+test_low_detail_evidence_never_uses_detector_hint (tests.test_phase5_1_a4_r2.TestR2Prompt.test_low_detail_evidence_never_uses_detector_hint) ... ok
+test_real_qwen_structured_response_and_native_pixel_gate (tests.test_phase5_1_a4_r2.TestR2RealQwen.test_real_qwen_structured_response_and_native_pixel_gate) ... ok
+test_distinct_frames_recover_to_usb_after_tiny_false_phone (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_distinct_frames_recover_to_usb_after_tiny_false_phone) ... ok
+test_duplicate_frames_do_not_count_as_two_confirmations (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_duplicate_frames_do_not_count_as_two_confirmations) ... ok
+test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.268s
+
+OK

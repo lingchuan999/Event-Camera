@@ -129,6 +129,12 @@ class ReviewConfig:
     def from_dict(cls, data: dict | None) -> "ReviewConfig":
         cfg = cls()
         for k, v in (data or {}).items():
+            if k in ("evidence", "tracker") and isinstance(v, dict):
+                target = getattr(cfg, k)
+                for sub_key, sub_val in v.items():
+                    if hasattr(target, sub_key):
+                        setattr(target, sub_key, sub_val)
+                continue
             if hasattr(cfg, k) and not isinstance(getattr(cfg, k), (EvidenceConfig, TrackerConfig)):
                 setattr(cfg, k, v)
         return cfg
@@ -143,17 +149,29 @@ def build_review_prompt(track: ObjectTrack, evidence: ReviewEvidence,
     hint = normalize_label(track.yolo_hint) if track.yolo_hint else "无"
     if hint == "未知":
         hint = "无"
+    detail_class = str(evidence.meta.get("detail_class") or "")
+    native_pixels_min = int(evidence.meta.get("native_pixels_min") or 0)
+    if detail_class == "low" or native_pixels_min and native_pixels_min < 2048:
+        # A tiny ROI would have been interpolated by the vision encoder. Never
+        # put a detector guess in front of the model in that situation; a wrong
+        # "cell phone" hint is exactly how a small USB stick gets mislabelled.
+        hint_line = "图像细节有限，不要参考检测器标签；证据不足时选未知。"
+    else:
+        hint_line = (
+            f"检测器候选标签（可能错误，不是正确答案）：{hint if track.yolo_hint else '无'}。"
+        )
     lines = [
         "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。",
         f"轨迹关联：camera={track.camera_id}，session={track.session_id}，"
         f"track_id={track.track_id}，generation={track.generation}，"
         f"已持续={age:.2f}秒，归属人员={track.owner_person_id or '未确定'}。",
-        f"检测器候选标签（可能错误，不是正确答案）：{hint if track.yolo_hint else '无'}。",
+        hint_line,
         f"证据帧：共{len(frames)}张原生裁剪，实际像素尺寸{px_desc}，"
         f"清晰度（拉普拉斯方差）{sharp_desc}，均为最近{evidence.meta.get('buffer_window_ms', 3000):.0f}毫秒内的不同时刻/角度。",
         "图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。",
-        "请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；"
-        "若多帧证据互相冲突或看不清，请选择未知并令 cannot_distinguish=true。",
+        "镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、"
+        "接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，"
+        "请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。",
         "只输出JSON：",
         '{"track_id": %d, "label": "手机|U盘|钥匙|遥控器|耳机盒|其他|未知", '
         '"visible_evidence": ["可见依据1", "可见依据2"], "cannot_distinguish": false}' % track.track_id,
@@ -200,14 +218,16 @@ def parse_review_response(raw: str, expected_track_id: int | None = None) -> dic
     }
 
 
-def _post_vlm_once(payload: dict, vlm_url: str, timeout: float) -> str:
+def _post_vlm_once(payload: dict, vlm_url: str, timeout: float) -> tuple[str, dict, dict]:
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         f"{vlm_url.rstrip('/')}/v1/chat/completions", data=body,
         headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    return data["choices"][0]["message"]["content"].strip()
+    choice = data["choices"][0]
+    content = choice["message"]["content"].strip()
+    return content, choice, data
 
 
 def call_vlm_bytes(vlm_url: str, image_bytes: bytes | list[bytes], prompt: str,
@@ -250,9 +270,13 @@ def call_vlm_bytes(vlm_url: str, image_bytes: bytes | list[bytes], prompt: str,
     }
     last = ""
     for _ in range(2):
-        last = _post_vlm_once(payload, vlm_url, timeout)
+        last, choice, response = _post_vlm_once(payload, vlm_url, timeout)
         if stats is not None:
             stats["requests"] = int(stats.get("requests", 0)) + 1
+            stats.setdefault("finish_reasons", []).append(choice.get("finish_reason"))
+            stats.setdefault("reasoning_chars", []).append(
+                len(str(choice.get("message", {}).get("reasoning_content") or "")))
+            stats.setdefault("usage", []).append(response.get("usage"))
         if last:
             try:
                 json.loads(last)
@@ -277,9 +301,11 @@ class ObjectReviewService:
         self.cfg = config or ReviewConfig()
         self.manager = ObjectTrackManager(self.cfg.tracker)
         self.evidence = TrackEvidenceStore(self.cfg.evidence)
+        self._vlm_stats: dict = {"requests": 0}
         self.vlm_call = vlm_call or (
             lambda image, prompt, system, timeout: call_vlm_bytes(
-                vlm_url, image, prompt, system, timeout=timeout))
+                vlm_url, image, prompt, system, timeout=timeout,
+                stats=self._vlm_stats))
         self.runtime_dir = Path(runtime_dir) if runtime_dir is not None else None
         self.now_fn = now_fn
         self.log = logger or (lambda _msg: None)
@@ -296,7 +322,14 @@ class ObjectReviewService:
             "ticks": 0, "expired_tracks": 0, "presence_keeps": 0,
             "selection_received": 0, "selection_applied": 0,
             "selection_rejected": 0, "selection_reject_reason": "",
+            "no_box_rows": 0, "crops_decoded": 0, "crops_rejected": 0,
+            "low_detail_deferred": 0, "published": 0,
         }
+        self._stage_totals: dict[str, float] = {
+            "ingest": 0.0, "crops_rejected": 0.0, "evidence_select": 0.0,
+            "packet": 0.0, "prompt": 0.0, "model": 0.0, "publish": 0.0,
+        }
+        self._stage_samples: dict[str, int] = {k: 0 for k in self._stage_totals}
         self._latencies: deque[float] = deque(maxlen=64)
         self._last_publish_ms = -1e9
         self._row_times: deque[float] = deque(maxlen=32)
@@ -323,11 +356,20 @@ class ObjectReviewService:
     def events(self) -> list[dict]:
         return list(self._events)
 
+    def _record_stage(self, name: str, started_s: float) -> None:
+        """Accumulate mean wall time for one pipeline stage (observability only)."""
+        if name not in self._stage_totals:
+            self._stage_totals[name] = 0.0
+            self._stage_samples[name] = 0
+        self._stage_totals[name] += max(0.0, (time.monotonic() - started_s) * 1000.0)
+        self._stage_samples[name] += 1
+
     # ------------------------------------------------------------ ingestion
     def process_row(self, row: dict, now_ms: float | None = None) -> None:
         if not isinstance(row, dict):
             return
         with self.lock:
+            stage_start = time.monotonic()
             self._stats["rows"] += 1
             mono = float(row.get("mono_ms", row.get("ts_ms", 0.0)) or 0.0)
             if mono <= 0:
@@ -338,6 +380,10 @@ class ObjectReviewService:
             self._row_times.append(mono)
             candidates = row.get("candidates") or []
             self._stats["candidates"] += len(candidates)
+            if not candidates and row.get("persons"):
+                # YOLO found a person but no held-object box. This stage is
+                # recorded explicitly so a no-box miss is not attributed to VLM.
+                self._stats["no_box_rows"] += 1
             # Decode crops once; they stay in memory for this row only.
             row_ctx = decode_jpeg_b64(row.get("context_b64")) if row.get("context_b64") else None
             if row_ctx is not None:
@@ -348,6 +394,7 @@ class ObjectReviewService:
                 crop = decode_jpeg_b64(raw.get("crop_b64"))
                 if crop is not None:
                     raw["crop_pixels"] = crop
+                    self._stats["crops_decoded"] += 1
                     raw.setdefault("sharpness", image_sharpness(crop))
                     raw.setdefault("mean_saturation", mean_saturation(crop))
                 if row_ctx is None and raw.get("context_b64"):
@@ -380,13 +427,15 @@ class ObjectReviewService:
                 except (KeyError, TypeError, ValueError):
                     rect = tr.px_box
                 occluded = str(raw.get("occluded_reason") or raw.get("occlusion") or "")
+                reflected = bool(raw.get("reflection") or raw.get("reflected"))
                 self.evidence.add_crop(
                     key, mono, raw.get("crop_pixels"), rect,
                     int(raw.get("frame_w") or tr.frame_w),
                     int(raw.get("frame_h") or tr.frame_h),
                     sharpness=float(raw.get("sharpness", 0.0) or 0.0),
                     occluded_reason=occluded,
-                    angle_tag=str(raw.get("angle_tag") or ""))
+                    angle_tag=str(raw.get("angle_tag") or ""),
+                    reflection=reflected)
                 if row.get("_decoded_context") is not None:
                     self.evidence.add_context(key, mono, row["_decoded_context"])
             # Expire evidence buffers for tracks that no longer exist.
@@ -398,6 +447,7 @@ class ObjectReviewService:
             for tr in list(self.manager.tracks.values()):
                 self._refresh_track_state(tr, mono)
                 self._maybe_enqueue(tr, mono)
+            self._record_stage("ingest", stage_start)
             self.publish(mono)
 
     def _presence_keys(self, row: dict, mono: float, has_candidates: bool) -> set[str]:
@@ -592,9 +642,11 @@ class ObjectReviewService:
         elif r.confirmed and r.confirmed_label not in ("未知",):
             tr.state = "confirmed"
             tr.display_text = r.confirmed_label
-        elif r.uncertainty_reason in ("low_clarity", "cannot_distinguish",
-                                      "insufficient_frames", "evidence_conflict",
-                                      "vlm_unavailable"):
+        elif r.uncertainty_reason in ("low_clarity", "low_detail", "too_small",
+                                      "reflection", "cannot_distinguish",
+                                      "insufficient_frames",
+                                      "insufficient_independent_frames",
+                                      "evidence_conflict", "vlm_unavailable"):
             tr.state = "uncertain"
             tr.display_text = "未确定"
         elif age_s >= self.cfg.min_track_age_s and self._eligible(tr, now_ms):
@@ -724,15 +776,23 @@ class ObjectReviewService:
             tr.review.last_review_ms = now_ms
             self.manager.set_review_state(tr.key, "identifying", "正在识别")
             self._stats["requests"] += 1
+            select_start = time.monotonic()
             ev = self.evidence.select(tr.key, now_ms, user_selected=tr.user_selected)
+            self._record_stage("evidence_select", select_start)
+            rejected = ev.meta.get("reject_reasons", {}) or {}
+            self._stats["crops_rejected"] += int(sum(rejected.values()))
             if ev.status != "ok":
-                # Low clarity / insufficient evidence: wait instead of guessing.
+                # Low clarity / insufficient detail / duplicate frames: wait.
                 tr.review.in_flight = False
                 tr.last_reviewed_sharpness = max(tr.last_reviewed_sharpness, tr.sharpness)
                 tr.review.next_allowed_ms = now_ms + self.cfg.wait_retry_s * 1000.0
-                tr.review.uncertainty_reason = ("low_clarity" if ev.reason in
-                                                 ("low_clarity", "too_small", "occluded")
-                                                 else "insufficient_frames")
+                if ev.reason in ("low_clarity", "too_small", "low_detail", "occluded", "reflection"):
+                    tr.review.uncertainty_reason = ev.reason
+                else:
+                    tr.review.uncertainty_reason = "insufficient_frames"
+                if ev.reason in ("too_small", "low_detail", "reflection",
+                                 "insufficient_independent_frames"):
+                    self._stats["low_detail_deferred"] += 1
                 tr.review.last_evidence_meta = ev.meta
                 tr.user_selected = False
                 self._stats["wait_deferred"] += 1
@@ -740,6 +800,7 @@ class ObjectReviewService:
                 self.publish(now_ms, force=True)
                 return None
             tr.review.review_count += 1
+            packet_start = time.monotonic()
             try:
                 packet, layout = build_review_packet(
                     ev, max_width=self.cfg.evidence.max_packet_width)
@@ -748,7 +809,10 @@ class ObjectReviewService:
                 tr.review.last_error = f"packet_error: {exc}"
                 self._stats["failed"] += 1
                 return None
+            self._record_stage("packet", packet_start)
+            prompt_start = time.monotonic()
             prompt = build_review_prompt(tr, ev, now_ms)
+            self._record_stage("prompt", prompt_start)
             tr.review.last_evidence_meta = dict(ev.meta, packet=layout)
             tr.review.last_packet_frames = len(ev.crops)
             self._inflight = {
@@ -825,6 +889,8 @@ class ObjectReviewService:
             self._stats["completed"] += 1
             latency = max(0.0, now_ms - req["request_ms"])
             self._latencies.append(latency)
+            self._stage_totals["model"] += latency
+            self._stage_samples["model"] += 1
             self._apply_result(tr, result, req, now_ms)
             self.publish(now_ms, force=True)
 
@@ -942,9 +1008,16 @@ class ObjectReviewService:
         out.update({
             "queue_pending": len(self._queue),
             "in_flight": 1 if self._inflight is not None else 0,
+            "model_http_requests": int(self._vlm_stats.get("requests", 0)),
             "latency_ms_mean": round(sum(lat) / total, 1) if total else None,
             "latency_ms_p95": (round(lat[min(total - 1, int(math.ceil(total * 0.95)) - 1)], 1)
                                if total else None),
+            "stage_latency_ms": {
+                k: round(self._stage_totals[k] / self._stage_samples[k], 3)
+                if self._stage_samples[k] else 0.0
+                for k in self._stage_totals
+            },
+            "stage_samples": dict(self._stage_samples),
             "crop_buffer_bytes": self.evidence.memory_bytes(),
             "evidence_rows_fps": row_fps,
             "vlm_available": self.vlm_available,
@@ -953,11 +1026,14 @@ class ObjectReviewService:
         return out
 
     def publish(self, now_ms: float | None = None, *, force: bool = False) -> dict:
+        stage_start = time.monotonic()
         if now_ms is None:
             now_ms = (self._row_times[-1] if self._row_times else self.now_fn() * 1000.0)
         if not force and now_ms - self._last_publish_ms < self.cfg.publish_interval_ms:
             payload = self.manager.snapshot(now_ms, vlm_available=self.vlm_available,
                                             review_stats=self.stats(now_ms))
+            self._record_stage("publish", stage_start)
+            self._stats["published"] += 1
             return payload
         self._last_publish_ms = now_ms
         payload = self.manager.snapshot(now_ms, vlm_available=self.vlm_available,
@@ -968,4 +1044,6 @@ class ObjectReviewService:
                 self._atomic_write_json(self.runtime_dir / "object_tracks.json", payload)
             except OSError as exc:
                 self._last_error = f"publish: {exc}"
+        self._record_stage("publish", stage_start)
+        self._stats["published"] += 1
         return payload

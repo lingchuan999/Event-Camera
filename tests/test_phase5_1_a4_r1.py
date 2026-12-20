@@ -116,11 +116,13 @@ class TestTrackExpiryR1(unittest.TestCase):
         h = ObjectWorkerHarness(self._tmp("expire"))
         try:
             self.assertTrue(h.wait_ready())
-            usb = draw_usb(0)
+            frame = 0
             end = time.monotonic() + 2.6
             while time.monotonic() < end:
-                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+                h.write_object_row([{"box_px": (500, 300, 64, 44),
+                                     "image": draw_usb(frame % 3)}],
                                    persons=[person()])
+                frame += 1
                 time.sleep(0.2)
             tr = h.tracks().get("tracks", [])
             self.assertTrue(any(t.get("state") == "confirmed" for t in tr),
@@ -139,8 +141,9 @@ class TestTrackExpiryR1(unittest.TestCase):
             self.assertEqual(h.tracks().get("tracks"), [])
             # A track that later reappears at the same place must not inherit the old label.
             flow = time.monotonic()
-            for _ in range(12):
-                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+            for i in range(12):
+                h.write_object_row([{"box_px": (500, 300, 64, 44),
+                                     "image": draw_usb(i % 3)}],
                                    persons=[person()])
                 time.sleep(0.05)
             time.sleep(0.3)
@@ -161,11 +164,13 @@ class TestTrackExpiryR1(unittest.TestCase):
                            "publish_interval_ms": 50.0})
         try:
             self.assertTrue(h.wait_ready())
-            usb = draw_usb(0)
+            frame = 0
             end = time.monotonic() + 1.2
             while time.monotonic() < end:
-                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+                h.write_object_row([{"box_px": (500, 300, 64, 44),
+                                     "image": draw_usb(frame % 3)}],
                                    persons=[person()])
+                frame += 1
                 time.sleep(0.1)
             self.assertTrue(h.wait(lambda: any(t.get("state") == "confirmed"
                                                for t in h.tracks().get("tracks", [])),
@@ -194,9 +199,9 @@ class TestStaticPresenceR1(unittest.TestCase):
         t = 1000.0
         box = (500, 300, 64, 44)
         # 15 continuous observed frames so two strong native frames are available.
-        for _ in range(15):
+        for i in range(15):
             t += 100
-            usb_row = make_row(t, [{"box_px": box, "image": draw_usb(0)}],
+            usb_row = make_row(t, [{"box_px": box, "image": draw_usb(i % 3)}],
                                persons=[person("1")], include_context=False)
             usb_row["context_b64"] = scene_context_with_usb(box)
             svc.process_row(usb_row)
@@ -993,13 +998,15 @@ class TestGatewaySelectionAndClosedLoopR1(unittest.TestCase):
             stop = threading.Event()
 
             def feed():
-                usb = draw_usb(0)
+                frame = 0
                 while not stop.is_set():
                     try:
-                        h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+                        h.write_object_row([{"box_px": (500, 300, 64, 44),
+                                             "image": draw_usb(frame % 3)}],
                                            persons=[person()])
                     except Exception:
                         break
+                    frame += 1
                     time.sleep(0.1)
 
             th = threading.Thread(target=feed, daemon=True)

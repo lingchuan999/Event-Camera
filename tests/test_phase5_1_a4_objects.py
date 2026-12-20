@@ -16,7 +16,7 @@ import time
 import unittest
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -472,11 +472,27 @@ class TestReviewServicePipeline(unittest.TestCase):
         return t
 
     def _feed(self, svc, t, duration_ms, objects, step_ms=100, **kwargs):
-        """Feed continuous frames so a track never times out artificially."""
+        """Feed continuous frames so a track never times out artificially.
+
+        R2 requires genuinely different observations for a strong review. A
+        tiny rotation makes each synthetic frame a different moment instead of
+        replaying the identical crop; no mirroring or upscaling is involved.
+        """
         end = t + duration_ms
+        idx = 0
         while t < end:
             t += step_ms
-            svc.process_row(make_row(t, objects, **kwargs))
+            varied = []
+            for obj in objects:
+                item = dict(obj)
+                img = item.get("image")
+                if img is not None:
+                    # A one/two-pixel translation keeps native detail and
+                    # sharpness unchanged while representing a new moment.
+                    item["image"] = ImageChops.offset(img, idx % 3, 0)
+                varied.append(item)
+            svc.process_row(make_row(t, varied, **kwargs))
+            idx += 1
         return t
 
     def _confirm(self, svc, vlm, t, label, *, track_id_expected=None, votes=1):
@@ -527,7 +543,7 @@ class TestReviewServicePipeline(unittest.TestCase):
         t = 1000.0
         for i in range(20):
             t = self._advance(svc, t + 100, [{"box_px": (300, 200, 64, 44),
-                                              "image": draw_usb(0)}],
+                                              "image": draw_usb(i % 3)}],
                               persons=[person("1")])
         req1 = svc.next_request(t)
         self.assertIsNotNone(req1)

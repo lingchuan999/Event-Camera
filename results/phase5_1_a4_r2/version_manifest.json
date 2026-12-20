@@ -1,0 +1,34 @@
+{
+  "baseline_commit": "d1e6b824a5e7ffe0d3c5c7410235329e4ec48b7a",
+  "files": {
+    "src/object_review.py": "4e985c85ffa6be0d6ee1130f29644a02a3f3ada5ba37e0c5d217d7e8c1a19d05",
+    "src/object_evidence.py": "b0412b939c9ee7be1ccee5bfaf414fd36031ac497418676a5cf9977899b38f29",
+    "src/object_tracking.py": "e7a5914462a0066bd2a6f3d9a388f1c3aa616c59098135c65e24a0d1a432e798",
+    "src/vlm_worker.py": "9b9ceefa117813955d90b70ea2077a5aa3773ef3a6e0f0bbc3c0725c0c234a12",
+    "src/event_sim.cpp": "e305c1a15702c37e17eb4352a0fdbb2a19612d988f036d71bc81de043124ae20",
+    "scripts/run_jetson.py": "9100a1b9e0bd863d09367f5aa1d5db80a6fc534e090cde8b76f2ee966928f937",
+    "netcam/web/watch.html": "327629a1d4a868b8359c261d1fb3cf96f595d4a11ec7a864ef0b93bf622ff8fb",
+    "netcam/gateway.py": "66751ddf70d6aa4619047b30d02428aaa759ea16ea8c627060c1742ce17aba99",
+    "tests/test_phase5_1_a4_r1.py": "7251a6630c1713ad5302e411f4e4f2fa0f447df1bc7047c9c8fe21464f6b90d4",
+    "tools/phase5_1_a4_r1_abc_infer.py": "467a64713b5a177536da3ff271c95ed4231c55d8bb57bff10c8cc35116d16c7e"
+  },
+  "prompt_version": "r1-d1e6b82",
+  "vlm_runtime": "llama-server reasoning off budget 0 (isolated eval)",
+  "r2_working_tree": {
+    "src/object_evidence.py": "c0e069c54121a94caa7757ff9d2092c0eae70745c09e76724999b54e7ae32962",
+    "src/object_review.py": "100801914eb721b337eab086044f7471aa94e7915a68533f11e9d7d7bd585f4d",
+    "src/object_tracking.py": "e7a5914462a0066bd2a6f3d9a388f1c3aa616c59098135c65e24a0d1a432e798",
+    "src/vlm_worker.py": "9b9ceefa117813955d90b70ea2077a5aa3773ef3a6e0f0bbc3c0725c0c234a12",
+    "src/event_sim.cpp": "e305c1a15702c37e17eb4352a0fdbb2a19612d988f036d71bc81de043124ae20",
+    "scripts/run_jetson.py": "9100a1b9e0bd863d09367f5aa1d5db80a6fc534e090cde8b76f2ee966928f937",
+    "netcam/web/watch.html": "327629a1d4a868b8359c261d1fb3cf96f595d4a11ec7a864ef0b93bf622ff8fb",
+    "netcam/gateway.py": "66751ddf70d6aa4619047b30d02428aaa759ea16ea8c627060c1742ce17aba99",
+    "tests/test_phase5_1_a4_r2.py": "c2715e81af99d6289e879bcfec5cbb95ea6b5aa5ba8275a924bffec5029bafb9",
+    "tools/phase5_1_a4_r2_eval.py": "a25bd8cb1651cba807055c8f6351d5dc112861fbca0c68fd23f2e7c7c79ad842",
+    "tools/phase5_1_a4_r2_repro.sh": "6dc86b9492dd36061a87ba5b3786a3d9bd8f3b73ea357add91fb6d9efd218166"
+  },
+  "r2_prompt_version": "r2-production-build-review-prompt",
+  "r2_vlm_runtime": "llama-server 1.1.1-dev commit 08c00f2, reasoning off, budget 0, loopback + SSH forward",
+  "model_sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+  "projector_sha256": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
+}

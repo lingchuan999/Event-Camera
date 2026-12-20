@@ -340,13 +340,14 @@ class TestA4WorkerProcess(unittest.TestCase):
                            "publish_interval_ms": 100.0})
         try:
             self.assertTrue(h.wait_ready(), f"worker not ready: {h.output[-400:]}")
-            usb = draw_usb(0)
+            frame = 0
             # Feed > 1.5 s of continuous native crops for one held track.
             end = time.monotonic() + 1.4
             while time.monotonic() < end:
                 h.write_object_row(
-                    [{"box_px": (500, 300, 64, 44), "image": usb}],
+                    [{"box_px": (500, 300, 64, 44), "image": draw_usb(frame % 3)}],
                     persons=[person()])
+                frame += 1
                 time.sleep(0.1)
             ok = h.wait(lambda: any(t.get("state") == "confirmed" and t.get("display_text") == "U盘"
                                     for t in h.tracks().get("tracks", [])), timeout=6.0)
@@ -386,11 +387,12 @@ class TestA4WorkerProcess(unittest.TestCase):
                            "publish_interval_ms": 100.0})
         try:
             self.assertTrue(h.wait_ready(), f"worker not ready: {h.output[-400:]}")
-            usb = draw_usb(0)
+            frame = 0
             end = time.monotonic() + 0.9
             while time.monotonic() < end:
-                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": draw_usb(frame % 3)}],
                                    persons=[person()])
+                frame += 1
                 time.sleep(0.1)
             self.assertTrue(h.wait(lambda: MockObjectModel.calls > 0, timeout=3.0),
                             "object review request was never dispatched")
@@ -424,11 +426,12 @@ class TestA4WorkerProcess(unittest.TestCase):
                            "publish_interval_ms": 100.0})
         try:
             self.assertTrue(h.wait_ready(), f"worker not ready: {h.output[-400:]}")
-            usb = draw_usb(0)
+            frame = 0
             end = time.monotonic() + 1.0
             while time.monotonic() < end:
-                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": draw_usb(frame % 3)}],
                                    persons=[person()])
+                frame += 1
                 time.sleep(0.1)
             ok = h.wait(lambda: (h.tracks().get("vlm_available") is False and
                                  any(t.get("state") == "uncertain" and
@@ -451,11 +454,12 @@ class TestA4WorkerProcess(unittest.TestCase):
                            "max_result_age_s": 0.4, "publish_interval_ms": 100.0})
         try:
             self.assertTrue(h.wait_ready(), f"worker not ready: {h.output[-400:]}")
-            usb = draw_usb(0)
+            frame = 0
             end = time.monotonic() + 0.9
             while time.monotonic() < end:
-                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": usb}],
+                h.write_object_row([{"box_px": (500, 300, 64, 44), "image": draw_usb(frame % 3)}],
                                    persons=[person()])
+                frame += 1
                 time.sleep(0.1)
             self.assertTrue(h.wait(lambda: MockObjectModel.calls > 0, timeout=3.0),
                             "object review was never dispatched")

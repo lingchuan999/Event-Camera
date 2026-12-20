@@ -60,18 +60,81 @@ def mean_saturation(image: Image.Image | np.ndarray | None) -> float:
     return float(sat.mean())
 
 
+def detail_score(image: Image.Image | np.ndarray | None) -> float:
+    """Fraction of pixels carrying an observable edge in the native crop.
+
+    This is not an accuracy claim. It is a cheap guard against a crop that is
+    sharp only because it was resized: interpolation creates contrast without
+    adding real connector/screen detail. Static high-contrast areas still pass.
+    """
+    if image is None:
+        return 0.0
+    if isinstance(image, Image.Image):
+        arr = np.asarray(image.convert("L"), dtype=np.float32) / 255.0
+    else:
+        arr = np.asarray(image, dtype=np.float32)
+        if arr.ndim == 3:
+            arr = arr[..., :3].mean(axis=2) / 255.0
+        else:
+            arr = arr / 255.0
+    if arr.ndim != 2 or arr.shape[0] < 3 or arr.shape[1] < 3:
+        return 0.0
+    gx = np.abs(np.diff(arr, axis=1))
+    gy = np.abs(np.diff(arr, axis=0))
+    return float(((gx > 0.06).mean() + (gy > 0.06).mean()) / 2.0)
+
+
+def view_fingerprint(image: Image.Image | np.ndarray | None) -> str:
+    """Mirror-invariant perceptual fingerprint of a native crop.
+
+    A mirrored copy of the same frame is not a second observation, and an
+    upscaled duplicate must not count as independent evidence either. The
+    canonical (min) value collapses both cases while distinct viewpoints
+    normally differ.
+    """
+    if image is None:
+        return ""
+    if isinstance(image, Image.Image):
+        arr = np.asarray(image.convert("L").resize((16, 16), Image.BILINEAR),
+                         dtype=np.float32)
+    else:
+        arr = np.asarray(image, dtype=np.float32)
+        if arr.ndim == 3:
+            arr = arr[..., :3].mean(axis=2)
+        img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+        arr = np.asarray(img.resize((16, 16), Image.BILINEAR), dtype=np.float32)
+    centered = arr - float(arr.mean())
+    bits = centered > 0.0
+
+    def _pack(mask: np.ndarray) -> int:
+        value = 0
+        for flag in mask.reshape(-1):
+            value = (value << 1) | (1 if flag else 0)
+        return value
+
+    return f"{min(_pack(bits), _pack(bits[:, ::-1])):032x}"
+
+
 @dataclass
 class EvidenceConfig:
     buffer_window_ms: float = 3000.0
     max_crops_per_track: int = 40
+    max_total_crops: int = 120
     max_frames: int = 3
     min_frames_strong: int = 2
-    min_crop_side: int = 20          # native pixels; never upscaled
-    min_effective_pixels: int = 480  # e.g. 24x20 or 20x24
+    # Native-pixel budget. The local Qwen vision projector normalises every
+    # image onto a fixed token grid, so a very small ROI is interpolated up
+    # before the model sees it. We wait for a larger native crop instead of
+    # pretending interpolation recovered detail. This is an input-fidelity
+    # constraint, not a threshold fitted to the R1 audit samples.
+    min_crop_side: int = 32
+    min_effective_pixels: int = 2048
+    min_detail_score: float = 0.02
     min_sharpness: float = 10.0
     diversity_similarity: float = 0.975
+    min_frame_gap_ms: float = 150.0
     context_size: tuple[int, int] = (320, 180)
-    max_packet_width: int = 1280
+    max_packet_width: int = 1600
 
 
 @dataclass
@@ -84,6 +147,9 @@ class CropItem:
     frame_h: int
     occluded_reason: str = ""
     angle_tag: str = ""
+    reflection: bool = False
+    view_hash: str = ""
+    detail_score: float = 0.0
 
     @property
     def width(self) -> int:
@@ -127,7 +193,7 @@ class TrackEvidenceStore:
     def add_crop(self, track_key: str, ts_ms: float, image: Image.Image | None,
                  rect_px: tuple[int, int, int, int], frame_w: int, frame_h: int,
                  *, sharpness: float | None = None, occluded_reason: str = "",
-                 angle_tag: str = "") -> CropItem | None:
+                 angle_tag: str = "", reflection: bool = False) -> CropItem | None:
         if image is None:
             return None
         img = image.convert("RGB") if isinstance(image, Image.Image) else Image.fromarray(np.asarray(image, dtype=np.uint8))
@@ -137,13 +203,30 @@ class TrackEvidenceStore:
         sharp = image_sharpness(img) if sharpness is None else float(sharpness)
         item = CropItem(ts_ms=float(ts_ms), image=img, rect_px=tuple(int(v) for v in rect_px),
                         sharpness=sharp, frame_w=int(frame_w), frame_h=int(frame_h),
-                        occluded_reason=occluded_reason, angle_tag=angle_tag)
+                        occluded_reason=occluded_reason, angle_tag=angle_tag,
+                        reflection=bool(reflection), view_hash=view_fingerprint(img),
+                        detail_score=detail_score(img))
         buf = self._buffers.setdefault(track_key, deque())
         buf.append(item)
         while len(buf) > self.cfg.max_crops_per_track:
             buf.popleft()
         self._prune(track_key, ts_ms)
+        self._enforce_global_cap()
         return item
+
+    def _enforce_global_cap(self) -> None:
+        """Keep the whole in-memory crop cache bounded across all tracks."""
+        total = sum(len(buf) for buf in self._buffers.values())
+        excess = total - self.cfg.max_total_crops
+        if excess <= 0:
+            return
+        oldest = sorted(
+            (c.ts_ms, key) for key, buf in self._buffers.items() for c in buf
+        )
+        for _, key in oldest[:excess]:
+            buf = self._buffers.get(key)
+            if buf:
+                buf.popleft()
 
     def add_context(self, track_key: str, ts_ms: float, image: Image.Image | None) -> None:
         if image is None:
@@ -195,9 +278,14 @@ class TrackEvidenceStore:
         usable: list[CropItem] = []
         reasons: list[str] = []
         for c in window:
+            if c.reflection:
+                reasons.append("reflection")
+                continue
             if c.occluded_reason:
                 reasons.append(c.occluded_reason)
                 continue
+            # Native-pixel budget: never interpolate a tiny ROI into a fake
+            # "high resolution" crop, and never let a bright reflection vote.
             if min(c.width, c.height) < self.cfg.min_crop_side or \
                     c.width * c.height < self.cfg.min_effective_pixels:
                 reasons.append("too_small")
@@ -205,74 +293,80 @@ class TrackEvidenceStore:
             if not math.isfinite(c.sharpness) or c.sharpness < self.cfg.min_sharpness:
                 reasons.append("low_clarity")
                 continue
+            if c.detail_score < self.cfg.min_detail_score:
+                reasons.append("low_detail")
+                continue
             usable.append(c)
+        native_pixels_min = min((c.width * c.height for c in usable), default=0)
+        detail_class = (
+            "low" if native_pixels_min < self.cfg.min_effective_pixels else
+            "medium" if native_pixels_min < self.cfg.min_effective_pixels * 4 else
+            "high")
+        base_meta = {
+            "observed_frames": len(window),
+            "usable_frames": len(usable),
+            "reject_reasons": _count(reasons),
+            "min_crop_side": self.cfg.min_crop_side,
+            "min_effective_pixels": self.cfg.min_effective_pixels,
+            "min_frame_gap_ms": self.cfg.min_frame_gap_ms,
+            "native_pixels_min": native_pixels_min,
+            "detail_class": detail_class,
+            "independent_frames": 0,
+            "buffer_window_ms": self.cfg.buffer_window_ms,
+        }
         if not usable:
             reason = reasons[0] if reasons else "no_frames"
-            # If everything is blurry, report low_clarity explicitly.
             if "low_clarity" in reasons:
                 reason = "low_clarity"
+            elif "too_small" in reasons:
+                reason = "too_small"
+            elif "reflection" in reasons:
+                reason = "reflection"
             elif "occluded" in reasons or "occluded_partial" in reasons:
                 reason = "occluded"
-            return ReviewEvidence(status="wait", reason=reason, meta={
-                "observed_frames": len(window), "usable_frames": 0,
-                "reject_reasons": _count(reasons),
-                "min_crop_side": self.cfg.min_crop_side,
-                "min_sharpness": self.cfg.min_sharpness,
-            })
-        # Greedy selection by sharpness with an appearance/angle diversity check.
-        ranked = sorted(usable, key=lambda c: -c.sharpness)
+            return ReviewEvidence(status="wait", reason=reason, meta=base_meta)
+
+        # Select genuinely different observations: a mirror, resize or repeat of
+        # the same frame shares a view_hash and cannot supply a second vote.
+        ranked = sorted(usable, key=lambda c: (-c.detail_score, -c.sharpness))
         selected: list[CropItem] = []
-        selected_hists: list[np.ndarray | None] = []
+        selected_hashes: set[str] = set()
         for c in ranked:
             if len(selected) >= self.cfg.max_frames:
                 break
-            h = appearance_hist(np.asarray(c.image))
-            if selected:
-                diverse = False
-                for sh in selected_hists:
-                    sim = hist_similarity(h, sh)
-                    if sim < self.cfg.diversity_similarity:
-                        diverse = True
-                        break
-                if not diverse:
-                    continue
+            if c.view_hash in selected_hashes:
+                continue
+            if selected and abs(c.ts_ms - selected[-1].ts_ms) < self.cfg.min_frame_gap_ms:
+                continue
             selected.append(c)
-            selected_hists.append(h)
-        # If the diversity filter left too few frames, fall back to the next
-        # sharpest frames from a different time bucket (still native pixels).
-        if len(selected) < min(self.cfg.max_frames, self.cfg.min_frames_strong):
-            for c in ranked:
-                if len(selected) >= min(self.cfg.max_frames, self.cfg.min_frames_strong):
-                    break
-                if any(c is s for s in selected):
-                    continue
-                if selected and abs(c.ts_ms - selected[-1].ts_ms) < 120.0:
-                    continue
-                selected.append(c)
+            selected_hashes.add(c.view_hash)
         selected.sort(key=lambda c: c.ts_ms)
         strong_needed = 1 if user_selected else self.cfg.min_frames_strong
-        if len(selected) < strong_needed:
-            return ReviewEvidence(status="wait", reason="insufficient_frames",
-                                  crops=selected, meta={
-                                      "observed_frames": len(window),
-                                      "usable_frames": len(usable),
-                                      "selected_frames": len(selected),
-                                      "reject_reasons": _count(reasons),
-                                  })
+        independent_frames = len(selected)
+        base_meta.update({
+            "selected_frames": len(selected),
+            "independent_frames": independent_frames,
+            "view_hashes": [c.view_hash for c in selected],
+            "duplicate_frames": len(usable) - independent_frames,
+            "detail_score_min": round(min(c.detail_score for c in selected), 3),
+        })
+        if independent_frames < strong_needed:
+            base_meta["reason"] = "insufficient_independent_frames"
+            return ReviewEvidence(status="wait", reason="insufficient_independent_frames",
+                                  crops=selected, meta=base_meta)
+
         ctx = self._contexts.get(track_key)
         context = None
         if ctx is not None and now_ms - ctx[0] <= self.cfg.buffer_window_ms * 2:
             context = ctx[1]
-        meta = {
-            "observed_frames": len(window),
-            "usable_frames": len(usable),
-            "selected_frames": len(selected),
-            "reject_reasons": _count(reasons),
+        base_meta.update({
             "frames": [{
                 "ts_ms": round(c.ts_ms, 1),
                 "px": [c.width, c.height],
                 "rect_px": list(c.rect_px),
                 "sharpness": round(c.sharpness, 2),
+                "detail_score": round(c.detail_score, 3),
+                "view_hash": c.view_hash,
                 "occluded_reason": c.occluded_reason,
             } for c in selected],
             "sharpness_mean": round(sum(c.sharpness for c in selected) / len(selected), 2),
@@ -280,9 +374,8 @@ class TrackEvidenceStore:
             "native_pixels_only": True,
             "upscaled": False,
             "context": "available" if context is not None else "missing",
-            "buffer_window_ms": self.cfg.buffer_window_ms,
-        }
-        return ReviewEvidence(status="ok", crops=selected, context=context, meta=meta)
+        })
+        return ReviewEvidence(status="ok", crops=selected, context=context, meta=base_meta)
 
 
 def _count(items: list[str]) -> dict[str, int]:
@@ -293,7 +386,7 @@ def _count(items: list[str]) -> dict[str, int]:
 
 
 def build_review_packet(evidence: ReviewEvidence, *,
-                        max_width: int = 1280,
+                        max_width: int = 1600,
                         jpeg_quality: int = 90) -> tuple[bytes, dict]:
     """Compose selected native crops (+ context tile) into one JPEG packet.
 

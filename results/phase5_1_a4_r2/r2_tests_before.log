@@ -1,0 +1,103 @@
+test_distinct_native_frames_are_selected_with_trace (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_distinct_native_frames_are_selected_with_trace) ... ERROR
+test_low_detail_crop_waits_without_guess (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_low_detail_crop_waits_without_guess) ... FAIL
+test_mirror_and_duplicate_are_not_independent_frames (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_mirror_and_duplicate_are_not_independent_frames) ... FAIL
+test_reflected_crop_is_rejected (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_reflected_crop_is_rejected) ... ERROR
+test_no_box_rows_and_stage_trace_are_recorded (tests.test_phase5_1_a4_r2.TestR2PipelineTrace.test_no_box_rows_and_stage_trace_are_recorded) ... ERROR
+test_low_detail_evidence_never_uses_detector_hint (tests.test_phase5_1_a4_r2.TestR2Prompt.test_low_detail_evidence_never_uses_detector_hint) ... FAIL
+test_distinct_frames_recover_to_usb_after_tiny_false_phone (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_distinct_frames_recover_to_usb_after_tiny_false_phone) ... FAIL
+test_duplicate_frames_do_not_count_as_two_confirmations (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_duplicate_frames_do_not_count_as_two_confirmations) ... FAIL
+test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label) ... FAIL
+
+======================================================================
+ERROR: test_distinct_native_frames_are_selected_with_trace (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_distinct_native_frames_are_selected_with_trace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 103, in test_distinct_native_frames_are_selected_with_trace
+    self.assertEqual(len({c.view_hash for c in ev.crops}), len(ev.crops))
+                          ^^^^^^^^^^^
+AttributeError: 'CropItem' object has no attribute 'view_hash'
+
+======================================================================
+ERROR: test_reflected_crop_is_rejected (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_reflected_crop_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 112, in test_reflected_crop_is_rejected
+    store.add_crop(key, 1000 + i * 200, draw_usb().resize((96, 72)),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   (100, 100, 96, 72), 1280, 720, reflection=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: TrackEvidenceStore.add_crop() got an unexpected keyword argument 'reflection'
+
+======================================================================
+ERROR: test_no_box_rows_and_stage_trace_are_recorded (tests.test_phase5_1_a4_r2.TestR2PipelineTrace.test_no_box_rows_and_stage_trace_are_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 215, in test_no_box_rows_and_stage_trace_are_recorded
+    self.assertGreaterEqual(st["no_box_rows"], 3)
+                            ~~^^^^^^^^^^^^^^^
+KeyError: 'no_box_rows'
+
+======================================================================
+FAIL: test_low_detail_crop_waits_without_guess (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_low_detail_crop_waits_without_guess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 78, in test_low_detail_crop_waits_without_guess
+    self.assertEqual(ev.status, "wait")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ok' != 'wait'
+- ok
++ wait
+
+
+======================================================================
+FAIL: test_mirror_and_duplicate_are_not_independent_frames (tests.test_phase5_1_a4_r2.TestR2EvidenceQuality.test_mirror_and_duplicate_are_not_independent_frames)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 90, in test_mirror_and_duplicate_are_not_independent_frames
+    self.assertEqual(ev.status, "wait")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ok' != 'wait'
+- ok
++ wait
+
+
+======================================================================
+FAIL: test_low_detail_evidence_never_uses_detector_hint (tests.test_phase5_1_a4_r2.TestR2Prompt.test_low_detail_evidence_never_uses_detector_hint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 136, in test_low_detail_evidence_never_uses_detector_hint
+    self.assertNotIn("检测器候选标签（可能错误，不是正确答案）：手机", prompt)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '检测器候选标签（可能错误，不是正确答案）：手机' unexpectedly found in '任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=cam0，session=sess1，track_id=1，generation=1，已持续=0.80秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共2张原生裁剪，实际像素尺寸48x36、48x36，清晰度（拉普拉斯方差）100.0、100.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突或看不清，请选择未知并令 cannot_distinguish=true。\n只输出JSON：\n{"track_id": 1, "label": "手机|U盘|钥匙|遥控器|耳机盒|其他|未知", "visible_evidence": ["可见依据1", "可见依据2"], "cannot_distinguish": false}'
+
+======================================================================
+FAIL: test_distinct_frames_recover_to_usb_after_tiny_false_phone (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_distinct_frames_recover_to_usb_after_tiny_false_phone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 193, in test_distinct_frames_recover_to_usb_after_tiny_false_phone
+    self.assertEqual(len(vlm.calls), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_duplicate_frames_do_not_count_as_two_confirmations (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_duplicate_frames_do_not_count_as_two_confirmations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 179, in test_duplicate_frames_do_not_count_as_two_confirmations
+    self.assertEqual(len(vlm.calls), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 0
+
+======================================================================
+FAIL: test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label (tests.test_phase5_1_a4_r2.TestR2ReviewService.test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a4_r2.py", line 163, in test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label
+    self.assertEqual(len(vlm.calls), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.102s
+
+FAILED (failures=6, errors=3)

@@ -1,0 +1,5008 @@
+{
+  "purpose": "R1 audit static-image regression; NOT frozen video acceptance",
+  "model": "Qwen3.5-2B-Q4_K_M (isolated llama-server, reasoning off)",
+  "vlm_url": "http://127.0.0.1:18099",
+  "prompt_version": "r2-production-build-review-prompt",
+  "conditions": [
+    "A",
+    "B",
+    "C"
+  ],
+  "sample_count": 12,
+  "audit_rows_used": 36,
+  "max_tokens": 640,
+  "summary": {
+    "A": {
+      "n": 12,
+      "quality_rejected": 0,
+      "parse_ok": 12,
+      "parse_fail": 0,
+      "http_error": 0,
+      "model_requests": 12,
+      "correct": 12,
+      "wrong": 0,
+      "unknown": 0,
+      "usb_as_phone": 0,
+      "phone_as_usb": 0,
+      "avg_elapsed_s": 2.019
+    },
+    "B": {
+      "n": 12,
+      "quality_rejected": 0,
+      "parse_ok": 12,
+      "parse_fail": 0,
+      "http_error": 0,
+      "model_requests": 12,
+      "correct": 12,
+      "wrong": 0,
+      "unknown": 0,
+      "usb_as_phone": 0,
+      "phone_as_usb": 0,
+      "avg_elapsed_s": 1.727
+    },
+    "C": {
+      "n": 12,
+      "quality_rejected": 0,
+      "parse_ok": 12,
+      "parse_fail": 0,
+      "http_error": 0,
+      "model_requests": 12,
+      "correct": 12,
+      "wrong": 0,
+      "unknown": 0,
+      "usb_as_phone": 0,
+      "phone_as_usb": 0,
+      "avg_elapsed_s": 2.514
+    }
+  },
+  "records": [
+    {
+      "condition": "A",
+      "sample_id": "phone_001",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_001.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%22L%27altro_modo_di_vedere%22.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "0548929bf4a03c6264901b3fdebd1205cf0e06c130460a435cf9a70f673f5679",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.567,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 38,
+          "prompt_tokens": 499,
+          "total_tokens": 537,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持黑色长方形设备",
+          "屏幕显示建筑画面"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持黑色长方形设备\", \"屏幕显示建筑画面\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "bcf9c602d59242584867decc0c3442e2d159d0a893372715cc9b113f05d7ff18",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）2372.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "da7e41de5eeaca35aafd6d38dc80196ea8fcc5af9d21096d5337b2cfea9c3cc5",
+      "packet_bytes": 39483,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "ffffffffffffbfff07e7002300000000000000000008000c000c078007000718"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.121,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2371.99,
+            "detail_score": 0.121,
+            "view_hash": "ffffffffffffbfff07e7002300000000000000000008000c000c078007000718",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2371.99,
+        "sharpness_min": 2371.99,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2371.99
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 39483
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "phone_001",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_001.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%22L%27altro_modo_di_vedere%22.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "0548929bf4a03c6264901b3fdebd1205cf0e06c130460a435cf9a70f673f5679",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.687,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 499,
+          "total_tokens": 534,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持拍摄",
+          "屏幕显示建筑"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持拍摄\", \"屏幕显示建筑\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "5e5723944f3b6b937ea253df1b06b3898d91637c176b6115c5930c00ffe5fd04",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）2372.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "da7e41de5eeaca35aafd6d38dc80196ea8fcc5af9d21096d5337b2cfea9c3cc5",
+      "packet_bytes": 39483,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "ffffffffffffbfff07e7002300000000000000000008000c000c078007000718"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.121,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2371.99,
+            "detail_score": 0.121,
+            "view_hash": "ffffffffffffbfff07e7002300000000000000000008000c000c078007000718",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2371.99,
+        "sharpness_min": 2371.99,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2371.99
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 39483
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "phone_001",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_001.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%22L%27altro_modo_di_vedere%22.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "0548929bf4a03c6264901b3fdebd1205cf0e06c130460a435cf9a70f673f5679",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          220
+        ],
+        [
+          330,
+          220
+        ],
+        [
+          198,
+          132
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.237,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 34,
+          "prompt_tokens": 767,
+          "total_tokens": 801,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持拍摄",
+          "屏幕显示"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持拍摄\", \"屏幕显示\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "15a387342e7ab16d48e5ffc33c629b8a051cedb2c56daa70c73e83a7b43fd057",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x220、330x220、198x132，清晰度（拉普拉斯方差）2372.0、2440.3、4642.1，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "30973308bf86d4c4405ca336b67d8d95f0f2c43f8c001ba686255e664c627fe0",
+      "packet_bytes": 73857,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 26136,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "ffffffffffffbfff07e7002300000000000000000008000c000c078007000718",
+          "ffffffffffffdfff87f7802100000000000000000008000c000c038403800398",
+          "7fff3ff91ffc0ffc001800030001070005400dc0080300030003000300030003"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.121,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2371.99,
+            "detail_score": 0.121,
+            "view_hash": "ffffffffffffbfff07e7002300000000000000000008000c000c078007000718",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2440.27,
+            "detail_score": 0.122,
+            "view_hash": "ffffffffffffdfff87f7802100000000000000000008000c000c038403800398",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              132
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              132
+            ],
+            "sharpness": 4642.08,
+            "detail_score": 0.204,
+            "view_hash": "7fff3ff91ffc0ffc001800030001070005400dc0080300030003000300030003",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 3151.45,
+        "sharpness_min": 2371.99,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2371.99
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2440.27
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 132,
+            "sharpness": 4642.08
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 73857
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "phone_003",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_003.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:01_02_2023_-_Sess%C3%A3o_Plen%C3%A1ria_(52662285857).jpg",
+      "license": "Public domain",
+      "image_sha256": "18bd48efad207c1041ea3ae7ac57075ec44922b265af32d1772fa7eb40c5288b",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.6,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 499,
+          "total_tokens": 536,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持黑色智能手机",
+          "屏幕显示摄像头画面"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持黑色智能手机\", \"屏幕显示摄像头画面\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "0fd06412e23306e49e02e6652b142b80aa96542d45418a2ba28f4a9e2825d4c3",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）1392.1，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "cf5c14397ad5aa3fa0ed202c7a32c76f12a1ae03494e706c7e3d6aa329d1fa73",
+      "packet_bytes": 36261,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "7df77ff77ff73fe77c41fff1fce0fe00f840e8f2cce0cc447814008001800100"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.07,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1392.12,
+            "detail_score": 0.07,
+            "view_hash": "7df77ff77ff73fe77c41fff1fce0fe00f840e8f2cce0cc447814008001800100",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1392.12,
+        "sharpness_min": 1392.12,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1392.12
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 36261
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "phone_003",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_003.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:01_02_2023_-_Sess%C3%A3o_Plen%C3%A1ria_(52662285857).jpg",
+      "license": "Public domain",
+      "image_sha256": "18bd48efad207c1041ea3ae7ac57075ec44922b265af32d1772fa7eb40c5288b",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.548,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 499,
+          "total_tokens": 536,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持黑色智能手机",
+          "屏幕显示摄像头画面"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持黑色智能手机\", \"屏幕显示摄像头画面\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "994c7be3b8736abb78fe533c997f1436bc86bfc78e98879ae4ef78f8b6810728",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）1392.1，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "cf5c14397ad5aa3fa0ed202c7a32c76f12a1ae03494e706c7e3d6aa329d1fa73",
+      "packet_bytes": 36261,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "7df77ff77ff73fe77c41fff1fce0fe00f840e8f2cce0cc447814008001800100"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.07,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1392.12,
+            "detail_score": 0.07,
+            "view_hash": "7df77ff77ff73fe77c41fff1fce0fe00f840e8f2cce0cc447814008001800100",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1392.12,
+        "sharpness_min": 1392.12,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1392.12
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 36261
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "phone_003",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_003.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:01_02_2023_-_Sess%C3%A3o_Plen%C3%A1ria_(52662285857).jpg",
+      "license": "Public domain",
+      "image_sha256": "18bd48efad207c1041ea3ae7ac57075ec44922b265af32d1772fa7eb40c5288b",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          220
+        ],
+        [
+          330,
+          220
+        ],
+        [
+          198,
+          132
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.15,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 36,
+          "prompt_tokens": 767,
+          "total_tokens": 803,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持白色手机",
+          "屏幕显示画面"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持白色手机\", \"屏幕显示画面\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "07b9a232157c3512815600f38b27a33c4f41796dccd054ea39f36769cb09fff8",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x220、330x220、198x132，清晰度（拉普拉斯方差）1392.1、1430.6、3340.2，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "384569618d10c4f2d39070790b60739729ef7a4adea36cd92009efc0e958e8f0",
+      "packet_bytes": 67057,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 26136,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "7df77ff77ff73fe77c41fff1fce0fe00f840e8f2cce0cc447814008001800100",
+          "e7ffe7ffe7fee7fc823f87ff83bf807f001f2713271b0133090e0000008000c0",
+          "17ff041f041f3fff7fff170f022f022f02071e063e0e3e2e0e1e023e660c4207"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.07,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1392.12,
+            "detail_score": 0.07,
+            "view_hash": "7df77ff77ff73fe77c41fff1fce0fe00f840e8f2cce0cc447814008001800100",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1430.57,
+            "detail_score": 0.072,
+            "view_hash": "e7ffe7ffe7fee7fc823f87ff83bf807f001f2713271b0133090e0000008000c0",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              132
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              132
+            ],
+            "sharpness": 3340.19,
+            "detail_score": 0.14,
+            "view_hash": "17ff041f041f3fff7fff170f022f022f02071e063e0e3e2e0e1e023e660c4207",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2054.29,
+        "sharpness_min": 1392.12,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1392.12
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1430.57
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 132,
+            "sharpness": 3340.19
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 67057
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "phone_007",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_007.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20250628_191627_MaxCom_36D.jpg",
+      "license": "Public domain",
+      "image_sha256": "4e74eddea6e1b2ea4437bee07d72f291a25d9bb583a8e3ea47376f79d7ca5002",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          370
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.943,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 39,
+          "prompt_tokens": 554,
+          "total_tokens": 593,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色直板按键手机",
+          "屏幕显示橙色时间"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色直板按键手机\", \"屏幕显示橙色时间\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "2102321300fa6747aad7462b00efa664fd584390f1888fc7698d12b0350f431b",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x370，清晰度（拉普拉斯方差）2331.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "826a7f2b759681b79dba03228c34c9019b28995b440d0250f3535823a194d1a6",
+      "packet_bytes": 55296,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 122100,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffff83ffbdffbdff19ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01f"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.129,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              370
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              370
+            ],
+            "sharpness": 2330.99,
+            "detail_score": 0.129,
+            "view_hash": "fffff83ffbdffbdff19ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01f",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2330.99,
+        "sharpness_min": 2330.99,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 600,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 370,
+            "sharpness": 2330.99
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 412,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 55296
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "phone_007",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_007.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20250628_191627_MaxCom_36D.jpg",
+      "license": "Public domain",
+      "image_sha256": "4e74eddea6e1b2ea4437bee07d72f291a25d9bb583a8e3ea47376f79d7ca5002",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          370
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.757,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 36,
+          "prompt_tokens": 554,
+          "total_tokens": 590,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色直板手机",
+          "数字键盘"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色直板手机\", \"数字键盘\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "398a589f5edcbaceb267d6c130769bc337c733bdb2f21dd84c04aace8c03517c",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x370，清晰度（拉普拉斯方差）2331.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "826a7f2b759681b79dba03228c34c9019b28995b440d0250f3535823a194d1a6",
+      "packet_bytes": 55296,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 122100,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffff83ffbdffbdff19ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01f"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.129,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              370
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              370
+            ],
+            "sharpness": 2330.99,
+            "detail_score": 0.129,
+            "view_hash": "fffff83ffbdffbdff19ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01f",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2330.99,
+        "sharpness_min": 2330.99,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 600,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 370,
+            "sharpness": 2330.99
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 412,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 55296
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "phone_007",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_007.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20250628_191627_MaxCom_36D.jpg",
+      "license": "Public domain",
+      "image_sha256": "4e74eddea6e1b2ea4437bee07d72f291a25d9bb583a8e3ea47376f79d7ca5002",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          370
+        ],
+        [
+          330,
+          370
+        ],
+        [
+          198,
+          222
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.639,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 38,
+          "prompt_tokens": 907,
+          "total_tokens": 945,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色按键式手机",
+          "屏幕显示橙色时间"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色按键式手机\", \"屏幕显示橙色时间\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "c6e6162216818b5075b35cc3918eff6b8c834facfd6aa8428d1b8c245773679b",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x370、330x370、198x222，清晰度（拉普拉斯方差）2331.0、2330.0、3965.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "03ce9ab34a6060555b3cfad00bdcded8c9e1ba3ff05c4d2081405dfd6f3520ab",
+      "packet_bytes": 114876,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 43956,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "fffff83ffbdffbdff19ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01f",
+          "fffff81ffbdffbdff99ff81ff81ff81ff81ff01ff00ff00ff00ff00ff00ff00f",
+          "f7fff7f7f7f3f003f003f003f003f003e003e003e003e003e003e003e003e003"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.129,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              370
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              370
+            ],
+            "sharpness": 2330.99,
+            "detail_score": 0.129,
+            "view_hash": "fffff83ffbdffbdff19ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01ff01f",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              370
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              370
+            ],
+            "sharpness": 2329.96,
+            "detail_score": 0.129,
+            "view_hash": "fffff81ffbdffbdff99ff81ff81ff81ff81ff01ff00ff00ff00ff00ff00ff00f",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              222
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              222
+            ],
+            "sharpness": 3965.03,
+            "detail_score": 0.169,
+            "view_hash": "f7fff7f7f7f3f003f003f003f003f003e003e003e003e003e003e003e003e003",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2875.33,
+        "sharpness_min": 2329.96,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 600,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 370,
+            "sharpness": 2330.99
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 370,
+            "sharpness": 2329.96
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 222,
+            "sharpness": 3965.03
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 412,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 114876
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "phone_022",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_022.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:75_MOVIL.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "fd75c50a7655eaf990a373e583579800255d43275124c734489f0c1fe10ab0d9",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.358,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 499,
+          "total_tokens": 534,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "银色手机",
+          "按键式手机"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"银色手机\", \"按键式手机\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "1cb527fec77b1aac64c1b4a7b1e1d80476534acf1b5d7628bd1e570449965b9c",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）2131.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "9537ce17fbb2f99b63d85c7002580d5ee30f3773db0bfc4b2d41f30a037722f7",
+      "packet_bytes": 20147,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffffffffc7ff03ff01ff00ff807fc07fe07ff0fffdfffffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.069,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2131.76,
+            "detail_score": 0.069,
+            "view_hash": "fffffffffffffffffc7ff03ff01ff00ff807fc07fe07ff0fffdfffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2131.76,
+        "sharpness_min": 2131.76,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2131.76
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 20147
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "phone_022",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_022.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:75_MOVIL.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "fd75c50a7655eaf990a373e583579800255d43275124c734489f0c1fe10ab0d9",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.626,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 499,
+          "total_tokens": 534,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "银色手机",
+          "按键式手机"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"银色手机\", \"按键式手机\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "84cd87b3a8ca3b0c9cde7cb4415a881311843fe1f0d12ed3e395213c5c87c73a",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）2131.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "9537ce17fbb2f99b63d85c7002580d5ee30f3773db0bfc4b2d41f30a037722f7",
+      "packet_bytes": 20147,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffffffffc7ff03ff01ff00ff807fc07fe07ff0fffdfffffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.069,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2131.76,
+            "detail_score": 0.069,
+            "view_hash": "fffffffffffffffffc7ff03ff01ff00ff807fc07fe07ff0fffdfffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2131.76,
+        "sharpness_min": 2131.76,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2131.76
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 20147
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "phone_022",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_022.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:75_MOVIL.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "fd75c50a7655eaf990a373e583579800255d43275124c734489f0c1fe10ab0d9",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          220
+        ],
+        [
+          330,
+          220
+        ],
+        [
+          198,
+          132
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.241,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 767,
+          "total_tokens": 802,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "银色按键手机",
+          "屏幕显示"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"银色按键手机\", \"屏幕显示\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "f6c181ae4e7d328f51186af75fcc49efbd1346d6e88a5b8f22020b08d42e3245",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x220、330x220、198x132，清晰度（拉普拉斯方差）2131.8、2131.9、5978.4，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "2a90354d2da6c1a5705e2b467e2048ad529f98d9ccb9ce8c4030205da71ad9cd",
+      "packet_bytes": 40203,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 26136,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "fffffffffffffffffc7ff03ff01ff00ff807fc07fe07ff0fffdfffffffffffff",
+          "fffffffffffffffffc3ff83ff01ff80ffc07fc07ff07ff8fffcfffffffffffff",
+          "fffffcfff87ff03ff01ff00ff007f003f001f801fc00fe01ff01ff83ffc3fff7"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.069,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2131.76,
+            "detail_score": 0.069,
+            "view_hash": "fffffffffffffffffc7ff03ff01ff00ff807fc07fe07ff0fffdfffffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 2131.91,
+            "detail_score": 0.069,
+            "view_hash": "fffffffffffffffffc3ff83ff01ff80ffc07fc07ff07ff8fffcfffffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              132
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              132
+            ],
+            "sharpness": 5978.43,
+            "detail_score": 0.193,
+            "view_hash": "fffffcfff87ff03ff01ff00ff007f003f001f801fc00fe01ff01ff83ffc3fff7",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 3414.04,
+        "sharpness_min": 2131.76,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2131.76
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 2131.91
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 132,
+            "sharpness": 5978.43
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 40203
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "phone_023",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_023.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_child_with_a_ponytail_is_engaged_in_a_phone_conversation.jpg",
+      "license": "CC BY 2.0",
+      "image_sha256": "f13ec7efb5b602bb15fb1a43bdfdc4aad54c77704c2f4f012f27de7abbd43056",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          494
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.636,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 31,
+          "prompt_tokens": 597,
+          "total_tokens": 628,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持白色手机"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持白色手机\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "f93bb1bad302415089e1e43bb385fb9cb399224852338eed584309e2f90b0803",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x494，清晰度（拉普拉斯方差）468.7，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "88a9ca2f4aa0dcf7b6bd0d1b12cb973fc8b14a8059d3258b49105c857adbd7e4",
+      "packet_bytes": 47636,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 163020,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "3fffffffffffe03fe07fe0ffe07800f80070007000700ffc17fe11fe21860000"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.049,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              494
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              494
+            ],
+            "sharpness": 468.71,
+            "detail_score": 0.049,
+            "view_hash": "3fffffffffffe03fe07fe0ffe07800f80070007000700ffc17fe11fe21860000",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 468.71,
+        "sharpness_min": 468.71,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 724,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 494,
+            "sharpness": 468.71
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 536,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 47636
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "phone_023",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_023.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_child_with_a_ponytail_is_engaged_in_a_phone_conversation.jpg",
+      "license": "CC BY 2.0",
+      "image_sha256": "f13ec7efb5b602bb15fb1a43bdfdc4aad54c77704c2f4f012f27de7abbd43056",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          494
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.646,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 31,
+          "prompt_tokens": 597,
+          "total_tokens": 628,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持白色手机"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持白色手机\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "1d40fd06d6216a979c8af3bf826dea3d4d8f350f85612c74004e67090e6cfda5",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x494，清晰度（拉普拉斯方差）468.7，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "88a9ca2f4aa0dcf7b6bd0d1b12cb973fc8b14a8059d3258b49105c857adbd7e4",
+      "packet_bytes": 47636,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 163020,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "3fffffffffffe03fe07fe0ffe07800f80070007000700ffc17fe11fe21860000"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.049,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              494
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              494
+            ],
+            "sharpness": 468.71,
+            "detail_score": 0.049,
+            "view_hash": "3fffffffffffe03fe07fe0ffe07800f80070007000700ffc17fe11fe21860000",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 468.71,
+        "sharpness_min": 468.71,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 724,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 494,
+            "sharpness": 468.71
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 536,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 47636
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "phone_023",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_023.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_child_with_a_ponytail_is_engaged_in_a_phone_conversation.jpg",
+      "license": "CC BY 2.0",
+      "image_sha256": "f13ec7efb5b602bb15fb1a43bdfdc4aad54c77704c2f4f012f27de7abbd43056",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          494
+        ],
+        [
+          330,
+          494
+        ],
+        [
+          198,
+          297
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.738,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 1016,
+          "total_tokens": 1051,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持白色手机",
+          "黑色屏幕"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持白色手机\", \"黑色屏幕\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "99203ef9132c7aff7611be4e30e482612883766da075c0a9df6a09270884a23b",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x494、330x494、198x297，清晰度（拉普拉斯方差）468.7、475.5、926.1，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "05c9f1df0e40ecd557855d8cbebf30120592c60a139c2a7b94cf33f6ec226e65",
+      "packet_bytes": 101755,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 58806,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "3fffffffffffe03fe07fe0ffe07800f80070007000700ffc17fe11fe21860000",
+          "9fffffffffffe03fe07ff07fe07800f800700070007007fc07ff11ff30920000",
+          "3f007f00ff807e1e3e013f00ff007e003c003e00fc003e180fbfffbff8"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.049,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              494
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              494
+            ],
+            "sharpness": 468.71,
+            "detail_score": 0.049,
+            "view_hash": "3fffffffffffe03fe07fe0ffe07800f80070007000700ffc17fe11fe21860000",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              494
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              494
+            ],
+            "sharpness": 475.48,
+            "detail_score": 0.05,
+            "view_hash": "9fffffffffffe03fe07ff07fe07800f800700070007007fc07ff11ff30920000",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              297
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              297
+            ],
+            "sharpness": 926.11,
+            "detail_score": 0.076,
+            "view_hash": "3f007f00ff807e1e3e013f00ff007e003c003e00fc003e180fbfffbff8",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 623.43,
+        "sharpness_min": 468.71,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 724,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 494,
+            "sharpness": 468.71
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 494,
+            "sharpness": 475.48
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 297,
+            "sharpness": 926.11
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 536,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 101755
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "phone_026",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_026.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_man_using_a_cell_phone_to_take_a_photo.jpg",
+      "license": "CC BY 4.0",
+      "image_sha256": "7cc3da08e7fbd8239ece19085d2ba8ed0f4a7d8435bfbcf0c8d3ce407d38dc4c",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.786,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 33,
+          "prompt_tokens": 499,
+          "total_tokens": 532,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "双手持握黑色手机"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"双手持握黑色手机\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "4a3f4643ffcc319c9686461ff8f6c9cb5e57027c0bc0da7fd71cc25eb81ae12d",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）1526.6，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "ce407f29aab03bb3a6600535751bfe280f2556d4b00cde266380ca7be6c8b7c5",
+      "packet_bytes": 41774,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "3fffbfff7c3f7c3ffc3fde3f0cff1dfe06f804f001f000f8007c001e008f018f"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.133,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1526.64,
+            "detail_score": 0.133,
+            "view_hash": "3fffbfff7c3f7c3ffc3fde3f0cff1dfe06f804f001f000f8007c001e008f018f",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1526.64,
+        "sharpness_min": 1526.64,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1526.64
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 41774
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "phone_026",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_026.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_man_using_a_cell_phone_to_take_a_photo.jpg",
+      "license": "CC BY 4.0",
+      "image_sha256": "7cc3da08e7fbd8239ece19085d2ba8ed0f4a7d8435bfbcf0c8d3ce407d38dc4c",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          220
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.544,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 36,
+          "prompt_tokens": 499,
+          "total_tokens": 535,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色长方形电子设备",
+          "双手握持"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色长方形电子设备\", \"双手握持\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "15ae1d0997e74147b3cc41b3845e9ef31402792e3a86cbc607dbd98dd0a76fcc",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x220，清晰度（拉普拉斯方差）1526.6，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "ce407f29aab03bb3a6600535751bfe280f2556d4b00cde266380ca7be6c8b7c5",
+      "packet_bytes": 41774,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 72600,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "3fffbfff7c3f7c3ffc3fde3f0cff1dfe06f804f001f000f8007c001e008f018f"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.133,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1526.64,
+            "detail_score": 0.133,
+            "view_hash": "3fffbfff7c3f7c3ffc3fde3f0cff1dfe06f804f001f000f8007c001e008f018f",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1526.64,
+        "sharpness_min": 1526.64,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1526.64
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 41774
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "phone_026",
+      "truth_class": "phone",
+      "source_path": "handheld/phone/phone_026.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_man_using_a_cell_phone_to_take_a_photo.jpg",
+      "license": "CC BY 4.0",
+      "image_sha256": "7cc3da08e7fbd8239ece19085d2ba8ed0f4a7d8435bfbcf0c8d3ce407d38dc4c",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          220
+        ],
+        [
+          330,
+          220
+        ],
+        [
+          198,
+          132
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.286,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 39,
+          "prompt_tokens": 767,
+          "total_tokens": 806,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "双手持握黑色手机",
+          "屏幕显示户外画面"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"双手持握黑色手机\", \"屏幕显示户外画面\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "8ea5d7fba586e1d209e7632e6d25d01c79351444603302da8a819c240ed0f334",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x220、330x220、198x132，清晰度（拉普拉斯方差）1526.6、1537.3、2462.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "c87ba1c9122693c1f4546725e979f444973185f9aef201187bccd2892b8b55f3",
+      "packet_bytes": 78055,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 26136,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "3fffbfff7c3f7c3ffc3fde3f0cff1dfe06f804f001f000f8007c001e008f018f",
+          "bfffbefffc3f7c3ffe3fce3f06ff0ef706f4067000f800f8003c001e8087808f",
+          "f01fc01fe81f681f289b08d979f879fc18fd1cfc087c61fc01fe00fe007f002f"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.133,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1526.64,
+            "detail_score": 0.133,
+            "view_hash": "3fffbfff7c3f7c3ffc3fde3f0cff1dfe06f804f001f000f8007c001e008f018f",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              220
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              220
+            ],
+            "sharpness": 1537.34,
+            "detail_score": 0.134,
+            "view_hash": "bfffbefffc3f7c3ffe3fce3f06ff0ef706f4067000f800f8003c001e8087808f",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              132
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              132
+            ],
+            "sharpness": 2462.75,
+            "detail_score": 0.216,
+            "view_hash": "f01fc01fe81f681f289b08d979f879fc18fd1cfc087c61fc01fe00fe007f002f",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1842.24,
+        "sharpness_min": 1526.64,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 450,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1526.64
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 220,
+            "sharpness": 1537.34
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 132,
+            "sharpness": 2462.75
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 262,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 78055
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "usb_002",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_002.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:16Mb_Disgo_flash_drive.jpg",
+      "license": "Public domain",
+      "image_sha256": "fce0f598f581e38433033dd837d55acae2dfa97d2327343003abdaf3369a999c",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          192
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.836,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 41,
+          "prompt_tokens": 488,
+          "total_tokens": 529,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U盘连接钥匙环",
+          "U盘USB接口可见"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U盘连接钥匙环\", \"U盘USB接口可见\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "06095bbba2d734d071d7a6363e5d0703744e872fb311ce29747fc0da7056e215",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x192，清晰度（拉普拉斯方差）1279.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "7a38b4c77e9a7df7dcec75d8cf207f73523cc30f4dcab3c008bd351acbdb3792",
+      "packet_bytes": 27987,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 63360,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "ffffffff7fff783f003f003f003f003fc00fbfc1e7c1e7c1ffc1ff01ffc1ffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.074,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              192
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              192
+            ],
+            "sharpness": 1279.0,
+            "detail_score": 0.074,
+            "view_hash": "ffffffff7fff783f003f003f003f003fc00fbfc1e7c1e7c1ffc1ff01ffc1ffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1279.0,
+        "sharpness_min": 1279.0,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 422,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 192,
+            "sharpness": 1279.0
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 234,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 27987
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "usb_002",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_002.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:16Mb_Disgo_flash_drive.jpg",
+      "license": "Public domain",
+      "image_sha256": "fce0f598f581e38433033dd837d55acae2dfa97d2327343003abdaf3369a999c",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          192
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.644,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 41,
+          "prompt_tokens": 488,
+          "total_tokens": 529,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U盘连接钥匙环",
+          "U盘USB接口可见"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U盘连接钥匙环\", \"U盘USB接口可见\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "cc6ca31382590afaa3092f855e01d2ae2e25139b715e32013ac4181d9d16955c",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x192，清晰度（拉普拉斯方差）1279.0，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "7a38b4c77e9a7df7dcec75d8cf207f73523cc30f4dcab3c008bd351acbdb3792",
+      "packet_bytes": 27987,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 63360,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "ffffffff7fff783f003f003f003f003fc00fbfc1e7c1e7c1ffc1ff01ffc1ffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.074,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              192
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              192
+            ],
+            "sharpness": 1279.0,
+            "detail_score": 0.074,
+            "view_hash": "ffffffff7fff783f003f003f003f003fc00fbfc1e7c1e7c1ffc1ff01ffc1ffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1279.0,
+        "sharpness_min": 1279.0,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 422,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 192,
+            "sharpness": 1279.0
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 234,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 27987
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "usb_002",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_002.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:16Mb_Disgo_flash_drive.jpg",
+      "license": "Public domain",
+      "image_sha256": "fce0f598f581e38433033dd837d55acae2dfa97d2327343003abdaf3369a999c",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          192
+        ],
+        [
+          330,
+          192
+        ],
+        [
+          198,
+          115
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.146,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 41,
+          "prompt_tokens": 739,
+          "total_tokens": 780,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U盘连接钥匙环",
+          "U盘USB接口可见"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U盘连接钥匙环\", \"U盘USB接口可见\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "7ed19eb001fb6d9cbd2b8b574c3626dd8102d7839fc7b6241974a24b93d09789",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x192、330x192、198x115，清晰度（拉普拉斯方差）1279.0、1322.6、1324.6，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "f24697c8dc4a125d27ae6c9e537e1457bdba63738a38c473dfd79b94af94d44c",
+      "packet_bytes": 50152,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 22770,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "ffffffff7fff783f003f003f003f003fc00fbfc1e7c1e7c1ffc1ff01ffc1ffff",
+          "ffffffff7fff383f003f003f001f401fc00fbfc1f7c0f7e0f7e0ff80ffc1ffff",
+          "f01f801f001f061f001f001f001f001f001ffff0fff0fff03ff0fff07ff0fff0"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.074,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              192
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              192
+            ],
+            "sharpness": 1279.0,
+            "detail_score": 0.074,
+            "view_hash": "ffffffff7fff783f003f003f003f003fc00fbfc1e7c1e7c1ffc1ff01ffc1ffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              192
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              192
+            ],
+            "sharpness": 1322.59,
+            "detail_score": 0.075,
+            "view_hash": "ffffffff7fff383f003f003f001f401fc00fbfc1f7c0f7e0f7e0ff80ffc1ffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              115
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              115
+            ],
+            "sharpness": 1324.56,
+            "detail_score": 0.094,
+            "view_hash": "f01f801f001f061f001f001f001f001f001ffff0fff0fff03ff0fff07ff0fff0",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1308.71,
+        "sharpness_min": 1279.0,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 422,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 192,
+            "sharpness": 1279.0
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 192,
+            "sharpness": 1322.59
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 115,
+            "sharpness": 1324.56
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 234,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 50152
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "usb_003",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_003.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2008_YODEX_Wow_Taiwan_Design_Award_Bamboo_USB_Driver.jpg",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "e9990b0ec586396a8bb5861131b8aff67be239e7323ca7258dd2111128fec4bd",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          440
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.731,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 34,
+          "prompt_tokens": 576,
+          "total_tokens": 610,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "竹制长方形U盘"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"竹制长方形U盘\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "55316103cdd333bd2820f9f3af511c2d5496155c1d34bf0e160c56a5f4f9e088",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x440，清晰度（拉普拉斯方差）2030.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "a3bd4e53fa2697794fb9a9b11fdb943c7c714fd37ab757d3e730acdde3ecb5cb",
+      "packet_bytes": 74443,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 145200,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "7f0f723fe07fc07f001f000f000f001f003f103f1c3f1c3f3fff3fffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.222,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              440
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              440
+            ],
+            "sharpness": 2030.75,
+            "detail_score": 0.222,
+            "view_hash": "7f0f723fe07fc07f001f000f000f001f003f103f1c3f1c3f3fff3fffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2030.75,
+        "sharpness_min": 2030.75,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 670,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 440,
+            "sharpness": 2030.75
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 482,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 74443
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "usb_003",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_003.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2008_YODEX_Wow_Taiwan_Design_Award_Bamboo_USB_Driver.jpg",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "e9990b0ec586396a8bb5861131b8aff67be239e7323ca7258dd2111128fec4bd",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          440
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.957,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 41,
+          "prompt_tokens": 576,
+          "total_tokens": 617,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "竹制长方形U盘",
+          "U盘上有圆形图案"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"竹制长方形U盘\", \"U盘上有圆形图案\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "2c437d7e4799eb1303ee58d7ea43ff2eff80873630eedaaae2e3a387cfd7064c",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x440，清晰度（拉普拉斯方差）2030.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "a3bd4e53fa2697794fb9a9b11fdb943c7c714fd37ab757d3e730acdde3ecb5cb",
+      "packet_bytes": 74443,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 145200,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "7f0f723fe07fc07f001f000f000f001f003f103f1c3f1c3f3fff3fffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.222,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              440
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              440
+            ],
+            "sharpness": 2030.75,
+            "detail_score": 0.222,
+            "view_hash": "7f0f723fe07fc07f001f000f000f001f003f103f1c3f1c3f3fff3fffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2030.75,
+        "sharpness_min": 2030.75,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 670,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 440,
+            "sharpness": 2030.75
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 482,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 74443
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "usb_003",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_003.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2008_YODEX_Wow_Taiwan_Design_Award_Bamboo_USB_Driver.jpg",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "e9990b0ec586396a8bb5861131b8aff67be239e7323ca7258dd2111128fec4bd",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          440
+        ],
+        [
+          330,
+          440
+        ],
+        [
+          198,
+          264
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.743,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 963,
+          "total_tokens": 1000,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "竹制U盘，带圆形标志"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"竹制U盘，带圆形标志\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "76fba5cd10b5262b066fbd2a83e3587d0af9f45c9a51e79a8ce5c6bb57aac615",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x440、330x440、198x264，清晰度（拉普拉斯方差）2030.8、2092.3、2365.3，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "d77485a3cc734ef0e4e3ac53db5877f3c363b09dffdde39551e904fc48abfc9c",
+      "packet_bytes": 151144,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 52272,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "7f0f723fe07fc07f001f000f000f001f003f103f1c3f1c3f3fff3fffffffffff",
+          "3f07f31fe07fc03f801f00070007800f803f183f1e3f9e3fbfffbfffffffffff",
+          "3f001f000700030001000100030007001fc01ff03ff87ff87ff83ffc7fffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.214,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              440
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              440
+            ],
+            "sharpness": 2030.75,
+            "detail_score": 0.222,
+            "view_hash": "7f0f723fe07fc07f001f000f000f001f003f103f1c3f1c3f3fff3fffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              440
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              440
+            ],
+            "sharpness": 2092.3,
+            "detail_score": 0.223,
+            "view_hash": "3f07f31fe07fc03f801f00070007800f803f183f1e3f9e3fbfffbfffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              264
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              264
+            ],
+            "sharpness": 2365.35,
+            "detail_score": 0.214,
+            "view_hash": "3f001f000700030001000100030007001fc01ff03ff87ff87ff83ffc7fffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2162.8,
+        "sharpness_min": 2030.75,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 670,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 440,
+            "sharpness": 2030.75
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 440,
+            "sharpness": 2092.3
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 264,
+            "sharpness": 2365.35
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 482,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 151144
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "usb_006",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_006.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3Hamarkada_DIF-USB.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "9ada55a847a34c270105edaf7a8bd98533166472e9294ce07c071519b9bbe770",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          209
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.873,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 499,
+          "total_tokens": 536,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U形金属接口",
+          "USB接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U形金属接口\", \"USB接口\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "8863a0abcfaf1e589b66a68bc3d4db7e12cb07fdc0e112e3c67f902fd3c9f34d",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x209，清晰度（拉普拉斯方差）3196.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "73a9ace09223163cec0acd9e7d1460ddf25d1b67152ef1f694d74ca566049fa1",
+      "packet_bytes": 36372,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 68970,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffffffff97ff84ff87fd87f8079800780078007800780078003ffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.118,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              209
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              209
+            ],
+            "sharpness": 3196.76,
+            "detail_score": 0.118,
+            "view_hash": "fffffffffffffffff97ff84ff87fd87f8079800780078007800780078003ffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 3196.76,
+        "sharpness_min": 3196.76,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 439,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 209,
+            "sharpness": 3196.76
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 251,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 36372
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "usb_006",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_006.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3Hamarkada_DIF-USB.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "9ada55a847a34c270105edaf7a8bd98533166472e9294ce07c071519b9bbe770",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          209
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.613,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 499,
+          "total_tokens": 536,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U形金属接口",
+          "USB接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U形金属接口\", \"USB接口\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "86f80686d32fb1b408137ce0f92e5cfc570d75c8f1ab3d79582956efdbc342ce",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x209，清晰度（拉普拉斯方差）3196.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "73a9ace09223163cec0acd9e7d1460ddf25d1b67152ef1f694d74ca566049fa1",
+      "packet_bytes": 36372,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 68970,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffffffff97ff84ff87fd87f8079800780078007800780078003ffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.118,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              209
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              209
+            ],
+            "sharpness": 3196.76,
+            "detail_score": 0.118,
+            "view_hash": "fffffffffffffffff97ff84ff87fd87f8079800780078007800780078003ffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 3196.76,
+        "sharpness_min": 3196.76,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 439,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 209,
+            "sharpness": 3196.76
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 251,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 36372
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "usb_006",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_006.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3Hamarkada_DIF-USB.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "9ada55a847a34c270105edaf7a8bd98533166472e9294ce07c071519b9bbe770",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          209
+        ],
+        [
+          330,
+          209
+        ],
+        [
+          198,
+          126
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.352,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 39,
+          "prompt_tokens": 767,
+          "total_tokens": 806,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U盘接口可见",
+          "U盘上有文字"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U盘接口可见\", \"U盘上有文字\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "7a9d7bb4d342fc4a0dd3534626a655baf18c910518752c673d0ef19006eed403",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x209、330x209、198x126，清晰度（拉普拉斯方差）3196.8、3197.9、6588.9，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "d8d7c52daf3b38d69f20a2a91c6722cb5cb99e3dbd5d618a5b03cd7735399b71",
+      "packet_bytes": 66902,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 24948,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "fffffffffffffffff97ff84ff87fd87f8079800780078007800780078003ffff",
+          "fffffffffffffffffc7ff80ff83fc87fc038800380078003800380038003ffff",
+          "fffffffff3fff131e33fe0ffe0ffe0ffe07fe07f000020010100ffffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.118,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              209
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              209
+            ],
+            "sharpness": 3196.76,
+            "detail_score": 0.118,
+            "view_hash": "fffffffffffffffff97ff84ff87fd87f8079800780078007800780078003ffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              209
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              209
+            ],
+            "sharpness": 3197.9,
+            "detail_score": 0.118,
+            "view_hash": "fffffffffffffffffc7ff80ff83fc87fc038800380078003800380038003ffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              126
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              126
+            ],
+            "sharpness": 6588.88,
+            "detail_score": 0.139,
+            "view_hash": "fffffffff3fff131e33fe0ffe0ffe0ffe07fe07f000020010100ffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 4327.85,
+        "sharpness_min": 3196.76,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 439,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 209,
+            "sharpness": 3196.76
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 209,
+            "sharpness": 3197.9
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 126,
+            "sharpness": 6588.88
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 251,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 66902
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "usb_009",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_009.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:8gb_hp_pendrive.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "5dc102f94d57781491e53559cbce394f36fc52b98cfe558b8583020d1fcda906",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          524
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.258,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 609,
+          "total_tokens": 646,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色U盘，印有hp和"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色U盘，印有hp和\" ],\"cannot_distinguish\": false}",
+      "prompt_sha256": "493acd8efa5165f475d9da1c389973ce7d0b5b4c0aacbfa5e39858e2929ab5e4",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x524，清晰度（拉普拉斯方差）2463.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "5d66ab02a46c6e3578a0e96ea4ca3b4a7240e245b36227210470c764fcc60a76",
+      "packet_bytes": 112953,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 172920,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffff83fe03fe13fc3bfe03fe03fc03fc03f803fc03ff83ffffffffc"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.365,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              524
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              524
+            ],
+            "sharpness": 2463.75,
+            "detail_score": 0.365,
+            "view_hash": "fffffffffffff83fe03fe13fc3bfe03fe03fc03fc03f803fc03ff83ffffffffc",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2463.75,
+        "sharpness_min": 2463.75,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 754,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 524,
+            "sharpness": 2463.75
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 566,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 112953
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "usb_009",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_009.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:8gb_hp_pendrive.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "5dc102f94d57781491e53559cbce394f36fc52b98cfe558b8583020d1fcda906",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          524
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.235,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 609,
+          "total_tokens": 646,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色U盘，印有hp和"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色U盘，印有hp和\" ],\"cannot_distinguish\": false}",
+      "prompt_sha256": "ea56c051d6b5d04aceee228aac8d30ef19b56e8d69cf5b32e63b86d6953c0b8c",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x524，清晰度（拉普拉斯方差）2463.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "5d66ab02a46c6e3578a0e96ea4ca3b4a7240e245b36227210470c764fcc60a76",
+      "packet_bytes": 112953,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 172920,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffff83fe03fe13fc3bfe03fe03fc03fc03f803fc03ff83ffffffffc"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.365,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              524
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              524
+            ],
+            "sharpness": 2463.75,
+            "detail_score": 0.365,
+            "view_hash": "fffffffffffff83fe03fe13fc3bfe03fe03fc03fc03f803fc03ff83ffffffffc",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2463.75,
+        "sharpness_min": 2463.75,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 754,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 524,
+            "sharpness": 2463.75
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 566,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 112953
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "usb_009",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_009.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:8gb_hp_pendrive.jpg",
+      "license": "CC BY-SA 4.0",
+      "image_sha256": "5dc102f94d57781491e53559cbce394f36fc52b98cfe558b8583020d1fcda906",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          524
+        ],
+        [
+          330,
+          524
+        ],
+        [
+          198,
+          315
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 3.315,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 1047,
+          "total_tokens": 1084,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色U盘，印有hp和"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色U盘，印有hp和\" ],\"cannot_distinguish\": false}",
+      "prompt_sha256": "4ee9a9112fcea92e095f4df60d5b156e935172e0bedb229dada197f864b54a1f",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x524、330x524、198x315，清晰度（拉普拉斯方差）2463.8、2484.3、2478.9，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "710a65970f1532c2c49b0f203d31d99a482ef6324882b0ff29110abbc3bd982a",
+      "packet_bytes": 232269,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 62370,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "fffffffffffff83fe03fe13fc3bfe03fe03fc03fc03f803fc03ff83ffffffffc",
+          "fffffffffffff07fe03fe23f87bfc03fc03fc03fc03f803fc03ff03ffffffffd",
+          "f03fc01f801f821f8fdf8fdf879f801f801f801f801f801f879f801f803f803f"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.249,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              524
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              524
+            ],
+            "sharpness": 2463.75,
+            "detail_score": 0.365,
+            "view_hash": "fffffffffffff83fe03fe13fc3bfe03fe03fc03fc03f803fc03ff83ffffffffc",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              524
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              524
+            ],
+            "sharpness": 2484.29,
+            "detail_score": 0.366,
+            "view_hash": "fffffffffffff07fe03fe23f87bfc03fc03fc03fc03f803fc03ff03ffffffffd",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              315
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              315
+            ],
+            "sharpness": 2478.95,
+            "detail_score": 0.249,
+            "view_hash": "f03fc01f801f821f8fdf8fdf879f801f801f801f801f801f879f801f803f803f",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 2475.66,
+        "sharpness_min": 2463.75,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 754,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 524,
+            "sharpness": 2463.75
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 524,
+            "sharpness": 2484.29
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 315,
+            "sharpness": 2478.95
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 566,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 232269
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "usb_017",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_017.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BellaUSB.jpg",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "809b5d46f528bae626bad085dda3dbfe77b534dca7bde17250ca53fd0f220760",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          247
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.004,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 43,
+          "prompt_tokens": 510,
+          "total_tokens": 553,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "粉色U盘带金属接口",
+          "U盘带金属挂绳"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"粉色U盘带金属接口\", \"U盘带金属挂绳\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "2041c9406b9973ae7901eb5edadf968980e79a591a70519960a3fc75e824be3f",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x247，清晰度（拉普拉斯方差）1117.5，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "a3fffdfad90c1c635f1dd45b2d3a2db0a7e8124c325c5e8a9027b4d745f2b2bf",
+      "packet_bytes": 27271,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 81510,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff3fff3fff1fff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.053,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 1117.48,
+            "detail_score": 0.053,
+            "view_hash": "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff3fff3fff1fff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1117.48,
+        "sharpness_min": 1117.48,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 477,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 1117.48
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 289,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 27271
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "usb_017",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_017.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BellaUSB.jpg",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "809b5d46f528bae626bad085dda3dbfe77b534dca7bde17250ca53fd0f220760",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          247
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.838,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 43,
+          "prompt_tokens": 510,
+          "total_tokens": 553,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "粉色U盘带金属接口",
+          "U盘带金属挂绳"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"粉色U盘带金属接口\", \"U盘带金属挂绳\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "69206223143d5b804b51ff93f04523078a2fe65e678431b39def374775d8f0e4",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x247，清晰度（拉普拉斯方差）1117.5，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "a3fffdfad90c1c635f1dd45b2d3a2db0a7e8124c325c5e8a9027b4d745f2b2bf",
+      "packet_bytes": 27271,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 81510,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff3fff3fff1fff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.053,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 1117.48,
+            "detail_score": 0.053,
+            "view_hash": "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff3fff3fff1fff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1117.48,
+        "sharpness_min": 1117.48,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 477,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 1117.48
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 289,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 27271
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "usb_017",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_017.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BellaUSB.jpg",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "809b5d46f528bae626bad085dda3dbfe77b534dca7bde17250ca53fd0f220760",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          247
+        ],
+        [
+          330,
+          247
+        ],
+        [
+          198,
+          148
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.654,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 41,
+          "prompt_tokens": 795,
+          "total_tokens": 836,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "粉色U盘，带金属链",
+          "USB接口清晰"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"粉色U盘，带金属链\", \"USB接口清晰\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "7e7a90f04a8dcb6d0e2b7512632ed593865a3532d85f37e80a120e851c1409bc",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x247、330x247、198x148，清晰度（拉普拉斯方差）1117.5、1118.4、2674.5，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "a91113e139b9bd461600bea680c186781b5089e7de72d3bb1fefddcefd7c50d4",
+      "packet_bytes": 53572,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 29304,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff3fff3fff1fff",
+          "1ffc3ffe7ffeffffffefffc7e007c007c00fc01ff03fffffffff7fff3fff1fff",
+          "ffffffff3fff0fff0fff0c01080000007c00f400e000e001fc0fffffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.053,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 1117.48,
+            "detail_score": 0.053,
+            "view_hash": "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff3fff3fff1fff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 1118.44,
+            "detail_score": 0.053,
+            "view_hash": "1ffc3ffe7ffeffffffefffc7e007c007c00fc01ff03fffffffff7fff3fff1fff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              148
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              148
+            ],
+            "sharpness": 2674.47,
+            "detail_score": 0.131,
+            "view_hash": "ffffffff3fff0fff0fff0c01080000007c00f400e000e001fc0fffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1636.8,
+        "sharpness_min": 1117.48,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 477,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 1117.48
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 1118.44
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 148,
+            "sharpness": 2674.47
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 289,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 53572
+      }
+    },
+    {
+      "condition": "A",
+      "sample_id": "usb_027",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_027.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_004.JPG",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "27baa50aa15bf18e93675eb3e46b9e54ec6dcd2422f8c8a2e363285019928a07",
+      "hint_used": true,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          247
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.635,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 509,
+          "total_tokens": 546,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U形金属接口",
+          "白色车身"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U形金属接口\", \"白色车身\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "8a1b966787cdf50c2e12967fbe4e908e1ec5b5d23bc0ff8ab14d81e4c509d974",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共1张原生裁剪，实际像素尺寸330x247，清晰度（拉普拉斯方差）787.2，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "51791c0cc83f0ab1eff8e8f13f8c0efb7bdda61a89f359536fca44509091bc4a",
+      "packet_bytes": 25261,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 81510,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.061,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 787.22,
+            "detail_score": 0.061,
+            "view_hash": "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 787.22,
+        "sharpness_min": 787.22,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 477,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 787.22
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 289,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 25261
+      }
+    },
+    {
+      "condition": "B",
+      "sample_id": "usb_027",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_027.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_004.JPG",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "27baa50aa15bf18e93675eb3e46b9e54ec6dcd2422f8c8a2e363285019928a07",
+      "hint_used": false,
+      "views": 1,
+      "view_pixels": [
+        [
+          330,
+          247
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.625,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 38,
+          "prompt_tokens": 509,
+          "total_tokens": 547,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U形金属接口",
+          "白色塑料外壳"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U形金属接口\", \"白色塑料外壳\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "e2b1646ad01bef0113931841eea7d4184ae7df8029cb9674a8d5f2912eda7927",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：无。\n证据帧：共1张原生裁剪，实际像素尺寸330x247，清晰度（拉普拉斯方差）787.2，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "51791c0cc83f0ab1eff8e8f13f8c0efb7bdda61a89f359536fca44509091bc4a",
+      "packet_bytes": 25261,
+      "evidence_meta": {
+        "observed_frames": 1,
+        "usable_frames": 1,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 81510,
+        "detail_class": "high",
+        "independent_frames": 1,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 1,
+        "view_hashes": [
+          "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.061,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 787.22,
+            "detail_score": 0.061,
+            "view_hash": "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 787.22,
+        "sharpness_min": 787.22,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 346,
+        "height": 477,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 787.22
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 289,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 25261
+      }
+    },
+    {
+      "condition": "C",
+      "sample_id": "usb_027",
+      "truth_class": "usb",
+      "source_path": "handheld/usb/usb_027.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_004.JPG",
+      "license": "CC BY-SA 3.0",
+      "image_sha256": "27baa50aa15bf18e93675eb3e46b9e54ec6dcd2422f8c8a2e363285019928a07",
+      "hint_used": true,
+      "views": 3,
+      "view_pixels": [
+        [
+          330,
+          247
+        ],
+        [
+          330,
+          247
+        ],
+        [
+          198,
+          148
+        ]
+      ],
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 2.671,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 41,
+          "prompt_tokens": 793,
+          "total_tokens": 834,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U盘形，白色主体，带",
+          "USB接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U盘形，白色主体，带\", \"USB接口\"], \"cannot_distinguish\": false}",
+      "prompt_sha256": "ca49dde9bd067912022e5ac2cc70494dd5586fad19fbd246591abda63b298c1e",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n轨迹关联：camera=probe，session=static，track_id=1，generation=1，已持续=1.00秒，归属人员=未确定。\n检测器候选标签（可能错误，不是正确答案）：手机。\n证据帧：共3张原生裁剪，实际像素尺寸330x247、330x247、198x148，清晰度（拉普拉斯方差）787.2、787.3、1852.8，均为最近3000毫秒内的不同时刻/角度。\n图片布局：上方从左到右是同一轨迹的高清局部裁剪；下方如有 CONTEXT 区块，仅用于环境参考，不要用它判断物品类别。\n镜像、放大或重复帧不视为独立证据；请重点比较外形轮廓、尺度比例、接口/接头（如有）与颜色等可见细节；若多帧证据互相冲突、证据不足或看不清，请选择未知并令 cannot_distinguish=true。不得仅凭检测器标签下结论。\n只输出JSON：\n{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"可见依据1\", \"可见依据2\"], \"cannot_distinguish\": false}",
+      "packet_sha256": "f4363cec11b5c4f678ec075b35cd0bb28924323d4bdf055f2a3e64e0457ca310",
+      "packet_bytes": 49839,
+      "evidence_meta": {
+        "observed_frames": 3,
+        "usable_frames": 3,
+        "reject_reasons": {},
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 29304,
+        "detail_class": "high",
+        "independent_frames": 3,
+        "buffer_window_ms": 3000.0,
+        "selected_frames": 3,
+        "view_hashes": [
+          "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff",
+          "7fffffffffffffffffbffc3ff001e001e000e001f181ffc1ffffffffffffffff",
+          "fffffffffffff9fff87ff8130003000000000200030003c003ff07ffffffffff"
+        ],
+        "duplicate_frames": 0,
+        "detail_score_min": 0.061,
+        "frames": [
+          {
+            "ts_ms": 4000.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 787.22,
+            "detail_score": 0.061,
+            "view_hash": "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4250.0,
+            "px": [
+              330,
+              247
+            ],
+            "rect_px": [
+              0,
+              0,
+              330,
+              247
+            ],
+            "sharpness": 787.27,
+            "detail_score": 0.061,
+            "view_hash": "7fffffffffffffffffbffc3ff001e001e000e001f181ffc1ffffffffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 4500.0,
+            "px": [
+              198,
+              148
+            ],
+            "rect_px": [
+              0,
+              0,
+              198,
+              148
+            ],
+            "sharpness": 1852.79,
+            "detail_score": 0.141,
+            "view_hash": "fffffffffffff9fff87ff8130003000000000200030003c003ff07ffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1142.43,
+        "sharpness_min": 787.22,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available"
+      },
+      "packet_layout": {
+        "width": 890,
+        "height": 477,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 787.22
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 346,
+            "y": 8,
+            "w": 330,
+            "h": 247,
+            "sharpness": 787.27
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 684,
+            "y": 8,
+            "w": 198,
+            "h": 148,
+            "sharpness": 1852.79
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 289,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 49839
+      }
+    }
+  ]
+}

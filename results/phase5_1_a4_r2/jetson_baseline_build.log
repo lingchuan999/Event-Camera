@@ -1,0 +1,6 @@
+SHA_CHECK=0
+NO_GIT_METADATA
+BUILD_IPC=0
+g++ -O2 -std=c++17 -Wall -Wextra -pthread -Isrc tests/test_object_ipc.cpp -o build/test_object_ipc
+test_object_ipc OK (sent=4, dropped=4, slow=1)
+IPC_TEST=0
