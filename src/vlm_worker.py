@@ -24,11 +24,13 @@ from datetime import datetime
 from pathlib import Path
 
 try:
-    from alert_policy import AlertDeduplicator, apply_alert_policy
-    from fall_temporal import FallTemporalTracker, observations_from_trigger
+    from alert_policy import AlertDeduplicator, apply_alert_policy, rebuild_dedup_state
+    from fall_temporal import FallTemporalTracker, observations_from_trigger, PERSON_LABELS
+    from fall_tracker import ContinuousFallJudge
 except ImportError:  # imported as ``src.vlm_worker`` from the repository root
-    from src.alert_policy import AlertDeduplicator, apply_alert_policy
-    from src.fall_temporal import FallTemporalTracker, observations_from_trigger
+    from src.alert_policy import AlertDeduplicator, apply_alert_policy, rebuild_dedup_state
+    from src.fall_temporal import FallTemporalTracker, observations_from_trigger, PERSON_LABELS
+    from src.fall_tracker import ContinuousFallJudge
 
 RUNNING = True
 
@@ -102,21 +104,41 @@ def original_prompt(past, dets):
     return prompt
 
 
-def visual_prompt(past, dets, hand_crop: bool = False):
+def hand_crop_is_real(hand_crop) -> bool:
+    """Whether a hand crop may be claimed to the model.
+
+    Phase 5.1-A2 / D4: the A1 prompt *claimed* a hand crop while the mosaic
+    still showed the event view. The claim is only allowed when the crop
+    really exists **and** was taken from the untouched colour frame
+    (``color_bgr``). An event-view crop is not a colour crop, and an invalid
+    crop must fall back to the plain prompt.
+    """
+    if not isinstance(hand_crop, dict):
+        return False
+    if hand_crop.get("valid") is not True:
+        return False
+    return str(hand_crop.get("source", "")).strip().lower() == "color_bgr"
+
+
+def visual_prompt(past, dets, hand_crop=None):
     """Prompt variants A/B/C for the frozen small-object comparison.
 
     A = original closed-set hint, B = current neutral hint, C = B plus an
-    explicit note that a clean hand crop is available in the mosaic. The
-    caller supplies the crop through the trigger image; this code never
-    invents a crop or a detector result.
+    explicit note that a clean hand crop is available in the mosaic.
+
+    ``hand_crop`` is the ``hand_crop`` object of the trigger, i.e. the
+    descriptor the vision module produced for the crop it actually took. The
+    prompt only mentions the crop when that descriptor says the crop is valid
+    and comes from the colour frame; this code never invents a crop.
     """
+    crop_ok = hand_crop_is_real(hand_crop)
     hints = str(dets or "")[:160]
-    if hand_crop:
+    if crop_ok:
         hints = hints.replace("cell phone", "手持物（有干净手部高清裁剪）")
     else:
         hints = hints.replace("cell phone", "待辨物体")
     prompt = f"有效历史帧{past}张。检测候选与速度（右下为正）：{hints}。"
-    if hand_crop:
+    if crop_ok:
         prompt += "图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。"
     prompt += "候选可能错误。手中物品看不清时写手持物，勿推测品名。"
     if not past:
@@ -127,13 +149,25 @@ def visual_prompt(past, dets, hand_crop: bool = False):
 def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None]:
     """Merge temporal evidence with the raw VLM judgement.
 
-    The temporal layer may upgrade a missed fall to alert when geometry
-    supports it. It never downgrades a raw alert: absence of geometry is not
-    evidence of safety. Raw fields are preserved in the audit record.
+    A temporal decision may only upgrade the judgement of the *same* person.
+    The alert therefore has to name the person it describes (``person_id``);
+    without that attribution nothing is upgraded, because one person's fall
+    must never lift an unrelated judgement (Phase 5.1-A2 / D3).
+
+    The temporal layer never downgrades a raw alert: absence of geometry is
+    not evidence of safety. The raw fields are preserved in the audit record
+    (``raw_vlm``) *before* any upgrade happens.
     """
     if not decisions:
         return alert, None
-    best = max(decisions, key=lambda d: {"normal": 0, "warn": 1, "alert": 2}.get(d.level, 0))
+    identity = str(alert.get("person_id") or "").strip()
+    if not identity:
+        # No attribution: the judgement cannot be tied to a tracked person.
+        return alert, None
+    owned = [d for d in decisions if str(getattr(d, "person_id", "")) == identity]
+    if not owned:
+        return alert, None
+    best = max(owned, key=lambda d: {"normal": 0, "warn": 1, "alert": 2}.get(d.level, 0))
     raw_level = alert.get("level", "normal")
     final_level = "alert" if best.level == "alert" and best.geometry_support else raw_level
     merged = dict(alert)
@@ -151,11 +185,37 @@ def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None
         "geometry_support": best.geometry_support,
         "id_switch": best.id_switch,
         "person_id": best.person_id,
+        "grounded_ms": best.grounded_ms,
+        "recovery_ms": best.recovery_ms,
         "raw_level": raw_level,
         "final_level": final_level,
+        "upgraded": final_level != raw_level,
         "trail": best.trail,
     }
     return merged, fall
+
+
+def attribute_person(trig: dict, alert: dict) -> str:
+    """The person a judgement is about, when that can be established.
+
+    Only a single visible person can be attributed: with several people in
+    view the VLM does not say *which* one fell, and attributing the judgement
+    to the wrong person would leak one person's evidence into another
+    person's record (Phase 5.1-A2 / D3). Returning an empty identity means
+    "unknown", and an unknown identity may never be upgraded.
+    """
+    target = str(alert.get("target") or "")
+    if not any(word in target for word in ("人", "person", "human", "pedestrian")):
+        return ""
+    boxes = trig.get("boxes") or []
+    if isinstance(boxes, dict):
+        boxes = boxes.get("people") or boxes.get("boxes") or []
+    people = [b for b in boxes
+              if isinstance(b, dict)
+              and str(b.get("label", "")).strip().lower() in PERSON_LABELS]
+    if len(people) != 1:
+        return ""
+    return str(people[0].get("id", ""))
 
 
 def parse_alert(text: str) -> dict:
@@ -240,6 +300,83 @@ def atomic_write_json(path: Path, obj):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
     os.replace(tmp, path)
+
+
+def trigger_images_dir(runtime_dir: Path) -> Path:
+    return runtime_dir / "triggers"
+
+
+def cleanup_trigger_image(img_path, runtime_dir: Path) -> bool:
+    """Remove a trigger JPEG from the runtime directory.
+
+    Phase 5.1-A2 / §3: ``--no-evidence`` switched off the NVMe copy, but the
+    vision module still writes the trigger JPEG and the old code never
+    deleted it on the isolated path, so a "no evidence" run still left image
+    files on disk. Every path (success, failure, overwrite, exception, exit)
+    calls this helper.
+    """
+    if not img_path:
+        return False
+    try:
+        path = Path(img_path)
+    except TypeError:
+        return False
+    try:
+        path = path.resolve()
+        base = trigger_images_dir(runtime_dir).resolve()
+    except OSError:
+        return False
+    try:
+        path.relative_to(base)
+    except ValueError:
+        return False
+    try:
+        path.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+
+
+def sweep_trigger_images(runtime_dir: Path) -> int:
+    """Delete every leftover trigger JPEG in the runtime directory."""
+    removed = 0
+    base = trigger_images_dir(runtime_dir)
+    if not base.is_dir():
+        return 0
+    for item in base.iterdir():
+        if item.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+            continue
+        try:
+            item.unlink()
+            removed += 1
+        except OSError:
+            continue
+    return removed
+
+
+def runtime_dir_on_tmpfs(runtime_dir: Path) -> bool:
+    """Whether the runtime directory lives on a RAM-backed filesystem."""
+    try:
+        real = runtime_dir.resolve()
+    except OSError:
+        return False
+    best = ""
+    try:
+        with open("/proc/mounts", "r", encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) < 3:
+                    continue
+                mount, fstype = parts[1], parts[2]
+                if not str(real).startswith(mount):
+                    continue
+                if len(mount) > len(best):
+                    best = mount
+                    if fstype in ("tmpfs", "ramfs"):
+                        return True
+    except OSError:
+        return False
+    return False
 
 
 def heartbeat_loop(path: Path, interval_s: float = 2.0):
@@ -329,6 +466,8 @@ def main():
                         help="Isolated test mode: do not copy snapshots or request clips to NVMe")
     parser.add_argument("--fall-temporal", action="store_true",
                         help="Enable experimental per-person fall state machine (off by default)")
+    parser.add_argument("--no-fall-track-stream", action="store_true",
+                        help="Disable the continuous person-track fall judge (it is on with --fall-temporal)")
     parser.add_argument("--dedup-window-s", type=float, default=10.0,
                         help="Same target/action ordinary alerts suppressed within this window")
     parser.add_argument("--prompt-variant", choices=["current", "original", "hand-crop"],
@@ -357,16 +496,42 @@ def main():
         recorder = Recorder(args.stream_port, log_dir / "clips")
         recorder.start()
     tracker = FallTemporalTracker() if args.fall_temporal else None
+    # Phase 5.1-A2 / D1: the continuous person-track judge runs independently
+    # of the semantic trigger, so a fall is still published when the gate
+    # never fires, the VLM times out or the VLM answers "normal".
+    track_judge = None
+    if args.fall_temporal and not args.no_fall_track_stream:
+        track_judge = ContinuousFallJudge(runtime_dir)
     dedup = AlertDeduplicator(args.dedup_window_s)
     alerts = []
+    startup_rows = []
     if jsonl_path.exists():
         with jsonl_path.open(encoding="utf-8") as f:
             for line in reversed(deque(f, maxlen=args.max_alerts)):
                 try:
-                    alerts.append(json.loads(line))
+                    row = json.loads(line)
                 except ValueError:
                     continue
+                startup_rows.append(row)
+                alerts.append(row)
+    # Phase 5.1-A2 / D3: rebuild the suppression window from the audit log.
+    # Only rows that were actually published may suppress a later event; a row
+    # that was itself suppressed stays in the log but must not hide a new
+    # event after a restart.
+    restored = rebuild_dedup_state(dedup, startup_rows)
     atomic_write_json(alerts_path, alerts)
+
+    # Phase 5.1-A2 / §3: an isolated run must leave no image on disk. Sweep
+    # whatever a previous (possibly killed) run left behind.
+    if args.no_evidence:
+        stale = sweep_trigger_images(runtime_dir)
+        if stale:
+            print(f"[VLM-WORKER] Swept {stale} stale trigger image(s) from "
+                  f"{trigger_images_dir(runtime_dir)}", flush=True)
+        if not runtime_dir_on_tmpfs(runtime_dir):
+            print("[VLM-WORKER] WARNING: --no-evidence is on but the runtime dir is "
+                  "not on tmpfs; the vision module writes the trigger JPEG to disk. "
+                  "Use --runtime-dir /dev/shm/event_camera for a RAM-only run.", flush=True)
 
     print(f"[VLM-WORKER] Watching {pending_path} -> {args.vlm_url}", flush=True)
 
@@ -375,8 +540,91 @@ def main():
     heartbeat_path = runtime_dir / "vlm_heartbeat.json"
     threading.Thread(target=heartbeat_loop, args=(heartbeat_path,), daemon=True).start()
 
+    worker_session = f"vlm_{os.getpid()}_{int(time.time())}"
+
+    def publish(record: dict) -> dict:
+        """Apply the publication policy and persist one alert record."""
+        apply_alert_policy(record, now_ms=float(record.get("t_ms") or 0.0),
+                           dedup=dedup, fall=record.get("fall"))
+        if record["announce"]:
+            alerts.insert(0, record)
+            del alerts[args.max_alerts:]
+        atomic_write_json(alerts_path, alerts)
+        with open(jsonl_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        return record
+
+    def publish_fall_events() -> int:
+        """Publish the falls the continuous track judge detected."""
+        if track_judge is None:
+            return 0
+        published = 0
+        for decision in track_judge.drain():
+            session_id = track_judge.session_id or worker_session
+            fall_block = {
+                "enabled": True,
+                "state": decision.state,
+                "level": decision.level,
+                "reason": decision.reason,
+                "emit": decision.emit,
+                "event_id": decision.event_id,
+                "landed_ms": decision.landed_ms,
+                "first_alert_ms": decision.first_alert_ms,
+                "latency_ms": decision.latency_ms,
+                "geometry_support": decision.geometry_support,
+                "id_switch": decision.id_switch,
+                "person_id": decision.person_id,
+                "grounded_ms": decision.grounded_ms,
+                "recovery_ms": decision.recovery_ms,
+                "raw_level": "normal",
+                "final_level": "alert",
+                "upgraded": True,
+                "source": "fall_track_stream",
+                "trail": decision.trail,
+            }
+            record = {
+                "run_id": "fall_track_stream",
+                "session_id": session_id,
+                "id": 0,
+                "source": "fall_track_stream",
+                "vlm_succeeded": False,
+                "attempts": 0,
+                "first_attempt_ok": False,
+                "retried": False,
+                "retry_recovered": False,
+                "attempt_log": [],
+                "response_mode": args.response_mode,
+                "clip": None,
+                "center": None,
+                "past_frames": 0,
+                "end_to_end_s": None,
+                "timings_ms": {},
+                "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "t_ms": decision.first_alert_ms,
+                "activity_pct": 0.0,
+                "dets": "",
+                "latency_s": None,
+                "level": "alert",
+                "target": "人",
+                "action": "倒地",
+                "description": "检测到人员倒地（连续轨迹时序判定，非VLM文本）",
+                "person_id": decision.person_id,
+                "text": "",
+                "image": None,
+                "raw_vlm": {"level": "normal", "target": "", "action": "",
+                            "description": "无VLM文本：告警来自连续轨迹时序判定"},
+                "fall": fall_block,
+            }
+            publish(record)
+            published += 1
+            print(f"[FALL-TRACK] person={decision.person_id} "
+                  f"landed={decision.landed_ms}ms alert={decision.first_alert_ms}ms "
+                  f"latency={decision.latency_ms}ms", flush=True)
+        return published
+
     poll_s = max(0.005, args.poll_ms / 1000.0)
     while RUNNING:
+        publish_fall_events()
         if not pending_path.exists():
             time.sleep(poll_s)
             continue
@@ -395,6 +643,7 @@ def main():
         img_path = trig.get("image_path", "")
         if not img_path or not os.path.exists(img_path):
             log_trigger_stage(runtime_dir, trig_id, "vlm_failed", "missing_image", run_id=run_id)
+            cleanup_trigger_image(img_path, runtime_dir)
             continue
 
         act_pct = trig.get("activity_pct", 0.0)
@@ -403,10 +652,15 @@ def main():
         trigger_ms = trig.get("trigger_ms")
         wait_claim_ms = round(max(0.0, t_claim * 1000.0 - float(trigger_ms)), 2) if trigger_ms else 0.0
         past = trig.get("past_frames", 0)
+        hand_crop = trig.get("hand_crop")
         if args.prompt_variant == "original":
             prompt = original_prompt(past, dets)
+        elif args.prompt_variant == "hand-crop":
+            # Variant C may only claim a crop that the vision module really
+            # produced; the trigger carries that descriptor.
+            prompt = visual_prompt(past, dets, hand_crop=hand_crop)
         else:
-            prompt = visual_prompt(past, dets, hand_crop=(args.prompt_variant == "hand-crop"))
+            prompt = visual_prompt(past, dets, hand_crop=None)
         t_first = time.monotonic()
         vlm_ok = False
         alert = None
@@ -487,12 +741,25 @@ def main():
         vlm_text = alert["description"]
         latency_s = time.monotonic() - t_first
 
+        # Phase 5.1-A2: the raw VLM judgement is captured *before* any
+        # upgrade, so a record whose level was raised by the temporal layer
+        # still shows what the model actually said.
+        raw_vlm = {"level": alert.get("level"), "target": alert.get("target"),
+                   "action": alert.get("action"), "description": alert.get("description")}
+
         fall_block = None
         if tracker is not None:
             obs_ms = float(trigger_ms) if trigger_ms else t_claim * 1000.0
             observations = observations_from_trigger(trig, alert, obs_ms)
             decisions = [tracker.observe(item) for item in observations]
+            # A judgement may only be upgraded for the person it is about.
+            alert["person_id"] = attribute_person(trig, alert)
             alert, fall_block = apply_fall_decision(alert, decisions)
+            if fall_block and fall_block.get("upgraded"):
+                # The visible text must not keep describing a normal scene.
+                alert["description"] = "检测到人员倒地（连续轨迹时序判定，非VLM文本）"
+                alert["action"] = "倒地"
+                alert["target"] = alert.get("target") or "人"
 
         t_ev0 = time.monotonic()
         ts_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -506,14 +773,15 @@ def main():
         # Persist evidence snapshot to NVMe unless the isolated test mode is on.
         if args.no_evidence:
             img_name = None
+            # The isolated mode must leave no image behind, on every path.
+            cleanup_trigger_image(img_path, runtime_dir)
         else:
             try:
                 shutil.copy2(img_path, snap_dir / img_name)
-                if Path(img_path).parent == runtime_dir / "triggers":
-                    Path(img_path).unlink(missing_ok=True)
             except OSError as exc:
                 print(f"[SNAPSHOT] {exc}", flush=True)
                 img_name = None
+            cleanup_trigger_image(img_path, runtime_dir)
 
         t_done = time.monotonic()
         evidence_ms = round((t_done - t_ev0) * 1000.0, 2)
@@ -524,7 +792,9 @@ def main():
 
         record = {
             "run_id": run_id,
+            "session_id": str(trig.get("session_id") or worker_session),
             "id": trig_id,
+            "source": "vlm",
             "vlm_succeeded": vlm_ok,
             "attempts": len(attempt_log),
             "first_attempt_ok": bool(attempt_log and attempt_log[0]["ok"]),
@@ -538,9 +808,12 @@ def main():
             "end_to_end_s": e2e_s,
             "timings_ms": timings,
             "time": ts_str,
+            "t_ms": float(trigger_ms) if trigger_ms else round(t_claim * 1000.0, 2),
             "activity_pct": round(float(act_pct), 2),
             "dets": dets,
             "latency_s": round(latency_s, 2),
+            "raw_vlm": raw_vlm,
+            "person_id": alert.get("person_id", ""),
             **alert,
             "text": vlm_text,
             "image": img_name,
@@ -548,15 +821,7 @@ def main():
 
         if args.audio_events:
             record["audio"] = audio_context(runtime_dir, trigger_ms)
-        apply_alert_policy(record, now_ms=(float(trigger_ms) if trigger_ms else t_claim * 1000.0),
-                           dedup=dedup, fall=fall_block)
-        if record["announce"]:
-            alerts.insert(0, record)
-            alerts = alerts[: args.max_alerts]
-        atomic_write_json(alerts_path, alerts)
-
-        with open(jsonl_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        publish(record)
         log_trigger_stage(runtime_dir, trig_id, "evidence_written",
                           f"ok={vlm_ok},level={record['level']},announce={record['announce']}", run_id=run_id)
 
@@ -565,6 +830,10 @@ def main():
             flush=True,
         )
 
+    # Phase 5.1-A2 / §3: on exit nothing may be left behind in the isolated
+    # runtime directory.
+    if args.no_evidence:
+        sweep_trigger_images(runtime_dir)
     print("[VLM-WORKER] Stopped.", flush=True)
 
 

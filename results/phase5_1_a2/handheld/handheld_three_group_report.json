@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-20 10:31:30",
+  "dataset": {
+    "manifest": "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-work/handheld/manifest.json",
+    "samples": 180,
+    "per_class": {
+      "usb": 30,
+      "phone": 30,
+      "key": 30,
+      "remote": 30,
+      "earbuds": 30,
+      "empty_hand": 30
+    },
+    "kind": "static pictures (Wikimedia Commons, licensed)",
+    "independent_videos": {
+      "count": 0,
+      "note": "no independent video material is available offline; video segments stay empty and are not simulated"
+    }
+  },
+  "crop": {
+    "provider": "saliency (edge energy) - a proxy for the runtime detector crop",
+    "verified_real_pixels": 180,
+    "of": 180
+  },
+  "model": {
+    "url": "http://127.0.0.1:8081",
+    "reachable": false,
+    "reason": "no VLM reachable at http://127.0.0.1:8081: HTTP Error 502: Bad Gateway"
+  },
+  "groups": {
+    "A_original": {
+      "status": "not_run",
+      "predictions": [],
+      "confusion_matrix": {},
+      "metrics": {},
+      "unknown_rate": null,
+      "misses": []
+    },
+    "B_neutral": {
+      "status": "not_run",
+      "predictions": [],
+      "confusion_matrix": {},
+      "metrics": {},
+      "unknown_rate": null,
+      "misses": []
+    },
+    "C_real_crop": {
+      "status": "not_run",
+      "predictions": [],
+      "confusion_matrix": {},
+      "metrics": {},
+      "unknown_rate": null,
+      "misses": []
+    }
+  },
+  "status": "BLOCKED",
+  "blocked_reason": "the local VLM is not reachable, so no prediction exists. Simulated data is not substituted for the missing model; run this harness on the device that hosts the model to fill in the numbers."
+}

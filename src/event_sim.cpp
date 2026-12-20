@@ -1753,6 +1753,11 @@ int main(int argc, char** argv) {
     cv::Mat color_bgr(cfg.height, cfg.width, CV_8UC3), gray, prev_gray, event_bgr, combined, polarity;
     std::vector<Detection> last_dets;
     double last_det_ms = 0.0;
+    // Phase 5.1-A2 / D1: continuous camera-cadence person-track stream export.
+    // The semantic trigger path is cooled down (3s) and therefore cannot drive the
+    // temporal fall judge; this independent stream keeps a per-person timeline at
+    // >=100ms cadence so the judge never depends on the VLM round-trip.
+    double last_track_export_ms = -1e9;
     std::string det_mode = trt_det.is_loaded() ? "CRUISE" : "OFF";
 
     if (camera) live=std::make_unique<LiveCapture>(cap, cfg.source, cfg.width, cfg.height, cfg.fps);
@@ -2331,6 +2336,54 @@ int main(int argc, char** argv) {
             det_summary = ds.str();
         }
 
+        // Phase 5.1-A2: continuous person trajectory export.
+        //
+        // The temporal fall judge must NOT depend on the semantic trigger
+        // cadence. The semantic gate has a 3 s cooldown, so a judge that only
+        // ever saw trigger samples could never accumulate evidence across it.
+        // This stream carries every confirmed person track with a timestamp
+        // on the camera clock, so the judge runs at the camera cadence and
+        // keeps working when the semantic path never fires, times out or
+        // drops frames.
+        //
+        // Only confirmed ("person") tracks are exported: a phone box or a
+        // predicted track must never reach the fall judge.
+        if (cfg.export_triggers && !cfg.benchmark_frames &&
+            ts_ms - last_track_export_ms >= 100) {
+            last_track_export_ms = ts_ms;
+            std::ostringstream tj;
+            // ``mono_ms`` is the same steady_clock epoch the trigger JSON uses,
+            // so track observations and trigger observations share one timeline.
+            double track_mono_ms = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
+            tj << "{\"ts_ms\":" << std::fixed << std::setprecision(2) << ts_ms
+               << ",\"mono_ms\":" << track_mono_ms
+               << ",\"session_id\":\"" << session << "\""
+               << ",\"frame_w\":" << cfg.width
+               << ",\"frame_h\":" << cfg.height
+               << ",\"tracks\":[";
+            bool first_track = true;
+            for (const auto& d : last_dets) {
+                if (d.is_predicted || d.label != "person") continue;
+                if (!tracker.has(d.track_id)) continue;
+                const auto& t = tracker.get(d.track_id);
+                if (t.hits < 3) continue;
+                const cv::Rect b = d.box & cv::Rect(0, 0, cfg.width, cfg.height);
+                if (b.empty()) continue;
+                if (!first_track) tj << ",";
+                first_track = false;
+                tj << "{\"id\":" << d.track_id
+                   << ",\"cx\":" << (b.x+0.5*b.width)/cfg.width
+                   << ",\"cy\":" << (b.y+0.5*b.height)/cfg.height
+                   << ",\"w\":" << b.width/(double)cfg.width
+                   << ",\"h\":" << b.height/(double)cfg.height
+                   << ",\"vx\":" << std::fixed << std::setprecision(2) << t.velocity.x
+                   << ",\"vy\":" << t.velocity.y << "}";
+            }
+            tj << "]}\n";
+            std::ofstream tf(cfg.runtime_dir + "/person_tracks.jsonl", std::ios::app);
+            if (tf.is_open()) tf << tj.str();
+        }
+
         // Retain two past views spaced by 200 ms, independent of source frame rate.
         if (cfg.export_triggers && !cfg.benchmark_frames && (history.empty() || ts_ms-history.back().first >= 200)) {
             cv::Mat small;
@@ -2369,6 +2422,10 @@ int main(int argc, char** argv) {
                 }
                 // Optional per-track normalised geometry for the Phase 5.1-A1
                 // temporal judge. Absence is handled by the Python side.
+                // The label travels with the box so the Python side can tell
+                // a person apart from a "cell phone" box, and the frame size
+                // travels with the trigger so the aspect ratio can be computed
+                // on real pixels instead of on normalised units.
                 std::ostringstream boxes_json;
                 boxes_json << "[";
                 int box_count=0;
@@ -2377,13 +2434,78 @@ int main(int argc, char** argv) {
                     const auto& b=t.det.box;
                     if (box_count++) boxes_json << ",";
                     boxes_json << "{\"id\":" << id
+                               << ",\"label\":\"" << t.det.label << "\""
                                << ",\"cx\":" << std::setprecision(4) << (b.x+0.5*b.width)/cfg.width
                                << ",\"cy\":" << (b.y+0.5*b.height)/cfg.height
                                << ",\"w\":" << b.width/(double)cfg.width
                                << ",\"h\":" << b.height/(double)cfg.height << "}";
                 }
                 boxes_json << "]";
+                // Phase 5.1-A2: a real hand crop taken from the ORIGINAL colour
+                // frame (not the event view, not an annotated preview). The
+                // crop is pasted into the bottom-right tile of the mosaic, so
+                // the VLM really sees the pixels it is asked to judge.
+                //
+                // The crop is only valid when a hand-held object candidate was
+                // detected. When there is no candidate the tile keeps the
+                // event view and ``hand_crop.valid`` is false, so the prompt
+                // must not claim a crop exists.
+                bool hand_crop_valid = false;
+                cv::Rect hand_crop_rect;
+                int hand_crop_track = -1;
+                {
+                    // Look for a confirmed small hand-held object inside or
+                    // next to a confirmed person box.
+                    int person_id = -1;
+                    cv::Rect person_box;
+                    for (int id : gate.ids) {
+                        const auto& t = tracker.get(id);
+                        if (t.det.label == "person") {
+                            person_id = id;
+                            person_box = t.det.box;
+                            break;
+                        }
+                    }
+                    int obj_id = -1;
+                    cv::Rect obj_box;
+                    float obj_conf = 0.f;
+                    for (const auto& d : last_dets) {
+                        if (d.is_predicted || !tracker.has(d.track_id)) continue;
+                        const auto& t = tracker.get(d.track_id);
+                        if (t.hits < 3) continue;
+                        if (d.label != "cell phone" && d.label != "remote" &&
+                            d.label != "mouse" && d.label != "keyboard" &&
+                            d.label != "bottle" && d.label != "cup") continue;
+                        if (d.confidence <= obj_conf) continue;
+                        // Must overlap the person region to be a hand-held item.
+                        if (person_id >= 0) {
+                            const cv::Rect overlap = d.box & person_box;
+                            const float person_area = (float)std::max(1, person_box.area());
+                            if (overlap.area() / person_area < 0.02f) continue;
+                        }
+                        obj_id = d.track_id;
+                        obj_box = d.box;
+                        obj_conf = d.confidence;
+                    }
+                    if (obj_id >= 0 && !obj_box.empty()) {
+                        // Pad the box so the hand itself is visible next to the
+                        // object, then clamp to the frame.
+                        const int pad_x = std::max(6, obj_box.width / 2);
+                        const int pad_y = std::max(6, obj_box.height / 2);
+                        cv::Rect rect(obj_box.x - pad_x, obj_box.y - pad_y,
+                                      obj_box.width + 2 * pad_x, obj_box.height + 2 * pad_y);
+                        rect &= cv::Rect(0, 0, cfg.width, cfg.height);
+                        // A crop must carry enough real pixels to be useful.
+                        if (rect.width >= 16 && rect.height >= 16) {
+                            hand_crop_rect = rect;
+                            hand_crop_track = obj_id;
+                            hand_crop_valid = true;
+                        }
+                    }
+                }
                 // Two previous RGB frames, current RGB and its event view.
+                // The bottom-right tile carries the real hand crop when one
+                // exists; otherwise it keeps the event view.
                 cv::Mat small_pair(320,448,CV_8UC3);
                 int past=0;
                 for (const auto& item:history) {
@@ -2393,7 +2515,15 @@ int main(int argc, char** argv) {
                 for (int i=past;i<2;++i)
                     cv::resize(color_bgr,small_pair(cv::Rect(i*224,0,224,160)),{224,160});
                 cv::resize(color_bgr,small_pair(cv::Rect(0,160,224,160)),{224,160});
-                cv::resize(event_bgr,small_pair(cv::Rect(224,160,224,160)),{224,160});
+                if (hand_crop_valid) {
+                    // Crop from the untouched colour frame: no overlay, no
+                    // event-view pixels, no annotations.
+                    cv::Mat crop = color_bgr(hand_crop_rect).clone();
+                    cv::resize(crop, small_pair(cv::Rect(224,160,224,160)), {224,160},
+                               0, 0, cv::INTER_CUBIC);
+                } else {
+                    cv::resize(event_bgr,small_pair(cv::Rect(224,160,224,160)),{224,160});
+                }
                 std::string img_name = "trig_" + std::to_string(session) + "_" +
                                        std::to_string(trigger_count) + ".jpg";
                 std::string img_path = cfg.runtime_dir + "/triggers/" + img_name;
@@ -2417,6 +2547,7 @@ int main(int argc, char** argv) {
                     if (jf.is_open()) {
                         jf << std::fixed << std::setprecision(2)
                            << "{\"run_id\":\"" << run_id << "\""
+                           << ",\"session_id\":\"" << session << "\""
                            << ",\"trigger_id\":" << trigger_count
                            << ",\"frame_idx\":" << total_frames
                            << ",\"activity_pct\":" << activity_pct
@@ -2426,8 +2557,20 @@ int main(int argc, char** argv) {
                            << "," << (primary.y+.5*primary.height)/cfg.height << "]"
                            << ",\"past_frames\":" << past
                            << ",\"trigger_ms\":" << mono_ms
+                           << ",\"frame_w\":" << cfg.width
+                           << ",\"frame_h\":" << cfg.height
                            << ",\"roi\":\"[" << st.motion_roi.x << "," << st.motion_roi.y
                            << "," << st.motion_roi.width << "x" << st.motion_roi.height << "]\""
+                           << ",\"hand_crop\":{";
+                        if (hand_crop_valid) {
+                            jf << "\"valid\":true,\"source\":\"color_bgr\",\"track_id\":"
+                               << hand_crop_track << ",\"rect\":[" << hand_crop_rect.x << ","
+                               << hand_crop_rect.y << "," << hand_crop_rect.width << ","
+                               << hand_crop_rect.height << "]";
+                        } else {
+                            jf << "\"valid\":false,\"reason\":\"no_hand_object_candidate\"";
+                        }
+                        jf << "}"
                            << ",\"image_path\":\"" << img_path << "\"}\n";
                         jf.flush();
                         tmp_ok = jf.good();

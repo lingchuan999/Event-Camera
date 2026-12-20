@@ -1,0 +1,1813 @@
+{
+  "source": "Wikimedia Commons categories",
+  "categories": {
+    "usb": "Category:USB flash drives",
+    "phone": "Category:Mobile phones",
+    "key": "Category:Keys",
+    "remote": "Category:Remote control",
+    "earbuds": "Category:In-ear headphones",
+    "empty_hand": "Category:Hands"
+  },
+  "samples": [
+    {
+      "id": "usb_000",
+      "class": "usb",
+      "path": "handheld/usb/usb_000.jpg",
+      "sha256": "4b721a48560405239f29806cf792d14235165f57ef3a4ade21166e4f4da82c05",
+      "bytes": 25889,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:1-Channel_Embeddable_DVR.jpg",
+      "title": "File:1-Channel Embeddable DVR.jpg"
+    },
+    {
+      "id": "usb_001",
+      "class": "usb",
+      "path": "handheld/usb/usb_001.jpg",
+      "sha256": "be5f50eb4192363552613be3dff433486092afa9d10ec3fbb8f61b8b51c1f5be",
+      "bytes": 26589,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:16_USB_flash_drives.jpg",
+      "title": "File:16 USB flash drives.jpg"
+    },
+    {
+      "id": "usb_002",
+      "class": "usb",
+      "path": "handheld/usb/usb_002.jpg",
+      "sha256": "fce0f598f581e38433033dd837d55acae2dfa97d2327343003abdaf3369a999c",
+      "bytes": 10889,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:16Mb_Disgo_flash_drive.jpg",
+      "title": "File:16Mb Disgo flash drive.jpg"
+    },
+    {
+      "id": "usb_003",
+      "class": "usb",
+      "path": "handheld/usb/usb_003.jpg",
+      "sha256": "e9990b0ec586396a8bb5861131b8aff67be239e7323ca7258dd2111128fec4bd",
+      "bytes": 46611,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2008_YODEX_Wow_Taiwan_Design_Award_Bamboo_USB_Driver.jpg",
+      "title": "File:2008 YODEX Wow Taiwan Design Award Bamboo USB Driver.jpg"
+    },
+    {
+      "id": "usb_004",
+      "class": "usb",
+      "path": "handheld/usb/usb_004.jpg",
+      "sha256": "950868f7203958985ddb6a7061418d2f44257e01d680a5afb1f79bb0890d4cac",
+      "bytes": 23389,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2008Computex_DnI_Award_SIG_Swing_Duo_Series.jpg",
+      "title": "File:2008Computex DnI Award SIG Swing Duo Series.jpg"
+    },
+    {
+      "id": "usb_005",
+      "class": "usb",
+      "path": "handheld/usb/usb_005.jpg",
+      "sha256": "92262f0067f0f924e1a6769627f5d8dc091c9cd1e07c7e4f9b7567f2c4029a66",
+      "bytes": 34556,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20160429_Diplohack_Brussel_(26769008575).jpg",
+      "title": "File:20160429 Diplohack Brussel (26769008575).jpg"
+    },
+    {
+      "id": "usb_006",
+      "class": "usb",
+      "path": "handheld/usb/usb_006.jpg",
+      "sha256": "9ada55a847a34c270105edaf7a8bd98533166472e9294ce07c071519b9bbe770",
+      "bytes": 16175,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:3Hamarkada_DIF-USB.jpg",
+      "title": "File:3Hamarkada DIF-USB.jpg"
+    },
+    {
+      "id": "usb_007",
+      "class": "usb",
+      "path": "handheld/usb/usb_007.jpg",
+      "sha256": "4cae621c87c12ef252fa767d5ee04cfb0f7375fc68cf54130d402958aee2ed1b",
+      "bytes": 35502,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:3usbsticks.jpg",
+      "title": "File:3usbsticks.jpg"
+    },
+    {
+      "id": "usb_008",
+      "class": "usb",
+      "path": "handheld/usb/usb_008.jpg",
+      "sha256": "8b5b3c48d579c0882c1cca7333cde73a13b935a32b6c1341689ade1ea95db328",
+      "bytes": 30145,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:4_USB_hubs_connected_to_several_devices.JPG",
+      "title": "File:4 USB hubs connected to several devices.JPG"
+    },
+    {
+      "id": "usb_009",
+      "class": "usb",
+      "path": "handheld/usb/usb_009.jpg",
+      "sha256": "5dc102f94d57781491e53559cbce394f36fc52b98cfe558b8583020d1fcda906",
+      "bytes": 73983,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:8gb_hp_pendrive.jpg",
+      "title": "File:8gb hp pendrive.jpg"
+    },
+    {
+      "id": "usb_010",
+      "class": "usb",
+      "path": "handheld/usb/usb_010.jpg",
+      "sha256": "19d8174a7a8a87f09b0f2c250fec2e5e94c744039cb90659b192e83ee1b947cd",
+      "bytes": 103394,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_USB_stick_with_a_Micro_USB_plug.png",
+      "title": "File:A USB stick with a Micro USB plug.png"
+    },
+    {
+      "id": "usb_011",
+      "class": "usb",
+      "path": "handheld/usb/usb_011.jpg",
+      "sha256": "c8b30586385eee75d6cd66dc5bcd68ebf5def74b561581242a97694cc3d9b18a",
+      "bytes": 21968,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Abloy_keys.jpg",
+      "title": "File:Abloy keys.jpg"
+    },
+    {
+      "id": "usb_012",
+      "class": "usb",
+      "path": "handheld/usb/usb_012.jpg",
+      "sha256": "750843de20ec96f3a075b7ec3c6a86233d36279e487ec93f39f8ac08d1399386",
+      "bytes": 50601,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AI_SmartBook_Exploded_view-key.png",
+      "title": "File:AI SmartBook Exploded view-key.png"
+    },
+    {
+      "id": "usb_013",
+      "class": "usb",
+      "path": "handheld/usb/usb_013.jpg",
+      "sha256": "8592137e09dbe6ee436f9aac24896a8ea87263aae8ba25ea537774ce5ea65534",
+      "bytes": 19142,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:All_the_pictures_have_all_been_washed_in_black_(3494139287).jpg",
+      "title": "File:All the pictures have all been washed in black (3494139287).jpg"
+    },
+    {
+      "id": "usb_014",
+      "class": "usb",
+      "path": "handheld/usb/usb_014.jpg",
+      "sha256": "22a5f0617fdb65bd8aa62551ad7efa4fb1416779cc2318c9ad49e228ac852c15",
+      "bytes": 7565,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Android_(16072205477).jpg",
+      "title": "File:Android (16072205477).jpg"
+    },
+    {
+      "id": "usb_015",
+      "class": "usb",
+      "path": "handheld/usb/usb_015.jpg",
+      "sha256": "b93093c8c8b4ca616e963e5e33a0d9b5097956ab705a0de1a8258b963d6aa7b6",
+      "bytes": 18377,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:ASC_Leiden_-_Library_-_Start_of_the_upload_of_about_6000_scanned_photos_from_13_USB_flash_drives,_August_2019.jpg",
+      "title": "File:ASC Leiden - Library - Start of the upload of about 6000 scanned photos from 13 USB flash drives, August 2019.jpg"
+    },
+    {
+      "id": "usb_016",
+      "class": "usb",
+      "path": "handheld/usb/usb_016.jpg",
+      "sha256": "8adf2bda3b60f00f34b4d5036fa59531b56acbd7974947b29a1ce823820af556",
+      "bytes": 24547,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Beeman%27s_USB_Flash_Drive.jpg",
+      "title": "File:Beeman's USB Flash Drive.jpg"
+    },
+    {
+      "id": "usb_017",
+      "class": "usb",
+      "path": "handheld/usb/usb_017.jpg",
+      "sha256": "809b5d46f528bae626bad085dda3dbfe77b534dca7bde17250ca53fd0f220760",
+      "bytes": 12279,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:BellaUSB.jpg",
+      "title": "File:BellaUSB.jpg"
+    },
+    {
+      "id": "usb_018",
+      "class": "usb",
+      "path": "handheld/usb/usb_018.jpg",
+      "sha256": "ae8820b7b35f62332489f03de682ed322a474e2b2011e861e92918bdc45b53ae",
+      "bytes": 25267,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Camel_Access_10.JPG",
+      "title": "File:Camel Access 10.JPG"
+    },
+    {
+      "id": "usb_019",
+      "class": "usb",
+      "path": "handheld/usb/usb_019.jpg",
+      "sha256": "c8557b836d115b6ea09675c7f4dad42684450f597dbc66ebbd23579d6e7352fa",
+      "bytes": 23746,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:CD-R_King_USB_Flash_Disk_AX_Series_16GB.jpg",
+      "title": "File:CD-R King USB Flash Disk AX Series 16GB.jpg"
+    },
+    {
+      "id": "usb_020",
+      "class": "usb",
+      "path": "handheld/usb/usb_020.jpg",
+      "sha256": "84bddb6198f69016bbb5c8d4f9d97fa3f9dc419f00c22912d301bc8bb2c403fa",
+      "bytes": 20247,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chiavi_USB.jpg",
+      "title": "File:Chiavi USB.jpg"
+    },
+    {
+      "id": "usb_021",
+      "class": "usb",
+      "path": "handheld/usb/usb_021.jpg",
+      "sha256": "a62442a0fe3b14bca1cd761b42b8a9c69d85753f7ce849b36050805fa4377588",
+      "bytes": 13534,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:China_Construction_Bank_First_Generation_USB_Key_1.jpg",
+      "title": "File:China Construction Bank First Generation USB Key 1.jpg"
+    },
+    {
+      "id": "usb_022",
+      "class": "usb",
+      "path": "handheld/usb/usb_022.jpg",
+      "sha256": "2eeb30ae24367cc914b18e1e86e180da073217256276d4fe9889c2b028bd9354",
+      "bytes": 27405,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Clipped_Sylvester_(15203144739).jpg",
+      "title": "File:Clipped Sylvester (15203144739).jpg"
+    },
+    {
+      "id": "usb_023",
+      "class": "usb",
+      "path": "handheld/usb/usb_023.jpg",
+      "sha256": "5f6385fe515a9be50b377acb85cba284300f02d3829357b1934992ceba47bfe9",
+      "bytes": 6393,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_1.jpg",
+      "title": "File:Clé USB 1.jpg"
+    },
+    {
+      "id": "usb_024",
+      "class": "usb",
+      "path": "handheld/usb/usb_024.jpg",
+      "sha256": "4a284ee59c6ab0b7fd3379eaad5ff3fc56861eff4860db606baf2644f61314a7",
+      "bytes": 11625,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_001.JPG",
+      "title": "File:Clé USB des 75 ans de l'UAICF 001.JPG"
+    },
+    {
+      "id": "usb_025",
+      "class": "usb",
+      "path": "handheld/usb/usb_025.jpg",
+      "sha256": "bbb2019e526c00a7ae879e2902c91b14affec1efcf419578fd760fc07d86a54b",
+      "bytes": 10882,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_002.JPG",
+      "title": "File:Clé USB des 75 ans de l'UAICF 002.JPG"
+    },
+    {
+      "id": "usb_026",
+      "class": "usb",
+      "path": "handheld/usb/usb_026.jpg",
+      "sha256": "a90f354f91bec19a5e01398d00485ebae351c8395ce13969b36c9cc4a3d3c834",
+      "bytes": 10223,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_003.JPG",
+      "title": "File:Clé USB des 75 ans de l'UAICF 003.JPG"
+    },
+    {
+      "id": "usb_027",
+      "class": "usb",
+      "path": "handheld/usb/usb_027.jpg",
+      "sha256": "27baa50aa15bf18e93675eb3e46b9e54ec6dcd2422f8c8a2e363285019928a07",
+      "bytes": 11267,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_004.JPG",
+      "title": "File:Clé USB des 75 ans de l'UAICF 004.JPG"
+    },
+    {
+      "id": "usb_028",
+      "class": "usb",
+      "path": "handheld/usb/usb_028.jpg",
+      "sha256": "6e399e1f6b03b6e474831c9d8cb6f195c709f692707fbfa23bb128fe2277643b",
+      "bytes": 11934,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_005.JPG",
+      "title": "File:Clé USB des 75 ans de l'UAICF 005.JPG"
+    },
+    {
+      "id": "usb_029",
+      "class": "usb",
+      "path": "handheld/usb/usb_029.jpg",
+      "sha256": "9309075ed92db439e5c7b30ed8f69d3db1159147bff4f3aab63f149dea9fa0bf",
+      "bytes": 11492,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9_USB_des_75_ans_de_l%27UAICF_006.JPG",
+      "title": "File:Clé USB des 75 ans de l'UAICF 006.JPG"
+    },
+    {
+      "id": "phone_000",
+      "class": "phone",
+      "path": "handheld/phone/phone_000.jpg",
+      "sha256": "8b187cb3460ae6305f7eb2808f974c063dc6ccb7f82932d5079ef652c231f364",
+      "bytes": 23061,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%22Funk%C4%8Dn%C3%AD_makety%22.jpg",
+      "title": "File:\"Funkční makety\".jpg"
+    },
+    {
+      "id": "phone_001",
+      "class": "phone",
+      "path": "handheld/phone/phone_001.jpg",
+      "sha256": "0548929bf4a03c6264901b3fdebd1205cf0e06c130460a435cf9a70f673f5679",
+      "bytes": 18005,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%22L%27altro_modo_di_vedere%22.jpg",
+      "title": "File:\"L'altro modo di vedere\".jpg"
+    },
+    {
+      "id": "phone_002",
+      "class": "phone",
+      "path": "handheld/phone/phone_002.jpg",
+      "sha256": "f80a55d380d761278ca5925da2a29fd5ef42e42879161903df20806e223005a9",
+      "bytes": 12011,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%27Mobile_phone-mobiele_telefoon-01.jpg",
+      "title": "File:'Mobile phone-mobiele telefoon-01.jpg"
+    },
+    {
+      "id": "phone_003",
+      "class": "phone",
+      "path": "handheld/phone/phone_003.jpg",
+      "sha256": "18bd48efad207c1041ea3ae7ac57075ec44922b265af32d1772fa7eb40c5288b",
+      "bytes": 15714,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:01_02_2023_-_Sess%C3%A3o_Plen%C3%A1ria_(52662285857).jpg",
+      "title": "File:01 02 2023 - Sessão Plenária (52662285857).jpg"
+    },
+    {
+      "id": "phone_004",
+      "class": "phone",
+      "path": "handheld/phone/phone_004.jpg",
+      "sha256": "89a451af7250e020b04fff05e6a31bf0e5ce502484734e505399935f3388fbcf",
+      "bytes": 14176,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20090325_%EB%A1%A4%EB%A6%AC%ED%8C%9D%ED%8F%B0%EC%A0%9C%ED%92%88%EC%82%AC%EC%A7%841.jpg",
+      "title": "File:20090325 롤리팝폰제품사진1.jpg"
+    },
+    {
+      "id": "phone_005",
+      "class": "phone",
+      "path": "handheld/phone/phone_005.jpg",
+      "sha256": "eb38eb63f7b95532489920809248e02b4d13d20b7bf6fc5a5f59f3584c449a7b",
+      "bytes": 21591,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2011-365-348_A_Tale_of_Two_Phones_(6514803505).jpg",
+      "title": "File:2011-365-348 A Tale of Two Phones (6514803505).jpg"
+    },
+    {
+      "id": "phone_006",
+      "class": "phone",
+      "path": "handheld/phone/phone_006.jpg",
+      "sha256": "30e75abc2e95ba6373fdffe3da2fe990369ca2e2f8b9f510ff08f0e9c3813b93",
+      "bytes": 40564,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2024-05-25_Mobile_phone_shelves,_Asda,_Inverness.jpg",
+      "title": "File:2024-05-25 Mobile phone shelves, Asda, Inverness.jpg"
+    },
+    {
+      "id": "phone_007",
+      "class": "phone",
+      "path": "handheld/phone/phone_007.jpg",
+      "sha256": "4e74eddea6e1b2ea4437bee07d72f291a25d9bb583a8e3ea47376f79d7ca5002",
+      "bytes": 33520,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:20250628_191627_MaxCom_36D.jpg",
+      "title": "File:20250628 191627 MaxCom 36D.jpg"
+    },
+    {
+      "id": "phone_008",
+      "class": "phone",
+      "path": "handheld/phone/phone_008.jpg",
+      "sha256": "a7a78097bdf30bb2df117d538a4cd38aba8f3503e7fcc5655337fadb47abb0e0",
+      "bytes": 25195,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:3G_speed_brussel_sept_2012_IMG_2886.JPG",
+      "title": "File:3G speed brussel sept 2012 IMG 2886.JPG"
+    },
+    {
+      "id": "phone_009",
+      "class": "phone",
+      "path": "handheld/phone/phone_009.jpg",
+      "sha256": "aad36d2ede3657212e2684e2aa6bb6f552f2ae8058a9019b409de9135f2f5dd7",
+      "bytes": 1371,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:3G_symbol_Android.png",
+      "title": "File:3G symbol Android.png"
+    },
+    {
+      "id": "phone_010",
+      "class": "phone",
+      "path": "handheld/phone/phone_010.jpg",
+      "sha256": "84e8db48ce777458dbf4cea0efa50519cbd801b5546549b133fb25a6d57cf39c",
+      "bytes": 3870,
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:4G_LTE_Logo_Android_4.1_on_the_Galaxy_Nexus.jpg",
+      "title": "File:4G LTE Logo Android 4.1 on the Galaxy Nexus.jpg"
+    },
+    {
+      "id": "phone_011",
+      "class": "phone",
+      "path": "handheld/phone/phone_011.jpg",
+      "sha256": "eb8231359766d70af84ad65f93bd653a4014c4b5c3ae76ce1177387f351b4848",
+      "bytes": 21289,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:5_online_Marketplaces_and_websites_for_selling_gadgets_(1).png",
+      "title": "File:5 online Marketplaces and websites for selling gadgets (1).png"
+    },
+    {
+      "id": "phone_012",
+      "class": "phone",
+      "path": "handheld/phone/phone_012.jpg",
+      "sha256": "d480515ed6c9b65ecfff6d03e4548790a98080fa42d6ca3365b4aee4bf8a0c31",
+      "bytes": 53873,
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:500px_photo_(59004866).jpeg",
+      "title": "File:500px photo (59004866).jpeg"
+    },
+    {
+      "id": "phone_013",
+      "class": "phone",
+      "path": "handheld/phone/phone_013.jpg",
+      "sha256": "a710e2501de7854fd953cd26dc070b9c51d1fd82bf26fda6e6e709eb554f9e49",
+      "bytes": 29428,
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:500px_photo_(60485448).jpeg",
+      "title": "File:500px photo (60485448).jpeg"
+    },
+    {
+      "id": "phone_014",
+      "class": "phone",
+      "path": "handheld/phone/phone_014.jpg",
+      "sha256": "61fd4a586d74cdcea68ff13ede0361a5f83230aeeb5862a86dc85d1a340599fd",
+      "bytes": 27793,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_-_Autenticaci%C3%B3n_EAP-AKA_prima.jpg",
+      "title": "File:5G - Autenticación EAP-AKA prima.jpg"
+    },
+    {
+      "id": "phone_015",
+      "class": "phone",
+      "path": "handheld/phone/phone_015.jpg",
+      "sha256": "36a1ce5fff55fec897543e25aa330279922743ec063b9e0513103e09638ac314",
+      "bytes": 15780,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_-_generaci%C3%B3n_del_par_claves_ef%C3%ADmeras.jpg",
+      "title": "File:5G - generación del par claves efímeras.jpg"
+    },
+    {
+      "id": "phone_016",
+      "class": "phone",
+      "path": "handheld/phone/phone_016.jpg",
+      "sha256": "9c926bac9a6e79ef025d936c99c4ed0b3cd47f162eeffcda453b6d4acd36c856",
+      "bytes": 19868,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_Acceso-5G_No-3GPP_No_Confiable.png",
+      "title": "File:5G Acceso-5G No-3GPP No Confiable.png"
+    },
+    {
+      "id": "phone_017",
+      "class": "phone",
+      "path": "handheld/phone/phone_017.jpg",
+      "sha256": "6a74b24e2dafd25a5f1f97130a12858f60e2da9a769a73878efe17e97113c1b3",
+      "bytes": 38618,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_gNodeB.png",
+      "title": "File:5G gNodeB.png"
+    },
+    {
+      "id": "phone_018",
+      "class": "phone",
+      "path": "handheld/phone/phone_018.jpg",
+      "sha256": "59b7066ba208c8cbd7c28b17a2ebdd83698419e6638ad3d6b5c3795a7c200a00",
+      "bytes": 19600,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_mobile_network_diagram.jpg",
+      "title": "File:5G mobile network diagram.jpg"
+    },
+    {
+      "id": "phone_019",
+      "class": "phone",
+      "path": "handheld/phone/phone_019.jpg",
+      "sha256": "87439d4991dc679a5bb4024257a39278d5e37cb3245293668f3b7e0c88d18992",
+      "bytes": 37886,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_RAN_Sharing_MOCN.png",
+      "title": "File:5G RAN Sharing MOCN.png"
+    },
+    {
+      "id": "phone_020",
+      "class": "phone",
+      "path": "handheld/phone/phone_020.jpg",
+      "sha256": "8797c7afcfd91d3e814c1fcdc721144f53c36319f33b95bca375643511d88db3",
+      "bytes": 33669,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_RAN_Sharing_MORAN.png",
+      "title": "File:5G RAN Sharing MORAN.png"
+    },
+    {
+      "id": "phone_021",
+      "class": "phone",
+      "path": "handheld/phone/phone_021.jpg",
+      "sha256": "210daa32277056015088e617a72aa2f91de561d70be04750eadb569064962ca3",
+      "bytes": 12451,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:5G_Visitor_Home_Network.jpg",
+      "title": "File:5G Visitor Home Network.jpg"
+    },
+    {
+      "id": "phone_022",
+      "class": "phone",
+      "path": "handheld/phone/phone_022.jpg",
+      "sha256": "fd75c50a7655eaf990a373e583579800255d43275124c734489f0c1fe10ab0d9",
+      "bytes": 8783,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:75_MOVIL.jpg",
+      "title": "File:75 MOVIL.jpg"
+    },
+    {
+      "id": "phone_023",
+      "class": "phone",
+      "path": "handheld/phone/phone_023.jpg",
+      "sha256": "f13ec7efb5b602bb15fb1a43bdfdc4aad54c77704c2f4f012f27de7abbd43056",
+      "bytes": 27187,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_child_with_a_ponytail_is_engaged_in_a_phone_conversation.jpg",
+      "title": "File:A child with a ponytail is engaged in a phone conversation.jpg"
+    },
+    {
+      "id": "phone_024",
+      "class": "phone",
+      "path": "handheld/phone/phone_024.jpg",
+      "sha256": "5e4b9cf3ed8f2e824122f2525ae2f24027e6eb451188d2279cb01dde09f4b814",
+      "bytes": 20716,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_couple_taking_pictures_of_Zulu_Dancing_on_their_cell_phones_(216307825).jpg",
+      "title": "File:A couple taking pictures of Zulu Dancing on their cell phones (216307825).jpg"
+    },
+    {
+      "id": "phone_025",
+      "class": "phone",
+      "path": "handheld/phone/phone_025.jpg",
+      "sha256": "d22eaf314a221ef6fedb831252202eae343992367a59b04bf121353f9f866d3b",
+      "bytes": 41864,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_few_years_of_mobile_digital_devices_-mobility_-cellphones_-pdas_-Clie_-palmpilot_(22101865264).jpg",
+      "title": "File:A few years of mobile digital devices -mobility -cellphones -pdas -Clie -palmpilot (22101865264).jpg"
+    },
+    {
+      "id": "phone_026",
+      "class": "phone",
+      "path": "handheld/phone/phone_026.jpg",
+      "sha256": "7cc3da08e7fbd8239ece19085d2ba8ed0f4a7d8435bfbcf0c8d3ce407d38dc4c",
+      "bytes": 18459,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_man_using_a_cell_phone_to_take_a_photo.jpg",
+      "title": "File:A man using a cell phone to take a photo.jpg"
+    },
+    {
+      "id": "phone_027",
+      "class": "phone",
+      "path": "handheld/phone/phone_027.jpg",
+      "sha256": "e613998829f26a0f07e391f3bb453d3062ee37916b2bdf0b6d21dba2c3feea5d",
+      "bytes": 28330,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_Portable_Call-Out_Telephone_1964_(9012776712).jpg",
+      "title": "File:A Portable Call-Out Telephone 1964 (9012776712).jpg"
+    },
+    {
+      "id": "phone_028",
+      "class": "phone",
+      "path": "handheld/phone/phone_028.jpg",
+      "sha256": "d6c0f13e29a07fe69fd9bfd654807cbf4b88e5793f4edededd49d66514c218fb",
+      "bytes": 53374,
+      "license": "CC BY-SA 3.0 de",
+      "source": "https://commons.wikimedia.org/wiki/File:A-Netz-Funktelefon_4967.jpg",
+      "title": "File:A-Netz-Funktelefon 4967.jpg"
+    },
+    {
+      "id": "phone_029",
+      "class": "phone",
+      "path": "handheld/phone/phone_029.jpg",
+      "sha256": "165b40563e1b3b1e86023a4ebffa50c84e282d8edbc7508c675fdf8075a52530",
+      "bytes": 23124,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Acceso_normal_a_redes_5G.png",
+      "title": "File:Acceso normal a redes 5G.png"
+    },
+    {
+      "id": "key_000",
+      "class": "key",
+      "path": "handheld/key/key_000.jpg",
+      "sha256": "aa8267d5df9b9db18261dfbe89a225cc0c3918dc73ccafb84b2d0782e236f425",
+      "bytes": 11101,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:02125jfNuestra_Se%C3%B1ora_de_los_Remedios_Parish_Sibul_Springs,_San_Miguel,_Bulacanfvf_06.jpg",
+      "title": "File:02125jfNuestra Señora de los Remedios Parish Sibul Springs, San Miguel, Bulacanfvf 06.jpg"
+    },
+    {
+      "id": "key_001",
+      "class": "key",
+      "path": "handheld/key/key_001.jpg",
+      "sha256": "b797b5bb3d0e69d576bd3d7ff0417252e715d5f512d024f32ba3223d27b9259d",
+      "bytes": 13370,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:07_2018_Biblioteca_Oliveriana_8_Marika_Frapiccini.jpg",
+      "title": "File:07 2018 Biblioteca Oliveriana 8 Marika Frapiccini.jpg"
+    },
+    {
+      "id": "key_002",
+      "class": "key",
+      "path": "handheld/key/key_002.jpg",
+      "sha256": "f989eb7fa8c602136c355aa818c7c47f50f62aa876fa9a6e180d06a9dd0f60b9",
+      "bytes": 21125,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:1959_Gretsch_6124_%22Single%22_Anniversary_Sunburst_with_OHSC_(SN_30003)_-_Original_Hard_Shell_Case%27s_key,_and_Filter%27Tron_pamphlet_(2016-03-23_13.02.49_by_Freebird).jpg",
+      "title": "File:1959 Gretsch 6124 \"Single\" Anniversary Sunburst with OHSC (SN 30003) - Original Hard Shell Case's key, and Filter'Tron pamphlet (2016-03-23 13.02.49 by Freebird).jpg"
+    },
+    {
+      "id": "key_003",
+      "class": "key",
+      "path": "handheld/key/key_003.jpg",
+      "sha256": "e2c1b50bcb2d1d7d8a3301b526e11776b6f0c00749d9d742d24a9eaac86bfccf",
+      "bytes": 17322,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:1970s_Mister_Minit_duplicate_key_for_Boda_locks_cut_on_Dominion_Lock_Co_B41B_blank.jpg",
+      "title": "File:1970s Mister Minit duplicate key for Boda locks cut on Dominion Lock Co B41B blank.jpg"
+    },
+    {
+      "id": "key_004",
+      "class": "key",
+      "path": "handheld/key/key_004.jpg",
+      "sha256": "912f8f8fda30673c754b5b478c722c7007e54011b636c67f8192ec9f4f55b693",
+      "bytes": 20616,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:1980s_or_1990s_wafer_lock_key_with_unidentified_manufacturer_airplane_logo.jpg",
+      "title": "File:1980s or 1990s wafer lock key with unidentified manufacturer airplane logo.jpg"
+    },
+    {
+      "id": "key_005",
+      "class": "key",
+      "path": "handheld/key/key_005.jpg",
+      "sha256": "c741504cd278486879f72512ec342e52ae903e55a32c60068bb62b7a0a957572",
+      "bytes": 64434,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2021-10-11_08_50_34_Keys_in_the_USS_Bowfin_(SS-287)_at_the_USS_Bowfin_Submarine_Museum_and_Park_at_Pearl_Harbor,_Oahu,_Hawaii.jpg",
+      "title": "File:2021-10-11 08 50 34 Keys in the USS Bowfin (SS-287) at the USS Bowfin Submarine Museum and Park at Pearl Harbor, Oahu, Hawaii.jpg"
+    },
+    {
+      "id": "key_006",
+      "class": "key",
+      "path": "handheld/key/key_006.jpg",
+      "sha256": "f4ae749f82276ee3c3778da1242f1ca39ae77cc1be9a12e071e4475bf20aa8b1",
+      "bytes": 32131,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2021._%D0%9C%D1%83%D0%B7%D0%B5%D0%B9_%D0%BF%D0%B8%D1%80%D0%B0%D1%82%D0%BE%D0%B2_%D0%A7%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%BC%D0%BE%D1%80%D1%8F_DSC_6058.jpg",
+      "title": "File:2021. Музей пиратов Черного моря DSC 6058.jpg"
+    },
+    {
+      "id": "key_007",
+      "class": "key",
+      "path": "handheld/key/key_007.jpg",
+      "sha256": "4a3f2f7f23cb66af43ed6ccfcbbc45c3bf7c18640b7ea7d140fa2eaa04d26a3f",
+      "bytes": 20876,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2023-05-18_Verfassungsfest_RLP_025.jpg",
+      "title": "File:2023-05-18 Verfassungsfest RLP 025.jpg"
+    },
+    {
+      "id": "key_008",
+      "class": "key",
+      "path": "handheld/key/key_008.jpg",
+      "sha256": "7fc2a41c70b6373619b7463bc2f4227115b484fa51e78458e2090f29daad1dfd",
+      "bytes": 9002,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:4-way_utility_key.JPG",
+      "title": "File:4-way utility key.JPG"
+    },
+    {
+      "id": "key_009",
+      "class": "key",
+      "path": "handheld/key/key_009.jpg",
+      "sha256": "f40656f610ad27617c644fe26ffa9cf8c29167d2762cd172c37ff2f960dc71fb",
+      "bytes": 29539,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:41075_Snehaveedu.jpg",
+      "title": "File:41075 Snehaveedu.jpg"
+    },
+    {
+      "id": "key_010",
+      "class": "key",
+      "path": "handheld/key/key_010.jpg",
+      "sha256": "2c0b0d43f07f9f4e6464cc5b0b81fbd3dd3a4725058bf7258eb72f176be1f31e",
+      "bytes": 26682,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_hand_holds_a_set_of_keys.jpg",
+      "title": "File:A hand holds a set of keys.jpg"
+    },
+    {
+      "id": "key_011",
+      "class": "key",
+      "path": "handheld/key/key_011.jpg",
+      "sha256": "c2ad24f67387628f0d8a31265507e78059a470b2200be7408983524d9c14bde8",
+      "bytes": 9767,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_key_is_inserted_in_a_door_lock.jpg",
+      "title": "File:A key is inserted in a door lock.jpg"
+    },
+    {
+      "id": "key_012",
+      "class": "key",
+      "path": "handheld/key/key_012.jpg",
+      "sha256": "9bed2d16f6e4f7765aad7ffc679f30a83a89256107ea3362278911b83a7d22fc",
+      "bytes": 14472,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_key_is_shown_inserted_into_a_lock.jpg",
+      "title": "File:A key is shown inserted into a lock.jpg"
+    },
+    {
+      "id": "key_013",
+      "class": "key",
+      "path": "handheld/key/key_013.jpg",
+      "sha256": "ae438508b8c91a1ea0d4b6808e934037a089755f3f6948e6cd5227c6b81a11f6",
+      "bytes": 10870,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_key_of_vintage_wooden_wall_clock_of_Smiths_(from_circa_1930s).jpg",
+      "title": "File:A key of vintage wooden wall clock of Smiths (from circa 1930s).jpg"
+    },
+    {
+      "id": "key_014",
+      "class": "key",
+      "path": "handheld/key/key_014.jpg",
+      "sha256": "2b25dede20415f65634ab04df159ce5358486aa611ecce8f1473ba6642119c85",
+      "bytes": 66906,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Abgebrochener_Schl%C3%BCssel_im_Profilzylinder,_gedreht_2026-09-30.jpg",
+      "title": "File:Abgebrochener Schlüssel im Profilzylinder, gedreht 2026-09-30.jpg"
+    },
+    {
+      "id": "key_015",
+      "class": "key",
+      "path": "handheld/key/key_015.jpg",
+      "sha256": "37ab5653c31237b3179dcb9d358d8f71b4cdbd5cf66f41a27ebe899382f5f240",
+      "bytes": 70851,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Abgebrochener_Schl%C3%BCssel_im_Profilzylinder,_Grundstellung_2026-09-30.jpg",
+      "title": "File:Abgebrochener Schlüssel im Profilzylinder, Grundstellung 2026-09-30.jpg"
+    },
+    {
+      "id": "key_016",
+      "class": "key",
+      "path": "handheld/key/key_016.jpg",
+      "sha256": "8ae92cb1008311b4b1971c15621f38c2b2c482853b8d4eb87302e3eee4dc60df",
+      "bytes": 19816,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Albrecht_Metzger_01.JPG",
+      "title": "File:Albrecht Metzger 01.JPG"
+    },
+    {
+      "id": "key_017",
+      "class": "key",
+      "path": "handheld/key/key_017.jpg",
+      "sha256": "7b1352f28bc5afc9f0b3b461d841f2b41a773ff8aac14aad5209d2c639309447",
+      "bytes": 32019,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alcatraz,_Wikiexp_32.jpg",
+      "title": "File:Alcatraz, Wikiexp 32.jpg"
+    },
+    {
+      "id": "key_018",
+      "class": "key",
+      "path": "handheld/key/key_018.jpg",
+      "sha256": "c98f599d12e41252c2541993f1d8c49a06f27e1b1f404ef7c731ab3d8b176b52",
+      "bytes": 45900,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:An_alternative_to_a_padlock_-_geograph.org.uk_-_7455681.jpg",
+      "title": "File:An alternative to a padlock - geograph.org.uk - 7455681.jpg"
+    },
+    {
+      "id": "key_019",
+      "class": "key",
+      "path": "handheld/key/key_019.jpg",
+      "sha256": "42beeaea6f4a5c6626c1c91a2d5bd16fce81aa8ed88f41607bedcb0d3b59ffde",
+      "bytes": 31359,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ancient_rusty_key.jpg",
+      "title": "File:Ancient rusty key.jpg"
+    },
+    {
+      "id": "key_020",
+      "class": "key",
+      "path": "handheld/key/key_020.jpg",
+      "sha256": "c4b6fdd20a7eaf07bb2d4d9080f2aa0da397f4b2db970272e1b012a1ff553fd9",
+      "bytes": 25359,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Angelina_Litvin_2015-08-31_(Unsplash_YL7Y9uZ5O98).jpg",
+      "title": "File:Angelina Litvin 2015-08-31 (Unsplash YL7Y9uZ5O98).jpg"
+    },
+    {
+      "id": "key_021",
+      "class": "key",
+      "path": "handheld/key/key_021.jpg",
+      "sha256": "3481f6477c2b34b5e871e892e3255ed98cfe47562656393133a4b49a6d5b15c4",
+      "bytes": 229,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AnonEditWarning.png",
+      "title": "File:AnonEditWarning.png"
+    },
+    {
+      "id": "key_022",
+      "class": "key",
+      "path": "handheld/key/key_022.jpg",
+      "sha256": "4399e14c14aa36e11af67164a370e28edb4594f35ffdd8ac3ae636e1b133e8e5",
+      "bytes": 16779,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Aux_deux_cl%C3%A9s_crois%C3%A9es._Enseigne_de_serrurier._Paris,_EN56.jpg",
+      "title": "File:Aux deux clés croisées. Enseigne de serrurier. Paris, EN56.jpg"
+    },
+    {
+      "id": "key_023",
+      "class": "key",
+      "path": "handheld/key/key_023.jpg",
+      "sha256": "9296b02b74c0a9dd9090cb5c76c61237de8fe54d5c947aec012a9a6e439f56b9",
+      "bytes": 11234,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bathroom_key_with_pole_attached_for_identification.jpg",
+      "title": "File:Bathroom key with pole attached for identification.jpg"
+    },
+    {
+      "id": "key_025",
+      "class": "key",
+      "path": "handheld/key/key_025.jpg",
+      "sha256": "ee3e4485ef521f2758dcc28c7448ec2579e865b3b710ea915e6d2960456b1d3d",
+      "bytes": 11993,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bike_seat_marked_with_identification_tags_at_a_bicycle_shop_in_a_bustling_urban_area.jpg",
+      "title": "File:Bike seat marked with identification tags at a bicycle shop in a bustling urban area.jpg"
+    },
+    {
+      "id": "key_026",
+      "class": "key",
+      "path": "handheld/key/key_026.jpg",
+      "sha256": "f334b861bcd288ad2d9ab6e77b5f9c6ef9743a53bb0846356204cacdec4a0a62",
+      "bytes": 16407,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bike_with_keys.jpg",
+      "title": "File:Bike with keys.jpg"
+    },
+    {
+      "id": "key_027",
+      "class": "key",
+      "path": "handheld/key/key_027.jpg",
+      "sha256": "b998035aeb50e1b2e73a03e38bae51faeeb0471e0924daf6b184ee5ba1e694fd",
+      "bytes": 9688,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bit_Key_by_Russell_%26_Erwin_Mfg.jpg",
+      "title": "File:Bit Key by Russell & Erwin Mfg.jpg"
+    },
+    {
+      "id": "key_028",
+      "class": "key",
+      "path": "handheld/key/key_028.jpg",
+      "sha256": "28b3b84fd398d53e817b7578afa4318b92f5cf103c4c34b871c376294d015d1b",
+      "bytes": 62844,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bossn%C3%B8kkel.jpg",
+      "title": "File:Bossnøkkel.jpg"
+    },
+    {
+      "id": "earbuds_000",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_000.jpg",
+      "sha256": "6bd2f556b978078d1dbe7e251c65d8acc3f8db3ec1f424d83f0d3ea8a6e6dcc0",
+      "bytes": 21368,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2012_Paris-Roubaix,_Marco_Haller_(6918872072).jpg",
+      "title": "File:2012 Paris-Roubaix, Marco Haller (6918872072).jpg"
+    },
+    {
+      "id": "earbuds_001",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_001.jpg",
+      "sha256": "308003e5e4a308b3081549c08fb290c9ae1d254380bea2d381f3536f43372445",
+      "bytes": 12917,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2012042001_Ohrhoerer_Seitenansicht_2012.jpg",
+      "title": "File:2012042001 Ohrhoerer Seitenansicht 2012.jpg"
+    },
+    {
+      "id": "earbuds_002",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_002.jpg",
+      "sha256": "49078adf304fef781e1b7a751a396aa627cd14492cb3f72d8db3e6a01809ee4a",
+      "bytes": 11249,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2012042002_Ohrhoerer_seitenansicht_2012.jpg",
+      "title": "File:2012042002 Ohrhoerer seitenansicht 2012.jpg"
+    },
+    {
+      "id": "earbuds_003",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_003.jpg",
+      "sha256": "c441dd111e803cbc0bc1a942ceeeeb4754363e7bf4a95cc0819a9ea73b261172",
+      "bytes": 44294,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20181003_M%C3%BCnsterland_Giro,_Team_Bora-hansgrohe_(07698).jpg",
+      "title": "File:20181003 Münsterland Giro, Team Bora-hansgrohe (07698).jpg"
+    },
+    {
+      "id": "earbuds_004",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_004.jpg",
+      "sha256": "79e88717361d89558be4533397a2dcf6b30f03ca894f2e5527b061e2c558ce65",
+      "bytes": 33693,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2019_UEC_Track_Elite_European_Championships_056.jpg",
+      "title": "File:2019 UEC Track Elite European Championships 056.jpg"
+    },
+    {
+      "id": "earbuds_005",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_005.jpg",
+      "sha256": "c0c59a81d632576495eedb2b9ea5d1a1aee02306e2fba4019233aaf2ab4962b2",
+      "bytes": 28869,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2021_Danish_National_Time_Trial_Championships-Gustav_Wang.jpg",
+      "title": "File:2021 Danish National Time Trial Championships-Gustav Wang.jpg"
+    },
+    {
+      "id": "earbuds_006",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_006.jpg",
+      "sha256": "f994e8ac663d73671bc635f190665754491624dcd9d66cb661c34047aa909976",
+      "bytes": 38399,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2021-05-29_1._FC_Lokomotive_Leipzig_gegen_Chemnitzer_FC_(Finale_Wernesgr%C3%BCner_Sachsenpokal_2020-21)_by_Sandro_Halank%E2%80%93008.jpg",
+      "title": "File:2021-05-29 1. FC Lokomotive Leipzig gegen Chemnitzer FC (Finale Wernesgrüner Sachsenpokal 2020-21) by Sandro Halank–008.jpg"
+    },
+    {
+      "id": "earbuds_007",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_007.jpg",
+      "sha256": "9bd77eb3d9c1b52bc586f7f9f540d3de2bf2d889338569942a458d63421803e5",
+      "bytes": 14128,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Accutone_Taurus_Headphone_with_3.5mm_Plug.jpg",
+      "title": "File:Accutone Taurus Headphone with 3.5mm Plug.jpg"
+    },
+    {
+      "id": "earbuds_008",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_008.jpg",
+      "sha256": "9d8fbee99af528840c2251916e55edce5a1ef90e1855c7ca304a935fe654f938",
+      "bytes": 51126,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:ACE_GO%E3%81%AELightning%E3%82%A4%E3%83%A4%E3%83%9B%E3%83%B3.jpg",
+      "title": "File:ACE GOのLightningイヤホン.jpg"
+    },
+    {
+      "id": "earbuds_009",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_009.jpg",
+      "sha256": "e7411f5657c382bea055e3e51a90a1b9f8ca6e4259425ddc58f3c4a67ecbab01",
+      "bytes": 14141,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Aiwa_Sound_GT_-_Right_ear_bud_(Sold_circa_mid_90s).jpg",
+      "title": "File:Aiwa Sound GT - Right ear bud (Sold circa mid 90s).jpg"
+    },
+    {
+      "id": "earbuds_010",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_010.jpg",
+      "sha256": "f1b6c5c6e23e20761236f2ffa695a49a40cd0cdbd3258a146fbc987ac12244cd",
+      "bytes": 20332,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AKG_Samsung_bundle_earphone.jpg",
+      "title": "File:AKG Samsung bundle earphone.jpg"
+    },
+    {
+      "id": "earbuds_011",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_011.jpg",
+      "sha256": "510b79432bc146761474a2ed0f448d3e3196e2e97ed9c62737546243a3a58c50",
+      "bytes": 43489,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Anker_SoundBuds_Slim.jpg",
+      "title": "File:Anker SoundBuds Slim.jpg"
+    },
+    {
+      "id": "earbuds_012",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_012.jpg",
+      "sha256": "9d6c1c3ac511614d515def68d091e1295e3b8de3533774ad592ec774844878e9",
+      "bytes": 11649,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Auriculares_Blancos.jpg",
+      "title": "File:Auriculares Blancos.jpg"
+    },
+    {
+      "id": "earbuds_013",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_013.jpg",
+      "sha256": "39817c1d1f5819ec45e2722f70d93cf88952827a51c1c5de38b67f3618bcc388",
+      "bytes": 18704,
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Aurisonics_ASG-2_with_Bass_Port01.JPG",
+      "title": "File:Aurisonics ASG-2 with Bass Port01.JPG"
+    },
+    {
+      "id": "earbuds_014",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_014.jpg",
+      "sha256": "96e7212ef17dd2f54e6601ba802a3b00b13d306a17289969258acedba952b36f",
+      "bytes": 19273,
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:B%26O_A8.JPG",
+      "title": "File:B&O A8.JPG"
+    },
+    {
+      "id": "earbuds_015",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_015.jpg",
+      "sha256": "2cf9851e103aba26ecc27e408de320e5030c27b3ee01c4fc05444e774cfd19d8",
+      "bytes": 56242,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseus_Bowie_MC1_-_15.jpg",
+      "title": "File:Baseus Bowie MC1 - 15.jpg"
+    },
+    {
+      "id": "earbuds_016",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_016.jpg",
+      "sha256": "f5193bdfd315a9a60b490c41dd634c6cb593748eba5452eee71fd2682b24d1fe",
+      "bytes": 31444,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseus_Bowie_MC1_-_8.jpg",
+      "title": "File:Baseus Bowie MC1 - 8.jpg"
+    },
+    {
+      "id": "earbuds_017",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_017.jpg",
+      "sha256": "d996ca8fc7294860b3d39778455e0c152375f6770043a334489d0dd92a8e9fc1",
+      "bytes": 13964,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Beyerdynamic_XP2.jpg",
+      "title": "File:Beyerdynamic XP2.jpg"
+    },
+    {
+      "id": "earbuds_018",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_018.jpg",
+      "sha256": "910091558ebc48d79e46551f0760184a7c0fc879c57226a8a84aa4f84d0ad714",
+      "bytes": 25116,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bluetooth-headset%27s.JPG",
+      "title": "File:Bluetooth-headset's.JPG"
+    },
+    {
+      "id": "earbuds_019",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_019.jpg",
+      "sha256": "b6fd6f2a7bce52b5affa08a05a5bc37005391dd8c140e07652a67fb4632ffbe9",
+      "bytes": 18310,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Canalphone_sleeves.jpg",
+      "title": "File:Canalphone sleeves.jpg"
+    },
+    {
+      "id": "earbuds_020",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_020.jpg",
+      "sha256": "b10863adaf5f392321fe436f93c003aa7d5a6db9d5904f2803bfdabbbdc3a7ba",
+      "bytes": 11063,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Casque_intra_DSC9149EC.jpg",
+      "title": "File:Casque intra DSC9149EC.jpg"
+    },
+    {
+      "id": "earbuds_021",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_021.jpg",
+      "sha256": "48c66184695c3a581f0b90f0ac2182f328a1d61f142a6c11b3f45fba796c84fd",
+      "bytes": 23896,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:CNCD_Berlin_session_2019_(2019-04-27_14.17.14_by_Ville_Hyv%C3%B6nen).jpg",
+      "title": "File:CNCD Berlin session 2019 (2019-04-27 14.17.14 by Ville Hyvönen).jpg"
+    },
+    {
+      "id": "earbuds_022",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_022.jpg",
+      "sha256": "b29bd55b451d0a5ceed1dfa9fe07e0d5990cbcaba97ea94a2c9ad8b893e5efa0",
+      "bytes": 21880,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:CNCD_Berlin_session_2019_(2019-04-27_14.17.18_by_Ville_Hyv%C3%B6nen).jpg",
+      "title": "File:CNCD Berlin session 2019 (2019-04-27 14.17.18 by Ville Hyvönen).jpg"
+    },
+    {
+      "id": "earbuds_023",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_023.jpg",
+      "sha256": "ba62e382b6905fc9e74a8b1b0aa60e3ae71fc923cc07412778632225bada80c7",
+      "bytes": 11453,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Core_Neon_Blue_Earbuds.jpg",
+      "title": "File:Core Neon Blue Earbuds.jpg"
+    },
+    {
+      "id": "earbuds_024",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_024.jpg",
+      "sha256": "f1f2a52f96843299bd98b2c6f073246db70e915a766e184817f8d56c184eb389",
+      "bytes": 15325,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cre8_Sounds.jpg",
+      "title": "File:Cre8 Sounds.jpg"
+    },
+    {
+      "id": "earbuds_025",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_025.jpg",
+      "sha256": "02c541ff245629cd9318d5c1b415271656ad5c98fcb4e5e686d1eee055c9a21a",
+      "bytes": 19047,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Desk-music-headphones-earphones_(24243083451).jpg",
+      "title": "File:Desk-music-headphones-earphones (24243083451).jpg"
+    },
+    {
+      "id": "earbuds_026",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_026.jpg",
+      "sha256": "3c0e548dc8deaa6d6038dd8214c7f64a37f4e21dc57b903b0e69a36960e4ff57",
+      "bytes": 27922,
+      "license": "CC BY-SA 3.0 de",
+      "source": "https://commons.wikimedia.org/wiki/File:DLV_Leichtathletik_DM_2014_Julian_REUS_by_Olaf_Kosinsky_-7.jpg",
+      "title": "File:DLV Leichtathletik DM 2014 Julian REUS by Olaf Kosinsky -7.jpg"
+    },
+    {
+      "id": "earbuds_027",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_027.jpg",
+      "sha256": "937447485527b8d5af18bdf13faff8f57ab4b9101f0a695127d61713cd795f2a",
+      "bytes": 71103,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ear_buds.jpg",
+      "title": "File:Ear buds.jpg"
+    },
+    {
+      "id": "earbuds_028",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_028.jpg",
+      "sha256": "6be99ac8d186eb98f353a26abe80f9ce6f5c279add61aa48023e6c53679e6821",
+      "bytes": 16687,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ear_set.jpg",
+      "title": "File:Ear set.jpg"
+    },
+    {
+      "id": "earbuds_029",
+      "class": "earbuds",
+      "path": "handheld/earbuds/earbuds_029.jpg",
+      "sha256": "af07b70ba8e2a021f1888b8f5bd1f3ce9ce4cea73e9fbd8dd5349e7d7e480988",
+      "bytes": 11877,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Earphone.jpg",
+      "title": "File:Earphone.jpg"
+    },
+    {
+      "id": "empty_hand_000",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_000.jpg",
+      "sha256": "dedea8e7123402ebf2d749b3e585fb25b3241176c1a4db7d1157b83124b18d5f",
+      "bytes": 19297,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:11-12-1923,_le_radiographe_Soret_%C3%A0_Lariboisi%C3%A8re_apr%C3%A8s_son_amputation_de_la_main_-_btv1b53122849h.jpg",
+      "title": "File:11-12-1923, le radiographe Soret à Lariboisière après son amputation de la main - btv1b53122849h.jpg"
+    },
+    {
+      "id": "empty_hand_001",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_001.jpg",
+      "sha256": "81b0394fa58cb455c4c002cc38304d2f6797a659005e3596655154c6e89e3dc8",
+      "bytes": 9173,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2016_366_38_Reach_(24255197734).jpg",
+      "title": "File:2016 366 38 Reach (24255197734).jpg"
+    },
+    {
+      "id": "empty_hand_002",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_002.jpg",
+      "sha256": "6e48321ea1ef4e5ac55a5bb5e08cc0c413e25d2c35d93d8d82c3a822ff6282ab",
+      "bytes": 15052,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:20180920-RD-PJK-0482_TONED.jpg",
+      "title": "File:20180920-RD-PJK-0482 TONED.jpg"
+    },
+    {
+      "id": "empty_hand_003",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_003.jpg",
+      "sha256": "9ae591b5bf62d4e3a2a42e14df111ba56758dad1ea36806eeda0fdeda3f9827f",
+      "bytes": 20502,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2024-06-29_15-13-27_BRF-Belfort.jpg",
+      "title": "File:2024-06-29 15-13-27 BRF-Belfort.jpg"
+    },
+    {
+      "id": "empty_hand_004",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_004.jpg",
+      "sha256": "11df6e55dec279244a8f7c672869253c984a802a19d48f0139dac54456a4cfd0",
+      "bytes": 22031,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:3D_MEB_Marines_Tests_Rapid_Response_Capabilities_Through_Alert_Contingency_MAGTF_Exercise_(9068791).jpg",
+      "title": "File:3D MEB Marines Tests Rapid Response Capabilities Through Alert Contingency MAGTF Exercise (9068791).jpg"
+    },
+    {
+      "id": "empty_hand_005",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_005.jpg",
+      "sha256": "5d966e92124b478680f5fff8a8c598fe9a5b58bef7f7fa747b61974b2c7bfe85",
+      "bytes": 22786,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:77-365%C2%B2,_D%C3%ADa_de_campo_-_Flickr_-_anieto2k.jpg",
+      "title": "File:77-365², Día de campo - Flickr - anieto2k.jpg"
+    },
+    {
+      "id": "empty_hand_006",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_006.jpg",
+      "sha256": "6ba78bac58bdc0c963b623d1007705d6af032bf741e5434c21feaa7696430403",
+      "bytes": 55271,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:8_years_old_boy_with_six_fingers_each.jpg",
+      "title": "File:8 years old boy with six fingers each.jpg"
+    },
+    {
+      "id": "empty_hand_007",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_007.jpg",
+      "sha256": "32d4eecad041e6e2aa4b37c87a544f7a7c2f74be116049c32517bdb379a7b1fc",
+      "bytes": 26787,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_abashoferi.jpg",
+      "title": "File:A abashoferi.jpg"
+    },
+    {
+      "id": "empty_hand_008",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_008.jpg",
+      "sha256": "f691d0310e27d45eb898bf029067aadec5dd0391001f6467fda67c31fc601527",
+      "bytes": 52380,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_beautiful_hand.jpg",
+      "title": "File:A beautiful hand.jpg"
+    },
+    {
+      "id": "empty_hand_009",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_009.jpg",
+      "sha256": "bdd16ccec8d7d3d2585d8f5ed4b9f59b7f1f0a7a8cf0d65cbc445eee192b9bbb",
+      "bytes": 11226,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_hand_holds_a_snail_on_a_dirt_path_surrounded_by_green_trees_in_the_afternoon_light.jpg",
+      "title": "File:A hand holds a snail on a dirt path surrounded by green trees in the afternoon light.jpg"
+    },
+    {
+      "id": "empty_hand_010",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_010.jpg",
+      "sha256": "85c45c7a30cf1ddeb79dbb1106ad262e5f5457c51844009439a9e2ef99f07d61",
+      "bytes": 28074,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_hand_rests_on_a_weathered_wooden_surface.jpg",
+      "title": "File:A hand rests on a weathered wooden surface.jpg"
+    },
+    {
+      "id": "empty_hand_011",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_011.jpg",
+      "sha256": "f2f2f677b6c090c57ea40ada031ddc8dcbaef656f5e0f5736e3e63f9ae2d00b1",
+      "bytes": 217519,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_human_hand.png",
+      "title": "File:A human hand.png"
+    },
+    {
+      "id": "empty_hand_012",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_012.jpg",
+      "sha256": "0b8077effa813e6c48e5f434d793eca672032546710ba3541814365366663d2a",
+      "bytes": 16225,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_person_holds_a_glass_bowl_filled_with_water.jpg",
+      "title": "File:A person holds a glass bowl filled with water.jpg"
+    },
+    {
+      "id": "empty_hand_013",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_013.jpg",
+      "sha256": "6cbd0b5a2d972eef2cd6a3ea5e5e99faaebd5941822bfb4e2aa91ce921db9258",
+      "bytes": 40040,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_small_child%27s_hand_stretches_toward_a_laptop_keyboard.jpg",
+      "title": "File:A small child's hand stretches toward a laptop keyboard.jpg"
+    },
+    {
+      "id": "empty_hand_014",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_014.jpg",
+      "sha256": "c574cf1df31446f28f28618ecab9ccfb314bf11e1cd38b663824a086652a055c",
+      "bytes": 13195,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_young_woman_sits_outside,_dressed_in_a_casual_outfit,_extending_her_hand_in_a_welcoming_gesture.jpg",
+      "title": "File:A young woman sits outside, dressed in a casual outfit, extending her hand in a welcoming gesture.jpg"
+    },
+    {
+      "id": "empty_hand_015",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_015.jpg",
+      "sha256": "0dba7bf7b5e7e258569f3f77aae88564acce46f2249fb018f3d3d5b4e43cce8e",
+      "bytes": 39043,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Achieving_my_dreams.jpg",
+      "title": "File:Achieving my dreams.jpg"
+    },
+    {
+      "id": "empty_hand_016",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_016.jpg",
+      "sha256": "ee05be7ac952b330a4d45427cd6bd6fbd3e6624938f8583598282f884294089c",
+      "bytes": 27622,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AG1_8346.jpg",
+      "title": "File:AG1 8346.jpg"
+    },
+    {
+      "id": "empty_hand_017",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_017.jpg",
+      "sha256": "9658947225043d1032bb66baaaa5ec95b3dec7c1d8529c544ed5b2d7565c775c",
+      "bytes": 12613,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_National_Guard_emergency_managers_continue_training_at_Global_Dragon_150318-Z-SV144-052.jpg",
+      "title": "File:Air National Guard emergency managers continue training at Global Dragon 150318-Z-SV144-052.jpg"
+    },
+    {
+      "id": "empty_hand_018",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_018.jpg",
+      "sha256": "bba8fb57327da342e38b5b8b55398b422e3a8b482305fb342d03ec53d9a10137",
+      "bytes": 29517,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alam_or_Panja,_circa_1770-1790_CE,_Deccan,_India,_housed_in_the_National_Museum,_New_Delhi.jpg",
+      "title": "File:Alam or Panja, circa 1770-1790 CE, Deccan, India, housed in the National Museum, New Delhi.jpg"
+    },
+    {
+      "id": "empty_hand_019",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_019.jpg",
+      "sha256": "f9c2e938eef4c7e5f6260f9c4f5bb2b864cd1bb011bc1cdb90a7f6bbb91dead3",
+      "bytes": 52147,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alectryonia.jpg",
+      "title": "File:Alectryonia.jpg"
+    },
+    {
+      "id": "empty_hand_020",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_020.jpg",
+      "sha256": "078ecb9701e6a478dd5ef3eaa87e7770690c7a4bb9049bfada7299b7c9080f25",
+      "bytes": 14141,
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:All_For_One_-_Flickr_-_jeff_golden.jpg",
+      "title": "File:All For One - Flickr - jeff golden.jpg"
+    },
+    {
+      "id": "empty_hand_021",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_021.jpg",
+      "sha256": "cf7385bb954e4d08aa097fdc03e05bd04c131940dc3ae616791109fb2a94ba90",
+      "bytes": 8942,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:An_important_body_organ_of_a_human_body_02.jpg",
+      "title": "File:An important body organ of a human body 02.jpg"
+    },
+    {
+      "id": "empty_hand_022",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_022.jpg",
+      "sha256": "b5175f391f45c5e106f585c7e6f620c5cde29488db4e599a9cb457b2274decbe",
+      "bytes": 33086,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Animal_skin_on_sale_at_the_Monday_Market_in_Kakuri,_Kaduna_02.jpg",
+      "title": "File:Animal skin on sale at the Monday Market in Kakuri, Kaduna 02.jpg"
+    },
+    {
+      "id": "empty_hand_023",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_023.jpg",
+      "sha256": "a8758e561b7710e9900a9ce13f598a469456f97e06cc95706fb6ad27c7a3c432",
+      "bytes": 29517,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Baby_holding_adult_hand.jpg",
+      "title": "File:Baby holding adult hand.jpg"
+    },
+    {
+      "id": "empty_hand_024",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_024.jpg",
+      "sha256": "baeb6a337bb21a7bb1696f914b934d477761edaa14c76a4780fcd71c177da649",
+      "bytes": 37486,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Banane_frecinette-1.jpg",
+      "title": "File:Banane frecinette-1.jpg"
+    },
+    {
+      "id": "empty_hand_025",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_025.jpg",
+      "sha256": "843be8d98962db02f54faeebb608a3552935d0e394ee1aded96fdc444217097c",
+      "bytes": 29288,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Banane_frecinette-2.jpg",
+      "title": "File:Banane frecinette-2.jpg"
+    },
+    {
+      "id": "empty_hand_026",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_026.jpg",
+      "sha256": "cbf0040494f5d77721bfee779eb9d6ea27fa0ac3bc6c2cfd5cc63edba30a7ebc",
+      "bytes": 14202,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bedford,_United_Kingdom_(Unsplash).jpg",
+      "title": "File:Bedford, United Kingdom (Unsplash).jpg"
+    },
+    {
+      "id": "empty_hand_027",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_027.jpg",
+      "sha256": "4a3fe89ad001a982a45c2c4a131f485fdf41dccd93cae00476564843af99cbc1",
+      "bytes": 3230,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bliss_-_hand.jpg",
+      "title": "File:Bliss - hand.jpg"
+    },
+    {
+      "id": "empty_hand_028",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_028.jpg",
+      "sha256": "7ecfa2957444448dbb30a35b2aea0b5382a2928216e2a1800f19a78405b61dd2",
+      "bytes": 10115,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Blisters_on_the_hand_and_fingers.jpg",
+      "title": "File:Blisters on the hand and fingers.jpg"
+    },
+    {
+      "id": "empty_hand_029",
+      "class": "empty_hand",
+      "path": "handheld/empty_hand/empty_hand_029.jpg",
+      "sha256": "ffa15993b4c2fc308b2e7299f5c3d7c1a8b88fda0a3c01ffab6b25a9ee55904e",
+      "bytes": 34997,
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bridal_Mehndi_Design.jpg",
+      "title": "File:Bridal Mehndi Design.jpg"
+    },
+    {
+      "id": "remote_000",
+      "class": "remote",
+      "path": "handheld/remote/remote_000.jpg",
+      "sha256": "ea66b7517af05deb52972e9c36012e72b87ad66c642e40224839824f663d5b60",
+      "bytes": 34116,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:11th_MEU_141210-M-CB493-243_(16090034758).jpg",
+      "title": "File:11th MEU 141210-M-CB493-243 (16090034758).jpg"
+    },
+    {
+      "id": "remote_001",
+      "class": "remote",
+      "path": "handheld/remote/remote_001.jpg",
+      "sha256": "5a2f3b5056d9f45f681850e0e74e58a24d06ee8e22cd4595b3209ca2d3e4bc09",
+      "bytes": 23343,
+      "license": "CC BY-SA 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:1994_uwe-paradise_hg.jpg",
+      "title": "File:1994 uwe-paradise hg.jpg"
+    },
+    {
+      "id": "remote_002",
+      "class": "remote",
+      "path": "handheld/remote/remote_002.jpg",
+      "sha256": "d5c7c5a605735cff98282642732df109b9d93a7300fd0de8b2c2a6e8ba3ffa4b",
+      "bytes": 54678,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_tv_remote_control_in_hand.jpg",
+      "title": "File:A tv remote control in hand.jpg"
+    },
+    {
+      "id": "remote_003",
+      "class": "remote",
+      "path": "handheld/remote/remote_003.jpg",
+      "sha256": "e524dd0f3f26ff44009ab07bf468d2231d2141532d870410599586e1f783d142",
+      "bytes": 42375,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Abattage_c%C3%A2blage_01.jpg",
+      "title": "File:Abattage câblage 01.jpg"
+    },
+    {
+      "id": "remote_004",
+      "class": "remote",
+      "path": "handheld/remote/remote_004.jpg",
+      "sha256": "4c7cdafd992f267f47d5ae27b8dd1b7a1af85a0c9d2d23ad04177bbc2a9e068e",
+      "bytes": 42898,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Abattage_c%C3%A2blage_02.jpg",
+      "title": "File:Abattage câblage 02.jpg"
+    },
+    {
+      "id": "remote_005",
+      "class": "remote",
+      "path": "handheld/remote/remote_005.jpg",
+      "sha256": "dba953ba9b36c1737a4f9bc1f47c2b1365da1a3dcc6fd11e97dfb073ca4f3878",
+      "bytes": 51180,
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:AQUOS_Familink_Remote_Controller_(Compatible_product).jpg",
+      "title": "File:AQUOS Familink Remote Controller (Compatible product).jpg"
+    },
+    {
+      "id": "remote_006",
+      "class": "remote",
+      "path": "handheld/remote/remote_006.jpg",
+      "sha256": "61990a9e3c8606e23ead9899c966008d8c5313de6e4af1586e6838029eb21869",
+      "bytes": 16874,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AUC65_(8049814095).jpg",
+      "title": "File:AUC65 (8049814095).jpg"
+    },
+    {
+      "id": "remote_007",
+      "class": "remote",
+      "path": "handheld/remote/remote_007.jpg",
+      "sha256": "577dff82df930f610bc3e74872296f5a7e48e275d07dad2c52f37dfcc2dd1d4f",
+      "bytes": 34040,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Automated_Crane_With_Utensils.jpg",
+      "title": "File:Automated Crane With Utensils.jpg"
+    },
+    {
+      "id": "remote_008",
+      "class": "remote",
+      "path": "handheld/remote/remote_008.jpg",
+      "sha256": "0be3f2b9635efe2ad8c962273cc4f32ff96bc1d2e14739d108b5dea78013c53e",
+      "bytes": 29316,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Board_Type.jpg",
+      "title": "File:Board Type.jpg"
+    },
+    {
+      "id": "remote_009",
+      "class": "remote",
+      "path": "handheld/remote/remote_009.jpg",
+      "sha256": "b4b9f15ee5049cb664856d58dffb4c56be0435efee70247e4a2add759020a775",
+      "bytes": 14813,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bousui-musen-tv-22.jpg",
+      "title": "File:Bousui-musen-tv-22.jpg"
+    },
+    {
+      "id": "remote_010",
+      "class": "remote",
+      "path": "handheld/remote/remote_010.jpg",
+      "sha256": "938a356d2ff647f9bf19cef7f7dba68e1aeb41a467f3ea940317c22d4b585c15",
+      "bytes": 22069,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Canon_REMOTE_CONTROL_RC-6.jpg",
+      "title": "File:Canon REMOTE CONTROL RC-6.jpg"
+    },
+    {
+      "id": "remote_011",
+      "class": "remote",
+      "path": "handheld/remote/remote_011.jpg",
+      "sha256": "1ab42df94e2ac126396d9a5cb877454bd53412bd3cc31df7cf6e86cf746daed6",
+      "bytes": 40166,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Charleroi_-_station_Janson_-_Les_zappeurs_-_01.jpg",
+      "title": "File:Charleroi - station Janson - Les zappeurs - 01.jpg"
+    },
+    {
+      "id": "remote_012",
+      "class": "remote",
+      "path": "handheld/remote/remote_012.jpg",
+      "sha256": "7726e5e8ebf2dc95aa836a80d2b24e32774c901989227a401eac104749b9bd90",
+      "bytes": 12932,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Child_watches_TV_while_an_adult_holds_a_remote_control_in_a_living_room_at_home.jpg",
+      "title": "File:Child watches TV while an adult holds a remote control in a living room at home.jpg"
+    },
+    {
+      "id": "remote_013",
+      "class": "remote",
+      "path": "handheld/remote/remote_013.jpg",
+      "sha256": "c18a11fdbb0496dfb60ebdafb3f5fb2aea3fd838b0149e71dfae9b04f4625c3d",
+      "bytes": 19758,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Control-remote-spectrum.png",
+      "title": "File:Control-remote-spectrum.png"
+    },
+    {
+      "id": "remote_014",
+      "class": "remote",
+      "path": "handheld/remote/remote_014.jpg",
+      "sha256": "1782c8366497edb79a537ce32b2b2b47997a92e4eb6b615a2cdbd5e75259edae",
+      "bytes": 21429,
+      "license": "CC BY-SA 3.0 igo",
+      "source": "https://commons.wikimedia.org/wiki/File:Controlling_robots_ESA376864.jpg",
+      "title": "File:Controlling robots ESA376864.jpg"
+    },
+    {
+      "id": "remote_015",
+      "class": "remote",
+      "path": "handheld/remote/remote_015.jpg",
+      "sha256": "c2003da2f8fefe6930cb1e0899c7ce4ab4a8972272847e13540be6b5cc91440f",
+      "bytes": 23726,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Detection_Instruments_(02814646)_(38427044332).jpg",
+      "title": "File:Detection Instruments (02814646) (38427044332).jpg"
+    },
+    {
+      "id": "remote_016",
+      "class": "remote",
+      "path": "handheld/remote/remote_016.jpg",
+      "sha256": "f2fbd559754a7866a6f0cadb1bd113bda105bbb96f5cbe9a490b86f39dfef261",
+      "bytes": 12280,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Digitalframe.jpg",
+      "title": "File:Digitalframe.jpg"
+    },
+    {
+      "id": "remote_017",
+      "class": "remote",
+      "path": "handheld/remote/remote_017.jpg",
+      "sha256": "02a13a03930794cde3c5ef531057e1790f9e11d34485179fe062fbfa0feb4419",
+      "bytes": 54131,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Dimensia_remote.jpg",
+      "title": "File:Dimensia remote.jpg"
+    },
+    {
+      "id": "remote_018",
+      "class": "remote",
+      "path": "handheld/remote/remote_018.jpg",
+      "sha256": "e04bc16182b29c1dcf12de42da7c142c78582241978b31b714b3bf4309dc8312",
+      "bytes": 10217,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:DSC_0052_(494466211).jpg",
+      "title": "File:DSC 0052 (494466211).jpg"
+    },
+    {
+      "id": "remote_019",
+      "class": "remote",
+      "path": "handheld/remote/remote_019.jpg",
+      "sha256": "56584768ec5e965337d4ba6b8a43f4e14c6956b392410e7e9181a77318bd47f2",
+      "bytes": 9351,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:DSC_0053_(494431690).jpg",
+      "title": "File:DSC 0053 (494431690).jpg"
+    },
+    {
+      "id": "remote_020",
+      "class": "remote",
+      "path": "handheld/remote/remote_020.jpg",
+      "sha256": "075db68effc16947c94cfd9ca1e8843df38e1e3059017da3c0c8c100695f1e7d",
+      "bytes": 13299,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:DSC_0058_(494466353).jpg",
+      "title": "File:DSC 0058 (494466353).jpg"
+    },
+    {
+      "id": "remote_021",
+      "class": "remote",
+      "path": "handheld/remote/remote_021.jpg",
+      "sha256": "70af7fba62150a664cbe5a7f277cd0d387f7d3f8ec03b7ae626f669a2584076a",
+      "bytes": 42058,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:ExplodedView.jpg",
+      "title": "File:ExplodedView.jpg"
+    },
+    {
+      "id": "remote_022",
+      "class": "remote",
+      "path": "handheld/remote/remote_022.jpg",
+      "sha256": "89f598bfcd86d300fd839b6cd8a4840a5d095ef88eb018df543e62dbdc60b4ee",
+      "bytes": 104008,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:ExternalView.jpg",
+      "title": "File:ExternalView.jpg"
+    },
+    {
+      "id": "remote_023",
+      "class": "remote",
+      "path": "handheld/remote/remote_023.jpg",
+      "sha256": "a97ab37240bfd70d0067fe3f774f7aaed3655f37e8f57c45925902bacd46ff56",
+      "bytes": 17943,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Family_watches_television_together_at_home.jpg",
+      "title": "File:Family watches television together at home.jpg"
+    },
+    {
+      "id": "remote_024",
+      "class": "remote",
+      "path": "handheld/remote/remote_024.jpg",
+      "sha256": "2bf13e0db2cc3f476086ecdd40e958adcee357a51e3adb49d5d46306d40aea04",
+      "bytes": 20504,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:FoamFatale_in_details_-_the_main_valve.jpg",
+      "title": "File:FoamFatale in details - the main valve.jpg"
+    },
+    {
+      "id": "remote_025",
+      "class": "remote",
+      "path": "handheld/remote/remote_025.jpg",
+      "sha256": "f4508535751532e85645ae86bb1e5f9e3205ceaa387367a57ed717189e4cb25a",
+      "bytes": 26522,
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Goliath_B1A.jpg",
+      "title": "File:Goliath B1A.jpg"
+    },
+    {
+      "id": "remote_026",
+      "class": "remote",
+      "path": "handheld/remote/remote_026.jpg",
+      "sha256": "6daf6aa3d24a641ec820d88643ccfcc9b1edbe44426e90110801781011344ecc",
+      "bytes": 34645,
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:HMNZS_Otago_Bushmaster_turret.jpg",
+      "title": "File:HMNZS Otago Bushmaster turret.jpg"
+    },
+    {
+      "id": "remote_027",
+      "class": "remote",
+      "path": "handheld/remote/remote_027.jpg",
+      "sha256": "7341e0c1f1c9316237e6ca25aa07adb1215a5be5825f5dd61786852f1e1c358a",
+      "bytes": 12312,
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Holding_a_remote_control_in_a_dimly_lit_room_while_preparing_to_watch_a_favorite_show_during_the_evening.jpg",
+      "title": "File:Holding a remote control in a dimly lit room while preparing to watch a favorite show during the evening.jpg"
+    },
+    {
+      "id": "remote_028",
+      "class": "remote",
+      "path": "handheld/remote/remote_028.jpg",
+      "sha256": "88e94f608a1827e0dcde442fb6b1b463c402498b4cb4061f537e69574a738236",
+      "bytes": 10432,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Infrared-remotes-lit-3.jpg",
+      "title": "File:Infrared-remotes-lit-3.jpg"
+    },
+    {
+      "id": "remote_029",
+      "class": "remote",
+      "path": "handheld/remote/remote_029.jpg",
+      "sha256": "173c0e62ba955dfe3fc8b9305e23ab4bc8ce8135d69ccc9e204128b8f2ea3173",
+      "bytes": 7601,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Infrared-remotes-not-lit-3.jpg",
+      "title": "File:Infrared-remotes-not-lit-3.jpg"
+    },
+    {
+      "id": "key_024",
+      "class": "key",
+      "path": "handheld/key/key_024.jpg",
+      "sha256": "1778952fcd5e8ed6718af486038d008001fcc3aec228e6b73e0671bf1d6ba584",
+      "bytes": 8181,
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:BG4_Net_Entry_key.jpg",
+      "title": "File:BG4 Net Entry key.jpg"
+    },
+    {
+      "id": "key_029",
+      "class": "key",
+      "path": "handheld/key/key_029.jpg",
+      "sha256": "5cb4d2ee54c4d813483699abcb0544d8496d2d5cdf23d3ebc3cb6b1539c3f2a4",
+      "bytes": 27187,
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bottle_with_key.jpg",
+      "title": "File:Bottle with key.jpg"
+    }
+  ]
+}

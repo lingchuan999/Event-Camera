@@ -126,8 +126,13 @@ class TestFallTemporal(unittest.TestCase):
 class TestPromptVariants(unittest.TestCase):
     def test_a_b_c_prompt_difference(self):
         original = original_prompt(0, "#9 cell phone dx=2")
-        b = visual_prompt(0, "#9 cell phone dx=2", hand_crop=False)
-        c = visual_prompt(0, "#9 cell phone dx=2", hand_crop=True)
+        # Phase 5.1-A2: the "crop exists" signal is now the descriptor the
+        # vision module produced for the crop it really took, not a boolean.
+        # The assertions below are unchanged; only the way a real crop is
+        # expressed became stricter.
+        b = visual_prompt(0, "#9 cell phone dx=2", hand_crop=None)
+        c = visual_prompt(0, "#9 cell phone dx=2",
+                          hand_crop={"valid": True, "source": "color_bgr"})
         self.assertIn("cell phone", original)  # only the offline A/B/C harness builds this
         self.assertNotIn("cell phone", b)
         self.assertIn("手部高清裁剪", c)

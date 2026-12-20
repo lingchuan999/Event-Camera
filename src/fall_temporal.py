@@ -1,7 +1,35 @@
-"""Per-person temporal fall judgement (Phase 5.1-A1).
+"""Per-person temporal fall judgement (Phase 5.1-A1, revised in A2).
 
 Pure standard library so the same state machine can be exercised offline in
 tests and imported by the Jetson VLM worker without extra dependencies.
+
+Phase 5.1-A2 corrections (all driven by Codex review findings):
+
+  * **D1 timing conflict.** The A1 state machine only ever saw samples when
+    the *semantic* trigger fired (3 s cooldown in ``src/event_sim.cpp``),
+    while the tracker itself expired a person after ``max_gap_s`` = 2 s.
+    A 3 s cadence therefore never reached ``alert``: the person was reset to
+    ``candidate`` before the grounded evidence could accumulate. The state
+    machine now keeps its evidence across gaps up to ``evidence_stale_s`` and
+    the *visual* track stream feeds it independently of the semantic path
+    (see ``src/fall_tracker.py``), so the cadence is the camera cadence.
+
+  * **D2 non-person false alert.** ``low and flat and still`` alone used to
+    be enough once ``grounded_time`` exceeded ``landed_s``, because the
+    ``person.state == "suspected"`` branch re-armed the alert without any
+    drop evidence. A1's own "static lying" test only passed because the
+    stream started at exactly ``t = 0``, where ``if person.low_ms`` treated a
+    0 ms timestamp as "no evidence yet". The alert now *requires* a drop
+    from an upright baseline or explicit semantic fall evidence, and
+    non-person targets (a "cell phone" box) never enter the state machine.
+
+  * **Frame-correct aspect ratio.** ``w``/``h`` are normalised by different
+    denominators (frame width vs frame height), so ``h / w`` is only an
+    aspect ratio for a square frame. When the frame size is known the true
+    pixel aspect ``(h*frame_h) / (w*frame_w)`` is used.
+
+  * **Per-person isolation.** Evidence from one person never upgrades
+    another person's record.
 
 The module is deliberately conservative:
   * a single ``normal`` reading never clears a confirmed alert;
@@ -24,6 +52,11 @@ from typing import Iterable
 LEVELS = ("normal", "warn", "alert")
 FALL_WORDS = ("跌倒", "摔倒", "倒地", "倒下", "摔", "躺倒", "跌落")
 
+#: Labels that may ever produce a fall decision. Anything else (a detected
+#: "cell phone", a "laptop", ...) is a different physical object and must not
+#: be judged as a falling body.
+PERSON_LABELS = frozenset({"person", "human", "pedestrian", "人"})
+
 
 @dataclass
 class Observation:
@@ -37,6 +70,9 @@ class Observation:
     vlm_text: str = ""
     motion_px_s: float = 0.0
     visible: bool = True
+    label: str = "person"
+    frame_w: float | None = None      # source frame size, for a true aspect ratio
+    frame_h: float | None = None
 
 
 @dataclass
@@ -52,6 +88,8 @@ class Decision:
     latency_ms: float | None = None
     geometry_support: bool = False
     id_switch: bool = False
+    grounded_ms: float | None = None
+    recovery_ms: float | None = None
     trail: list[str] = field(default_factory=list)
 
 
@@ -61,7 +99,7 @@ class _Person:
     events: deque = field(default_factory=lambda: deque(maxlen=8))
     baseline_cy: float | None = None
     upright_ms: float | None = None
-    low_ms: float | None = None
+    low_ms: float | None = None       # first grounded observation (the landing)
     land_ms: float | None = None
     recover_ms: float | None = None
     alert_ms: float | None = None
@@ -89,6 +127,7 @@ class FallTemporalTracker:
                  upright_aspect: float = 1.15, flat_aspect: float = 0.80,
                  still_px_s: float = 60.0, landed_s: float = 0.60,
                  recover_s: float = 1.00, max_gap_s: float = 2.00,
+                 evidence_stale_s: float = 10.0,
                  link_s: float = 0.40) -> None:
         self.drop_cy = drop_cy
         self.low_cy = low_cy
@@ -98,6 +137,7 @@ class FallTemporalTracker:
         self.landed_s = landed_s
         self.recover_s = recover_s
         self.max_gap_s = max_gap_s
+        self.evidence_stale_s = evidence_stale_s
         self.link_s = link_s
         self._people: dict[str, _Person] = {}
         self._aliases: dict[str, str] = {}
@@ -136,15 +176,53 @@ class FallTemporalTracker:
 
     @staticmethod
     def _aspect(obs: Observation) -> float | None:
+        """True pixel aspect ratio (height / width), or ``None`` if unknown.
+
+        ``w`` and ``h`` are normalised by the frame width and the frame height
+        respectively, so their ratio only equals a pixel aspect ratio for a
+        square frame. When the frame size is known it is folded in.
+        """
         if not obs.w or not obs.h:
             return None
+        if obs.frame_w and obs.frame_h:
+            return (obs.h * obs.frame_h) / (obs.w * obs.frame_w)
         return obs.h / obs.w
 
+    @staticmethod
+    def is_person(label: str | None) -> bool:
+        """Only a person can fall; every other detection is a different object."""
+        return str(label or "").strip().lower() in PERSON_LABELS
+
     def observe(self, obs: Observation) -> Decision:
+        # A non-person detection never enters the fall state machine. A phone
+        # box with the same geometry as a lying body must not alert.
+        if not self.is_person(obs.label):
+            return Decision(person_id=obs.person_id, state="idle",
+                            level="normal", reason="non_person_target",
+                            emit=False)
+
         canonical, person, switched = self._resolve(obs.person_id, obs)
-        gap_s = (obs.t_ms - person.last_seen_ms) / 1000.0
-        expired = gap_s > self.max_gap_s
+        first_seen = person.last_seen_ms <= -1e17
+        gap_s = 0.0 if first_seen else (obs.t_ms - person.last_seen_ms) / 1000.0
         person.last_seen_ms = obs.t_ms
+
+        # D1: a sampling gap must not destroy accumulated evidence. The
+        # evidence only goes stale after a long absence, and then the person
+        # needs a fresh baseline before a new fall can be raised.
+        #
+        # The staleness check runs *before* the baseline is written: the very
+        # first observation of a person has an undefined gap and must be
+        # allowed to establish that baseline.
+        if not first_seen and gap_s > self.evidence_stale_s:
+            person.note("evidence_stale_rebaseline")
+            person.state = "idle"
+            person.baseline_cy = None
+            person.upright_ms = None
+            person.low_ms = None
+            person.landed_ms = None
+            person.recover_ms = None
+            person.alert_ms = None
+
         if obs.visible and obs.cy is not None:
             person.last_cy = obs.cy
             person.last_h = obs.h
@@ -166,10 +244,6 @@ class FallTemporalTracker:
         drop = (person.baseline_cy is not None and obs.cy is not None and
                 obs.cy - person.baseline_cy >= self.drop_cy)
 
-        if expired and person.state in ("candidate", "suspected", "recovering"):
-            person.note("gap_expired_recheck")
-            person.state = "candidate"
-            person.low_ms = None
         if not obs.visible:
             # Missing target is recorded but never interpreted as recovery.
             person.note("target_lost_hold")
@@ -179,7 +253,11 @@ class FallTemporalTracker:
         if upright and person.baseline_cy is not None:
             person.upright_ms = obs.t_ms
         if low and still:
-            person.low_ms = obs.t_ms if person.low_ms is None else person.low_ms
+            # D2: ``low_ms`` is the landing time. Use ``is not None`` so a
+            # landing observed at exactly t=0 is not mistaken for "no evidence".
+            if person.low_ms is None:
+                person.low_ms = obs.t_ms
+                person.landed_ms = obs.t_ms
         elif not low:
             person.low_ms = None
 
@@ -214,14 +292,18 @@ class FallTemporalTracker:
             return self._decision(canonical, person, emit=False, switched=switched,
                                   geometry_support=False)
 
-        grounded_time = (obs.t_ms - person.low_ms) / 1000.0 if person.low_ms else 0.0
-        candidate = drop or explicit_fall or explicit_warn or (low and flat)
+        grounded_s = ((obs.t_ms - person.low_ms) / 1000.0
+                      if person.low_ms is not None else 0.0)
+        # D2: an alert needs a drop from an upright baseline, or explicit
+        # semantic fall evidence. Being low, flat and still is not enough --
+        # that is exactly a person lying down, a box on the floor, or a phone.
+        fall_evidence = drop or explicit_fall
         suspected = ((drop and (low or flat)) or (low and flat and still) or
                      (explicit_fall and (drop or low or flat)) or
                      (explicit_warn and drop))
-        alert_now = (low and flat and still and grounded_time >= self.landed_s and
-                     (drop or explicit_fall or person.state == "suspected")) or \
-                    (explicit_fall and (drop or low or flat))
+        alert_now = (fall_evidence and
+                     (low and flat and still and grounded_s >= self.landed_s or
+                      explicit_fall and (drop or low or flat)))
 
         if alert_now:
             person.state = "alert"
@@ -236,12 +318,11 @@ class FallTemporalTracker:
             person.note("suspected_" + ("drop" if drop else "grounded" if low and flat else "semantic"))
             return self._decision(canonical, person, emit=False, switched=switched,
                                   geometry_support=bool(drop or low or flat))
-        if candidate:
-            if person.state != "candidate":
-                person.note("candidate")
+        if low and flat:
             person.state = "candidate"
+            person.note("candidate_static_lying_no_drop")
             return self._decision(canonical, person, emit=False, switched=switched,
-                                  geometry_support=bool(drop or low or flat))
+                                  geometry_support=True)
         person.state = "idle"
         person.note("idle_normal_observation")
         return self._decision(canonical, person, emit=False, switched=switched,
@@ -265,6 +346,8 @@ class FallTemporalTracker:
                         else None),
             geometry_support=geometry_support,
             id_switch=switched,
+            grounded_ms=person.low_ms,
+            recovery_ms=person.recover_ms,
             trail=list(person.trail),
         )
         self._last_decision[person_id] = decision
@@ -297,26 +380,49 @@ def parse_dets(dets: str) -> dict[int, dict[str, float]]:
     return out
 
 
+def parse_dets_labels(dets: str) -> dict[int, str]:
+    """Per-track label from the C++ ``#id label dx=..`` summary."""
+    out: dict[int, str] = {}
+    for chunk in str(dets or "").split(";"):
+        chunk = chunk.strip()
+        if not chunk.startswith("#"):
+            continue
+        head = chunk[1:].split()
+        if len(head) < 2:
+            continue
+        try:
+            track_id = int(head[0])
+        except ValueError:
+            continue
+        out[track_id] = head[1]
+    return out
+
+
 def observations_from_trigger(trig: dict, alert: dict, t_ms: float,
                               fallback_center: bool = True) -> list[Observation]:
     """Build per-person observations from an exported trigger.
 
     ``boxes`` is an optional C++ field with normalised geometry. When absent,
     only the primary ``center`` is available; missing geometry is recorded as
-    None rather than guessed.
+    None rather than guessed. The per-box ``label`` decides whether the track
+    may be judged as a person at all.
     """
     dets = parse_dets(trig.get("dets", ""))
+    labels = parse_dets_labels(trig.get("dets", ""))
     level = alert.get("level", "normal")
     text = alert.get("description", "")
     boxes = trig.get("boxes") or []
     if isinstance(boxes, dict):
         boxes = boxes.get("people") or boxes.get("boxes") or []
+    frame_w = trig.get("frame_w")
+    frame_h = trig.get("frame_h")
     observations: list[Observation] = []
     for box in boxes:
         try:
             person_id = str(box.get("id", box.get("track_id", "?")))
             motion = dets.get(int(person_id), {})
             dx, dy = motion.get("dx", 0.0), motion.get("dy", 0.0)
+            label = box.get("label") or labels.get(int(person_id), "")
             observations.append(Observation(
                 person_id=person_id,
                 t_ms=t_ms,
@@ -327,6 +433,9 @@ def observations_from_trigger(trig: dict, alert: dict, t_ms: float,
                 vlm_level=level,
                 vlm_text=text,
                 motion_px_s=float((dx * dx + dy * dy) ** 0.5),
+                label=str(label),
+                frame_w=frame_w,
+                frame_h=frame_h,
             ))
         except (TypeError, ValueError):
             continue
@@ -336,5 +445,6 @@ def observations_from_trigger(trig: dict, alert: dict, t_ms: float,
         except (TypeError, ValueError):
             return []
         observations.append(Observation(person_id="primary", t_ms=t_ms, cx=cx, cy=cy,
-                                        vlm_level=level, vlm_text=text))
+                                        vlm_level=level, vlm_text=text,
+                                        frame_w=frame_w, frame_h=frame_h))
     return observations

@@ -1,0 +1,557 @@
+{
+  "asset_sha256": {
+    "yamnet.tflite": "e193da5676a2fdb7a3702c10fba62aa27d76f64e4534467443811c1a2ff1667d",
+    "classes.csv": "cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2",
+    "esc50.csv": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246"
+  },
+  "window_samples": 15600,
+  "hop_samples": 7680,
+  "sample_rate": 16000,
+  "score_threshold": 0.1,
+  "protocol": {
+    "decision_rule": "per-clip single label: the target class with the highest aggregated score over the clip's windows; 'unknown' when the best score is below the threshold",
+    "negatives": "every class is evaluated against the clips of the other three classes (cross-class negatives)",
+    "background_sound": "ESC-50 clips are real recordings and may contain background sound; a cross-class false positive therefore means 'this clip was judged as the target class', not 'the target sound is present'",
+    "latency_scope": "the invoke latency summary aggregates every window of the split over all four classes",
+    "mix_note": "the dog/rain mixes are reported separately; they measure a mixed recording, not a source-separation capability"
+  },
+  "macro_f1_heldout": 0.9021,
+  "macro_f1_dev": 0.909,
+  "heldout": {
+    "dog": {
+      "tp": 32,
+      "fp": 10,
+      "fn": 0,
+      "precision": 0.7619,
+      "recall": 1.0,
+      "f1": 0.8649
+    },
+    "rain": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.9062,
+      "f1": 0.9508
+    },
+    "rooster": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "clock_tick": {
+      "tp": 21,
+      "fp": 0,
+      "fn": 11,
+      "precision": 1.0,
+      "recall": 0.6562,
+      "f1": 0.7925
+    }
+  },
+  "heldout_single_label": {
+    "dog": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rain": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.9062,
+      "f1": 0.9508
+    },
+    "rooster": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "clock_tick": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.7188,
+      "f1": 0.8364
+    }
+  },
+  "dev": {
+    "dog": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rain": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333
+    },
+    "rooster": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333
+    },
+    "clock_tick": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.625,
+      "f1": 0.7692
+    }
+  },
+  "unknown_rate_heldout": {
+    "dog": 14,
+    "rain": 14,
+    "rooster": 14,
+    "clock_tick": 14
+  },
+  "macro_f1_heldout_single_label": 0.9468,
+  "invoke_latency_ms_heldout": {
+    "n": 1152,
+    "p95": 2.559,
+    "max": 3.217,
+    "mean": 2.178
+  },
+  "invoke_latency_ms_dev": {
+    "n": 288,
+    "p95": 2.563,
+    "max": 3.529,
+    "mean": 2.173
+  },
+  "invoke_latency_ms_all_splits": {
+    "n": 1440,
+    "p95": 2.56,
+    "max": 3.529,
+    "mean": 2.177
+  },
+  "a1_original_convention": {
+    "dev": {
+      "dog": {
+        "metrics": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "clips": 8
+      },
+      "rain": {
+        "metrics": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333
+        },
+        "clips": 8
+      },
+      "rooster": {
+        "metrics": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333
+        },
+        "clips": 8
+      },
+      "clock_tick": {
+        "metrics": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.625,
+          "f1": 0.7692
+        },
+        "clips": 8
+      }
+    },
+    "heldout": {
+      "dog": {
+        "metrics": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "clips": 32
+      },
+      "rain": {
+        "metrics": {
+          "tp": 29,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.9062,
+          "f1": 0.9508
+        },
+        "clips": 32
+      },
+      "rooster": {
+        "metrics": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "clips": 32
+      },
+      "clock_tick": {
+        "metrics": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 11,
+          "precision": 1.0,
+          "recall": 0.6562,
+          "f1": 0.7925
+        },
+        "clips": 32
+      }
+    },
+    "macro_f1_heldout": 0.9358
+  },
+  "false_positive_examples": {
+    "dog": [
+      {
+        "filename": "3-116135-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.7484,
+          "rain": 0.0,
+          "rooster": 0.9629,
+          "clock_tick": 0.0
+        }
+      },
+      {
+        "filename": "3-137152-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.3889,
+          "rain": 0.0007,
+          "rooster": 0.9429,
+          "clock_tick": 0.0001
+        }
+      },
+      {
+        "filename": "3-145382-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.6969,
+          "rain": 0.0002,
+          "rooster": 0.9471,
+          "clock_tick": 0.0022
+        }
+      },
+      {
+        "filename": "3-163288-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.4612,
+          "rain": 0.0,
+          "rooster": 0.7756,
+          "clock_tick": 0.0
+        }
+      },
+      {
+        "filename": "4-164064-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.5481,
+          "rain": 0.0,
+          "rooster": 0.9421,
+          "clock_tick": 0.0
+        }
+      },
+      {
+        "filename": "4-170078-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.4374,
+          "rain": 0.0,
+          "rooster": 0.9668,
+          "clock_tick": 0.0
+        }
+      },
+      {
+        "filename": "4-208021-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.5493,
+          "rain": 0.0,
+          "rooster": 0.9307,
+          "clock_tick": 0.0003
+        }
+      },
+      {
+        "filename": "5-194930-A-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.9252,
+          "rain": 0.0,
+          "rooster": 0.963,
+          "clock_tick": 0.0
+        }
+      },
+      {
+        "filename": "5-194930-B-1.wav",
+        "true_class": "rooster",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.8337,
+          "rain": 0.0,
+          "rooster": 0.9436,
+          "clock_tick": 0.0002
+        }
+      },
+      {
+        "filename": "5-219342-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "dog",
+        "scores": {
+          "dog": 0.1527,
+          "rain": 0.0002,
+          "rooster": 0.0085,
+          "clock_tick": 0.2173
+        }
+      }
+    ],
+    "rain": [],
+    "rooster": [],
+    "clock_tick": []
+  },
+  "false_negative_examples": {
+    "dog": [],
+    "rain": [
+      {
+        "filename": "2-81731-A-10.wav",
+        "true_class": "rain",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0402,
+          "rain": 0.0805,
+          "rooster": 0.0065,
+          "clock_tick": 0.0038
+        }
+      },
+      {
+        "filename": "3-140774-A-10.wav",
+        "true_class": "rain",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0009,
+          "rain": 0.0133,
+          "rooster": 0.0,
+          "clock_tick": 0.0002
+        }
+      },
+      {
+        "filename": "3-157149-A-10.wav",
+        "true_class": "rain",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0013,
+          "rain": 0.0898,
+          "rooster": 0.0002,
+          "clock_tick": 0.0004
+        }
+      }
+    ],
+    "rooster": [],
+    "clock_tick": [
+      {
+        "filename": "2-119748-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.004,
+          "rain": 0.0003,
+          "rooster": 0.0039,
+          "clock_tick": 0.065
+        }
+      },
+      {
+        "filename": "2-141584-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "clock_tick",
+        "scores": {
+          "dog": 0.0054,
+          "rain": 0.0034,
+          "rooster": 0.0063,
+          "clock_tick": 0.1019
+        }
+      },
+      {
+        "filename": "3-142593-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0003,
+          "rain": 0.0003,
+          "rooster": 0.0002,
+          "clock_tick": 0.0547
+        }
+      },
+      {
+        "filename": "3-143933-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0402,
+          "rain": 0.0002,
+          "rooster": 0.0221,
+          "clock_tick": 0.0772
+        }
+      },
+      {
+        "filename": "4-175945-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.012,
+          "rain": 0.0012,
+          "rooster": 0.0934,
+          "clock_tick": 0.0157
+        }
+      },
+      {
+        "filename": "4-179984-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0013,
+          "rain": 0.0,
+          "rooster": 0.0014,
+          "clock_tick": 0.0475
+        }
+      },
+      {
+        "filename": "4-181865-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "clock_tick",
+        "scores": {
+          "dog": 0.0009,
+          "rain": 0.0003,
+          "rooster": 0.0004,
+          "clock_tick": 0.107
+        }
+      },
+      {
+        "filename": "4-188033-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0072,
+          "rain": 0.0037,
+          "rooster": 0.002,
+          "clock_tick": 0.0346
+        }
+      },
+      {
+        "filename": "4-191327-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0125,
+          "rain": 0.0001,
+          "rooster": 0.0039,
+          "clock_tick": 0.0396
+        }
+      },
+      {
+        "filename": "4-194711-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0488,
+          "rain": 0.0013,
+          "rooster": 0.003,
+          "clock_tick": 0.0116
+        }
+      },
+      {
+        "filename": "5-209698-A-38.wav",
+        "true_class": "clock_tick",
+        "predicted": "unknown",
+        "scores": {
+          "dog": 0.0016,
+          "rain": 0.0,
+          "rooster": 0.0,
+          "clock_tick": 0.0072
+        }
+      }
+    ]
+  },
+  "mixes": {
+    "dog_at_-5dB": {
+      "pairs": 32,
+      "both_clip": 17,
+      "dog_only": 4,
+      "rain_only": 7,
+      "neither": 4,
+      "same_window": 0,
+      "note": "a mixed recording is judged by the union of the window labels; this is not a source-separation measurement"
+    },
+    "dog_at_+0dB": {
+      "pairs": 32,
+      "both_clip": 19,
+      "dog_only": 11,
+      "rain_only": 2,
+      "neither": 0,
+      "same_window": 0,
+      "note": "a mixed recording is judged by the union of the window labels; this is not a source-separation measurement"
+    },
+    "dog_at_+5dB": {
+      "pairs": 32,
+      "both_clip": 16,
+      "dog_only": 16,
+      "rain_only": 0,
+      "neither": 0,
+      "same_window": 0,
+      "note": "a mixed recording is judged by the union of the window labels; this is not a source-separation measurement"
+    }
+  },
+  "silence_control": {
+    "windows": 9,
+    "labels": [
+      "Silence"
+    ],
+    "target_hits": []
+  }
+}

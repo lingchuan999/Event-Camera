@@ -77,3 +77,9 @@ tools/p50r2_evtest/**/__pycache__/
 
 # Phase 5.0-R3 local browser-test virtual environment (not committed)
 .venv-r3/
+
+# Phase 5.1-A2: generated comparison images (regenerable from the licensed set)
+results/phase5_1_a2/handheld/inputs/
+results/phase5_1_a2/handheld/crops/
+results/phase5_1_a2/fall_stream_unit/
+results/phase5_1_a2/no_evidence_unit/

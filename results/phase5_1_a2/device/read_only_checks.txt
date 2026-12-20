@@ -1,0 +1,15 @@
+=== date ===
+2026-12-20T10:38:07+08:00
+=== lsusb ===
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 5986:118a Bison Electronics Inc. Integrated Camera
+Bus 001 Device 003: ID 2717:503a Xiaomi Inc. Xiaomi Wireless Mouse Lite 2
+Bus 001 Device 004: ID 048d:c992 Integrated Technology Express, Inc. ITE Device(8176)
+Bus 001 Device 005: ID 0bda:5852 Realtek Semiconductor Corp. Bluetooth Radio
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== ip route get 192.168.55.1 ===
+192.168.55.1 via 198.18.0.2 dev Mihomo table 2022 src 198.18.0.1 uid 1000 
+    cache 
+=== ssh jetson (BatchMode, 5s) ===
+Connection closed by 192.168.55.1 port 22
+ssh_exit=255
