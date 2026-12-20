@@ -1,6 +1,6 @@
 # Phase 5.1-A4-R2 整改与验收报告
 
-日期：2026-12-20。工作区：`/home/cuizhekai/Projects/EventCamera`，复核基线 `d1e6b82`。本轮仅本地提交，不推送 GitHub、不替换常驻服务、不改网络、不开放公网。临时 VLM 绑定 Jetson 回环并经 SSH 本地转发，退出后已复查端口释放。
+日期：2026-12-20。工作区：`/home/cuizhekai/Projects/EventCamera`，复核基线 `d1e6b82`，R2 本地提交 `9be5281`。本轮仅本地提交，不推送 GitHub、不替换常驻服务、不改网络、不开放公网。临时 VLM 绑定 Jetson 回环并经 SSH 本地转发，退出后已复查端口释放。
 
 ## 1. 结论总览
 
@@ -133,7 +133,7 @@ EC_R2_VLM_URL=http://127.0.0.1:18099 .venv-r3/bin/python tools/phase5_1_a4_r2_ev
   --out-dir results/phase5_1_a4_r2/qwen_audit
 ```
 
-回退：本轮提交前 HEAD 为 `d1e6b82`；`git revert <本轮提交>` 即可，不改写历史。运行期若需关闭新质量门，不通过降低门槛，而是恢复上一提交；本项目不做静默降级。
+回退：本轮提交为 `9be5281`，提交前 HEAD 为 `d1e6b82`；`git revert 9be5281` 即可，不改写历史。运行期若需关闭新质量门，不通过降低门槛，而是恢复上一提交；本项目不做静默降级。
 
 隐私与隔离：未提交家庭画面、原始录音、凭据、模型权重或设备地址；公开图片仅带来源/许可与 SHA256。临时 VLM 在 Jetson 回环监听并经 SSH 转发，退出后端口与进程均已复查释放。
 
