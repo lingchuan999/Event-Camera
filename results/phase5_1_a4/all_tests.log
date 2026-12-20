@@ -1,0 +1,41 @@
+..................................................................................................................................................................................................................................................................................[NETTEST] port(s) already in use; refusing to start and NOT killing anything:
+  53995: LISTEN 0      1                                   127.0.0.1:53995      0.0.0.0:*    users:(("python",pid=180,fd=4))
+Stop the owning process yourself, or pass different ports.
+.[NETTEST] started ours pid=183 log=ours.log
+[NETTEST] shutting down (signal 2); 1 child(ren) owned by this run
+[NETTEST] stopped ours pid=183
+.[NETTEST] started c0 pid=184 log=c0.log
+[NETTEST] started c1 pid=185 log=c1.log
+[NETTEST] started c2 pid=186 log=c2.log
+[NETTEST] shutting down (normal); 3 child(ren) owned by this run
+[NETTEST] stopped c2 pid=186
+[NETTEST] stopped c1 pid=185
+[NETTEST] stopped c0 pid=184
+.[NETTEST] started consumer pid=187 log=consumer.log
+[NETTEST] started producer pid=188 log=producer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped producer pid=188
+[NETTEST] stopped consumer pid=187
+.[NETTEST] started real pid=190 log=real.log
+[NETTEST] shutting down (normal); 1 child(ren) owned by this run
+[NETTEST] stopped real pid=190
+.[NETTEST] started producer pid=191 log=producer.log
+[NETTEST] started consumer pid=192 log=consumer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped consumer pid=192
+[NETTEST] stopped producer pid=191
+.[NETTEST] started first pid=193 log=first.log
+[NETTEST] started second pid=194 log=second.log
+[NETTEST] shutting down (failure); 2 child(ren) owned by this run
+[NETTEST] stopped first pid=193
+..[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+..ss.......................................................................................................................{"page": "netcam/web/watch.html", "track_written_monotonic": 11716.155, "alerts_json_updated_monotonic": 11716.177, "page_visible_monotonic": 11717.152, "to_file_ms": 21.84, "to_page_ms": 997.83, "alert_count": 1, "visible_row": "时间等级目标描述2026/12/20 17:21:58告警人检测到人员倒地（连续轨迹时序判定，非VLM文本）"}
+[CLIP] /tmp/tmpe_a02gdp/trig_1.mjpg
+[CLIP] /tmp/tmpe_a02gdp/trig_2.mjpg
+..........
+----------------------------------------------------------------------
+Ran 415 tests in 109.202s
+
+OK (skipped=2)
+EXIT=0
