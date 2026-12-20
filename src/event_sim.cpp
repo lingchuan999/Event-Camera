@@ -2367,6 +2367,22 @@ int main(int argc, char** argv) {
                     motion << "#" << id << " " << t.det.label << " dx="
                            << cvRound(t.velocity.x) << " dy=" << cvRound(t.velocity.y) << " px/s; ";
                 }
+                // Optional per-track normalised geometry for the Phase 5.1-A1
+                // temporal judge. Absence is handled by the Python side.
+                std::ostringstream boxes_json;
+                boxes_json << "[";
+                int box_count=0;
+                for (int id : gate.ids) {
+                    const auto& t=tracker.get(id);
+                    const auto& b=t.det.box;
+                    if (box_count++) boxes_json << ",";
+                    boxes_json << "{\"id\":" << id
+                               << ",\"cx\":" << std::setprecision(4) << (b.x+0.5*b.width)/cfg.width
+                               << ",\"cy\":" << (b.y+0.5*b.height)/cfg.height
+                               << ",\"w\":" << b.width/(double)cfg.width
+                               << ",\"h\":" << b.height/(double)cfg.height << "}";
+                }
+                boxes_json << "]";
                 // Two previous RGB frames, current RGB and its event view.
                 cv::Mat small_pair(320,448,CV_8UC3);
                 int past=0;
@@ -2405,6 +2421,7 @@ int main(int argc, char** argv) {
                            << ",\"frame_idx\":" << total_frames
                            << ",\"activity_pct\":" << activity_pct
                            << ",\"dets\":\"" << motion.str() << "\""
+                           << ",\"boxes\":" << boxes_json.str()
                            << ",\"center\":[" << (primary.x+.5*primary.width)/cfg.width
                            << "," << (primary.y+.5*primary.height)/cfg.height << "]"
                            << ",\"past_frames\":" << past

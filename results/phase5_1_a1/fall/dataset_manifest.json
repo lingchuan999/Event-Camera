@@ -1,0 +1,639 @@
+{
+  "source": "UR Fall Detection Dataset (University of Rzeszow), local copy",
+  "source_url": "http://fenix.ur.edu.pl/~mkepski/ds/uf.html",
+  "license": "Academic research use; see source terms",
+  "split_rule": "event/subject ID 01-15 = dev, 16-40 = heldout; no cross-split reuse",
+  "note": "UP-Fall (~850 GB, access request) was not obtained in this session; these are real RGB events but only 30 fall events total, below the recommended 50 independent falls.",
+  "events": [
+    {
+      "event_id": "fall-01",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "93c07c2fc8647e681266ce1d92a2977b7e059425aa6bdf17b52139e1c92e80a8",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-01/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-01/f2.png"
+    },
+    {
+      "event_id": "fall-02",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "64364ca2717f1dd51ea17ebb05a2dce327ae7497698a38a5b585e7a0d472b7a0",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-02/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-02/f2.png"
+    },
+    {
+      "event_id": "fall-03",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "ab36fad4303f086e09091c316a4428459ced8cf7e20f783b0946d2b73bda8402",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-03/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-03/f2.png"
+    },
+    {
+      "event_id": "fall-04",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "50d12621a21736e2be5108ca4df762668dc33d9da064bbd0f99729a29535c67f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-04/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-04/f2.png"
+    },
+    {
+      "event_id": "fall-05",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "b028d77ca1898a869343dec208fab8f59048d45890c09ca09877b73f594a9093",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-05/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-05/f2.png"
+    },
+    {
+      "event_id": "fall-06",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "8ae58695c8c79c49015a9cf92700ddcf7a2873d1b7b983aaa664bdadc61f0dd8",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-06/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-06/f2.png"
+    },
+    {
+      "event_id": "fall-07",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "99cb58941f38ea3a8cb18b1fa9f3d310ad1548bdfd5ad6cc3e19932f8a91e4bc",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-07/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-07/f2.png"
+    },
+    {
+      "event_id": "fall-08",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "fe61bcd98056a526a3e29cc694a98c522bd47d0bc8b55589f8579f37706bcc44",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-08/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-08/f2.png"
+    },
+    {
+      "event_id": "fall-09",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "22d7b617bcece85b15dfabbae40095d44ad5aeada83b2133f43ae58e4c691f7e",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-09/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-09/f2.png"
+    },
+    {
+      "event_id": "fall-10",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "d027b04984d50cbf58dab31faac0a371125e766bbcdbfc3646bafbf015621163",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-10/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-10/f2.png"
+    },
+    {
+      "event_id": "fall-11",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "5e2d518bc8ea9547e27e2df144d88b9c5f826154e7228100e43d4fb316f737c5",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-11/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-11/f2.png"
+    },
+    {
+      "event_id": "fall-12",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "e14e629810fe4e55f646bf4e6847a6028610ad66609a411163e01968fccc1585",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-12/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-12/f2.png"
+    },
+    {
+      "event_id": "fall-13",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "1c9ae7b243fd814c85817666b0e76b121dd7f96087ec9568cc91df7a80e9d50a",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-13/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-13/f2.png"
+    },
+    {
+      "event_id": "fall-14",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "5ef58cacbe70a8e9777f2b3f5a221c26775979e4b463aee14e1ff94ebfb49d66",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-14/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-14/f2.png"
+    },
+    {
+      "event_id": "fall-15",
+      "split": "dev",
+      "label": "fall",
+      "frame_count": 3,
+      "frame_sha256_chain": "304c802e84c9720f0f3f054f8e92db150bb275859d83758822ab4d735b66bdc8",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-15/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/alert/fall-15/f2.png"
+    },
+    {
+      "event_id": "adl-01",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "c31f20c2dd582a0122f0e786a08068643b015f9e8191e6515b58ddb283f3317f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-01/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-01/f2.png"
+    },
+    {
+      "event_id": "adl-02",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "697511da63c256558dba12c04757bfc2c9aa395294e62261997aa661b1b6e72a",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-02/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-02/f2.png"
+    },
+    {
+      "event_id": "adl-03",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "082c113bb572d7c6ae8d0777dd8bb08ab507e266e5ee8b61e5f5f0c78dabab9f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-03/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-03/f2.png"
+    },
+    {
+      "event_id": "adl-04",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "66d3f1db8fa357204ee464a78588fcab0e029aece51bdfbe1469409f915531fb",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-04/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-04/f2.png"
+    },
+    {
+      "event_id": "adl-05",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "35db66273197ac81070277d76582d2fcc97374640364c7c895dd16ea55e923d9",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-05/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-05/f2.png"
+    },
+    {
+      "event_id": "adl-06",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "e65a995ff2d104c519c79cb2001ce2dc00be76e01466789660eae095df4068c1",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-06/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-06/f2.png"
+    },
+    {
+      "event_id": "adl-07",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "6059fab6fd9164d9d31de0a89544d0290f0cf532d00d3ad80de6dfce9d01add8",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-07/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-07/f2.png"
+    },
+    {
+      "event_id": "adl-08",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "5e4631a49bba44d769716337fc26e7ed5bea3b012208fb98e30bbf1285ff45bd",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-08/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-08/f2.png"
+    },
+    {
+      "event_id": "adl-09",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "d0706afcdf268245e4c91d4cdc6d9fa3fcbe840d5fb349579a6c52bd4271f8ed",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-09/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-09/f2.png"
+    },
+    {
+      "event_id": "adl-10",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "4cedb398b76e38a774bbdbd6281f2c984f10a9d79b45ac2f8fe8dbc9e68486a8",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-10/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-10/f2.png"
+    },
+    {
+      "event_id": "adl-11",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "83d22f87d1731fa513ed1e7cb7bafaa6c133d48c72ef0a56335a5f8cea98b9e6",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-11/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-11/f2.png"
+    },
+    {
+      "event_id": "adl-12",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "ef99f2a6817607ccdbf4af3a8f3d9b068cb9323d10763b674dd218314488ea7f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-12/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-12/f2.png"
+    },
+    {
+      "event_id": "adl-13",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "c457ee9321dd02fb7a5f09e0fdf6d860d7df26dc80960aee53d52535cf07b725",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-13/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-13/f2.png"
+    },
+    {
+      "event_id": "adl-14",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "42e439bbeca572537555db00168085fba9562218cb3aa0cb75a35fd4d5ebc9b0",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-14/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-14/f2.png"
+    },
+    {
+      "event_id": "adl-15",
+      "split": "dev",
+      "label": "hard_negative",
+      "frame_count": 3,
+      "frame_sha256_chain": "1ced9a10f8f39fbfdadefcbad83d35b8be0a9373320c70685d89d29186f794ed",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-15/f0.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/hard_negative/adl-15/f2.png"
+    },
+    {
+      "event_id": "fall-16",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 55,
+      "frame_sha256_chain": "ae8faa18d09420f1bb01d66abf659a5d3bc445f633a25ea8c3acc110e3b7026f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-16/fall-16-cam0-rgb/fall-16-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-16/fall-16-cam0-rgb/fall-16-cam0-rgb-055.png"
+    },
+    {
+      "event_id": "fall-17",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 95,
+      "frame_sha256_chain": "5cd88f0f4966145e77310d852d8c83d113e410b286032ca9478e92dec8cbbc61",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-17/fall-17-cam0-rgb/fall-17-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-17/fall-17-cam0-rgb/fall-17-cam0-rgb-095.png"
+    },
+    {
+      "event_id": "fall-18",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 65,
+      "frame_sha256_chain": "d1df436f96b1bfaaf38cbe56155e5d98df794a31fe4df9989572ebb70a5c2eff",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-18/fall-18-cam0-rgb/fall-18-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-18/fall-18-cam0-rgb/fall-18-cam0-rgb-065.png"
+    },
+    {
+      "event_id": "fall-19",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 100,
+      "frame_sha256_chain": "dbb5802777b2a3f564d3c37d7946516c9927f99061fb017ca262a10b0e27f8d4",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-19/fall-19-cam0-rgb/fall-19-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-19/fall-19-cam0-rgb/fall-19-cam0-rgb-100.png"
+    },
+    {
+      "event_id": "fall-20",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 110,
+      "frame_sha256_chain": "1438ba1aaf18a0d3e947e7e10ab5bb413fa5d71720a7459a49386a3ad01936c7",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-20/fall-20-cam0-rgb/fall-20-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-20/fall-20-cam0-rgb/fall-20-cam0-rgb-110.png"
+    },
+    {
+      "event_id": "fall-21",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 55,
+      "frame_sha256_chain": "589650e65998dc31751cb2599d1b04b1d94ecea4d846e3c8eb16a357f2a14fa2",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-21/fall-21-cam0-rgb/fall-21-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-21/fall-21-cam0-rgb/fall-21-cam0-rgb-055.png"
+    },
+    {
+      "event_id": "fall-22",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 56,
+      "frame_sha256_chain": "badc30666967ccb14ef10d2e7b3234746a839da0769eeeafe70ad77c957ba581",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-22/fall-22-cam0-rgb/fall-22-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-22/fall-22-cam0-rgb/fall-22-cam0-rgb-056.png"
+    },
+    {
+      "event_id": "fall-23",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 75,
+      "frame_sha256_chain": "b69fbe48fce4575ac4f990a55cb65a792f7c16249a609fb836b4679ef0a08465",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-23/fall-23-cam0-rgb/fall-23-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-23/fall-23-cam0-rgb/fall-23-cam0-rgb-075.png"
+    },
+    {
+      "event_id": "fall-24",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 60,
+      "frame_sha256_chain": "c25881434687f86239fff92defdeaef7b9e2296516407ec8c7c306f2359eab1f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-24/fall-24-cam0-rgb/fall-24-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-24/fall-24-cam0-rgb/fall-24-cam0-rgb-060.png"
+    },
+    {
+      "event_id": "fall-25",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 85,
+      "frame_sha256_chain": "bff4203440a4cc1ab0ff34b2084e55317ac0fd8e421eeebd94f562166ef4c1f3",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-25/fall-25-cam0-rgb/fall-25-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-25/fall-25-cam0-rgb/fall-25-cam0-rgb-085.png"
+    },
+    {
+      "event_id": "fall-26",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 61,
+      "frame_sha256_chain": "62afcb21797bf1385fc729eb691dffb40a4510c6e4aa47c8712dd65dfe117dda",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-26/fall-26-cam0-rgb/fall-26-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-26/fall-26-cam0-rgb/fall-26-cam0-rgb-061.png"
+    },
+    {
+      "event_id": "fall-27",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 92,
+      "frame_sha256_chain": "ef5c782e0d2b4939389d7f6049271dc4098396d946de0030f6ad42fd82d6b3e9",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-27/fall-27-cam0-rgb/fall-27-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-27/fall-27-cam0-rgb/fall-27-cam0-rgb-092.png"
+    },
+    {
+      "event_id": "fall-28",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 66,
+      "frame_sha256_chain": "3efff9b934818809882245d8192a8fa6c81f652a4a07e3ad0fb286e18cb688f5",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-28/fall-28-cam0-rgb/fall-28-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-28/fall-28-cam0-rgb/fall-28-cam0-rgb-066.png"
+    },
+    {
+      "event_id": "fall-29",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 99,
+      "frame_sha256_chain": "8b34fadf7d95addbf18b2df88d268cc8b12ed436fc8880aafb4ea574e944caf5",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-29/fall-29-cam0-rgb/fall-29-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-29/fall-29-cam0-rgb/fall-29-cam0-rgb-099.png"
+    },
+    {
+      "event_id": "fall-30",
+      "split": "heldout",
+      "label": "fall",
+      "frame_count": 70,
+      "frame_sha256_chain": "345d02fd6b9f95bb0692adc332e70ee04f23b63d94045417660255d15f5d1cbc",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-30/fall-30-cam0-rgb/fall-30-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/alert/fall-30/fall-30-cam0-rgb/fall-30-cam0-rgb-070.png"
+    },
+    {
+      "event_id": "adl-16",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 240,
+      "frame_sha256_chain": "703df97e5b411303c107fce872e6080afb34e2fd2a340356939b862d2509b615",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-16/adl-16-cam0-rgb/adl-16-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-16/adl-16-cam0-rgb/adl-16-cam0-rgb-240.png"
+    },
+    {
+      "event_id": "adl-17",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 230,
+      "frame_sha256_chain": "2f432db4868fa3a48b8b01344f7b5293a277f5d6a3d033bfbc72d288a042b44f",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-17/adl-17-cam0-rgb/adl-17-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-17/adl-17-cam0-rgb/adl-17-cam0-rgb-230.png"
+    },
+    {
+      "event_id": "adl-18",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 265,
+      "frame_sha256_chain": "00676b59576080d4a7f4100bb7e293867ac14a4a005d4845c8b8d5226107ffc3",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-18/adl-18-cam0-rgb/adl-18-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-18/adl-18-cam0-rgb/adl-18-cam0-rgb-265.png"
+    },
+    {
+      "event_id": "adl-19",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 250,
+      "frame_sha256_chain": "0bd954d58982ce4ed1d442edb325eb2bad0c6c9cad8aa6cbc278d5c2dfe93fdb",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-19/adl-19-cam0-rgb/adl-19-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-19/adl-19-cam0-rgb/adl-19-cam0-rgb-250.png"
+    },
+    {
+      "event_id": "adl-20",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 270,
+      "frame_sha256_chain": "08612e600c8b7abd0872e673e858bba46fd3defc0902bf2b4dbe0418301723cb",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-20/adl-20-cam0-rgb/adl-20-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-20/adl-20-cam0-rgb/adl-20-cam0-rgb-270.png"
+    },
+    {
+      "event_id": "adl-21",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 280,
+      "frame_sha256_chain": "04191fb9c982e67fa852e4ec86023e25168f45b0fc2141b7711c20086eb2ff4d",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-21/adl-21-cam0-rgb/adl-21-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-21/adl-21-cam0-rgb/adl-21-cam0-rgb-280.png"
+    },
+    {
+      "event_id": "adl-22",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 240,
+      "frame_sha256_chain": "4d180536d785d2a2e9999a23ad9c5af0dae11994875b43a27429ce628bc70b39",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-22/adl-22-cam0-rgb/adl-22-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-22/adl-22-cam0-rgb/adl-22-cam0-rgb-240.png"
+    },
+    {
+      "event_id": "adl-23",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 220,
+      "frame_sha256_chain": "4dbd01434ec0dcab068c300fa2b56cdd3b3c1f732beba6692e234cba19e48ef2",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-23/adl-23-cam0-rgb/adl-23-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-23/adl-23-cam0-rgb/adl-23-cam0-rgb-220.png"
+    },
+    {
+      "event_id": "adl-24",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 70,
+      "frame_sha256_chain": "052e0585716a7b67753e8fec51be6300bd076b70279d6d695c7ad1b907285ce4",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-24/adl-24-cam0-rgb/adl-24-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-24/adl-24-cam0-rgb/adl-24-cam0-rgb-070.png"
+    },
+    {
+      "event_id": "adl-25",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 110,
+      "frame_sha256_chain": "d3f21f0def7176fdcee776e34cc4d34592f0a77836f04f0ac58f526a8d0e2754",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-25/adl-25-cam0-rgb/adl-25-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-25/adl-25-cam0-rgb/adl-25-cam0-rgb-110.png"
+    },
+    {
+      "event_id": "adl-26",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 95,
+      "frame_sha256_chain": "91163c4341720808c1faf7cdfa5ed3b6d49e5b4e80783c70a571206b4524f8fd",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-26/adl-26-cam0-rgb/adl-26-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-26/adl-26-cam0-rgb/adl-26-cam0-rgb-095.png"
+    },
+    {
+      "event_id": "adl-27",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 100,
+      "frame_sha256_chain": "ca51b9090b351ce372b4fc75efba9b7b89092ab71a82e31a8e8425d8e4889987",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-27/adl-27-cam0-rgb/adl-27-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-27/adl-27-cam0-rgb/adl-27-cam0-rgb-100.png"
+    },
+    {
+      "event_id": "adl-28",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 85,
+      "frame_sha256_chain": "e9e0a910d8520c4be130fa6cf385248b5d5642a43f5a5eac75f5768be2d3a503",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-28/adl-28-cam0-rgb/adl-28-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-28/adl-28-cam0-rgb/adl-28-cam0-rgb-085.png"
+    },
+    {
+      "event_id": "adl-29",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 125,
+      "frame_sha256_chain": "19a802964df1faf5758f41c8abc7e8f6ef9cd43c449cbe9dca79bb0b12691703",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-29/adl-29-cam0-rgb/adl-29-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-29/adl-29-cam0-rgb/adl-29-cam0-rgb-125.png"
+    },
+    {
+      "event_id": "adl-30",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 400,
+      "frame_sha256_chain": "c8ff54447d3a149f11fb06dcf75b7e025d92eb651791b73c0e174d5386948423",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-30/adl-30-cam0-rgb/adl-30-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-30/adl-30-cam0-rgb/adl-30-cam0-rgb-400.png"
+    },
+    {
+      "event_id": "adl-31",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 250,
+      "frame_sha256_chain": "a2b49d2277469a6b0746f9b2564dae09539a1368be61ca125875db7b0ec589d5",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-31/adl-31-cam0-rgb/adl-31-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-31/adl-31-cam0-rgb/adl-31-cam0-rgb-250.png"
+    },
+    {
+      "event_id": "adl-32",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 200,
+      "frame_sha256_chain": "785bfe36e5cf858e7a7a4aa8c065f6aab0728cc05decceef7e3e870aac93d895",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-32/adl-32-cam0-rgb/adl-32-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-32/adl-32-cam0-rgb/adl-32-cam0-rgb-200.png"
+    },
+    {
+      "event_id": "adl-33",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 200,
+      "frame_sha256_chain": "1c66230f1713922d79d3ec7c7e7bc4d56615519a60fb0fe323c840f0249a49c1",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-33/adl-33-cam0-rgb/adl-33-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-33/adl-33-cam0-rgb/adl-33-cam0-rgb-200.png"
+    },
+    {
+      "event_id": "adl-34",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 191,
+      "frame_sha256_chain": "84e4d9f69c1cadaffdbac3beeab6f992971298b2473f925fc05f27e03a029251",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-34/adl-34-cam0-rgb/adl-34-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-34/adl-34-cam0-rgb/adl-34-cam0-rgb-191.png"
+    },
+    {
+      "event_id": "adl-35",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 280,
+      "frame_sha256_chain": "8a807e007ec5ecbe6773819059fca0363db8e79d828d76aa2c0f40e12726c987",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-35/adl-35-cam0-rgb/adl-35-cam0-rgb-280.png"
+    },
+    {
+      "event_id": "adl-36",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 340,
+      "frame_sha256_chain": "5e36c048c99dfe6c1f08bf16b10c877c75a77558051c118ebb7ef605fb73cea9",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-36/adl-36-cam0-rgb/adl-36-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-36/adl-36-cam0-rgb/adl-36-cam0-rgb-340.png"
+    },
+    {
+      "event_id": "adl-37",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 350,
+      "frame_sha256_chain": "0b0216b01b29a5326fc94a8ee088ffc73b27a1cf8f112a28ae7ea710142454c7",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-37/adl-37-cam0-rgb/adl-37-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-37/adl-37-cam0-rgb/adl-37-cam0-rgb-350.png"
+    },
+    {
+      "event_id": "adl-38",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 345,
+      "frame_sha256_chain": "56be929e092239130fdb0bfb0bb2d8bafd600878c3bd469dfd7de1c7c1f50911",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-38/adl-38-cam0-rgb/adl-38-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-38/adl-38-cam0-rgb/adl-38-cam0-rgb-345.png"
+    },
+    {
+      "event_id": "adl-39",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 270,
+      "frame_sha256_chain": "2fbd282afecc403d2d1e5393f70c706b8eed8e08566cc089d731c363118bd9e4",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-39/adl-39-cam0-rgb/adl-39-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-39/adl-39-cam0-rgb/adl-39-cam0-rgb-270.png"
+    },
+    {
+      "event_id": "adl-40",
+      "split": "heldout",
+      "label": "hard_negative",
+      "frame_count": 330,
+      "frame_sha256_chain": "a2d9dce65f43f9b03ae1cb89af9ba04f5763a24b1c6caa1086080ed59c119698",
+      "first_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-40/adl-40-cam0-rgb/adl-40-cam0-rgb-001.png",
+      "last_frame": "/home/cuizhekai/datasets/EventCamera/heldout_urfall/hard_negative/adl-40/adl-40-cam0-rgb/adl-40-cam0-rgb-330.png"
+    }
+  ]
+}

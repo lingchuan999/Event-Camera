@@ -216,6 +216,10 @@ function render(){
     const line=add(item,'div','row');
     const copy=add(line,'div','');
     add(copy,'p','',a.description||a.text);
+    if (a.audio) {
+      const labels = (a.audio.candidates || []).slice(0,3).map(x => x.label).join('、');
+      add(copy,'p','', '声音候选 · ' + (a.audio.status === 'ok' ? labels || '未确定' : '不可用'));
+    }
     add(copy,'small','',a.dets);
     if(a.image){
       const b=add(line,'button','thumb');

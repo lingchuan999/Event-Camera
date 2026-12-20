@@ -23,6 +23,13 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+try:
+    from alert_policy import AlertDeduplicator, apply_alert_policy
+    from fall_temporal import FallTemporalTracker, observations_from_trigger
+except ImportError:  # imported as ``src.vlm_worker`` from the repository root
+    from src.alert_policy import AlertDeduplicator, apply_alert_policy
+    from src.fall_temporal import FallTemporalTracker, observations_from_trigger
+
 RUNNING = True
 
 
@@ -72,6 +79,83 @@ SYSTEM_PROMPT = (
     "target目标、action动作各限6个汉字，description用15字以内中文描述可见事实。"
     "不确定时写未知，不要臆测。"
 )
+
+
+def audio_context(runtime_dir, trigger_ms):
+    """Closest window ending within 600 ms of trigger, in the same monotonic clock."""
+    try:
+        rows = json.loads((runtime_dir / "audio_events.json").read_text(encoding="utf-8"))
+        row = min(rows, key=lambda r: abs(r["end_ms"] - trigger_ms))
+        delta = row["end_ms"] - trigger_ms
+        if abs(delta) <= 600 and isinstance(row["candidates"], list):
+            return {"status": "ok", "end_delta_ms": delta, "candidates": row["candidates"][:5]}
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return {"status": "unavailable", "candidates": []}
+
+
+def original_prompt(past, dets):
+    """Variant A: the pre-A1 prompt, kept only for the frozen A/B/C comparison."""
+    prompt = f"有效历史帧{past}张。目标与速度（右下为正）：{str(dets or '')[:160]}。"
+    if not past:
+        prompt += "缺少历史，不推断运动方向。"
+    return prompt
+
+
+def visual_prompt(past, dets, hand_crop: bool = False):
+    """Prompt variants A/B/C for the frozen small-object comparison.
+
+    A = original closed-set hint, B = current neutral hint, C = B plus an
+    explicit note that a clean hand crop is available in the mosaic. The
+    caller supplies the crop through the trigger image; this code never
+    invents a crop or a detector result.
+    """
+    hints = str(dets or "")[:160]
+    if hand_crop:
+        hints = hints.replace("cell phone", "手持物（有干净手部高清裁剪）")
+    else:
+        hints = hints.replace("cell phone", "待辨物体")
+    prompt = f"有效历史帧{past}张。检测候选与速度（右下为正）：{hints}。"
+    if hand_crop:
+        prompt += "图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。"
+    prompt += "候选可能错误。手中物品看不清时写手持物，勿推测品名。"
+    if not past:
+        prompt += "缺少历史，不推断运动方向。"
+    return prompt
+
+
+def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None]:
+    """Merge temporal evidence with the raw VLM judgement.
+
+    The temporal layer may upgrade a missed fall to alert when geometry
+    supports it. It never downgrades a raw alert: absence of geometry is not
+    evidence of safety. Raw fields are preserved in the audit record.
+    """
+    if not decisions:
+        return alert, None
+    best = max(decisions, key=lambda d: {"normal": 0, "warn": 1, "alert": 2}.get(d.level, 0))
+    raw_level = alert.get("level", "normal")
+    final_level = "alert" if best.level == "alert" and best.geometry_support else raw_level
+    merged = dict(alert)
+    merged["level"] = final_level
+    fall = {
+        "enabled": True,
+        "state": best.state,
+        "level": best.level,
+        "reason": best.reason,
+        "emit": best.emit,
+        "event_id": best.event_id,
+        "landed_ms": best.landed_ms,
+        "first_alert_ms": best.first_alert_ms,
+        "latency_ms": best.latency_ms,
+        "geometry_support": best.geometry_support,
+        "id_switch": best.id_switch,
+        "person_id": best.person_id,
+        "raw_level": raw_level,
+        "final_level": final_level,
+        "trail": best.trail,
+    }
+    return merged, fall
 
 
 def parse_alert(text: str) -> dict:
@@ -240,6 +324,15 @@ def main():
     parser.add_argument("--log-probe-excerpt", action="store_true", help="Store truncated raw response excerpts in alerts")
     parser.add_argument("--max-alerts", type=int, default=200, help="Max alerts kept in web UI feed")
     parser.add_argument("--stream-port", type=int, default=8080, help="Local preview port, 0 disables clips")
+    parser.add_argument("--audio-events", action="store_true")
+    parser.add_argument("--no-evidence", action="store_true",
+                        help="Isolated test mode: do not copy snapshots or request clips to NVMe")
+    parser.add_argument("--fall-temporal", action="store_true",
+                        help="Enable experimental per-person fall state machine (off by default)")
+    parser.add_argument("--dedup-window-s", type=float, default=10.0,
+                        help="Same target/action ordinary alerts suppressed within this window")
+    parser.add_argument("--prompt-variant", choices=["current", "original", "hand-crop"],
+                        default="current", help="Small-object prompt used for A/B/C comparison")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, handle_sig)
@@ -259,10 +352,12 @@ def main():
     alerts_path = runtime_dir / "alerts.json"
 
     recorder = None
-    if args.stream_port:
+    if args.stream_port and not args.no_evidence:
         from recorder import Recorder
         recorder = Recorder(args.stream_port, log_dir / "clips")
         recorder.start()
+    tracker = FallTemporalTracker() if args.fall_temporal else None
+    dedup = AlertDeduplicator(args.dedup_window_s)
     alerts = []
     if jsonl_path.exists():
         with jsonl_path.open(encoding="utf-8") as f:
@@ -308,9 +403,10 @@ def main():
         trigger_ms = trig.get("trigger_ms")
         wait_claim_ms = round(max(0.0, t_claim * 1000.0 - float(trigger_ms)), 2) if trigger_ms else 0.0
         past = trig.get("past_frames", 0)
-        prompt = f"有效历史帧{past}张。目标与速度（右下为正）：{dets[:160]}。"
-        if not past:
-            prompt += "缺少历史，不推断运动方向。"
+        if args.prompt_variant == "original":
+            prompt = original_prompt(past, dets)
+        else:
+            prompt = visual_prompt(past, dets, hand_crop=(args.prompt_variant == "hand-crop"))
         t_first = time.monotonic()
         vlm_ok = False
         alert = None
@@ -391,6 +487,13 @@ def main():
         vlm_text = alert["description"]
         latency_s = time.monotonic() - t_first
 
+        fall_block = None
+        if tracker is not None:
+            obs_ms = float(trigger_ms) if trigger_ms else t_claim * 1000.0
+            observations = observations_from_trigger(trig, alert, obs_ms)
+            decisions = [tracker.observe(item) for item in observations]
+            alert, fall_block = apply_fall_decision(alert, decisions)
+
         t_ev0 = time.monotonic()
         ts_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         img_name = os.path.basename(img_path)
@@ -400,14 +503,17 @@ def main():
             clip = Path(img_name).stem
             recorder.request(clip, trigger_ms)
 
-        # Persist evidence snapshot to NVMe
-        try:
-            shutil.copy2(img_path, snap_dir / img_name)
-            if Path(img_path).parent == runtime_dir / "triggers":
-                Path(img_path).unlink(missing_ok=True)
-        except OSError as exc:
-            print(f"[SNAPSHOT] {exc}", flush=True)
+        # Persist evidence snapshot to NVMe unless the isolated test mode is on.
+        if args.no_evidence:
             img_name = None
+        else:
+            try:
+                shutil.copy2(img_path, snap_dir / img_name)
+                if Path(img_path).parent == runtime_dir / "triggers":
+                    Path(img_path).unlink(missing_ok=True)
+            except OSError as exc:
+                print(f"[SNAPSHOT] {exc}", flush=True)
+                img_name = None
 
         t_done = time.monotonic()
         evidence_ms = round((t_done - t_ev0) * 1000.0, 2)
@@ -440,13 +546,19 @@ def main():
             "image": img_name,
         }
 
-        alerts.insert(0, record)
-        alerts = alerts[: args.max_alerts]
+        if args.audio_events:
+            record["audio"] = audio_context(runtime_dir, trigger_ms)
+        apply_alert_policy(record, now_ms=(float(trigger_ms) if trigger_ms else t_claim * 1000.0),
+                           dedup=dedup, fall=fall_block)
+        if record["announce"]:
+            alerts.insert(0, record)
+            alerts = alerts[: args.max_alerts]
         atomic_write_json(alerts_path, alerts)
 
         with open(jsonl_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
-        log_trigger_stage(runtime_dir, trig_id, "evidence_written", f"ok={vlm_ok},level={record['level']}", run_id=run_id)
+        log_trigger_stage(runtime_dir, trig_id, "evidence_written",
+                          f"ok={vlm_ok},level={record['level']},announce={record['announce']}", run_id=run_id)
 
         print(
             f"[VLM-ALERT #{trig_id}] ({latency_s:.2f}s) [{record['level']}] {vlm_text}",

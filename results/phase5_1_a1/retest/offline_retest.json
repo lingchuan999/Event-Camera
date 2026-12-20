@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-12-20T09:14:07+0800",
+  "root": "/home/cuizhekai/Projects/EventCamera",
+  "work": "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-work",
+  "units": [
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_audio_context"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.108s\n\nOK\n",
+      "elapsed_s": 0.47,
+      "module": "tests.test_audio_context"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_fall_temporal"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.000s\n\nOK\n",
+      "elapsed_s": 0.32,
+      "module": "tests.test_fall_temporal"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_alert_dedup"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n",
+      "elapsed_s": 0.24,
+      "module": "tests.test_alert_dedup"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_p48_vlm_output"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.013s\n\nOK\n",
+      "elapsed_s": 0.33,
+      "module": "tests.test_p48_vlm_output"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_runtime_config"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.021s\n\nOK\n",
+      "elapsed_s": 0.29,
+      "module": "tests.test_runtime_config"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_vlm_blind"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nOK\n",
+      "elapsed_s": 0.29,
+      "module": "tests.test_vlm_blind"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_netcam_r4_stream"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 2.909s\n\nOK\n",
+      "elapsed_s": 3.24,
+      "module": "tests.test_netcam_r4_stream"
+    },
+    {
+      "cmd": [
+        "/home/cuizhekai/Projects/EventCamera/.venv-r3/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_r4_browser"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 11.046s\n\nOK\n",
+      "elapsed_s": 11.42,
+      "module": "tests.test_r4_browser"
+    }
+  ],
+  "audio": {
+    "cmd": [
+      "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/.venv-a1/bin/python",
+      "tools/phase5_1_a1_audio_eval.py",
+      "--assets",
+      "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-work/assets",
+      "--esc50",
+      "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-work/esc50",
+      "--out",
+      "/home/cuizhekai/Projects/EventCamera/results/phase5_1_a1/audio"
+    ],
+    "returncode": 0,
+    "stdout_tail": "{\n  \"asset_sha256\": {\n    \"yamnet.tflite\": \"e193da5676a2fdb7a3702c10fba62aa27d76f64e4534467443811c1a2ff1667d\",\n    \"classes.csv\": \"cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2\",\n    \"esc50.csv\": \"ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246\"\n  },\n  \"window_samples\": 15600,\n  \"hop_samples\": 7680,\n  \"sample_rate\": 16000,\n  \"score_threshold\": 0.1,\n  \"classes\": {},\n  \"silence_control\": {\n    \"windows\": 9,\n    \"labels\": [\n      \"Silence\"\n    ],\n    \"target_hits\": []\n  },\n  \"macro_f1_heldout\": 0.9358,\n  \"heldout\": {\n    \"dog\": {\n      \"tp\": 32,\n      \"fp\": 0,\n      \"fn\": 0,\n      \"precision\": 1.0,\n      \"recall\": 1.0,\n      \"f1\": 1.0\n    },\n    \"rain\": {\n      \"tp\": 29,\n      \"fp\": 0,\n      \"fn\": 3,\n      \"precision\": 1.0,\n      \"recall\": 0.9062,\n      \"f1\": 0.9508\n    },\n    \"rooster\": {\n      \"tp\": 32,\n      \"fp\": 0,\n      \"fn\": 0,\n      \"precision\": 1.0,\n      \"recall\": 1.0,\n      \"f1\": 1.0\n    },\n    \"clock_tick\": {\n      \"tp\": 21,\n      \"fp\": 0,\n      \"fn\": 11,\n      \"precision\": 1.0,\n      \"recall\": 0.6562,\n      \"f1\": 0.7925\n    }\n  },\n  \"mixes\": {\n    \"dog_at_-5dB\": {\n      \"pairs\": 32,\n      \"both_clip\": 17,\n      \"dog_only\": 4,\n      \"rain_only\": 7,\n      \"neither\": 4,\n      \"same_window\": 0\n    },\n    \"dog_at_+0dB\": {\n      \"pairs\": 32,\n      \"both_clip\": 19,\n      \"dog_only\": 11,\n      \"rain_only\": 2,\n      \"neither\": 0,\n      \"same_window\": 0\n    },\n    \"dog_at_+5dB\": {\n      \"pairs\": 32,\n      \"both_clip\": 16,\n      \"dog_only\": 16,\n      \"rain_only\": 0,\n      \"neither\": 0,\n      \"same_window\": 0\n    }\n  }\n}\n",
+    "stderr_tail": "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.\n",
+    "elapsed_s": 4.76
+  },
+  "fall_manifest": {
+    "events": 70,
+    "sha256": "1b66a86f5077fa2e6248dd75c6dbd494508a619b459cc29f48065b79866e0638"
+  },
+  "handheld_manifest": {
+    "samples": 180,
+    "by_class": {
+      "usb": 30,
+      "phone": 30,
+      "key": 30,
+      "earbuds": 30,
+      "empty_hand": 30,
+      "remote": 30
+    }
+  },
+  "overall": "PASS"
+}

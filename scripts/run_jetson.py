@@ -129,7 +129,19 @@ def main():
     parser.add_argument('--vlm-max-tokens', type=int, default=DEFAULT_VLM_MAX_TOKENS)
     parser.add_argument('--vlm-poll-ms', type=float, default=DEFAULT_VLM_POLL_MS)
     parser.add_argument('--manifest-out', default='')
+    parser.add_argument('--audio-events', action='store_true',
+                        help='C922 only: attach local YAMNet candidate labels to visual alerts')
+    parser.add_argument('--no-evidence', action='store_true',
+                        help='Isolated test mode: no NVMe snapshots/clips (alerts.jsonl still written)')
+    parser.add_argument('--fall-temporal', action='store_true',
+                        help='Experimental: per-person temporal fall state machine (off by default)')
+    parser.add_argument('--dedup-window-s', type=float, default=10.0,
+                        help='Same target/action ordinary alerts are not repeated within this window')
+    parser.add_argument('--prompt-variant', choices=['current', 'original', 'hand-crop'],
+                        default='current', help='Small-object VLM prompt variant for A/B/C comparison')
     args = parser.parse_args()
+    if args.audio_events and (args.source != 'c922' or args.no_vlm):
+        parser.error('--audio-events requires c922 with the alert worker enabled')
     is_camera = args.source in ('c922', 'ov9782')
     if is_camera and not Path(args.device).is_char_device():
         parser.error(f'Camera unavailable: {args.device}')
@@ -216,7 +228,7 @@ def main():
                 vlm_ctx=DEFAULT_VLM_CTX,
                 vlm_max_tokens=args.vlm_max_tokens,
                 vlm_poll_ms=args.vlm_poll_ms,
-                extra={'width': args.width, 'height': args.height, 'fps': args.fps, 'port': args.port},
+                extra={'width': args.width, 'height': args.height, 'fps': args.fps, 'port': args.port, 'audio_events': args.audio_events},
             )
             children.append(subprocess.Popen(fast))
             for _ in range(100):
@@ -230,14 +242,30 @@ def main():
                     time.sleep(.1)
             else:
                 raise RuntimeError('Preview startup timeout')
+            audio_child = None
+            if args.audio_events:
+                assets = Path.home() / '.local/share/eventcamera/audio-v1'
+                audio_child = subprocess.Popen([
+                    sys.executable, 'src/audio_events.py', '--assets', assets,
+                    '--runtime-dir', runtime], env=dict(os.environ, PYTHONPATH=str(assets/'rt')))
+                children.append(audio_child)
             if not args.no_vlm:
                 children.append(subprocess.Popen([
                     sys.executable, 'src/vlm_worker.py', '--runtime-dir', runtime,
                     '--log-dir', log_dir, '--stream-port', str(args.port), '--vlm-url', url,
-                    '--max-tokens', str(args.vlm_max_tokens), '--poll-ms', str(args.vlm_poll_ms)]))
+                    '--max-tokens', str(args.vlm_max_tokens), '--poll-ms', str(args.vlm_poll_ms),
+                    '--prompt-variant', args.prompt_variant,
+                    '--dedup-window-s', str(args.dedup_window_s)]
+                    + (['--audio-events'] if args.audio_events else [])
+                    + (['--no-evidence'] if args.no_evidence else [])
+                    + (['--fall-temporal'] if args.fall_temporal else [])))
             while True:
                 for child in children:
                     if child.poll() is not None:
+                        if child is audio_child:
+                            print('[WARN] audio unavailable; continuing visual monitoring', flush=True)
+                            children.remove(child)
+                            break
                         raise RuntimeError(f'{child.args[0]} exited ({child.returncode})')
                 time.sleep(.5)
         finally:

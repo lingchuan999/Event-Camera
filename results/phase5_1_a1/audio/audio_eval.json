@@ -1,0 +1,2084 @@
+{
+  "asset_sha256": {
+    "yamnet.tflite": "e193da5676a2fdb7a3702c10fba62aa27d76f64e4534467443811c1a2ff1667d",
+    "classes.csv": "cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2",
+    "esc50.csv": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246"
+  },
+  "window_samples": 15600,
+  "hop_samples": 7680,
+  "sample_rate": 16000,
+  "score_threshold": 0.1,
+  "classes": {},
+  "dev": {
+    "dog": {
+      "metrics": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "clips": 8,
+      "details": [
+        {
+          "filename": "1-100032-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-110389-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-30226-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-30344-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-32318-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-59513-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-85362-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "1-97392-A-0.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        }
+      ]
+    },
+    "rain": {
+      "metrics": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333
+      },
+      "clips": 8,
+      "details": [
+        {
+          "filename": "1-17367-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "1-21189-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "1-26222-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "1-29561-A-10.wav",
+          "fold": "1",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "1-50060-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "1-54958-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "1-56311-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "1-63871-A-10.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        }
+      ]
+    },
+    "rooster": {
+      "metrics": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333
+      },
+      "clips": 8,
+      "details": [
+        {
+          "filename": "1-26806-A-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "1-27724-A-1.wav",
+          "fold": "1",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "1-34119-A-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "1-34119-B-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "1-39923-A-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "1-40730-A-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "1-43382-A-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "1-44831-A-1.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        }
+      ]
+    },
+    "clock_tick": {
+      "metrics": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.625,
+        "f1": 0.7692
+      },
+      "clips": 8,
+      "details": [
+        {
+          "filename": "1-21934-A-38.wav",
+          "fold": "1",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "1-21935-A-38.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "1-35687-A-38.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "1-42139-A-38.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "1-48413-A-38.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "1-57163-A-38.wav",
+          "fold": "1",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "1-62849-A-38.wav",
+          "fold": "1",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "1-62850-A-38.wav",
+          "fold": "1",
+          "hit": false,
+          "labels": []
+        }
+      ]
+    },
+    "invoke_latency_ms": {
+      "n": 72,
+      "p95": 1.932,
+      "max": 2.337
+    }
+  },
+  "heldout": {
+    "dog": {
+      "metrics": {
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "clips": 32,
+      "details": [
+        {
+          "filename": "2-114280-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-114587-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-116400-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-117271-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-118072-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-118964-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-122104-A-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "2-122104-B-0.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-136288-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-144028-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-155312-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-157695-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-163459-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-170015-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-180256-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "3-180977-A-0.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-182395-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-183992-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-184575-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-191687-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-192236-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-194754-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-199261-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "4-207124-A-0.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-203128-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-203128-B-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-208030-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-212454-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-213855-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-217158-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-231762-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        },
+        {
+          "filename": "5-9032-A-0.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Dog"
+          ]
+        }
+      ]
+    },
+    "rain": {
+      "metrics": {
+        "tp": 29,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.9062,
+        "f1": 0.9508
+      },
+      "clips": 32,
+      "details": [
+        {
+          "filename": "2-101676-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "2-117625-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "2-72970-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "2-73027-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "2-73260-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "2-81731-A-10.wav",
+          "fold": "2",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "2-82367-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "2-87781-A-10.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "3-132852-A-10.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "3-140774-A-10.wav",
+          "fold": "3",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "3-142005-A-10.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "3-142006-A-10.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "3-143929-A-10.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "3-157149-A-10.wav",
+          "fold": "3",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "3-157487-A-10.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "3-157615-A-10.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-160999-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-161127-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-163264-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-164206-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-166661-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-177250-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-180380-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "4-181286-A-10.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-181766-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-188655-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-193339-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-194892-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-195710-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-198321-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-202898-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        },
+        {
+          "filename": "5-203739-A-10.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Rain"
+          ]
+        }
+      ]
+    },
+    "rooster": {
+      "metrics": {
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "clips": 32,
+      "details": [
+        {
+          "filename": "2-100786-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-65750-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-71162-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-81270-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-95035-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-95258-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-95258-B-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "2-96460-A-1.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-107219-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-116135-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-134049-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-137152-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-145382-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-149189-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-154957-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "3-163288-A-1.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-164021-A-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-164064-A-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-164064-B-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-164064-C-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-164859-A-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-170078-A-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-183487-A-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "4-208021-A-1.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-194930-A-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-194930-B-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-200334-A-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-200334-B-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-200339-A-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-233160-A-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-234879-A-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        },
+        {
+          "filename": "5-234879-B-1.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Chicken, rooster"
+          ]
+        }
+      ]
+    },
+    "clock_tick": {
+      "metrics": {
+        "tp": 21,
+        "fp": 0,
+        "fn": 11,
+        "precision": 1.0,
+        "recall": 0.6562,
+        "f1": 0.7925
+      },
+      "clips": 32,
+      "details": [
+        {
+          "filename": "2-119748-A-38.wav",
+          "fold": "2",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "2-127108-A-38.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "2-131943-A-38.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "2-134700-A-38.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "2-135728-A-38.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "2-140147-A-38.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "2-141584-A-38.wav",
+          "fold": "2",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "2-88724-A-38.wav",
+          "fold": "2",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "3-142593-A-38.wav",
+          "fold": "3",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "3-143933-A-38.wav",
+          "fold": "3",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "3-150363-A-38.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "3-164688-A-38.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "3-170377-A-38.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "3-170383-A-38.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "3-171012-A-38.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "3-171041-A-38.wav",
+          "fold": "3",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "4-175945-A-38.wav",
+          "fold": "4",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "4-179984-A-38.wav",
+          "fold": "4",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "4-181035-A-38.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "4-181865-A-38.wav",
+          "fold": "4",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "4-188033-A-38.wav",
+          "fold": "4",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "4-191327-A-38.wav",
+          "fold": "4",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "4-194711-A-38.wav",
+          "fold": "4",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "4-198965-A-38.wav",
+          "fold": "4",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-201194-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-208624-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-209698-A-38.wav",
+          "fold": "5",
+          "hit": false,
+          "labels": []
+        },
+        {
+          "filename": "5-209833-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-210571-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-212181-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-219342-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        },
+        {
+          "filename": "5-235671-A-38.wav",
+          "fold": "5",
+          "hit": true,
+          "labels": [
+            "Clock"
+          ]
+        }
+      ]
+    },
+    "invoke_latency_ms": {
+      "n": 288,
+      "p95": 1.958,
+      "max": 2.237
+    }
+  },
+  "mixes": {
+    "dog_at_-5dB": {
+      "pairs": 32,
+      "both_clip": 17,
+      "dog_only": 4,
+      "rain_only": 7,
+      "neither": 4,
+      "same_window": 0,
+      "details": [
+        {
+          "dog": "2-114280-A-0.wav",
+          "rain": "2-101676-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-114587-A-0.wav",
+          "rain": "2-117625-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-116400-A-0.wav",
+          "rain": "2-72970-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-117271-A-0.wav",
+          "rain": "2-73027-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-118072-A-0.wav",
+          "rain": "2-73260-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-118964-A-0.wav",
+          "rain": "2-81731-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-122104-A-0.wav",
+          "rain": "2-82367-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-122104-B-0.wav",
+          "rain": "2-87781-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-136288-A-0.wav",
+          "rain": "3-132852-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-144028-A-0.wav",
+          "rain": "3-140774-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-155312-A-0.wav",
+          "rain": "3-142005-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-157695-A-0.wav",
+          "rain": "3-142006-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-163459-A-0.wav",
+          "rain": "3-143929-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-170015-A-0.wav",
+          "rain": "3-157149-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-180256-A-0.wav",
+          "rain": "3-157487-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-180977-A-0.wav",
+          "rain": "3-157615-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "4-182395-A-0.wav",
+          "rain": "4-160999-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-183992-A-0.wav",
+          "rain": "4-161127-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-184575-A-0.wav",
+          "rain": "4-163264-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "4-191687-A-0.wav",
+          "rain": "4-164206-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-192236-A-0.wav",
+          "rain": "4-166661-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-194754-A-0.wav",
+          "rain": "4-177250-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-199261-A-0.wav",
+          "rain": "4-180380-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-207124-A-0.wav",
+          "rain": "4-181286-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-203128-A-0.wav",
+          "rain": "5-181766-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-203128-B-0.wav",
+          "rain": "5-188655-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-208030-A-0.wav",
+          "rain": "5-193339-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-212454-A-0.wav",
+          "rain": "5-194892-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-213855-A-0.wav",
+          "rain": "5-195710-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-217158-A-0.wav",
+          "rain": "5-198321-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-231762-A-0.wav",
+          "rain": "5-202898-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-9032-A-0.wav",
+          "rain": "5-203739-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        }
+      ]
+    },
+    "dog_at_+0dB": {
+      "pairs": 32,
+      "both_clip": 19,
+      "dog_only": 11,
+      "rain_only": 2,
+      "neither": 0,
+      "same_window": 0,
+      "details": [
+        {
+          "dog": "2-114280-A-0.wav",
+          "rain": "2-101676-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-114587-A-0.wav",
+          "rain": "2-117625-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-116400-A-0.wav",
+          "rain": "2-72970-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-117271-A-0.wav",
+          "rain": "2-73027-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-118072-A-0.wav",
+          "rain": "2-73260-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-118964-A-0.wav",
+          "rain": "2-81731-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-122104-A-0.wav",
+          "rain": "2-82367-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-122104-B-0.wav",
+          "rain": "2-87781-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-136288-A-0.wav",
+          "rain": "3-132852-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-144028-A-0.wav",
+          "rain": "3-140774-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-155312-A-0.wav",
+          "rain": "3-142005-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-157695-A-0.wav",
+          "rain": "3-142006-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-163459-A-0.wav",
+          "rain": "3-143929-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-170015-A-0.wav",
+          "rain": "3-157149-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-180256-A-0.wav",
+          "rain": "3-157487-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-180977-A-0.wav",
+          "rain": "3-157615-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "4-182395-A-0.wav",
+          "rain": "4-160999-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-183992-A-0.wav",
+          "rain": "4-161127-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-184575-A-0.wav",
+          "rain": "4-163264-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "4-191687-A-0.wav",
+          "rain": "4-164206-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-192236-A-0.wav",
+          "rain": "4-166661-A-10.wav",
+          "dog_hit": false,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-194754-A-0.wav",
+          "rain": "4-177250-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-199261-A-0.wav",
+          "rain": "4-180380-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-207124-A-0.wav",
+          "rain": "4-181286-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-203128-A-0.wav",
+          "rain": "5-181766-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-203128-B-0.wav",
+          "rain": "5-188655-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-208030-A-0.wav",
+          "rain": "5-193339-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-212454-A-0.wav",
+          "rain": "5-194892-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-213855-A-0.wav",
+          "rain": "5-195710-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-217158-A-0.wav",
+          "rain": "5-198321-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-231762-A-0.wav",
+          "rain": "5-202898-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-9032-A-0.wav",
+          "rain": "5-203739-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        }
+      ]
+    },
+    "dog_at_+5dB": {
+      "pairs": 32,
+      "both_clip": 16,
+      "dog_only": 16,
+      "rain_only": 0,
+      "neither": 0,
+      "same_window": 0,
+      "details": [
+        {
+          "dog": "2-114280-A-0.wav",
+          "rain": "2-101676-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-114587-A-0.wav",
+          "rain": "2-117625-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-116400-A-0.wav",
+          "rain": "2-72970-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-117271-A-0.wav",
+          "rain": "2-73027-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-118072-A-0.wav",
+          "rain": "2-73260-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-118964-A-0.wav",
+          "rain": "2-81731-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "2-122104-A-0.wav",
+          "rain": "2-82367-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "2-122104-B-0.wav",
+          "rain": "2-87781-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-136288-A-0.wav",
+          "rain": "3-132852-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-144028-A-0.wav",
+          "rain": "3-140774-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-155312-A-0.wav",
+          "rain": "3-142005-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-157695-A-0.wav",
+          "rain": "3-142006-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-163459-A-0.wav",
+          "rain": "3-143929-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "3-170015-A-0.wav",
+          "rain": "3-157149-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-180256-A-0.wav",
+          "rain": "3-157487-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "3-180977-A-0.wav",
+          "rain": "3-157615-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "4-182395-A-0.wav",
+          "rain": "4-160999-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-183992-A-0.wav",
+          "rain": "4-161127-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-184575-A-0.wav",
+          "rain": "4-163264-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "4-191687-A-0.wav",
+          "rain": "4-164206-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-192236-A-0.wav",
+          "rain": "4-166661-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-194754-A-0.wav",
+          "rain": "4-177250-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-199261-A-0.wav",
+          "rain": "4-180380-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "4-207124-A-0.wav",
+          "rain": "4-181286-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-203128-A-0.wav",
+          "rain": "5-181766-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-203128-B-0.wav",
+          "rain": "5-188655-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-208030-A-0.wav",
+          "rain": "5-193339-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-212454-A-0.wav",
+          "rain": "5-194892-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-213855-A-0.wav",
+          "rain": "5-195710-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": false,
+          "same_window": false
+        },
+        {
+          "dog": "5-217158-A-0.wav",
+          "rain": "5-198321-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-231762-A-0.wav",
+          "rain": "5-202898-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        },
+        {
+          "dog": "5-9032-A-0.wav",
+          "rain": "5-203739-A-10.wav",
+          "dog_hit": true,
+          "rain_hit": true,
+          "same_window": false
+        }
+      ]
+    }
+  },
+  "silence_control": {
+    "windows": 9,
+    "labels": [
+      "Silence"
+    ],
+    "target_hits": []
+  },
+  "macro_f1_heldout": 0.9358
+}
