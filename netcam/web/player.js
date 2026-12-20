@@ -84,6 +84,7 @@
       this.headerWidth = 0;
       this.headerHeight = 0;
       this.layout = '';
+      this.rotationDeg = 0;
       this.decodedWidth = 0;
       this.decodedHeight = 0;
       this.lastError = '';
@@ -261,6 +262,8 @@
       const headerWidth = parseInt(frame.headers['x-frame-width'] || '0', 10);
       const headerHeight = parseInt(frame.headers['x-frame-height'] || '0', 10);
       const layout = frame.headers['x-layout'] || '';
+      const headerRotation = parseInt(frame.headers['x-rotation'] || '0', 10);
+      if (Number.isFinite(headerRotation)) this.rotationDeg = headerRotation;
       if (headerTier) this.streamTier = headerTier;
       if (headerWidth > 0) this.headerWidth = headerWidth;
       if (headerHeight > 0) this.headerHeight = headerHeight;

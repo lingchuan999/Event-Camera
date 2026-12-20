@@ -28,11 +28,17 @@ from pathlib import Path
 try:
     from alert_policy import AlertDeduplicator, apply_alert_policy, rebuild_dedup_state
     from fall_temporal import FallTemporalTracker, observations_from_trigger, PERSON_LABELS
-    from fall_tracker import ContinuousFallJudge
+    from fall_tracker import ContinuousFallJudge, PersonTrackReader
+    from object_review import (
+        ObjectReviewService, ReviewConfig, OBJECT_REVIEW_SYSTEM,
+    )
 except ImportError:  # imported as ``src.vlm_worker`` from the repository root
     from src.alert_policy import AlertDeduplicator, apply_alert_policy, rebuild_dedup_state
     from src.fall_temporal import FallTemporalTracker, observations_from_trigger, PERSON_LABELS
-    from src.fall_tracker import ContinuousFallJudge
+    from src.fall_tracker import ContinuousFallJudge, PersonTrackReader
+    from src.object_review import (
+        ObjectReviewService, ReviewConfig, OBJECT_REVIEW_SYSTEM,
+    )
 
 RUNNING = True
 
@@ -474,6 +480,12 @@ def main():
                         help="Same target/action ordinary alerts suppressed within this window")
     parser.add_argument("--prompt-variant", choices=["current", "original", "hand-crop"],
                         default="current", help="Small-object prompt used for A/B/C comparison")
+    parser.add_argument("--object-tracking", action="store_true",
+                        help="Phase 5.1-A4 experimental switch: continuous held-object "
+                             "tracking and asynchronous VLM re-review "
+                             "(off by default; rollback = omit this flag)")
+    parser.add_argument("--object-config", default="",
+                        help="Optional JSON file overriding object tracking/review parameters")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, handle_sig)
@@ -547,8 +559,10 @@ def main():
     print(f"[VLM-WORKER] Watching {pending_path} -> {args.vlm_url}", flush=True)
 
     # Phase 5.0: liveness heartbeat consumed by event_sim to report ai_online.
+    # Started after the object-tracking threads are created so a test that waits
+    # for the heartbeat cannot append candidate rows before the reader's initial
+    # file offset is taken (those rows would be skipped as pre-start history).
     heartbeat_path = runtime_dir / "vlm_heartbeat.json"
-    threading.Thread(target=heartbeat_loop, args=(heartbeat_path,), daemon=True).start()
 
     worker_session = f"vlm_{os.getpid()}_{int(time.time())}"
 
@@ -662,6 +676,86 @@ def main():
     threading.Thread(target=track_pump_loop, name="track-pump", daemon=True).start()
     threading.Thread(target=fall_publisher_loop, name="fall-publisher", daemon=True).start()
 
+    # Phase 5.1-A4: continuous held-object tracking + asynchronous VLM review.
+    # Disabled by default (experimental switch). The review worker is separate
+    # from the fall publisher and never blocks the semantic trigger path: while
+    # a dangerous trigger is being processed, ordinary object reviews wait.
+    object_service = None
+    trigger_busy = threading.Event()
+    if args.object_tracking:
+        obj_cfg = ReviewConfig()
+        if args.object_config:
+            try:
+                overrides = json.loads(Path(args.object_config).read_text(encoding="utf-8"))
+                if isinstance(overrides, dict):
+                    obj_cfg = ReviewConfig.from_dict(overrides)
+            except (OSError, ValueError) as exc:
+                print(f"[OBJECT] config ignored: {exc}", flush=True)
+        object_service = ObjectReviewService(
+            config=obj_cfg, vlm_url=args.vlm_url, runtime_dir=runtime_dir,
+            logger=lambda m: print(f"[OBJECT] {m}", flush=True))
+        try:
+            object_service.publish(0.0, force=True)
+        except Exception:
+            pass
+
+        def object_reader_loop():
+            reader = PersonTrackReader(runtime_dir / "object_candidates.jsonl")
+            while RUNNING:
+                try:
+                    for row in reader.poll():
+                        if not RUNNING:
+                            break
+                        object_service.process_row(row)
+                except Exception as exc:
+                    print(f"[OBJECT] reader error: {exc}", flush=True)
+                time.sleep(0.05)
+
+        def object_review_loop():
+            import socket
+            while RUNNING:
+                now_ms = time.monotonic() * 1000.0
+                busy = trigger_busy.is_set() or pending_path.exists()
+                try:
+                    req = object_service.next_request(now_ms, dangerous_busy=busy)
+                except Exception as exc:
+                    print(f"[OBJECT] dispatch error: {exc}", flush=True)
+                    time.sleep(0.1)
+                    continue
+                if req is None:
+                    time.sleep(0.05)
+                    continue
+                outcome, raw, err = "ok", "", ""
+                try:
+                    raw = object_service.vlm_call(
+                        req["packet"], req["prompt"], OBJECT_REVIEW_SYSTEM,
+                        object_service.cfg.review_timeout_s)
+                except (TimeoutError, socket.timeout) as exc:
+                    outcome, err = "timeout", str(exc)
+                except urllib.error.HTTPError as exc:
+                    outcome, err = "error", f"unavailable: HTTP {exc.code}"
+                except urllib.error.URLError as exc:
+                    if isinstance(exc.reason, (TimeoutError, socket.timeout)):
+                        outcome, err = "timeout", str(exc.reason)
+                    else:
+                        outcome, err = "error", f"unavailable: {exc.reason}"
+                except Exception as exc:
+                    outcome, err = "error", f"unavailable: {exc}"
+                try:
+                    object_service.finish_request(
+                        outcome, raw if outcome == "ok" else "", err,
+                        now_ms=time.monotonic() * 1000.0)
+                except Exception as exc:
+                    print(f"[OBJECT] finish error: {exc}", flush=True)
+                    with object_service.lock:
+                        object_service._inflight = None
+
+        threading.Thread(target=object_reader_loop, name="object-reader", daemon=True).start()
+        threading.Thread(target=object_review_loop, name="object-review", daemon=True).start()
+        print("[OBJECT] continuous object tracking enabled (experimental)", flush=True)
+
+    threading.Thread(target=heartbeat_loop, args=(heartbeat_path,), daemon=True).start()
+
     poll_s = max(0.005, args.poll_ms / 1000.0)
     while RUNNING:
         if not pending_path.exists():
@@ -677,12 +771,14 @@ def main():
             continue
 
         t_claim = time.monotonic()
+        trigger_busy.set()
         run_id = trig.get("run_id", "default")
         trig_id = int(trig.get("trigger_id", 0))
         img_path = trig.get("image_path", "")
         if not img_path or not os.path.exists(img_path):
             log_trigger_stage(runtime_dir, trig_id, "vlm_failed", "missing_image", run_id=run_id)
             cleanup_trigger_image(img_path, runtime_dir)
+            trigger_busy.clear()
             continue
 
         act_pct = trig.get("activity_pct", 0.0)
@@ -876,6 +972,7 @@ def main():
             f"[VLM-ALERT #{trig_id}] ({latency_s:.2f}s) [{record['level']}] {vlm_text}",
             flush=True,
         )
+        trigger_busy.clear()
 
     # Phase 5.1-A2 / §3: on exit nothing may be left behind in the isolated
     # runtime directory.

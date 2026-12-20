@@ -162,6 +162,20 @@ class Log:
         self.lock = threading.Lock()
         self.fh = open(path, "a", encoding="utf-8") if path else None
 
+    def close(self):
+        with self.lock:
+            if self.fh is not None:
+                try:
+                    self.fh.close()
+                finally:
+                    self.fh = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        self.close()
+
     def emit(self, event, **fields):
         record = {"ts_unix": round(time.time(), 6), "event": event}
         record.update(fields)

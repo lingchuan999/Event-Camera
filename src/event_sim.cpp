@@ -68,6 +68,94 @@ void handle_signal(int) {
     g_running = false;
 }
 
+// Phase 5.1-A4: helpers for the memory-only held-object candidate stream.
+// Crops are encoded in memory (never written as standalone image files) and
+// measured at their native pixel size: nothing is upscaled.
+static std::string json_escape(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (unsigned char c : s) {
+        switch (c) {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if (c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                    out += buf;
+                } else {
+                    out.push_back(static_cast<char>(c));
+                }
+        }
+    }
+    return out;
+}
+
+static std::string base64_encode(const unsigned char* data, size_t len) {
+    static const char tbl[] =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve(((len + 2) / 3) * 4);
+    size_t i = 0;
+    while (i + 2 < len) {
+        unsigned v = (static_cast<unsigned>(data[i]) << 16) |
+                     (static_cast<unsigned>(data[i + 1]) << 8) |
+                     static_cast<unsigned>(data[i + 2]);
+        out.push_back(tbl[(v >> 18) & 63]);
+        out.push_back(tbl[(v >> 12) & 63]);
+        out.push_back(tbl[(v >> 6) & 63]);
+        out.push_back(tbl[v & 63]);
+        i += 3;
+    }
+    if (i < len) {
+        unsigned v = static_cast<unsigned>(data[i]) << 16;
+        if (i + 1 < len) v |= static_cast<unsigned>(data[i + 1]) << 8;
+        out.push_back(tbl[(v >> 18) & 63]);
+        out.push_back(tbl[(v >> 12) & 63]);
+        out.push_back((i + 1 < len) ? tbl[(v >> 6) & 63] : '=');
+        out.push_back('=');
+    }
+    return out;
+}
+
+static std::string jpeg_b64(const cv::Mat& bgr, int quality) {
+    if (bgr.empty()) return "";
+    std::vector<uchar> buf;
+    std::vector<int> params = {cv::IMWRITE_JPEG_QUALITY, quality};
+    if (!cv::imencode(".jpg", bgr, buf, params) || buf.empty()) return "";
+    return base64_encode(buf.data(), buf.size());
+}
+
+static double image_sharpness_bgr(const cv::Mat& bgr) {
+    if (bgr.empty() || bgr.rows < 3 || bgr.cols < 3) return 0.0;
+    cv::Mat gray, lap;
+    cv::cvtColor(bgr, gray, cv::COLOR_BGR2GRAY);
+    // Same 4-neighbour Laplacian as the Python evidence store; variance on luma.
+    cv::Laplacian(gray, lap, CV_32F, 1);
+    cv::Scalar mean, sd;
+    cv::meanStdDev(lap, mean, sd);
+    double v = sd[0] * sd[0];
+    return std::isfinite(v) ? v : 0.0;
+}
+
+static double mean_saturation_bgr(const cv::Mat& bgr) {
+    if (bgr.empty()) return 1.0;
+    cv::Mat hsv;
+    cv::cvtColor(bgr, hsv, cv::COLOR_BGR2HSV);
+    std::vector<cv::Mat> ch;
+    cv::split(hsv, ch);
+    return static_cast<double>(cv::mean(ch[1])[0]) / 255.0;
+}
+
+static double mean_brightness_bgr(const cv::Mat& bgr) {
+    if (bgr.empty()) return 0.0;
+    cv::Scalar m = cv::mean(bgr);
+    return (m[0] + m[1] + m[2]) / 3.0;
+}
+
 struct RuntimeParams {
     std::mutex mu;
     float threshold = 0.20f;
@@ -195,6 +283,11 @@ struct Config {
     bool loop_playback = false;
     bool loop_reset_state = true;
     double duration_sec = 0.0;
+    // Phase 5.1-A4 held-object candidate export (consumed by vlm_worker --object-tracking).
+    std::string camera_id = "cam0";
+    bool object_export = true;
+    int object_export_interval_ms = 200;
+    int object_crop_max = 480;
 };
 
 struct EventStats {
@@ -1019,6 +1112,90 @@ private:
             return;
         }
 
+        if (path.rfind("/api/object_tracks", 0) == 0) {
+            // Phase 5.1-A4: current tracked held-object snapshot published by the
+            // worker (object_tracks.json). Empty list until the feature is enabled.
+            std::string body =
+                "{\"updated_mono_ms\":0,\"vlm_available\":false,\"tracks\":[],\"stats\":{}}";
+            std::ifstream f(runtime + "/object_tracks.json");
+            if (f.is_open()) {
+                std::ostringstream ss;
+                ss << f.rdbuf();
+                if (!ss.str().empty()) body = ss.str();
+            }
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n"
+                "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
+            send_all(fd, resp.data(), resp.size());
+            return;
+        }
+
+        if (path.rfind("/api/object_events", 0) == 0) {
+            // Confirmed/changed held-object events emitted by the review service.
+            // Only the most recent events are served; the page de-duplicates by key
+            // and never re-announces events that pre-date its first poll.
+            std::ifstream f(runtime + "/object_events.jsonl");
+            std::vector<std::string> lines;
+            if (f.is_open()) {
+                std::string line;
+                while (std::getline(f, line)) {
+                    while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+                    if (line.size() >= 2 && line.front() == '{' && line.back() == '}') {
+                        lines.push_back(line);
+                        if (lines.size() > 100) lines.erase(lines.begin());
+                    }
+                }
+            }
+            std::string body = "[";
+            for (size_t i = 0; i < lines.size(); ++i) {
+                if (i) body += ",";
+                body += lines[i];
+            }
+            body += "]";
+            std::string resp =
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n"
+                "Cache-Control: no-cache\r\nConnection: close\r\n\r\n" + body;
+            send_all(fd, resp.data(), resp.size());
+            return;
+        }
+
+        if (path.rfind("/api/object_select", 0) == 0) {
+            if (!is_authorized(req_str, path)) {
+                std::string unauth = "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n{\"error\":\"unauthorized\"}";
+                send_all(fd, unauth.data(), unauth.size());
+                return;
+            }
+            if (method != "POST") {
+                std::string mna = "HTTP/1.1 405 Method Not Allowed\r\nAllow: POST\r\nConnection: close\r\n\r\n{\"error\":\"use POST\"}";
+                send_all(fd, mna.data(), mna.size());
+                return;
+            }
+            size_t he = req_str.find("\r\n\r\n");
+            std::string body = (he == std::string::npos) ? "" : req_str.substr(he + 4);
+            bool ok = false;
+            if (!body.empty() && body.size() <= 4096) {
+                // Atomic replace: the worker unlinks the file after consuming it.
+                const std::string tmp = runtime + "/object_select.tmp";
+                const std::string dst = runtime + "/object_select.json";
+                std::ofstream of(tmp, std::ios::trunc | std::ios::binary);
+                if (of.is_open()) {
+                    of << body;
+                    of.flush();
+                    ok = of.good();
+                    of.close();
+                    if (ok && ::rename(tmp.c_str(), dst.c_str()) != 0) {
+                        ::unlink(tmp.c_str());
+                        ok = false;
+                    }
+                }
+            }
+            std::string resp = std::string("HTTP/1.1 ") + (ok ? "200 OK" : "400 Bad Request") +
+                "\r\nContent-Type: application/json; charset=utf-8\r\nConnection: close\r\n\r\n" +
+                (ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"invalid selection body\"}");
+            send_all(fd, resp.data(), resp.size());
+            return;
+        }
+
         if (path.rfind("/clips/",0)==0) {
             auto name=path.substr(7);
             auto dot=name.rfind('.');
@@ -1492,7 +1669,10 @@ void print_usage(const char* prog) {
         << "  --reconnect-backoff-max <s> Maximum reconnect backoff in seconds (default: 30.0)\n"
         << "  --reconnect-max-attempts <n> 0 = unlimited retries (default: 0)\n"
         << "  --tcp-port <int>     TCP receiver port when --source tcp (default: 9000)\n"
-        << "  --benchmark <N>      Run N frames headlessly and print throughput\n";
+        << "  --benchmark <N>      Run N frames headlessly and print throughput\n"
+        << "  --camera-id <id>     Camera identifier written to object candidate rows (default: cam0)\n"
+        << "  --object-export-interval-ms <n>  Held-object candidate export period (default: 200)\n"
+        << "  --no-object-export   Disable the held-object candidate stream\n";
 }
 
 bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
@@ -1560,6 +1740,9 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
             }
         }
         else if (a == "--no-export") cfg.export_triggers=false;
+        else if (a == "--camera-id") cfg.camera_id = next_val(a);
+        else if (a == "--object-export-interval-ms") cfg.object_export_interval_ms = std::clamp(std::stoi(next_val(a)), 50, 2000);
+        else if (a == "--no-object-export") cfg.object_export = false;
         else if (a == "--no-baf") rp.enable_baf = false;
         else if (a == "--cpu") rp.use_cuda = false;
         else if (a == "--cuda") rp.use_cuda = true;
@@ -1759,6 +1942,8 @@ int main(int argc, char** argv) {
     // temporal fall judge; this independent stream keeps a per-person timeline at
     // >=100ms cadence so the judge never depends on the VLM round-trip.
     double last_track_export_ms = -1e9;
+    double last_object_export_ms = -1e9;
+    cv::Mat prev_obj_gray;
     std::string det_mode = trt_det.is_loaded() ? "CRUISE" : "OFF";
 
     if (camera) live=std::make_unique<LiveCapture>(cap, cfg.source, cfg.width, cfg.height, cfg.fps);
@@ -2412,6 +2597,232 @@ int main(int argc, char** argv) {
             tj << "]}\n";
             std::ofstream tf(cfg.runtime_dir + "/person_tracks.jsonl", std::ios::app);
             if (tf.is_open()) tf << tj.str();
+        }
+
+        // Phase 5.1-A4: held-object candidate stream.
+        //
+        // Every export tick writes one JSON row with objective per-candidate
+        // evidence: native-pixel colour crop (base64 JPEG, memory only), a
+        // downscaled context view, Laplacian sharpness, saturation and the
+        // person boxes used for hand attribution. The Python tracker decides
+        // identity/generation and the VLM only reviews the category.
+        // Candidate sources: confirmed detector boxes (label kept as a hint,
+        // never as ground truth), hand-neighbourhood motion blobs (person ROI
+        // local motion) and other new motion regions (stable area candidates).
+        // Fixed background never enters the stream because motion is required.
+        if (cfg.export_triggers && !cfg.benchmark_frames && cfg.object_export) {
+            if (ts_ms - last_object_export_ms >= cfg.object_export_interval_ms) {
+                last_object_export_ms = ts_ms;
+                const cv::Rect img_rect(0, 0, cfg.width, cfg.height);
+                const double frame_area = static_cast<double>(cfg.width) * cfg.height;
+
+                std::vector<cv::Rect> person_px;
+                std::ostringstream pj;
+                pj << "[";
+                bool first_person = true;
+                for (const auto& d : last_dets) {
+                    if (d.is_predicted || d.label != "person") continue;
+                    if (!tracker.has(d.track_id)) continue;
+                    const auto& t = tracker.get(d.track_id);
+                    if (t.hits < 3) continue;
+                    const cv::Rect b = d.box & img_rect;
+                    if (b.empty()) continue;
+                    person_px.push_back(b);
+                    if (!first_person) pj << ",";
+                    first_person = false;
+                    pj << "{\"id\":" << d.track_id
+                       << ",\"label\":\"person\""
+                       << ",\"cx\":" << (b.x + 0.5 * b.width) / cfg.width
+                       << ",\"cy\":" << (b.y + 0.5 * b.height) / cfg.height
+                       << ",\"w\":" << b.width / static_cast<double>(cfg.width)
+                       << ",\"h\":" << b.height / static_cast<double>(cfg.height)
+                       << ",\"vx\":" << t.velocity.x / std::max(1, cfg.width)
+                       << ",\"vy\":" << t.velocity.y / std::max(1, cfg.height)
+                       << "}";
+                }
+                pj << "]";
+
+                struct OCand {
+                    cv::Rect box;
+                    std::string source;
+                    std::string hint;
+                    std::string occluded_reason;
+                    bool reflection = false;
+                    double sharpness = 0.0;
+                    double saturation = 1.0;
+                    double score = 0.0;
+                    int priority = 0;
+                    int det_track_id = -1;
+                };
+                std::vector<OCand> cands;
+
+                // 1) Confirmed detector boxes (any non-person class; hint only).
+                for (const auto& d : last_dets) {
+                    if (d.is_predicted || d.label == "person") continue;
+                    if (!tracker.has(d.track_id)) continue;
+                    const auto& t = tracker.get(d.track_id);
+                    if (t.hits < 3) continue;
+                    const cv::Rect b = d.box & img_rect;
+                    if (b.width < 8 || b.height < 8) continue;
+                    if (b.area() > 0.35 * frame_area) continue;
+                    OCand c;
+                    c.box = b;
+                    c.source = "detector";
+                    c.hint = d.label;
+                    c.score = d.confidence;
+                    c.priority = 3;
+                    c.det_track_id = d.track_id;
+                    const double clipped = 1.0 - static_cast<double>(b.area()) /
+                        std::max(1, d.box.area());
+                    if (clipped > 0.2) c.occluded_reason = "occluded_partial";
+                    cands.push_back(c);
+                }
+
+                // 2) Local motion blobs in the hand neighbourhood / new stable regions.
+                if (!prev_obj_gray.empty() && prev_obj_gray.size() == gray.size()) {
+                    cv::Mat diff, bin, small;
+                    cv::absdiff(gray, prev_obj_gray, diff);
+                    cv::threshold(diff, bin, 18, 255, cv::THRESH_BINARY);
+                    const int ds = 8;
+                    const int dw = std::max(8, cfg.width / ds);
+                    const int dh = std::max(8, cfg.height / ds);
+                    cv::resize(bin, small, cv::Size(dw, dh), 0, 0, cv::INTER_AREA);
+                    cv::threshold(small, small, 16, 255, cv::THRESH_BINARY);
+                    cv::Mat k3 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+                    cv::dilate(small, small, k3);
+                    cv::Mat labels, stats, centroids;
+                    int ncomp = cv::connectedComponentsWithStats(small, labels, stats, centroids, 8, CV_32S);
+                    for (int ci = 1; ci < ncomp; ++ci) {
+                        int area_s = stats.at<int>(ci, cv::CC_STAT_AREA);
+                        if (area_s < 3) continue;
+                        int mx = stats.at<int>(ci, cv::CC_STAT_LEFT) * ds;
+                        int my = stats.at<int>(ci, cv::CC_STAT_TOP) * ds;
+                        int mw = stats.at<int>(ci, cv::CC_STAT_WIDTH) * ds;
+                        int mh = stats.at<int>(ci, cv::CC_STAT_HEIGHT) * ds;
+                        cv::Rect r = cv::Rect(mx, my, mw, mh) & img_rect;
+                        if (r.width < 12 || r.height < 12) continue;
+                        const double frac = r.area() / frame_area;
+                        if (frac < 0.0005 || frac > 0.18) continue;
+                        // Hand-held blobs sit next to / inside a person box.
+                        bool near_person = false;
+                        for (const cv::Rect& pb : person_px) {
+                            const cv::Rect expanded = pb + cv::Size(pb.width / 4, pb.height / 4) -
+                                                      cv::Point(pb.width / 8, pb.height / 8);
+                            const cv::Rect ov = r & expanded;
+                            if (ov.area() >= 0.25 * r.area()) { near_person = true; break; }
+                        }
+                        OCand c;
+                        c.box = r;
+                        c.source = near_person ? "hand_motion" : "motion_region";
+                        c.score = frac * 1000.0;
+                        c.priority = near_person ? 2 : 1;
+                        if (r.x <= 1 || r.y <= 1 ||
+                            r.x + r.width >= cfg.width - 1 || r.y + r.height >= cfg.height - 1) {
+                            c.occluded_reason = "occluded_partial";
+                        }
+                        cands.push_back(c);
+                    }
+                }
+
+                // 3) De-duplicate overlapping boxes and cap the row size.
+                std::stable_sort(cands.begin(), cands.end(), [](const OCand& a, const OCand& b) {
+                    if (a.priority != b.priority) return a.priority > b.priority;
+                    return a.score > b.score;
+                });
+                std::vector<OCand> kept;
+                for (const auto& c : cands) {
+                    bool dup = false;
+                    for (const auto& k : kept) {
+                        const cv::Rect inter = c.box & k.box;
+                        const double uni = c.box.area() + k.box.area() - inter.area();
+                        if (uni > 0.0 && inter.area() / uni >= 0.35) { dup = true; break; }
+                    }
+                    if (dup) continue;
+                    kept.push_back(c);
+                    if (kept.size() >= 6) break;
+                }
+
+                // 4) Encode native crops and one context view (memory only).
+                cv::Mat context_small;
+                cv::resize(color_bgr, context_small, cv::Size(320, 180), 0, 0, cv::INTER_AREA);
+                const std::string context_b64 = jpeg_b64(context_small, 80);
+                std::ostringstream cj;
+                cj << "[";
+                int emitted = 0;
+                for (auto& c : kept) {
+                    cv::Rect crop_rect(c.box.x - std::max(6, c.box.width / 4),
+                                       c.box.y - std::max(6, c.box.height / 4),
+                                       c.box.width + 2 * std::max(6, c.box.width / 4),
+                                       c.box.height + 2 * std::max(6, c.box.height / 4));
+                    crop_rect &= img_rect;
+                    if (crop_rect.width > cfg.object_crop_max || crop_rect.height > cfg.object_crop_max) {
+                        const int cw = std::min(crop_rect.width, cfg.object_crop_max);
+                        const int ch = std::min(crop_rect.height, cfg.object_crop_max);
+                        const int ccx = crop_rect.x + crop_rect.width / 2;
+                        const int ccy = crop_rect.y + crop_rect.height / 2;
+                        crop_rect = cv::Rect(ccx - cw / 2, ccy - ch / 2, cw, ch) & img_rect;
+                    }
+                    if (crop_rect.width < 12 || crop_rect.height < 12) continue;
+                    // Native-resolution crop: original colour pixels, no resize/upscale.
+                    cv::Mat crop = color_bgr(crop_rect).clone();
+                    c.sharpness = image_sharpness_bgr(crop);
+                    c.saturation = mean_saturation_bgr(crop);
+                    const double brightness = mean_brightness_bgr(crop);
+                    // A washed-out, very bright patch is treated as a reflection flag
+                    // (the Python filter decides whether to reject it).
+                    c.reflection = (brightness > 232.0 && c.saturation < 0.10);
+                    const std::string crop_b64 = jpeg_b64(crop, 90);
+                    if (crop_b64.empty()) continue;
+                    if (emitted++) cj << ",";
+                    cj << std::fixed << std::setprecision(2)
+                       << "{\"source\":\"" << c.source << "\""
+                       << ",\"box\":{\"x\":" << c.box.x << ",\"y\":" << c.box.y
+                       << ",\"w\":" << c.box.width << ",\"h\":" << c.box.height << "}"
+                       << ",\"frame_w\":" << cfg.width
+                       << ",\"frame_h\":" << cfg.height
+                       << ",\"det_track_id\":" << c.det_track_id
+                       << ",\"label_hint\":\"" << json_escape(c.hint) << "\""
+                       << ",\"occluded\":" << (c.occluded_reason.empty() ? "false" : "true")
+                       << ",\"occluded_reason\":\"" << json_escape(c.occluded_reason) << "\""
+                       << ",\"background\":false"
+                       << ",\"reflection\":" << (c.reflection ? "true" : "false")
+                       << ",\"sharpness\":" << c.sharpness
+                       << ",\"mean_saturation\":" << c.saturation
+                       << ",\"crop_b64\":\"" << crop_b64 << "\"";
+                    if (emitted == 1 && !context_b64.empty()) {
+                        cj << ",\"context_b64\":\"" << context_b64 << "\"";
+                    }
+                    cj << "}";
+                }
+                cj << "]";
+
+                if (emitted > 0) {
+                    const double mono_ms = std::chrono::duration<double, std::milli>(
+                        now.time_since_epoch()).count();
+                    std::ostringstream oj;
+                    oj << std::fixed << std::setprecision(3)
+                       << "{\"ts_ms\":" << ts_ms
+                       << ",\"mono_ms\":" << mono_ms
+                       << ",\"camera_id\":\"" << json_escape(cfg.camera_id) << "\""
+                       << ",\"session_id\":\"" << session << "\""
+                       << ",\"frame_w\":" << cfg.width
+                       << ",\"frame_h\":" << cfg.height
+                       << ",\"persons\":" << pj.str()
+                       << ",\"candidates\":" << cj.str() << "}\n";
+                    const std::string obj_path = cfg.runtime_dir + "/object_candidates.jsonl";
+                    // Bounded runtime stream: truncate rather than grow without limit.
+                    // PersonTrackReader detects the size shrink and resets its offset.
+                    struct stat ost{};
+                    if (::stat(obj_path.c_str(), &ost) == 0 && ost.st_size > 8 * 1024 * 1024) {
+                        std::ofstream trunc(obj_path, std::ios::trunc | std::ios::binary);
+                    }
+                    std::ofstream of(obj_path, std::ios::app | std::ios::binary);
+                    if (of.is_open()) of << oj.str();
+                }
+            }
+            // Advance the previous-frame grayscale for local motion (every frame, so the
+            // diff interval stays one frame even when the export tick is 200 ms).
+            gray.copyTo(prev_obj_gray);
         }
 
         // Retain two past views spaced by 200 ms, independent of source frame rate.

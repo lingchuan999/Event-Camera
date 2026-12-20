@@ -100,10 +100,10 @@ class TestAlertFeedPageDisplay(unittest.TestCase):
                     "els => els.map(e => e.textContent)")
                 browser.close()
         except Exception as exc:  # no browser binary -> skip, never fail silently
-            server.shutdown()
             self.skipTest(f"no usable browser: {exc}")
         finally:
             server.shutdown()
+            server.server_close()
 
         joined = "\n".join(rendered)
         self.assertIn("人员1", joined, "the first person is missing on the page")

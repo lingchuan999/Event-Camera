@@ -64,6 +64,8 @@ SESSION_COOKIE = "ec_session"
 READ_ROUTES = {
     "/api/stats": ROLE_VIEWER,
     "/api/alerts": ROLE_VIEWER,
+    "/api/object_tracks": ROLE_VIEWER,
+    "/api/object_events": ROLE_VIEWER,
     "/snapshots/": ROLE_VIEWER,
     "/clips/": ROLE_VIEWER,
     "/stream": ROLE_VIEWER,
@@ -574,6 +576,15 @@ def make_handler(state: GatewayState):
                 if path.startswith("/api/v1/alerts"):
                     self._proxy_json("/api/alerts", session, started)
                     return
+                if path == "/api/v1/object_tracks" and method == "GET":
+                    self._proxy_json("/api/object_tracks", session, started)
+                    return
+                if path == "/api/v1/object_events" and method == "GET":
+                    self._proxy_json("/api/object_events", session, started)
+                    return
+                if path == "/api/v1/object_select" and method == "POST":
+                    self._proxy_object_select(session, started)
+                    return
                 if path.startswith("/api/v1/admin/"):
                     if not self._require_role(session, ROLE_ADMIN):
                         self._audit(session, 403, started)
@@ -925,6 +936,39 @@ def make_handler(state: GatewayState):
                 return
             state.auth_log.emit("config_changed", username=session.username,
                                 device_id=session.device_id, bytes_in=len(body))
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            self._audit(session, status, started, bytes_out=len(payload))
+
+        def _proxy_object_select(self, session, started: float):
+            """Forward a viewer's object box/track selection to the backend."""
+            try:
+                body = self._read_body()
+            except ValueError:
+                self._error(400, "bad_request", "invalid body")
+                self._audit(session, 400, started)
+                return
+            if not body or len(body) > 4096:
+                self._error(400, "bad_request", "invalid selection body")
+                self._audit(session, 400, started)
+                return
+            try:
+                resp, conn = state.backend.request(
+                    "POST", "/api/object_select", body=body,
+                    headers={"Content-Type": "application/json",
+                             "Content-Length": str(len(body))}, timeout=4.0)
+                try:
+                    payload = resp.read()
+                    status = resp.status
+                finally:
+                    conn.close()
+            except BackendUnavailable:
+                self._error(503, "backend_unavailable", "vision backend unreachable")
+                self._audit(session, 503, started)
+                return
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))

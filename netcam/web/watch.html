@@ -75,6 +75,32 @@
     display: inline-block; padding: 1px 8px; border-radius: 999px;
     background: rgba(47,111,237,.9); font-size: 12px; font-weight: 600;
   }
+  #trackLayer {
+    position: absolute; pointer-events: none; z-index: 2; display: none;
+  }
+  .track-box {
+    position: absolute; border: 2px solid #2f6fed; border-radius: 4px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.35); box-sizing: border-box;
+  }
+  .track-box[data-state="confirmed"] { border-color: #17a34a; }
+  .track-box[data-state="uncertain"] { border-color: #d97706; border-style: dashed; }
+  .track-box[data-state="tracking"] { border-color: #94a3b8; }
+  .track-box[data-state="identifying"] { border-color: #2f6fed; border-style: dashed; }
+  .track-label {
+    position: absolute; left: -2px; top: -22px; max-width: 260px;
+    padding: 1px 6px; border-radius: 4px; font-size: 12px; line-height: 18px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(13,16,20,.82); color: #fff;
+  }
+  .track-box[data-state="confirmed"] .track-label { background: rgba(23,163,74,.92); }
+  .track-box[data-state="uncertain"] .track-label { background: rgba(180,83,9,.92); }
+  #toast {
+    position: fixed; right: 16px; bottom: 16px; z-index: 20; display: none;
+    max-width: 320px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(13,16,20,.92); color: #fff; font-size: 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  }
+  #toast.show { display: block; }
   .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); margin-top: 14px; }
   .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 10px 12px; min-width: 0; }
   .card small { display: block; color: #5b6470; font-size: 12px; margin-bottom: 3px; }
@@ -130,6 +156,7 @@
       <button type="button" class="tier" id="tier-live" data-tier="live" aria-pressed="false">检测与事件</button>
     </div>
     <span class="spacer"></span>
+    <button type="button" id="overlayToggle" aria-pressed="true">物品叠加</button>
     <button type="button" id="fullscreen" aria-pressed="false">全屏</button>
     <button type="button" id="retry">重试</button>
   </div>
@@ -141,6 +168,7 @@
         <div class="box" id="offlineText"></div>
       </div>
       <div class="overlay loading" id="loadingOverlay" role="status"><div>正在连接视频流…</div></div>
+      <div id="trackLayer" aria-hidden="true"></div>
       <div class="strip">
         <span class="tag" id="tierTag">—</span>
         <span id="stripRes">分辨率 —</span>
@@ -164,6 +192,8 @@
   </div>
 
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <p class="msg" id="objectNotice" role="status" aria-live="polite"></p>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <section>
     <h2>最近研判</h2>
@@ -873,6 +903,208 @@ async function pollStatus() {
   }
 }
 
+// ---- Phase 5.1-A4: tracked held-object overlay -----------------------------
+// Boxes are drawn in a layer whose geometry is computed from the real canvas
+// content rectangle (object-fit: contain letterboxing included), so they stay
+// aligned across tier switches, resizing, fullscreen and HiDPI scaling. The raw
+// HD tier stays clean by default; an explicit toggle remembers the choice.
+const overlayToggle = $('overlayToggle');
+const trackLayer = $('trackLayer');
+const objectNotice = $('objectNotice');
+const toast = $('toast');
+let objectTracks = [];
+let objectVlmAvailable = true;
+let objectStats = {};
+let overlayPref = null;             // null = tier default (raw clean)
+let objectNotifications = [];
+let objectEventKeys = null;         // first poll marks history as already seen
+let toastTimer = null;
+let lastTrackGeometryKey = '';
+
+function overlayActive() {
+  return overlayPref === null ? currentTier !== 'raw' : overlayPref;
+}
+function updateOverlayToggle() {
+  const on = overlayActive();
+  overlayToggle.setAttribute('aria-pressed', String(on));
+  overlayToggle.textContent = on ? '物品叠加：开' : '物品叠加：关';
+}
+overlayToggle.onclick = () => {
+  overlayPref = !overlayActive();
+  updateOverlayToggle();
+  renderObjectTracks();
+};
+
+function sourceAreaForFrame() {
+  // Live side-by-side puts the colour image in the left half of the canvas;
+  // raw and sd tiers carry the full colour frame.
+  if (currentTier === 'live') {
+    const layout = player ? (player.layout || '') : '';
+    if (layout.indexOf('side_by_side') !== 0) return null; // event-only half: no colour
+    return { x0: 0, y0: 0, w: 0.5, h: 1 };
+  }
+  return { x0: 0, y0: 0, w: 1, h: 1 };
+}
+
+function rotateNormalizedBox(x, y, w, h, deg) {
+  const r = ((deg % 360) + 360) % 360;
+  let pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  pts = pts.map(([px, py]) => {
+    if (r === 90) return [1 - py, px];
+    if (r === 180) return [1 - px, 1 - py];
+    if (r === 270) return [py, 1 - px];
+    return [px, py];
+  });
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+function renderObjectTracks() {
+  const on = overlayActive();
+  updateOverlayToggle();
+  if (!on || !player) {
+    trackLayer.style.display = 'none';
+    lastTrackGeometryKey = '';
+    return;
+  }
+  const area = sourceAreaForFrame();
+  if (!area) {
+    trackLayer.style.display = 'none';
+    return;
+  }
+  const cw = canvas.width, ch = canvas.height;
+  const cbox = canvas.getBoundingClientRect();
+  const sbox = stageBox.getBoundingClientRect();
+  if (!cw || !ch || !cbox.width || !cbox.height) {
+    trackLayer.style.display = 'none';
+    return;
+  }
+  const scale = Math.min(cbox.width / cw, cbox.height / ch);
+  const contentW = cw * scale, contentH = ch * scale;
+  const contentLeft = cbox.left - sbox.left + (cbox.width - contentW) / 2;
+  const contentTop = cbox.top - sbox.top + (cbox.height - contentH) / 2;
+  trackLayer.style.display = 'block';
+  trackLayer.style.left = contentLeft + 'px';
+  trackLayer.style.top = contentTop + 'px';
+  trackLayer.style.width = contentW + 'px';
+  trackLayer.style.height = contentH + 'px';
+  const rot = (player && player.rotationDeg) ? player.rotationDeg : 0;
+  const geoKey = [cw, ch, contentLeft, contentTop, contentW, contentH, rot, currentTier,
+                  JSON.stringify(objectTracks)].join('|');
+  if (geoKey === lastTrackGeometryKey) return;
+  lastTrackGeometryKey = geoKey;
+  trackLayer.textContent = '';
+  for (const tr of objectTracks) {
+    const fw = Number(tr.frame_w) || cameraInfo.width || cw;
+    const fh = Number(tr.frame_h) || cameraInfo.height || ch;
+    const px = Array.isArray(tr.box_px) ? tr.box_px : null;
+    let nx, ny, nw, nh;
+    if (px && px.length === 4) {
+      nx = px[0] / fw; ny = px[1] / fh; nw = px[2] / fw; nh = px[3] / fh;
+    } else if (tr.box) {
+      nx = tr.box.cx - tr.box.w / 2; ny = tr.box.cy - tr.box.h / 2;
+      nw = tr.box.w; nh = tr.box.h;
+    } else {
+      continue;
+    }
+    const rb = rotateNormalizedBox(nx, ny, nw, nh, rot);
+    const el = document.createElement('div');
+    el.className = 'track-box';
+    el.setAttribute('data-state', tr.state || 'tracking');
+    el.setAttribute('data-track-key', tr.track_key || '');
+    el.setAttribute('data-track-id', String(tr.track_id == null ? '' : tr.track_id));
+    el.setAttribute('data-generation', String(tr.generation == null ? '' : tr.generation));
+    el.style.left = ((area.x0 + rb.x * area.w) * 100).toFixed(2) + '%';
+    el.style.top = ((area.y0 + rb.y * area.h) * 100).toFixed(2) + '%';
+    el.style.width = (rb.w * area.w * 100).toFixed(2) + '%';
+    el.style.height = (rb.h * area.h * 100).toFixed(2) + '%';
+    const lab = document.createElement('div');
+    lab.className = 'track-label';
+    const text = tr.display_text || (tr.state === 'confirmed' ? (tr.label || '未确定') : '跟踪中');
+    const detail = tr.display_detail || '';
+    lab.textContent = detail ? text + ' · ' + detail : text;
+    el.appendChild(lab);
+    trackLayer.appendChild(el);
+  }
+}
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 5000);
+}
+
+function announceObjectEvent(ev) {
+  const key = [ev.track_key || '', ev.generation, ev.label, ev.event, ev.notified_ms].join('|');
+  const rec = Object.assign({}, ev, { key: key });
+  objectNotifications.push(rec);
+  if (objectNotifications.length > 50) objectNotifications.shift();
+  const prev = ev.previous_label && ev.previous_label !== '未知' ? ev.previous_label + ' → ' : '';
+  const text = ev.event === 'changed'
+    ? '物品识别更新：' + prev + ev.label
+    : '已确认手持物：' + ev.label;
+  showToast(text);
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      new Notification('EventCamera', { body: text });
+    }
+  } catch (_) {}
+}
+
+async function pollObjectTracks() {
+  try {
+    const res = await fetch('/api/v1/object_tracks', {
+      cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(4000),
+    });
+    if (res.status === 401) { location.replace('/login.html'); return; }
+    if (!res.ok) throw new Error('object_tracks ' + res.status);
+    const d = await res.json();
+    objectTracks = Array.isArray(d.tracks) ? d.tracks : [];
+    objectVlmAvailable = d.vlm_available !== false;
+    objectStats = d.stats || {};
+    if (!objectVlmAvailable) {
+      objectNotice.textContent = '识别暂不可用（视频继续播放）';
+    } else if (objectTracks.length) {
+      objectNotice.textContent = '手持物追踪中：' + objectTracks.length + ' 个';
+    } else {
+      objectNotice.textContent = '';
+    }
+    renderObjectTracks();
+  } catch (_) {
+    // Gateway/worker unavailable: keep video running; the notice is advisory only.
+    objectVlmAvailable = false;
+    objectNotice.textContent = '识别暂不可用（视频继续播放）';
+  }
+  try {
+    const res = await fetch('/api/v1/object_events', {
+      cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return;
+    const events = await res.json();
+    if (!Array.isArray(events)) return;
+    if (objectEventKeys === null) {
+      // History from before this page loaded is never re-announced.
+      objectEventKeys = new Set(events.map(ev => [ev.track_key, ev.generation, ev.label, ev.event, ev.notified_ms].join('|')));
+      return;
+    }
+    for (const ev of events) {
+      const key = [ev.track_key, ev.generation, ev.label, ev.event, ev.notified_ms].join('|');
+      if (objectEventKeys.has(key)) continue;
+      objectEventKeys.add(key);
+      announceObjectEvent(ev);
+    }
+    if (objectEventKeys.size > 500) {
+      objectEventKeys = new Set(Array.from(objectEventKeys).slice(-200));
+    }
+  } catch (_) {}
+}
+
+window.addEventListener('resize', () => { lastTrackGeometryKey = ''; renderObjectTracks(); });
+document.addEventListener('fullscreenchange', () => { lastTrackGeometryKey = ''; renderObjectTracks(); });
+
 // ---- alerts ---------------------------------------------------------------
 const LEVELS = { normal: '正常', info: '正常', warn: '注意', alert: '告警', error: '研判失败' };
 function escapeHtml(s) {
@@ -1039,6 +1271,13 @@ window.__netcamWatch = {
       tiers: Object.assign({}, TIERS),
       manual_refresh_count: 0,
       telemetry_enabled: tel.enabled,
+      overlay_enabled: overlayActive(),
+      overlay_visible: trackLayer.style.display !== 'none',
+      object_tracks: objectTracks.slice(),
+      object_notifications: objectNotifications.slice(),
+      object_vlm_available: objectVlmAvailable,
+      object_notice: objectNotice.textContent,
+      object_stats: Object.assign({}, objectStats),
       page_events: pageEvents.slice(-20),
     };
   },
@@ -1050,9 +1289,13 @@ updateCameraBadges();
 if (tel.enabled) startTelemetryTimers();
 pollStatus();
 pollAlerts();
+updateOverlayToggle();
+pollObjectTracks();
 startPlayback(currentTier, 'initial');
 setInterval(pollStatus, 3000);
 setInterval(pollAlerts, 1000);
+setInterval(pollObjectTracks, 600);
+setInterval(renderObjectTracks, 700);
 uiTimer = setInterval(updateStatsUI, 500);
 staleTimer = setInterval(() => {
   if (!player || manualStop) return;

@@ -141,7 +141,10 @@ class RedactionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "events.jsonl"
             log = mock.Log(str(path), echo=False)
-            log.emit("setup", uri=mock.redact_url("rtsp://cam:s3cret@h/s"))
+            try:
+                log.emit("setup", uri=mock.redact_url("rtsp://cam:s3cret@h/s"))
+            finally:
+                log.close()
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("s3cret", text)
             record = _json.loads(text.strip())
@@ -319,8 +322,11 @@ class StreamTests(unittest.TestCase):
                          "Transport: RTP/AVP/TCP;unicast;interleaved=0-1\r\n\r\n")
         self._read_response(sock)
         self._rtsp(sock, "PLAY rtsp://127.0.0.1/test RTSP/1.0\r\nCSeq: 2\r\n\r\n")
-        t.join(timeout=8)
-        self.assertFalse(t.is_alive(), "session did not end after --drop-after")
+        try:
+            t.join(timeout=8)
+            self.assertFalse(t.is_alive(), "session did not end after --drop-after")
+        finally:
+            sock.close()
 
 
 if __name__ == "__main__":
