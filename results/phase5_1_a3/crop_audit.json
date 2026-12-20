@@ -1,0 +1,3942 @@
+{
+  "samples": 180,
+  "original_px": {
+    "unique_sizes": [
+      [
+        10,
+        20
+      ],
+      [
+        48,
+        46
+      ],
+      [
+        50,
+        47
+      ],
+      [
+        93,
+        166
+      ],
+      [
+        138,
+        540
+      ],
+      [
+        250,
+        188
+      ],
+      [
+        330,
+        59
+      ],
+      [
+        330,
+        77
+      ],
+      [
+        330,
+        82
+      ],
+      [
+        330,
+        111
+      ],
+      [
+        330,
+        122
+      ],
+      [
+        330,
+        128
+      ],
+      [
+        330,
+        136
+      ],
+      [
+        330,
+        138
+      ],
+      [
+        330,
+        155
+      ],
+      [
+        330,
+        172
+      ],
+      [
+        330,
+        180
+      ],
+      [
+        330,
+        182
+      ],
+      [
+        330,
+        186
+      ],
+      [
+        330,
+        190
+      ],
+      [
+        330,
+        192
+      ],
+      [
+        330,
+        197
+      ],
+      [
+        330,
+        198
+      ],
+      [
+        330,
+        207
+      ],
+      [
+        330,
+        209
+      ],
+      [
+        330,
+        211
+      ],
+      [
+        330,
+        219
+      ],
+      [
+        330,
+        220
+      ],
+      [
+        330,
+        221
+      ],
+      [
+        330,
+        222
+      ],
+      [
+        330,
+        224
+      ],
+      [
+        330,
+        235
+      ],
+      [
+        330,
+        237
+      ],
+      [
+        330,
+        241
+      ],
+      [
+        330,
+        245
+      ],
+      [
+        330,
+        247
+      ],
+      [
+        330,
+        248
+      ],
+      [
+        330,
+        251
+      ],
+      [
+        330,
+        254
+      ],
+      [
+        330,
+        262
+      ],
+      [
+        330,
+        263
+      ],
+      [
+        330,
+        264
+      ],
+      [
+        330,
+        274
+      ],
+      [
+        330,
+        275
+      ],
+      [
+        330,
+        297
+      ],
+      [
+        330,
+        311
+      ],
+      [
+        330,
+        312
+      ],
+      [
+        330,
+        327
+      ],
+      [
+        330,
+        330
+      ],
+      [
+        330,
+        342
+      ],
+      [
+        330,
+        370
+      ],
+      [
+        330,
+        371
+      ],
+      [
+        330,
+        438
+      ],
+      [
+        330,
+        439
+      ],
+      [
+        330,
+        440
+      ],
+      [
+        330,
+        442
+      ],
+      [
+        330,
+        445
+      ],
+      [
+        330,
+        446
+      ],
+      [
+        330,
+        455
+      ],
+      [
+        330,
+        456
+      ],
+      [
+        330,
+        459
+      ],
+      [
+        330,
+        461
+      ],
+      [
+        330,
+        481
+      ],
+      [
+        330,
+        494
+      ],
+      [
+        330,
+        495
+      ],
+      [
+        330,
+        496
+      ],
+      [
+        330,
+        502
+      ],
+      [
+        330,
+        524
+      ],
+      [
+        330,
+        528
+      ],
+      [
+        330,
+        536
+      ],
+      [
+        330,
+        586
+      ],
+      [
+        330,
+        587
+      ],
+      [
+        330,
+        697
+      ],
+      [
+        330,
+        705
+      ],
+      [
+        330,
+        733
+      ],
+      [
+        720,
+        731
+      ]
+    ],
+    "min_width": 10,
+    "min_height": 20
+  },
+  "crop_px": {
+    "min": [
+      10,
+      16
+    ],
+    "max": [
+      330,
+      148
+    ]
+  },
+  "coverage": {
+    "min": 0.0274,
+    "mean": 0.0613,
+    "max": 1.0
+  },
+  "wrong_attribution": {
+    "count": 0,
+    "total": 180,
+    "rate": 0.0
+  },
+  "runtime_guard": {
+    "status": "source_checked",
+    "person_required": true,
+    "min_overlap_fraction_of_person_box": 0.02,
+    "source": "color_bgr only; no overlay",
+    "runtime_wrong_attribution_rate": "BLOCKED: no real camera frames offline"
+  },
+  "rows": [
+    {
+      "id": "usb_000",
+      "class": "usb",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        233,
+        128,
+        302,
+        174
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_001",
+      "class": "usb",
+      "source_px": [
+        330,
+        297
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        27,
+        246,
+        96,
+        297
+      ],
+      "coverage": 0.0359,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_002",
+      "class": "usb",
+      "source_px": [
+        330,
+        192
+      ],
+      "crop_px": [
+        55,
+        40
+      ],
+      "rect": [
+        0,
+        88,
+        55,
+        128
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_003",
+      "class": "usb",
+      "source_px": [
+        330,
+        440
+      ],
+      "crop_px": [
+        55,
+        74
+      ],
+      "rect": [
+        0,
+        0,
+        55,
+        74
+      ],
+      "coverage": 0.028,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_004",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        192,
+        51,
+        261,
+        102
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_005",
+      "class": "usb",
+      "source_px": [
+        330,
+        440
+      ],
+      "crop_px": [
+        69,
+        93
+      ],
+      "rect": [
+        233,
+        146,
+        302,
+        239
+      ],
+      "coverage": 0.0442,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_006",
+      "class": "usb",
+      "source_px": [
+        330,
+        209
+      ],
+      "crop_px": [
+        69,
+        36
+      ],
+      "rect": [
+        151,
+        173,
+        220,
+        209
+      ],
+      "coverage": 0.036,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_007",
+      "class": "usb",
+      "source_px": [
+        330,
+        327
+      ],
+      "crop_px": [
+        56,
+        69
+      ],
+      "rect": [
+        274,
+        149,
+        330,
+        218
+      ],
+      "coverage": 0.0358,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_008",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        70,
+        51
+      ],
+      "rect": [
+        109,
+        82,
+        179,
+        133
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_009",
+      "class": "usb",
+      "source_px": [
+        330,
+        524
+      ],
+      "crop_px": [
+        69,
+        89
+      ],
+      "rect": [
+        68,
+        435,
+        137,
+        524
+      ],
+      "coverage": 0.0355,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_010",
+      "class": "usb",
+      "source_px": [
+        330,
+        235
+      ],
+      "crop_px": [
+        69,
+        49
+      ],
+      "rect": [
+        27,
+        107,
+        96,
+        156
+      ],
+      "coverage": 0.0436,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_011",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        113,
+        220,
+        164
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_012",
+      "class": "usb",
+      "source_px": [
+        330,
+        263
+      ],
+      "crop_px": [
+        69,
+        55
+      ],
+      "rect": [
+        192,
+        120,
+        261,
+        175
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_013",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        70,
+        51
+      ],
+      "rect": [
+        109,
+        82,
+        179,
+        133
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_014",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        151,
+        206,
+        220,
+        247
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_015",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        56,
+        51
+      ],
+      "rect": [
+        274,
+        113,
+        330,
+        164
+      ],
+      "coverage": 0.035,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_016",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        68,
+        82,
+        137,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_017",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        192,
+        82,
+        261,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_018",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        27,
+        82,
+        96,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_019",
+      "class": "usb",
+      "source_px": [
+        330,
+        254
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        233,
+        117,
+        302,
+        168
+      ],
+      "coverage": 0.042,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_020",
+      "class": "usb",
+      "source_px": [
+        330,
+        248
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        68,
+        207,
+        137,
+        248
+      ],
+      "coverage": 0.0346,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_021",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        27,
+        51,
+        96,
+        102
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_022",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        82,
+        220,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_023",
+      "class": "usb",
+      "source_px": [
+        330,
+        128
+      ],
+      "crop_px": [
+        56,
+        26
+      ],
+      "rect": [
+        274,
+        11,
+        330,
+        37
+      ],
+      "coverage": 0.0345,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_024",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        56,
+        51
+      ],
+      "rect": [
+        274,
+        144,
+        330,
+        195
+      ],
+      "coverage": 0.035,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_025",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        56,
+        51
+      ],
+      "rect": [
+        274,
+        82,
+        330,
+        133
+      ],
+      "coverage": 0.035,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_026",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        55,
+        51
+      ],
+      "rect": [
+        0,
+        113,
+        55,
+        164
+      ],
+      "coverage": 0.0344,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_027",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        144,
+        220,
+        195
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_028",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        68,
+        82,
+        137,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "usb_029",
+      "class": "usb",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        27,
+        82,
+        96,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_000",
+      "class": "phone",
+      "source_px": [
+        330,
+        207
+      ],
+      "crop_px": [
+        69,
+        44
+      ],
+      "rect": [
+        27,
+        42,
+        96,
+        86
+      ],
+      "coverage": 0.0444,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_001",
+      "class": "phone",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        233,
+        46,
+        302,
+        91
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_002",
+      "class": "phone",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        36
+      ],
+      "rect": [
+        68,
+        0,
+        137,
+        36
+      ],
+      "coverage": 0.0344,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_003",
+      "class": "phone",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        192,
+        101,
+        261,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_004",
+      "class": "phone",
+      "source_px": [
+        330,
+        222
+      ],
+      "crop_px": [
+        69,
+        36
+      ],
+      "rect": [
+        192,
+        0,
+        261,
+        36
+      ],
+      "coverage": 0.0339,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_005",
+      "class": "phone",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        27,
+        18,
+        96,
+        64
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_006",
+      "class": "phone",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        55,
+        51
+      ],
+      "rect": [
+        0,
+        144,
+        55,
+        195
+      ],
+      "coverage": 0.0344,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_007",
+      "class": "phone",
+      "source_px": [
+        330,
+        370
+      ],
+      "crop_px": [
+        69,
+        78
+      ],
+      "rect": [
+        68,
+        76,
+        137,
+        154
+      ],
+      "coverage": 0.0441,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_008",
+      "class": "phone",
+      "source_px": [
+        330,
+        371
+      ],
+      "crop_px": [
+        70,
+        79
+      ],
+      "rect": [
+        109,
+        215,
+        179,
+        294
+      ],
+      "coverage": 0.0452,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_009",
+      "class": "phone",
+      "source_px": [
+        50,
+        47
+      ],
+      "crop_px": [
+        50,
+        47
+      ],
+      "rect": [
+        0,
+        0,
+        50,
+        47
+      ],
+      "coverage": 1.0,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_010",
+      "class": "phone",
+      "source_px": [
+        48,
+        46
+      ],
+      "crop_px": [
+        48,
+        46
+      ],
+      "rect": [
+        0,
+        0,
+        48,
+        46
+      ],
+      "coverage": 1.0,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_011",
+      "class": "phone",
+      "source_px": [
+        330,
+        172
+      ],
+      "crop_px": [
+        69,
+        29
+      ],
+      "rect": [
+        233,
+        143,
+        302,
+        172
+      ],
+      "coverage": 0.0353,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_012",
+      "class": "phone",
+      "source_px": [
+        330,
+        442
+      ],
+      "crop_px": [
+        69,
+        93
+      ],
+      "rect": [
+        151,
+        36,
+        220,
+        129
+      ],
+      "coverage": 0.044,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_013",
+      "class": "phone",
+      "source_px": [
+        330,
+        221
+      ],
+      "crop_px": [
+        55,
+        37
+      ],
+      "rect": [
+        0,
+        184,
+        55,
+        221
+      ],
+      "coverage": 0.0279,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_014",
+      "class": "phone",
+      "source_px": [
+        330,
+        197
+      ],
+      "crop_px": [
+        69,
+        40
+      ],
+      "rect": [
+        192,
+        115,
+        261,
+        155
+      ],
+      "coverage": 0.0425,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_015",
+      "class": "phone",
+      "source_px": [
+        330,
+        111
+      ],
+      "crop_px": [
+        55,
+        22
+      ],
+      "rect": [
+        0,
+        65,
+        55,
+        87
+      ],
+      "coverage": 0.033,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_016",
+      "class": "phone",
+      "source_px": [
+        330,
+        82
+      ],
+      "crop_px": [
+        55,
+        16
+      ],
+      "rect": [
+        0,
+        58,
+        55,
+        74
+      ],
+      "coverage": 0.0325,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_017",
+      "class": "phone",
+      "source_px": [
+        330,
+        180
+      ],
+      "crop_px": [
+        70,
+        29
+      ],
+      "rect": [
+        109,
+        0,
+        179,
+        29
+      ],
+      "coverage": 0.0342,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_018",
+      "class": "phone",
+      "source_px": [
+        330,
+        262
+      ],
+      "crop_px": [
+        69,
+        55
+      ],
+      "rect": [
+        68,
+        54,
+        137,
+        109
+      ],
+      "coverage": 0.0439,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_019",
+      "class": "phone",
+      "source_px": [
+        330,
+        155
+      ],
+      "crop_px": [
+        56,
+        31
+      ],
+      "rect": [
+        274,
+        110,
+        330,
+        141
+      ],
+      "coverage": 0.0339,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_020",
+      "class": "phone",
+      "source_px": [
+        330,
+        182
+      ],
+      "crop_px": [
+        56,
+        39
+      ],
+      "rect": [
+        274,
+        128,
+        330,
+        167
+      ],
+      "coverage": 0.0364,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_021",
+      "class": "phone",
+      "source_px": [
+        330,
+        59
+      ],
+      "crop_px": [
+        330,
+        59
+      ],
+      "rect": [
+        0,
+        0,
+        330,
+        59
+      ],
+      "coverage": 1.0,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_022",
+      "class": "phone",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        192,
+        101,
+        261,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_023",
+      "class": "phone",
+      "source_px": [
+        330,
+        494
+      ],
+      "crop_px": [
+        69,
+        104
+      ],
+      "rect": [
+        151,
+        164,
+        220,
+        268
+      ],
+      "coverage": 0.044,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_024",
+      "class": "phone",
+      "source_px": [
+        330,
+        274
+      ],
+      "crop_px": [
+        69,
+        56
+      ],
+      "rect": [
+        151,
+        23,
+        220,
+        79
+      ],
+      "coverage": 0.0427,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_025",
+      "class": "phone",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        69
+      ],
+      "rect": [
+        192,
+        68,
+        261,
+        137
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_026",
+      "class": "phone",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        37
+      ],
+      "rect": [
+        151,
+        183,
+        220,
+        220
+      ],
+      "coverage": 0.0352,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_027",
+      "class": "phone",
+      "source_px": [
+        330,
+        456
+      ],
+      "crop_px": [
+        55,
+        76
+      ],
+      "rect": [
+        0,
+        380,
+        55,
+        456
+      ],
+      "coverage": 0.0278,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_028",
+      "class": "phone",
+      "source_px": [
+        330,
+        459
+      ],
+      "crop_px": [
+        69,
+        95
+      ],
+      "rect": [
+        27,
+        325,
+        96,
+        420
+      ],
+      "coverage": 0.0433,
+      "real_pixels": true
+    },
+    {
+      "id": "phone_029",
+      "class": "phone",
+      "source_px": [
+        330,
+        77
+      ],
+      "crop_px": [
+        55,
+        16
+      ],
+      "rect": [
+        0,
+        54,
+        55,
+        70
+      ],
+      "coverage": 0.0346,
+      "real_pixels": true
+    },
+    {
+      "id": "key_000",
+      "class": "key",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        70,
+        51
+      ],
+      "rect": [
+        109,
+        175,
+        179,
+        226
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "key_001",
+      "class": "key",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        70,
+        45
+      ],
+      "rect": [
+        109,
+        18,
+        179,
+        63
+      ],
+      "coverage": 0.0436,
+      "real_pixels": true
+    },
+    {
+      "id": "key_002",
+      "class": "key",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        36
+      ],
+      "rect": [
+        68,
+        0,
+        137,
+        36
+      ],
+      "coverage": 0.0344,
+      "real_pixels": true
+    },
+    {
+      "id": "key_003",
+      "class": "key",
+      "source_px": [
+        330,
+        136
+      ],
+      "crop_px": [
+        56,
+        22
+      ],
+      "rect": [
+        274,
+        114,
+        330,
+        136
+      ],
+      "coverage": 0.0275,
+      "real_pixels": true
+    },
+    {
+      "id": "key_004",
+      "class": "key",
+      "source_px": [
+        330,
+        172
+      ],
+      "crop_px": [
+        69,
+        29
+      ],
+      "rect": [
+        233,
+        143,
+        302,
+        172
+      ],
+      "coverage": 0.0353,
+      "real_pixels": true
+    },
+    {
+      "id": "key_005",
+      "class": "key",
+      "source_px": [
+        330,
+        440
+      ],
+      "crop_px": [
+        70,
+        93
+      ],
+      "rect": [
+        109,
+        201,
+        179,
+        294
+      ],
+      "coverage": 0.0448,
+      "real_pixels": true
+    },
+    {
+      "id": "key_006",
+      "class": "key",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        37
+      ],
+      "rect": [
+        68,
+        182,
+        137,
+        219
+      ],
+      "coverage": 0.0353,
+      "real_pixels": true
+    },
+    {
+      "id": "key_007",
+      "class": "key",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        56,
+        46
+      ],
+      "rect": [
+        274,
+        128,
+        330,
+        174
+      ],
+      "coverage": 0.0355,
+      "real_pixels": true
+    },
+    {
+      "id": "key_008",
+      "class": "key",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        113,
+        220,
+        164
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "key_009",
+      "class": "key",
+      "source_px": [
+        330,
+        186
+      ],
+      "crop_px": [
+        56,
+        39
+      ],
+      "rect": [
+        274,
+        38,
+        330,
+        77
+      ],
+      "coverage": 0.0356,
+      "real_pixels": true
+    },
+    {
+      "id": "key_010",
+      "class": "key",
+      "source_px": [
+        330,
+        494
+      ],
+      "crop_px": [
+        69,
+        104
+      ],
+      "rect": [
+        192,
+        287,
+        261,
+        391
+      ],
+      "coverage": 0.044,
+      "real_pixels": true
+    },
+    {
+      "id": "key_011",
+      "class": "key",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        36
+      ],
+      "rect": [
+        233,
+        0,
+        302,
+        36
+      ],
+      "coverage": 0.0342,
+      "real_pixels": true
+    },
+    {
+      "id": "key_012",
+      "class": "key",
+      "source_px": [
+        330,
+        494
+      ],
+      "crop_px": [
+        69,
+        104
+      ],
+      "rect": [
+        27,
+        164,
+        96,
+        268
+      ],
+      "coverage": 0.044,
+      "real_pixels": true
+    },
+    {
+      "id": "key_013",
+      "class": "key",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        151,
+        101,
+        220,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "key_014",
+      "class": "key",
+      "source_px": [
+        330,
+        524
+      ],
+      "crop_px": [
+        69,
+        109
+      ],
+      "rect": [
+        27,
+        240,
+        96,
+        349
+      ],
+      "coverage": 0.0435,
+      "real_pixels": true
+    },
+    {
+      "id": "key_015",
+      "class": "key",
+      "source_px": [
+        330,
+        536
+      ],
+      "crop_px": [
+        69,
+        113
+      ],
+      "rect": [
+        27,
+        178,
+        96,
+        291
+      ],
+      "coverage": 0.0441,
+      "real_pixels": true
+    },
+    {
+      "id": "key_016",
+      "class": "key",
+      "source_px": [
+        330,
+        248
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        176,
+        220,
+        227
+      ],
+      "coverage": 0.043,
+      "real_pixels": true
+    },
+    {
+      "id": "key_017",
+      "class": "key",
+      "source_px": [
+        330,
+        264
+      ],
+      "crop_px": [
+        69,
+        55
+      ],
+      "rect": [
+        68,
+        121,
+        137,
+        176
+      ],
+      "coverage": 0.0436,
+      "real_pixels": true
+    },
+    {
+      "id": "key_018",
+      "class": "key",
+      "source_px": [
+        330,
+        495
+      ],
+      "crop_px": [
+        56,
+        104
+      ],
+      "rect": [
+        274,
+        164,
+        330,
+        268
+      ],
+      "coverage": 0.0357,
+      "real_pixels": true
+    },
+    {
+      "id": "key_019",
+      "class": "key",
+      "source_px": [
+        93,
+        166
+      ],
+      "crop_px": [
+        17,
+        27
+      ],
+      "rect": [
+        55,
+        0,
+        72,
+        27
+      ],
+      "coverage": 0.0297,
+      "real_pixels": true
+    },
+    {
+      "id": "key_020",
+      "class": "key",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        192,
+        101,
+        261,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "key_021",
+      "class": "key",
+      "source_px": [
+        10,
+        20
+      ],
+      "crop_px": [
+        10,
+        20
+      ],
+      "rect": [
+        0,
+        0,
+        10,
+        20
+      ],
+      "coverage": 1.0,
+      "real_pixels": true
+    },
+    {
+      "id": "key_022",
+      "class": "key",
+      "source_px": [
+        330,
+        446
+      ],
+      "crop_px": [
+        70,
+        94
+      ],
+      "rect": [
+        109,
+        92,
+        179,
+        186
+      ],
+      "coverage": 0.0447,
+      "real_pixels": true
+    },
+    {
+      "id": "key_023",
+      "class": "key",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        56,
+        51
+      ],
+      "rect": [
+        274,
+        175,
+        330,
+        226
+      ],
+      "coverage": 0.035,
+      "real_pixels": true
+    },
+    {
+      "id": "key_025",
+      "class": "key",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        46
+      ],
+      "rect": [
+        109,
+        73,
+        179,
+        119
+      ],
+      "coverage": 0.0444,
+      "real_pixels": true
+    },
+    {
+      "id": "key_026",
+      "class": "key",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        55
+      ],
+      "rect": [
+        68,
+        0,
+        137,
+        55
+      ],
+      "coverage": 0.0348,
+      "real_pixels": true
+    },
+    {
+      "id": "key_027",
+      "class": "key",
+      "source_px": [
+        330,
+        122
+      ],
+      "crop_px": [
+        56,
+        26
+      ],
+      "rect": [
+        274,
+        40,
+        330,
+        66
+      ],
+      "coverage": 0.0362,
+      "real_pixels": true
+    },
+    {
+      "id": "key_028",
+      "class": "key",
+      "source_px": [
+        330,
+        342
+      ],
+      "crop_px": [
+        69,
+        73
+      ],
+      "rect": [
+        68,
+        198,
+        137,
+        271
+      ],
+      "coverage": 0.0446,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_000",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        37
+      ],
+      "rect": [
+        68,
+        182,
+        137,
+        219
+      ],
+      "coverage": 0.0353,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_001",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        70,
+        37
+      ],
+      "rect": [
+        109,
+        182,
+        179,
+        219
+      ],
+      "coverage": 0.0358,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_002",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        192,
+        73,
+        261,
+        118
+      ],
+      "coverage": 0.043,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_003",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        495
+      ],
+      "crop_px": [
+        55,
+        104
+      ],
+      "rect": [
+        0,
+        226,
+        55,
+        330
+      ],
+      "coverage": 0.035,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_004",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        481
+      ],
+      "crop_px": [
+        69,
+        102
+      ],
+      "rect": [
+        68,
+        219,
+        137,
+        321
+      ],
+      "coverage": 0.0443,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_005",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        55,
+        46
+      ],
+      "rect": [
+        0,
+        18,
+        55,
+        64
+      ],
+      "coverage": 0.0348,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_006",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        455
+      ],
+      "crop_px": [
+        69,
+        95
+      ],
+      "rect": [
+        233,
+        37,
+        302,
+        132
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_007",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        69
+      ],
+      "rect": [
+        192,
+        151,
+        261,
+        220
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_008",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        587
+      ],
+      "crop_px": [
+        69,
+        123
+      ],
+      "rect": [
+        192,
+        415,
+        261,
+        538
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_009",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        68,
+        82,
+        137,
+        133
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_010",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        113,
+        220,
+        164
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_011",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        439
+      ],
+      "crop_px": [
+        69,
+        93
+      ],
+      "rect": [
+        151,
+        145,
+        220,
+        238
+      ],
+      "coverage": 0.0443,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_012",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        45
+      ],
+      "rect": [
+        109,
+        101,
+        179,
+        146
+      ],
+      "coverage": 0.0434,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_013",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        51,
+        220,
+        102
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_014",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        192,
+        206,
+        261,
+        247
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_015",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        70
+      ],
+      "rect": [
+        233,
+        109,
+        302,
+        179
+      ],
+      "coverage": 0.0444,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_016",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        69
+      ],
+      "rect": [
+        27,
+        151,
+        96,
+        220
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_017",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        151,
+        46,
+        220,
+        91
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_018",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        151,
+        113,
+        220,
+        164
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_019",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        224
+      ],
+      "crop_px": [
+        70,
+        46
+      ],
+      "rect": [
+        109,
+        159,
+        179,
+        205
+      ],
+      "coverage": 0.0436,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_020",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        233,
+        127,
+        302,
+        173
+      ],
+      "coverage": 0.0439,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_021",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        186
+      ],
+      "crop_px": [
+        70,
+        39
+      ],
+      "rect": [
+        109,
+        108,
+        179,
+        147
+      ],
+      "coverage": 0.0445,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_022",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        186
+      ],
+      "crop_px": [
+        69,
+        39
+      ],
+      "rect": [
+        151,
+        108,
+        220,
+        147
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_023",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        70
+      ],
+      "rect": [
+        233,
+        109,
+        302,
+        179
+      ],
+      "coverage": 0.0444,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_024",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        233,
+        144,
+        302,
+        195
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_025",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        192,
+        101,
+        261,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_026",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        251
+      ],
+      "crop_px": [
+        69,
+        54
+      ],
+      "rect": [
+        151,
+        51,
+        220,
+        105
+      ],
+      "coverage": 0.045,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_027",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        586
+      ],
+      "crop_px": [
+        69,
+        123
+      ],
+      "rect": [
+        192,
+        268,
+        261,
+        391
+      ],
+      "coverage": 0.0439,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_028",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        502
+      ],
+      "crop_px": [
+        69,
+        107
+      ],
+      "rect": [
+        192,
+        354,
+        261,
+        461
+      ],
+      "coverage": 0.0446,
+      "real_pixels": true
+    },
+    {
+      "id": "earbuds_029",
+      "class": "earbuds",
+      "source_px": [
+        330,
+        186
+      ],
+      "crop_px": [
+        69,
+        39
+      ],
+      "rect": [
+        68,
+        108,
+        137,
+        147
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_000",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        237
+      ],
+      "crop_px": [
+        55,
+        39
+      ],
+      "rect": [
+        0,
+        0,
+        55,
+        39
+      ],
+      "coverage": 0.0274,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_001",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        151,
+        128,
+        220,
+        174
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_002",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        151,
+        73,
+        220,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_003",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        151,
+        18,
+        220,
+        64
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_004",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        495
+      ],
+      "crop_px": [
+        69,
+        104
+      ],
+      "rect": [
+        27,
+        40,
+        96,
+        144
+      ],
+      "coverage": 0.0439,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_005",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        69,
+        69
+      ],
+      "rect": [
+        151,
+        233,
+        220,
+        302
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_006",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        438
+      ],
+      "crop_px": [
+        55,
+        93
+      ],
+      "rect": [
+        0,
+        145,
+        55,
+        238
+      ],
+      "coverage": 0.0354,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_007",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        440
+      ],
+      "crop_px": [
+        55,
+        93
+      ],
+      "rect": [
+        0,
+        146,
+        55,
+        239
+      ],
+      "coverage": 0.0352,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_008",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        705
+      ],
+      "crop_px": [
+        56,
+        148
+      ],
+      "rect": [
+        274,
+        146,
+        330,
+        294
+      ],
+      "coverage": 0.0356,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_009",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        45
+      ],
+      "rect": [
+        109,
+        101,
+        179,
+        146
+      ],
+      "coverage": 0.0434,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_010",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        495
+      ],
+      "crop_px": [
+        70,
+        104
+      ],
+      "rect": [
+        109,
+        164,
+        179,
+        268
+      ],
+      "coverage": 0.0446,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_011",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        461
+      ],
+      "crop_px": [
+        55,
+        98
+      ],
+      "rect": [
+        0,
+        210,
+        55,
+        308
+      ],
+      "coverage": 0.0354,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_012",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        151,
+        128,
+        220,
+        174
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_013",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        494
+      ],
+      "crop_px": [
+        69,
+        104
+      ],
+      "rect": [
+        192,
+        349,
+        261,
+        453
+      ],
+      "coverage": 0.044,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_014",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        233,
+        73,
+        302,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_015",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        733
+      ],
+      "crop_px": [
+        69,
+        124
+      ],
+      "rect": [
+        192,
+        609,
+        261,
+        733
+      ],
+      "coverage": 0.0354,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_016",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        496
+      ],
+      "crop_px": [
+        69,
+        104
+      ],
+      "rect": [
+        192,
+        289,
+        261,
+        393
+      ],
+      "coverage": 0.0438,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_017",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        68,
+        73,
+        137,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_018",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        586
+      ],
+      "crop_px": [
+        69,
+        123
+      ],
+      "rect": [
+        151,
+        268,
+        220,
+        391
+      ],
+      "coverage": 0.0439,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_019",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        496
+      ],
+      "crop_px": [
+        69,
+        83
+      ],
+      "rect": [
+        68,
+        0,
+        137,
+        83
+      ],
+      "coverage": 0.035,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_020",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        192,
+        127,
+        261,
+        173
+      ],
+      "coverage": 0.0439,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_021",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        151,
+        101,
+        220,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_022",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        37
+      ],
+      "rect": [
+        109,
+        183,
+        179,
+        220
+      ],
+      "coverage": 0.0357,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_023",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        439
+      ],
+      "crop_px": [
+        56,
+        72
+      ],
+      "rect": [
+        274,
+        0,
+        330,
+        72
+      ],
+      "coverage": 0.0278,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_024",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        151,
+        206,
+        220,
+        247
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_025",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        233,
+        206,
+        302,
+        247
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_026",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        46
+      ],
+      "rect": [
+        109,
+        128,
+        179,
+        174
+      ],
+      "coverage": 0.0444,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_027",
+      "class": "empty_hand",
+      "source_px": [
+        138,
+        540
+      ],
+      "crop_px": [
+        24,
+        114
+      ],
+      "rect": [
+        114,
+        314,
+        138,
+        428
+      ],
+      "coverage": 0.0367,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_028",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        151,
+        73,
+        220,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "empty_hand_029",
+      "class": "empty_hand",
+      "source_px": [
+        330,
+        245
+      ],
+      "crop_px": [
+        69,
+        51
+      ],
+      "rect": [
+        192,
+        112,
+        261,
+        163
+      ],
+      "coverage": 0.0435,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_000",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        233,
+        73,
+        302,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_001",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        68,
+        101,
+        137,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_002",
+      "class": "remote",
+      "source_px": [
+        330,
+        697
+      ],
+      "crop_px": [
+        69,
+        147
+      ],
+      "rect": [
+        151,
+        231,
+        220,
+        378
+      ],
+      "coverage": 0.0441,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_003",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        55,
+        37
+      ],
+      "rect": [
+        0,
+        183,
+        55,
+        220
+      ],
+      "coverage": 0.028,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_004",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        37
+      ],
+      "rect": [
+        27,
+        183,
+        96,
+        220
+      ],
+      "coverage": 0.0352,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_005",
+      "class": "remote",
+      "source_px": [
+        330,
+        440
+      ],
+      "crop_px": [
+        70,
+        93
+      ],
+      "rect": [
+        109,
+        311,
+        179,
+        404
+      ],
+      "coverage": 0.0448,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_006",
+      "class": "remote",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        233,
+        206,
+        302,
+        247
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_007",
+      "class": "remote",
+      "source_px": [
+        330,
+        275
+      ],
+      "crop_px": [
+        70,
+        56
+      ],
+      "rect": [
+        109,
+        126,
+        179,
+        182
+      ],
+      "coverage": 0.0432,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_008",
+      "class": "remote",
+      "source_px": [
+        330,
+        190
+      ],
+      "crop_px": [
+        69,
+        31
+      ],
+      "rect": [
+        151,
+        0,
+        220,
+        31
+      ],
+      "coverage": 0.0341,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_009",
+      "class": "remote",
+      "source_px": [
+        330,
+        330
+      ],
+      "crop_px": [
+        55,
+        69
+      ],
+      "rect": [
+        0,
+        151,
+        55,
+        220
+      ],
+      "coverage": 0.0348,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_010",
+      "class": "remote",
+      "source_px": [
+        330,
+        528
+      ],
+      "crop_px": [
+        69,
+        112
+      ],
+      "rect": [
+        27,
+        109,
+        96,
+        221
+      ],
+      "coverage": 0.0444,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_011",
+      "class": "remote",
+      "source_px": [
+        330,
+        312
+      ],
+      "crop_px": [
+        69,
+        52
+      ],
+      "rect": [
+        233,
+        260,
+        302,
+        312
+      ],
+      "coverage": 0.0348,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_012",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        45
+      ],
+      "rect": [
+        109,
+        101,
+        179,
+        146
+      ],
+      "coverage": 0.0434,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_013",
+      "class": "remote",
+      "source_px": [
+        330,
+        247
+      ],
+      "crop_px": [
+        69,
+        41
+      ],
+      "rect": [
+        151,
+        206,
+        220,
+        247
+      ],
+      "coverage": 0.0347,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_014",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        192,
+        73,
+        261,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_015",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        70,
+        45
+      ],
+      "rect": [
+        109,
+        156,
+        179,
+        201
+      ],
+      "coverage": 0.0434,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_016",
+      "class": "remote",
+      "source_px": [
+        330,
+        219
+      ],
+      "crop_px": [
+        70,
+        45
+      ],
+      "rect": [
+        109,
+        73,
+        179,
+        118
+      ],
+      "coverage": 0.0436,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_017",
+      "class": "remote",
+      "source_px": [
+        330,
+        445
+      ],
+      "crop_px": [
+        55,
+        75
+      ],
+      "rect": [
+        0,
+        370,
+        55,
+        445
+      ],
+      "coverage": 0.0281,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_018",
+      "class": "remote",
+      "source_px": [
+        330,
+        221
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        192,
+        156,
+        261,
+        202
+      ],
+      "coverage": 0.0435,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_019",
+      "class": "remote",
+      "source_px": [
+        330,
+        221
+      ],
+      "crop_px": [
+        70,
+        46
+      ],
+      "rect": [
+        109,
+        156,
+        179,
+        202
+      ],
+      "coverage": 0.0442,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_020",
+      "class": "remote",
+      "source_px": [
+        330,
+        221
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        192,
+        101,
+        261,
+        147
+      ],
+      "coverage": 0.0435,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_021",
+      "class": "remote",
+      "source_px": [
+        330,
+        241
+      ],
+      "crop_px": [
+        69,
+        50
+      ],
+      "rect": [
+        192,
+        140,
+        261,
+        190
+      ],
+      "coverage": 0.0434,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_022",
+      "class": "remote",
+      "source_px": [
+        330,
+        587
+      ],
+      "crop_px": [
+        56,
+        99
+      ],
+      "rect": [
+        274,
+        488,
+        330,
+        587
+      ],
+      "coverage": 0.0286,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_023",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        46
+      ],
+      "rect": [
+        68,
+        73,
+        137,
+        119
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_024",
+      "class": "remote",
+      "source_px": [
+        330,
+        198
+      ],
+      "crop_px": [
+        69,
+        40
+      ],
+      "rect": [
+        151,
+        91,
+        220,
+        131
+      ],
+      "coverage": 0.0422,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_025",
+      "class": "remote",
+      "source_px": [
+        330,
+        211
+      ],
+      "crop_px": [
+        55,
+        45
+      ],
+      "rect": [
+        0,
+        43,
+        55,
+        88
+      ],
+      "coverage": 0.0355,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_026",
+      "class": "remote",
+      "source_px": [
+        330,
+        311
+      ],
+      "crop_px": [
+        69,
+        65
+      ],
+      "rect": [
+        192,
+        103,
+        261,
+        168
+      ],
+      "coverage": 0.0437,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_027",
+      "class": "remote",
+      "source_px": [
+        330,
+        220
+      ],
+      "crop_px": [
+        69,
+        45
+      ],
+      "rect": [
+        27,
+        101,
+        96,
+        146
+      ],
+      "coverage": 0.0428,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_028",
+      "class": "remote",
+      "source_px": [
+        330,
+        138
+      ],
+      "crop_px": [
+        56,
+        27
+      ],
+      "rect": [
+        274,
+        81,
+        330,
+        108
+      ],
+      "coverage": 0.0332,
+      "real_pixels": true
+    },
+    {
+      "id": "remote_029",
+      "class": "remote",
+      "source_px": [
+        330,
+        138
+      ],
+      "crop_px": [
+        69,
+        27
+      ],
+      "rect": [
+        151,
+        81,
+        220,
+        108
+      ],
+      "coverage": 0.0409,
+      "real_pixels": true
+    },
+    {
+      "id": "key_024",
+      "class": "key",
+      "source_px": [
+        250,
+        188
+      ],
+      "crop_px": [
+        51,
+        39
+      ],
+      "rect": [
+        21,
+        39,
+        72,
+        78
+      ],
+      "coverage": 0.0423,
+      "real_pixels": true
+    },
+    {
+      "id": "key_029",
+      "class": "key",
+      "source_px": [
+        720,
+        731
+      ],
+      "crop_px": [
+        152,
+        122
+      ],
+      "rect": [
+        239,
+        0,
+        391,
+        122
+      ],
+      "coverage": 0.0352,
+      "real_pixels": true
+    }
+  ]
+}

@@ -55,8 +55,15 @@ class PersonTrackReader:
     The reader never rewrites or truncates the producer's file.
     """
 
-    def __init__(self, path: Path | str, *, offset: int = 0) -> None:
+    def __init__(self, path: Path | str, *, offset: int | None = None) -> None:
         self.path = Path(path)
+        if offset is None:
+            # Default for a live worker: start at the current end of file, so
+            # an old fall written before the restart is never re-published.
+            try:
+                offset = self.path.stat().st_size
+            except OSError:
+                offset = 0
         self.offset = int(offset)
         self._inode: int | None = None
         self._partial = ""
@@ -184,8 +191,16 @@ class ContinuousFallJudge:
         emitted: list[Decision] = []
         for row in self.reader.poll():
             self.ticks_seen += 1
-            if row.get("session_id"):
-                self.session_id = str(row["session_id"])
+            session = str(row.get("session_id") or "")
+            if session and self.session_id and session != self.session_id:
+                # A new camera session means the old tracks are gone. Drop
+                # their evidence and anything pending, so a stale fall cannot
+                # be attributed to the new session.
+                self.tracker.reset()
+                self._pending.clear()
+                emitted.clear()
+            if session:
+                self.session_id = session
             for obs in observations_from_track_row(row):
                 self.observations_seen += 1
                 self._last_ts = obs.t_ms

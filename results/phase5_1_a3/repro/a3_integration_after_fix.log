@@ -1,0 +1,51 @@
+test_continuous_track_publishes_without_semantic_trigger (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_continuous_track_publishes_without_semantic_trigger) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39675)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_default_config_publishes_two_different_people (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_default_config_publishes_two_different_people) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 43239)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_file_rotation_is_followed (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_file_rotation_is_followed) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 46251)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_long_growing_stream_does_not_duplicate (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_long_growing_stream_does_not_duplicate) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 33833)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_old_tracks_are_not_replayed_after_restart (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_old_tracks_are_not_replayed_after_restart) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 33899)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=0, laddr=('127.0.0.1', 45359)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_restart_hides_suppressed_rows_but_keeps_audit (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_restart_hides_suppressed_rows_but_keeps_audit) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 40889)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_same_person_same_action_within_ten_seconds_is_once (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_same_person_same_action_within_ten_seconds_is_once) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 33371)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_session_switch_does_not_carry_over_a_fall (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_session_switch_does_not_carry_over_a_fall) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 36325)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_track_publishes_while_model_is_blocked (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_track_publishes_while_model_is_blocked) ... ok
+test_upgraded_level_matches_visible_text_in_both_pages (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_upgraded_level_matches_visible_text_in_both_pages) ... /opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('127.0.0.1', 40327)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 24.486s
+
+OK

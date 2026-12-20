@@ -41,7 +41,15 @@ class ModelHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+class QuietServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
 
 
 class TestNoEvidenceCleanup(unittest.TestCase):
@@ -99,7 +107,7 @@ class TestNoEvidenceCleanup(unittest.TestCase):
         (runtime / "pending_trigger.json").write_text(json.dumps(trig), encoding="utf-8")
 
         ModelHandler.failure = failure
-        server = ThreadingHTTPServer(("127.0.0.1", 0), ModelHandler)
+        server = QuietServer(("127.0.0.1", 0), ModelHandler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         env = dict(os.environ)
         env["PYTHONPATH"] = str(ROOT / "src")
@@ -121,7 +129,11 @@ class TestNoEvidenceCleanup(unittest.TestCase):
             proc.wait(timeout=8)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait(timeout=5)
+        if proc.stdout:
+            proc.stdout.close()
         server.shutdown()
+        server.server_close()
         self.assertEqual(proc.returncode, 0)
         return runtime
 

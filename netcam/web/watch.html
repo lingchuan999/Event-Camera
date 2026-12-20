@@ -167,6 +167,7 @@
 
   <section>
     <h2>最近研判</h2>
+    <p class="msg" id="expNotice">说明：连续轨迹跌倒告警为实验功能（离线代理评测尚未达到召回/误报目标），不能作为可靠安全告警单独依赖。普通物品识别不触发危险告警。</p>
     <div id="alerts"><p class="empty">暂无记录</p></div>
   </section>
 </main>
@@ -1051,7 +1052,7 @@ pollStatus();
 pollAlerts();
 startPlayback(currentTier, 'initial');
 setInterval(pollStatus, 3000);
-setInterval(pollAlerts, 15000);
+setInterval(pollAlerts, 1000);
 uiTimer = setInterval(updateStatsUI, 500);
 staleTimer = setInterval(() => {
   if (!player || manualStop) return;

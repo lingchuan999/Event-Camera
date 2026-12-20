@@ -1,0 +1,21 @@
+=== 2026-12-20T11:02:29+08:00 ===
+--- lsusb ---
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 5986:118a Bison Electronics Inc. Integrated Camera
+Bus 001 Device 003: ID 2717:503a Xiaomi Inc. Xiaomi Wireless Mouse Lite 2
+Bus 001 Device 004: ID 048d:c992 Integrated Technology Express, Inc. ITE Device(8176)
+Bus 001 Device 005: ID 0bda:5852 Realtek Semiconductor Corp. Bluetooth Radio
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp7s0           DOWN           
+wlp8s0           UP             192.168.1.26/24 2409:8a1e:6011:f6e0:c6c0:cdab:90b8:8c93/64 2409:8a1e:6011:f6e0:d26d:5446:1259:e9b6/64 fe80::366e:9651:4901:6b18/64 
+tailscale0       UNKNOWN        100.70.87.98/32 fd7a:115c:a1e0::722a:5763/128 fe80::f0ab:4358:b71f:b63a/64 
+docker0          DOWN           172.17.0.1/16 
+Mihomo           UNKNOWN        198.18.0.1/30 fdfe:dcba:9876::1/126 fe80::1b50:2657:c2dc:96d8/64 
+--- ip route get 192.168.55.1 ---
+192.168.55.1 via 198.18.0.2 dev Mihomo table 2022 src 198.18.0.1 uid 1000 
+    cache 
+--- ssh jetson ---
+Connection closed by 192.168.55.1 port 22
+ssh_exit=255

@@ -1,0 +1,20 @@
+............................................................................/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 34589)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...../home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:133: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 38151)>
+  runtime = self._run_worker(failure=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:133: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='utf-8'>
+  runtime = self._run_worker(failure=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:129: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 33891)>
+  runtime = self._run_worker(failure=False)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:129: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='utf-8'>
+  runtime = self._run_worker(failure=False)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....
+----------------------------------------------------------------------
+Ran 87 tests in 48.770s
+
+OK

@@ -14,9 +14,11 @@ import fcntl
 import hashlib
 import json
 import os
+import queue
 import shutil
 import signal
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -500,8 +502,13 @@ def main():
     # of the semantic trigger, so a fall is still published when the gate
     # never fires, the VLM times out or the VLM answers "normal".
     track_judge = None
+    tracker_lock = threading.Lock()
     if args.fall_temporal and not args.no_fall_track_stream:
-        track_judge = ContinuousFallJudge(runtime_dir)
+        # One tracker for both paths: the continuous stream establishes the
+        # per-person state, and a semantic judgement about that same person
+        # must see the very same state. Two separate instances would make the
+        # level/text upgrade impossible.
+        track_judge = ContinuousFallJudge(runtime_dir, tracker=tracker)
     dedup = AlertDeduplicator(args.dedup_window_s)
     alerts = []
     startup_rows = []
@@ -513,7 +520,11 @@ def main():
                 except ValueError:
                     continue
                 startup_rows.append(row)
-                alerts.append(row)
+                # Phase 5.1-A3: a row that was itself suppressed is audit-only.
+                # It rebuilds the dedup window but must never reappear on the
+                # page after a restart.
+                if row.get("announce") is not False:
+                    alerts.append(row)
     # Phase 5.1-A2 / D3: rebuild the suppression window from the audit log.
     # Only rows that were actually published may suppress a later event; a row
     # that was itself suppressed stays in the log but must not hide a new
@@ -536,95 +547,123 @@ def main():
     print(f"[VLM-WORKER] Watching {pending_path} -> {args.vlm_url}", flush=True)
 
     # Phase 5.0: liveness heartbeat consumed by event_sim to report ai_online.
-    import threading
     heartbeat_path = runtime_dir / "vlm_heartbeat.json"
     threading.Thread(target=heartbeat_loop, args=(heartbeat_path,), daemon=True).start()
 
     worker_session = f"vlm_{os.getpid()}_{int(time.time())}"
 
+    # Phase 5.1-A3: one publication entry point for every source (semantic
+    # trigger and continuous track judge). The lock makes the shared feed,
+    # dedup state and JSONL append atomic across the worker threads.
+    publication_lock = threading.Lock()
+    fall_queue: queue.Queue = queue.Queue()
+
     def publish(record: dict) -> dict:
         """Apply the publication policy and persist one alert record."""
-        apply_alert_policy(record, now_ms=float(record.get("t_ms") or 0.0),
-                           dedup=dedup, fall=record.get("fall"))
-        if record["announce"]:
-            alerts.insert(0, record)
-            del alerts[args.max_alerts:]
-        atomic_write_json(alerts_path, alerts)
-        with open(jsonl_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with publication_lock:
+            apply_alert_policy(record, now_ms=float(record.get("t_ms") or 0.0),
+                               dedup=dedup, fall=record.get("fall"))
+            if record["announce"]:
+                alerts.insert(0, record)
+                del alerts[args.max_alerts:]
+            atomic_write_json(alerts_path, alerts)
+            with open(jsonl_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
         return record
 
-    def publish_fall_events() -> int:
-        """Publish the falls the continuous track judge detected."""
-        if track_judge is None:
-            return 0
-        published = 0
-        for decision in track_judge.drain():
-            session_id = track_judge.session_id or worker_session
-            fall_block = {
-                "enabled": True,
-                "state": decision.state,
-                "level": decision.level,
-                "reason": decision.reason,
-                "emit": decision.emit,
-                "event_id": decision.event_id,
-                "landed_ms": decision.landed_ms,
-                "first_alert_ms": decision.first_alert_ms,
-                "latency_ms": decision.latency_ms,
-                "geometry_support": decision.geometry_support,
-                "id_switch": decision.id_switch,
-                "person_id": decision.person_id,
-                "grounded_ms": decision.grounded_ms,
-                "recovery_ms": decision.recovery_ms,
-                "raw_level": "normal",
-                "final_level": "alert",
-                "upgraded": True,
-                "source": "fall_track_stream",
-                "trail": decision.trail,
-            }
-            record = {
-                "run_id": "fall_track_stream",
-                "session_id": session_id,
-                "id": 0,
-                "source": "fall_track_stream",
-                "vlm_succeeded": False,
-                "attempts": 0,
-                "first_attempt_ok": False,
-                "retried": False,
-                "retry_recovered": False,
-                "attempt_log": [],
-                "response_mode": args.response_mode,
-                "clip": None,
-                "center": None,
-                "past_frames": 0,
-                "end_to_end_s": None,
-                "timings_ms": {},
-                "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "t_ms": decision.first_alert_ms,
-                "activity_pct": 0.0,
-                "dets": "",
-                "latency_s": None,
-                "level": "alert",
-                "target": "人",
-                "action": "倒地",
-                "description": "检测到人员倒地（连续轨迹时序判定，非VLM文本）",
-                "person_id": decision.person_id,
-                "text": "",
-                "image": None,
-                "raw_vlm": {"level": "normal", "target": "", "action": "",
-                            "description": "无VLM文本：告警来自连续轨迹时序判定"},
-                "fall": fall_block,
-            }
-            publish(record)
-            published += 1
-            print(f"[FALL-TRACK] person={decision.person_id} "
-                  f"landed={decision.landed_ms}ms alert={decision.first_alert_ms}ms "
-                  f"latency={decision.latency_ms}ms", flush=True)
-        return published
+    def fall_record(decision) -> dict:
+        """Build one alert record for a continuous-track fall decision."""
+        session_id = track_judge.session_id if track_judge else worker_session
+        fall_block = {
+            "enabled": True,
+            "state": decision.state,
+            "level": decision.level,
+            "reason": decision.reason,
+            "emit": decision.emit,
+            "event_id": decision.event_id,
+            "landed_ms": decision.landed_ms,
+            "first_alert_ms": decision.first_alert_ms,
+            "latency_ms": decision.latency_ms,
+            "geometry_support": decision.geometry_support,
+            "id_switch": decision.id_switch,
+            "person_id": decision.person_id,
+            "grounded_ms": decision.grounded_ms,
+            "recovery_ms": decision.recovery_ms,
+            "raw_level": "normal",
+            "final_level": "alert",
+            "upgraded": True,
+            "source": "fall_track_stream",
+            "trail": decision.trail,
+        }
+        text = "检测到人员倒地（连续轨迹时序判定，非VLM文本）"
+        return {
+            "run_id": "fall_track_stream",
+            "session_id": session_id,
+            "id": 0,
+            "source": "fall_track_stream",
+            "vlm_succeeded": False,
+            "attempts": 0,
+            "first_attempt_ok": False,
+            "retried": False,
+            "retry_recovered": False,
+            "attempt_log": [],
+            "response_mode": args.response_mode,
+            "clip": None,
+            "center": None,
+            "past_frames": 0,
+            "end_to_end_s": None,
+            "timings_ms": {},
+            "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "t_ms": decision.first_alert_ms,
+            "activity_pct": 0.0,
+            "dets": "",
+            "latency_s": None,
+            "level": "alert",
+            "target": "人",
+            "action": "倒地",
+            "description": text,
+            "person_id": decision.person_id,
+            "text": text,
+            "image": None,
+            "raw_vlm": {"level": "normal", "target": "", "action": "",
+                        "description": "无VLM文本：告警来自连续轨迹时序判定"},
+            "fall": fall_block,
+        }
+
+    def track_pump_loop():
+        """Consume the camera-cadence stream, never blocked by the VLM call."""
+        while RUNNING:
+            if track_judge is None:
+                time.sleep(0.05)
+                continue
+            try:
+                with tracker_lock:
+                    for decision in track_judge.poll():
+                        fall_queue.put(decision)
+            except Exception as exc:  # a malformed row must not kill the pump
+                print(f"[FALL-TRACK] pump error: {exc}", flush=True)
+            time.sleep(0.05)
+
+    def fall_publisher_loop():
+        """The single consumer that publishes queued fall decisions."""
+        while RUNNING:
+            try:
+                decision = fall_queue.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            try:
+                publish(fall_record(decision))
+                print(f"[FALL-TRACK] person={decision.person_id} "
+                      f"landed={decision.landed_ms}ms alert={decision.first_alert_ms}ms "
+                      f"latency={decision.latency_ms}ms", flush=True)
+            except Exception as exc:
+                print(f"[FALL-TRACK] publish error: {exc}", flush=True)
+
+    threading.Thread(target=track_pump_loop, name="track-pump", daemon=True).start()
+    threading.Thread(target=fall_publisher_loop, name="fall-publisher", daemon=True).start()
 
     poll_s = max(0.005, args.poll_ms / 1000.0)
     while RUNNING:
-        publish_fall_events()
         if not pending_path.exists():
             time.sleep(poll_s)
             continue
@@ -747,15 +786,20 @@ def main():
         raw_vlm = {"level": alert.get("level"), "target": alert.get("target"),
                    "action": alert.get("action"), "description": alert.get("description")}
 
+        # Phase 5.1-A3: identity extraction is independent of the fall flag.
+        # A normal judgement about person #1 and one about person #2 must not
+        # collide in the dedup key even when --fall-temporal is off.
+        alert["person_id"] = attribute_person(trig, alert)
         fall_block = None
+        upgraded_text = False
         if tracker is not None:
             obs_ms = float(trigger_ms) if trigger_ms else t_claim * 1000.0
             observations = observations_from_trigger(trig, alert, obs_ms)
-            decisions = [tracker.observe(item) for item in observations]
-            # A judgement may only be upgraded for the person it is about.
-            alert["person_id"] = attribute_person(trig, alert)
+            with tracker_lock:
+                decisions = [tracker.observe(item) for item in observations]
             alert, fall_block = apply_fall_decision(alert, decisions)
-            if fall_block and fall_block.get("upgraded"):
+            upgraded_text = bool(fall_block and fall_block.get("upgraded"))
+            if upgraded_text:
                 # The visible text must not keep describing a normal scene.
                 alert["description"] = "检测到人员倒地（连续轨迹时序判定，非VLM文本）"
                 alert["action"] = "倒地"
@@ -815,7 +859,10 @@ def main():
             "raw_vlm": raw_vlm,
             "person_id": alert.get("person_id", ""),
             **alert,
-            "text": vlm_text,
+            # Phase 5.1-A3: watch.html prefers ``text`` and dashboard.html
+            # prefers ``description``. Both must carry the FINAL wording;
+            # the original wording lives only in raw_vlm.
+            "text": alert.get("description", vlm_text),
             "image": img_name,
         }
 

@@ -1,0 +1,10 @@
+{
+  "page": "netcam/web/watch.html",
+  "track_written_monotonic": 10515.645,
+  "alerts_json_updated_monotonic": 10515.667,
+  "page_visible_monotonic": 10516.641,
+  "to_file_ms": 21.68,
+  "to_page_ms": 995.65,
+  "alert_count": 1,
+  "visible_row": "时间等级目标描述2026/12/20 17:01:57告警人检测到人员倒地（连续轨迹时序判定，非VLM文本）"
+}

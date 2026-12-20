@@ -108,7 +108,8 @@ h1{font-size:18px}header{gap:4px}small,label{font-size:11px}.logo{width:25px}.su
   <input class="search" type="search" id="query" aria-label="搜索历史记录" placeholder="搜索目标、日期或 ID">
   <select id="level" aria-label="筛选等级"><option value="">所有等级</option><option value="normal">正常</option><option value="warn">注意</option><option value="alert">告警</option><option value="error">失败</option></select>
  </div>
- <div id="feed"></div>
+ <p class="dim" id="expNotice" style="padding:0 16px;font-size:12px">说明：跌倒时序告警为实验功能，离线代理评测尚未达标，不能作为可靠安全告警单独依赖。</p>
+<div id="feed"></div>
  <nav><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></nav>
 </aside>
 </div>

@@ -56,6 +56,7 @@ constexpr int BAF_MODE_OFF = 4;
 #include "tracker.h"
 #include "scheduler.h"
 #include "live_capture.h"
+#include "frame_seq.h"
 #include "rtsp_source.h"
 #include <cstdlib>
 
@@ -1765,6 +1766,8 @@ int main(int argc, char** argv) {
     auto t_last_log = t_start;
     TriggerGate gate;
     Tracker tracker;
+    // Phase 5.1-A3 / C922: source-sequence truth for the USB source.
+    FrameSequenceGate live_gate(1.5);
     AdaptiveScheduler scheduler;
     std::deque<std::pair<double,cv::Mat>> history;
     const auto session = std::chrono::system_clock::now().time_since_epoch().count();
@@ -1905,6 +1908,7 @@ int main(int argc, char** argv) {
             std::chrono::duration<double>(frame_t0 - t_start).count() >= cfg.duration_sec) {
             break;
         }
+        uint64_t camera_seq = 0;
         bool is_loop_boundary = false;
         if (use_img_dir) {
             if (img_cursor >= img_files.size()) {
@@ -1965,10 +1969,36 @@ int main(int argc, char** argv) {
                 continue;
             }
         } else if (live) {
-            if (!live->next(color_bgr)) {
-                std::cerr << "[ERROR] Camera capture interrupted\\n";
-                if (server) server->stop();
-                return 2;
+            if (!live->next(color_bgr, camera_seq)) {
+                // No NEW decoded frame in this wait window. Never fabricate one:
+                // publish the offline/reconnecting state and keep serving the last
+                // valid snapshot as stale until the camera delivers a new sequence.
+                double now_s = std::chrono::duration<double>(
+                    std::chrono::steady_clock::now() - t_start).count();
+                live_gate.tick(now_s);
+                {
+                    std::lock_guard<std::mutex> lk(telemetry.mu);
+                    telemetry.source_kind = "usb";
+                    telemetry.source_protocol = "v4l2";
+                    telemetry.stream_state = live_gate.online() ? "reconnecting" : "offline";
+                    telemetry.reconnect_attempts = live->reconnect_attempts();
+                    telemetry.reconnect_successes = live->reconnects();
+                    telemetry.source_fps = 0.0;
+                    telemetry.capture_fps = 0.0;
+                    telemetry.source_frame_seq = live_gate.last_seq();
+                }
+                if (cfg.benchmark_frames > 0) break;
+                if (cfg.duration_sec > 0.0 &&
+                    std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count() >= cfg.duration_sec) {
+                    break;
+                }
+                continue;
+            }
+            double now_s = std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - t_start).count();
+            if (!live_gate.accept(camera_seq, now_s)) {
+                // All-zero or repeated sequence: not a new frame.
+                continue;
             }
         } else {
             if (!cap.read(color_bgr) || color_bgr.empty()) {
@@ -2453,6 +2483,7 @@ int main(int argc, char** argv) {
                 bool hand_crop_valid = false;
                 cv::Rect hand_crop_rect;
                 int hand_crop_track = -1;
+                int hand_crop_person = -1;
                 {
                     // Look for a confirmed small hand-held object inside or
                     // next to a confirmed person box.
@@ -2462,6 +2493,7 @@ int main(int argc, char** argv) {
                         const auto& t = tracker.get(id);
                         if (t.det.label == "person") {
                             person_id = id;
+                            hand_crop_person = id;
                             person_box = t.det.box;
                             break;
                         }
@@ -2469,6 +2501,10 @@ int main(int argc, char** argv) {
                     int obj_id = -1;
                     cv::Rect obj_box;
                     float obj_conf = 0.f;
+                    // Phase 5.1-A3: never pick an object when no confirmed
+                    // person exists. A phone lying on a table is not a hand
+                    // crop and must not be claimed as one.
+                    if (person_id >= 0)
                     for (const auto& d : last_dets) {
                         if (d.is_predicted || !tracker.has(d.track_id)) continue;
                         const auto& t = tracker.get(d.track_id);
@@ -2568,7 +2604,11 @@ int main(int argc, char** argv) {
                                << hand_crop_rect.y << "," << hand_crop_rect.width << ","
                                << hand_crop_rect.height << "]";
                         } else {
+                        if (hand_crop_person < 0) {
+                            jf << "\"valid\":false,\"reason\":\"no_person_box\"";
+                        } else {
                             jf << "\"valid\":false,\"reason\":\"no_hand_object_candidate\"";
+                        }
                         }
                         jf << "}"
                            << ",\"image_path\":\"" << img_path << "\"}\n";
@@ -2659,6 +2699,13 @@ int main(int argc, char** argv) {
             if (live && total_dt>0) {
                 telemetry.capture_fps=live->frames()/total_dt;
                 telemetry.skipped=live->skipped();
+                telemetry.source_kind = "usb";
+                telemetry.source_protocol = "v4l2";
+                telemetry.stream_state = live_gate.online() ? "online" : "offline";
+                telemetry.source_fps = telemetry.capture_fps;
+                telemetry.reconnect_attempts = live->reconnect_attempts();
+                telemetry.reconnect_successes = live->reconnects();
+                telemetry.source_frame_seq = live_gate.last_seq();
             }
             if (rtsp) {
                 telemetry.source_kind = "rtsp";
