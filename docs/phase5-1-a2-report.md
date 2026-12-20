@@ -2,7 +2,7 @@
 
 日期：2026-12-20 · 仓库：`/home/cuizhekai/Projects/EventCamera` · 分支：`feat/network-camera-v1` · 基线：`bc47b81`
 
-本报告只记录本地工作。没有推送 GitHub，没有部署正式版本，Phase 5.1 性能长测与上线继续暂停，等待 Codex 复核。
+本报告只记录本地工作。没有推送 GitHub，没有部署正式版本，Phase 5.1 性能长测与上线继续暂停，等待 Codex 复核。本地提交：`edf379b`（父提交 `bc47b81`）。
 
 ---
 
