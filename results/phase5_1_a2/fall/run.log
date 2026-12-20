@@ -1,0 +1,125 @@
+[judge] adl-01: 50 observations, 0 alerts
+[judge] adl-02: 60 observations, 0 alerts
+[judge] adl-03: 60 observations, 0 alerts
+[judge] adl-04: 50 observations, 0 alerts
+[judge] adl-05: 60 observations, 0 alerts
+[judge] adl-06: 77 observations, 0 alerts
+[judge] adl-07: 60 observations, 0 alerts
+[judge] adl-08: 60 observations, 0 alerts
+[judge] adl-09: 50 observations, 0 alerts
+[judge] adl-10: 100 observations, 0 alerts
+[judge] adl-11: 100 observations, 1 alerts
+[judge] adl-12: 84 observations, 0 alerts
+[judge] adl-13: 89 observations, 0 alerts
+[judge] adl-14: 79 observations, 0 alerts
+[judge] adl-15: 92 observations, 0 alerts
+[judge] adl-16: 80 observations, 0 alerts
+[judge] adl-17: 77 observations, 0 alerts
+[judge] adl-18: 89 observations, 0 alerts
+[judge] adl-19: 84 observations, 0 alerts
+[judge] adl-20: 90 observations, 0 alerts
+[judge] adl-21: 94 observations, 0 alerts
+[judge] adl-22: 80 observations, 0 alerts
+[judge] adl-23: 74 observations, 0 alerts
+[judge] adl-24: 24 observations, 0 alerts
+[judge] adl-25: 37 observations, 0 alerts
+[judge] adl-26: 32 observations, 0 alerts
+[judge] adl-27: 34 observations, 0 alerts
+[judge] adl-28: 29 observations, 0 alerts
+[judge] adl-29: 42 observations, 0 alerts
+[judge] adl-30: 134 observations, 1 alerts
+[judge] adl-31: 84 observations, 0 alerts
+[judge] adl-32: 67 observations, 0 alerts
+[judge] adl-33: 67 observations, 0 alerts
+[judge] adl-34: 64 observations, 0 alerts
+[judge] adl-35: 94 observations, 0 alerts
+[judge] adl-36: 114 observations, 0 alerts
+[judge] adl-37: 117 observations, 0 alerts
+[judge] adl-38: 115 observations, 1 alerts
+[judge] adl-39: 90 observations, 1 alerts
+[judge] adl-40: 110 observations, 1 alerts
+[judge] fall-01: 54 observations, 0 alerts
+[judge] fall-02: 37 observations, 0 alerts
+[judge] fall-03: 72 observations, 1 alerts
+[judge] fall-04: 32 observations, 0 alerts
+[judge] fall-05: 51 observations, 0 alerts
+[judge] fall-06: 34 observations, 1 alerts
+[judge] fall-07: 52 observations, 0 alerts
+[judge] fall-08: 31 observations, 0 alerts
+[judge] fall-09: 62 observations, 0 alerts
+[judge] fall-10: 44 observations, 1 alerts
+[judge] fall-11: 44 observations, 0 alerts
+[judge] fall-12: 37 observations, 1 alerts
+[judge] fall-13: 29 observations, 0 alerts
+[judge] fall-14: 21 observations, 0 alerts
+[judge] fall-15: 24 observations, 0 alerts
+[judge] fall-16: 19 observations, 0 alerts
+[judge] fall-17: 32 observations, 0 alerts
+[judge] fall-18: 22 observations, 0 alerts
+[judge] fall-19: 34 observations, 0 alerts
+[judge] fall-20: 37 observations, 0 alerts
+[judge] fall-21: 19 observations, 0 alerts
+[judge] fall-22: 19 observations, 0 alerts
+[judge] fall-23: 25 observations, 0 alerts
+[judge] fall-24: 20 observations, 0 alerts
+[judge] fall-25: 29 observations, 0 alerts
+[judge] fall-26: 21 observations, 0 alerts
+[judge] fall-27: 31 observations, 0 alerts
+[judge] fall-28: 22 observations, 1 alerts
+[judge] fall-29: 33 observations, 0 alerts
+[judge] fall-30: 24 observations, 0 alerts
+{
+  "falls": {
+    "detected": 5,
+    "total": 30,
+    "recall": 0.1667,
+    "target": ">= 0.90 within 3 s of landing",
+    "pass": false,
+    "sample_sufficient": false
+  },
+  "hard_negatives": {
+    "false_alarms": 5,
+    "total": 40,
+    "false_positive_rate": 0.125,
+    "target": "<= 0.05",
+    "pass": false,
+    "sample_sufficient": false
+  },
+  "true_positive_detail": [
+    {
+      "event": "fall-03",
+      "fall_ms": 5949.0,
+      "alert_ms": 6900.0,
+      "latency_ms": 951.0
+    },
+    {
+      "event": "fall-06",
+      "fall_ms": 1368.0,
+      "alert_ms": 2700.0,
+      "latency_ms": 1332.0
+    },
+    {
+      "event": "fall-10",
+      "fall_ms": 967.0,
+      "alert_ms": 3500.0,
+      "latency_ms": 2533.0
+    },
+    {
+      "event": "fall-12",
+      "fall_ms": 1801.0,
+      "alert_ms": 2500.0,
+      "latency_ms": 699.0
+    },
+    {
+      "event": "fall-28",
+      "fall_ms": 1868.0,
+      "alert_ms": 1900.0,
+      "latency_ms": 32.0
+    }
+  ],
+  "per_person_isolation": {
+    "status": "BLOCKED",
+    "note": "UR Fall metadata does not encode the subject identity; the local manifest groups events by number, which does not prove that dev/heldout events come from different people. Frame hashes are recorded per event so content reuse can be checked.",
+    "frame_hash_reuse": {}
+  }
+}
