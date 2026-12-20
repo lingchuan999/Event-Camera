@@ -58,10 +58,11 @@ clean:
 .PHONY: all laptop clean
 
 .PHONY: test
-test: build/test_gate build/test_tracker build/test_frame_seq
+test: build/test_gate build/test_tracker build/test_frame_seq build/test_object_ipc
 	./build/test_gate
 	./build/test_tracker
 	./build/test_frame_seq
+	./build/test_object_ipc
 	python3 -B -m unittest discover -s tests
 	python3 -B -m unittest discover -s tools/p50r2_evtest/tests -t tools/p50r2_evtest
 
@@ -76,3 +77,7 @@ build/test_tracker: tests/tracker.cpp src/tracker.h src/trt_detector.h
 build/test_frame_seq: tests/test_frame_seq.cpp src/frame_seq.h
 	@mkdir -p build
 	$(CXX) -O2 -std=c++17 -Wall -Wextra -Isrc $< -o $@
+
+build/test_object_ipc: tests/test_object_ipc.cpp src/object_ipc.h
+	@mkdir -p build
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -pthread -Isrc $< -o $@

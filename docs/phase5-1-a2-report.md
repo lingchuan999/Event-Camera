@@ -159,8 +159,8 @@
 证据：`results/phase5_1_a2/device/read_only_checks.txt`（2026-12-20T10:38:07+08:00）。
 
 - `lsusb`：Integrated Camera、Bluetooth、鼠标、ITE 设备，**没有 Realtek USB 网卡**；
-- `ip route get 192.168.55.1`：`via 198.18.0.2 dev Mihomo table 2022`，不是 USB 直连路由；
-- `ssh -o BatchMode=yes -o ConnectTimeout=5 jetson true`：Connection closed by 192.168.55.1 port 22，退出码 255。
+- `ip route get jetson-usb`：`via <local-proxy-gateway> dev Mihomo table 2022`，不是 USB 直连路由；
+- `ssh -o BatchMode=yes -o ConnectTimeout=5 jetson true`：Connection closed by jetson-usb port 22，退出码 255。
 
 据此不能把不可达直接归因于代理；本次未改代理、路由或防火墙。Jetson 相关的 15 s C922 双声道独占测试、≥120 s 页面声画联测、音频与触发时差 ≤600 ms、麦克风中断不影响视觉，全部 **BLOCKED**。
 

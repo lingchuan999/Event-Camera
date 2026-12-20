@@ -15,6 +15,7 @@ import re
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -97,14 +98,91 @@ class MockObjectModel(BaseHTTPRequestHandler):
         self._send(200, body)
 
 
+class ObjectIpcServer:
+    """In-memory abstract-socket producer mirroring event_sim's ObjectCandidateSink."""
+
+    def __init__(self, name: str):
+        self.name = name
+        self.clients: list[socket.socket] = []
+        self.lock = threading.Lock()
+        self.listen = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.listen.bind("\0" + name)
+        self.listen.listen(2)
+        self.listen.settimeout(0.2)
+        self._running = True
+        self.thread = threading.Thread(target=self._accept_loop, daemon=True)
+        self.thread.start()
+
+    def _accept_loop(self):
+        while self._running:
+            try:
+                conn, _ = self.listen.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            conn.settimeout(1.0)
+            with self.lock:
+                self.clients.append(conn)
+
+    def wait_client(self, timeout=3.0) -> bool:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            with self.lock:
+                if self.clients:
+                    return True
+            time.sleep(0.02)
+        return False
+
+    def send_payload(self, payload: bytes) -> bool:
+        frame = struct.pack("!I", len(payload)) + payload
+        with self.lock:
+            clients = list(self.clients)
+        ok = False
+        for conn in clients:
+            try:
+                conn.sendall(frame)
+                ok = True
+            except OSError:
+                with self.lock:
+                    if conn in self.clients:
+                        self.clients.remove(conn)
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+        return ok
+
+    def close(self):
+        self._running = False
+        try:
+            self.listen.close()
+        except OSError:
+            pass
+        with self.lock:
+            for conn in self.clients:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+            self.clients = []
+
+
 class ObjectWorkerHarness:
     def __init__(self, tmp: Path, *, fall_temporal=False, object_config=None,
-                 vlm_url=None, model_delay=0.0, model_label="U盘"):
+                 vlm_url=None, model_delay=0.0, model_label="U盘",
+                 file_mode: bool = False, no_source: bool = False):
         self.tmp = tmp
         self.runtime = tmp / "runtime"
         self.logs = tmp / "logs"
         (self.runtime / "triggers").mkdir(parents=True, exist_ok=True)
         self.logs.mkdir(parents=True, exist_ok=True)
+        self.file_mode = file_mode
+        self.ipc = None
+        self.ipc_name = ""
+        if not file_mode and not no_source:
+            self.ipc_name = f"ectest-obj-{os.getpid()}-{int(time.time() * 1000) % 100000}"
+            self.ipc = ObjectIpcServer(self.ipc_name)
         MockObjectModel.delay_s = model_delay
         MockObjectModel.label = model_label
         MockObjectModel.calls = 0
@@ -122,6 +200,10 @@ class ObjectWorkerHarness:
                "--object-tracking"]
         if fall_temporal:
             cmd.append("--fall-temporal")
+        if self.ipc is not None:
+            cmd += ["--object-ipc", self.ipc_name]
+        elif file_mode:
+            cmd += ["--object-candidates", str(self.runtime / "object_candidates.jsonl")]
         if object_config:
             cfg_path = tmp / "object_config.json"
             cfg_path.write_text(json.dumps(object_config), encoding="utf-8")
@@ -133,7 +215,10 @@ class ObjectWorkerHarness:
         self.output = ""
 
     def wait_ready(self, timeout=6.0):
-        return self.wait(lambda: (self.runtime / "vlm_heartbeat.json").exists(), timeout)
+        ok = self.wait(lambda: (self.runtime / "vlm_heartbeat.json").exists(), timeout)
+        if ok and self.ipc is not None:
+            ok = self.ipc.wait_client(timeout=3.0)
+        return ok
 
     def wait(self, pred, timeout=5.0, interval=0.05):
         end = time.monotonic() + timeout
@@ -144,7 +229,8 @@ class ObjectWorkerHarness:
         return False
 
     def write_object_row(self, objects, *, persons=None, camera="cam0",
-                         session="sess1", frame_w=1280, frame_h=720, ts_ms=None):
+                         session="sess1", frame_w=1280, frame_h=720, ts_ms=None,
+                         context_b64=None):
         ts = time.monotonic() * 1000.0 if ts_ms is None else ts_ms
         cands = []
         for i, obj in enumerate(objects):
@@ -160,7 +246,7 @@ class ObjectWorkerHarness:
                 "mean_saturation": obj.get("mean_saturation", 0.35),
                 "crop_b64": jpeg_b64(obj["image"]),
             }
-            if i == 0:
+            if i == 0 and context_b64 is None:
                 cand["context_b64"] = context_img()
             cands.append(cand)
         row = {
@@ -170,8 +256,17 @@ class ObjectWorkerHarness:
             "persons": persons or [],
             "candidates": cands,
         }
-        with (self.runtime / "object_candidates.jsonl").open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        if context_b64 is not None:
+            row["context_b64"] = context_b64
+        payload = json.dumps(row, ensure_ascii=False).encode("utf-8")
+        if self.ipc is not None:
+            if not self.ipc.wait_client(timeout=2.0):
+                raise RuntimeError("worker did not connect to the object IPC socket")
+            if not self.ipc.send_payload(payload):
+                raise RuntimeError("object IPC send failed")
+        elif self.file_mode:
+            with (self.runtime / "object_candidates.jsonl").open("a", encoding="utf-8") as fh:
+                fh.write(payload.decode("utf-8") + "\n")
         return ts
 
     def feed(self, image, box_px, *, duration_s, interval_s=0.1, persons=None,
@@ -223,6 +318,8 @@ class ObjectWorkerHarness:
                 self.proc.stdout.close()
         self.server.shutdown()
         self.server.server_close()
+        if self.ipc is not None:
+            self.ipc.close()
 
 
 def person(pid=1, cx=0.5, cy=0.45, w=0.26, h=0.6, vx=0.0, vy=0.0):
@@ -515,17 +612,19 @@ class TestA4WatchPageOverlay(unittest.TestCase):
 class TestA4SourceWiring(unittest.TestCase):
     def test_sim_exports_native_memory_only_candidates(self):
         text = (ROOT / "src" / "event_sim.cpp").read_text(encoding="utf-8")
-        for needle in ("object_candidates.jsonl", "/api/object_tracks",
+        for needle in ("object_ipc.h", "ObjectCandidateSink", "/api/object_tracks",
                        "/api/object_events", "/api/object_select",
                        "hand_motion", "motion_region", "context_small",
                        "image_sharpness_bgr", "cv::imencode", "base64_encode"):
             self.assertIn(needle, text)
+        self.assertNotIn("object_candidates.jsonl", text)
         start = text.index("Phase 5.1-A4: held-object candidate stream")
-        block = text[start:start + 16000]
+        block = text[start:start + 18000]
         self.assertIn("cv::Mat crop = color_bgr(crop_rect).clone();", block)
         self.assertNotIn("cv::resize(crop", block,
                          "crops must stay native pixels; never resize/upscale them")
-        self.assertIn("if (emitted > 0)", block)
+        self.assertNotIn("if (emitted > 0)", block,
+                         "empty heartbeats must still be sent")
 
     def test_gateway_and_watch_wire_object_routes(self):
         gw = (ROOT / "netcam" / "gateway.py").read_text(encoding="utf-8")

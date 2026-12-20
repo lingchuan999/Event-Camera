@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 import base64
 import json
 import math
+import numpy as np
 import os
 from pathlib import Path
 import threading
@@ -38,6 +39,7 @@ try:
         ObjectTrack,
         ObjectTrackManager,
         TrackerConfig,
+        iou,
         normalize_label,
         appearance_hist,
         hist_similarity,
@@ -57,6 +59,7 @@ except ImportError:  # imported as ``src.object_review`` from the repository roo
         ObjectTrack,
         ObjectTrackManager,
         TrackerConfig,
+        iou,
         normalize_label,
         appearance_hist,
         hist_similarity,
@@ -71,14 +74,15 @@ except ImportError:  # imported as ``src.object_review`` from the repository roo
         mean_saturation,
     )
 
+# Qwen3.5 emits reasoning_content before the answer. A long system prompt made
+# it spend the entire token budget on reasoning and return an empty content
+# field on the real Jetson llama-server. Keep this short and directive; the
+# detailed per-track instructions live in build_review_prompt().
 OBJECT_REVIEW_SYSTEM = (
     "你是监控画面的手持物复核助手，只输出JSON。"
-    "根据提供的多帧高清裁剪与上下文判断同一轨迹中的物品类别。"
     "候选类别仅限：手机、U盘、钥匙、遥控器、耳机盒、其他、未知。"
-    "必须依据可见外形、尺度比例、颜色、接口/接头等细节；"
-    "检测器给出的标签可能错误，不是正确答案，不得照抄猜测。"
-    "看不清、证据不足或无法区分时，label填未知且cannot_distinguish为true。"
-    "不要臆测，不要输出JSON以外的内容。"
+    "看不清填未知。visible_evidence最多2项、每项不超过8字。"
+    "不要推理，不要输出JSON以外的内容。"
 )
 
 OBJECT_LABEL_ENUM = ["手机", "U盘", "钥匙", "遥控器", "耳机盒", "其他", "未知"]
@@ -88,7 +92,11 @@ OBJECT_REVIEW_SCHEMA = {
     "properties": {
         "track_id": {"type": "integer"},
         "label": {"type": "string", "enum": OBJECT_LABEL_ENUM},
-        "visible_evidence": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+        # Qwen3.5 writes a chain-of-thought before the JSON. Bounded strings and
+        # a small item count force the grammar to close the object instead of
+        # looping until max_tokens (verified against the real Jetson llama-server).
+        "visible_evidence": {"type": "array", "items": {"type": "string", "maxLength": 10},
+                             "maxItems": 2},
         "cannot_distinguish": {"type": "boolean"},
     },
     "required": ["track_id", "label", "visible_evidence", "cannot_distinguish"],
@@ -112,6 +120,8 @@ class ReviewConfig:
     publish_interval_ms: float = 200.0
     max_retained_events: int = 200
     vlm_unavailable_cooldown_s: float = 3.0
+    presence_min_sim: float = 0.55
+    selection_max_age_s: float = 5.0
     evidence: EvidenceConfig = field(default_factory=EvidenceConfig)
     tracker: TrackerConfig = field(default_factory=TrackerConfig)
 
@@ -190,25 +200,7 @@ def parse_review_response(raw: str, expected_track_id: int | None = None) -> dic
     }
 
 
-def call_vlm_bytes(vlm_url: str, image_bytes: bytes, prompt: str,
-                   system_prompt: str, *, timeout: float = 15.0,
-                   max_tokens: int = 180) -> str:
-    """Call the local llama-server compatible endpoint with an in-memory JPEG."""
-    b64 = base64.b64encode(image_bytes).decode("ascii")
-    payload = {
-        "model": "local-vlm",
-        "max_tokens": max_tokens,
-        "temperature": 0.0,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": [
-                {"type": "image_url",
-                 "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                {"type": "text", "text": prompt},
-            ]},
-        ],
-        "response_format": {"type": "json_object", "schema": OBJECT_REVIEW_SCHEMA},
-    }
+def _post_vlm_once(payload: dict, vlm_url: str, timeout: float) -> str:
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         f"{vlm_url.rstrip('/')}/v1/chat/completions", data=body,
@@ -216,6 +208,58 @@ def call_vlm_bytes(vlm_url: str, image_bytes: bytes, prompt: str,
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     return data["choices"][0]["message"]["content"].strip()
+
+
+def call_vlm_bytes(vlm_url: str, image_bytes: bytes | list[bytes], prompt: str,
+                   system_prompt: str, *, timeout: float = 15.0,
+                   max_tokens: int = 640, stats: dict | None = None) -> str:
+    """Call the local llama-server compatible endpoint with an in-memory JPEG.
+
+    640 tokens are required because Qwen3.5 emits reasoning_content before the
+    constrained JSON; 180 tokens produced an empty content field and 384 tokens
+    still failed on some public images on the real Jetson llama-server
+    (see R1 real_model_schema_before.log and real_model_384_probe.log).
+
+    ``image_bytes`` may be a list of crops; each is sent as a separate image_url
+    so the real model actually receives multiple frames instead of one montage.
+
+    A single bounded retry is used when the model returns empty or invalid JSON.
+    Every attempt is a real HTTP request; ``stats['requests']`` counts them so
+    the evaluation never under-reports model usage.
+    """
+    images = image_bytes if isinstance(image_bytes, list) else [image_bytes]
+    content = [
+        {"type": "image_url",
+         "image_url": {"url": "data:image/jpeg;base64," +
+                       base64.b64encode(img).decode("ascii")}}
+        for img in images
+    ] + [{"type": "text", "text": prompt}]
+    payload = {
+        "model": "local-vlm",
+        "max_tokens": max_tokens,
+        "temperature": 0.0,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": content},
+        ],
+        # The deployed llama-server honours strict json_schema (maxLength enforced)
+        # but silently ignores the schema under type=json_object, which produced
+        # truncated strings on real Qwen3.5 responses. Verified on Jetson R36.4.4.
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "object_review", "strict": True, "schema": OBJECT_REVIEW_SCHEMA}},
+    }
+    last = ""
+    for _ in range(2):
+        last = _post_vlm_once(payload, vlm_url, timeout)
+        if stats is not None:
+            stats["requests"] = int(stats.get("requests", 0)) + 1
+        if last:
+            try:
+                json.loads(last)
+                return last
+            except (ValueError, TypeError):
+                pass
+    return last
 
 
 class VlmUnavailable(Exception):
@@ -249,6 +293,9 @@ class ObjectReviewService:
             "queued": 0, "completed": 0, "failed": 0, "timeouts": 0,
             "dropped_queue": 0, "discarded_stale": 0, "wait_deferred": 0,
             "notifications": 0, "label_changes": 0,
+            "ticks": 0, "expired_tracks": 0, "presence_keeps": 0,
+            "selection_received": 0, "selection_applied": 0,
+            "selection_rejected": 0, "selection_reject_reason": "",
         }
         self._latencies: deque[float] = deque(maxlen=64)
         self._last_publish_ms = -1e9
@@ -292,6 +339,9 @@ class ObjectReviewService:
             candidates = row.get("candidates") or []
             self._stats["candidates"] += len(candidates)
             # Decode crops once; they stay in memory for this row only.
+            row_ctx = decode_jpeg_b64(row.get("context_b64")) if row.get("context_b64") else None
+            if row_ctx is not None:
+                row["_decoded_context"] = row_ctx
             for raw in candidates:
                 if not isinstance(raw, dict):
                     continue
@@ -300,12 +350,19 @@ class ObjectReviewService:
                     raw["crop_pixels"] = crop
                     raw.setdefault("sharpness", image_sharpness(crop))
                     raw.setdefault("mean_saturation", mean_saturation(crop))
-                ctx = decode_jpeg_b64(raw.get("context_b64")) if raw.get("context_b64") else None
-                if ctx is not None:
-                    row.setdefault("_decoded_context", ctx)
-            # User ROI file produced by the backend click/box selection.
-            self._consume_user_selection(row)
-            self.manager.ingest_row(row)
+                if row_ctx is None and raw.get("context_b64"):
+                    ctx = decode_jpeg_b64(raw.get("context_b64"))
+                    if ctx is not None:
+                        row["_decoded_context"] = ctx
+                        row_ctx = ctx
+            # Presence re-check: when the detector/motion source emits no box
+            # but the context still shows the object at the tracked position,
+            # keep the track alive; background/removed objects are not kept.
+            present_keys = self._presence_keys(row, mono, bool(candidates))
+            self.manager.ingest_row(row, present_keys=present_keys)
+            if present_keys:
+                kept = present_keys & set(self.manager.tracks.keys())
+                self._stats["presence_keeps"] += len(kept)
             # Feed the per-track evidence buffers with this frame's crops.
             for raw in candidates:
                 if not isinstance(raw, dict):
@@ -335,68 +392,195 @@ class ObjectReviewService:
             # Expire evidence buffers for tracks that no longer exist.
             alive = set(self.manager.tracks.keys())
             self.evidence.clear_except(alive)
+            # Consume click/tap/box selections queued by the page.
+            self._poll_user_selection(mono)
             # Refresh states and schedule eligible reviews.
             for tr in list(self.manager.tracks.values()):
                 self._refresh_track_state(tr, mono)
                 self._maybe_enqueue(tr, mono)
             self.publish(mono)
-            self._consume_user_selection_after()
 
-    def _consume_user_selection(self, row: dict) -> None:
+    def _presence_keys(self, row: dict, mono: float, has_candidates: bool) -> set[str]:
+        """Tracks still visible in the context even when no box was emitted.
+
+        Only applies to tracks that already exist (it never creates a track and
+        never restores a retired label). The comparison uses the local colour
+        histogram of the context crop at the track's normalized position.
+        """
+        ctx = row.get("_decoded_context")
+        if ctx is None or row.get("context_confident") is False:
+            return set()
+        if row.get("stream_state") in ("offline", "reconnecting"):
+            return set()
+        try:
+            arr = np.asarray(ctx)
+            ch, cw = arr.shape[:2]
+        except Exception:
+            return set()
+        if ch < 4 or cw < 4:
+            return set()
+        fw = int(row.get("frame_w") or 0)
+        fh = int(row.get("frame_h") or 0)
+        out: set[str] = set()
+        for key, tr in list(self.manager.tracks.items()):
+            if tr.appearance is None:
+                continue
+            cx, cy, w, h = tr.box
+            if fw > 0 and fh > 0 and tr.frame_w and tr.frame_h:
+                # Use normalized coordinates directly; context keeps aspect ratio.
+                pass
+            x0 = int(max(0, min(cw - 2, (cx - w / 2.0) * cw)))
+            y0 = int(max(0, min(ch - 2, (cy - h / 2.0) * ch)))
+            x1 = int(max(x0 + 2, min(cw, (cx + w / 2.0) * cw)))
+            y1 = int(max(y0 + 2, min(ch, (cy + h / 2.0) * ch)))
+            patch = arr[y0:y1, x0:x1]
+            hv = appearance_hist(patch)
+            sim = hist_similarity(tr.appearance, hv)
+            if sim >= self.cfg.presence_min_sim:
+                out.add(key)
+        # If candidates exist for a track this row, the normal path updates it;
+        # presence only matters for tracks that would otherwise be marked lost.
+        return out
+
+    def _poll_user_selection(self, now_ms: float) -> None:
+        """Read a click/tap/box selection written by the backend.
+
+        The file is validated, consumed once, and rejected when stale, for a
+        different camera/session, or when it matches no live track. Page-submitted
+        selections carry the source-frame rect (already un-rotated and mapped out
+        of any letterbox/mosaic by the browser), so resolution/rotation never
+        changes the meaning of the coordinates.
+        """
         if self.runtime_dir is None:
             return
         path = self.runtime_dir / "object_select.json"
         if not path.exists():
             return
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            age = time.time() - path.stat().st_mtime
+            raw = path.read_text(encoding="utf-8")
             path.unlink(missing_ok=True)
-        except (OSError, ValueError):
+        except OSError:
+            return
+        if age > self.cfg.selection_max_age_s:
+            self._stats["selection_received"] += 1
+            self._reject_selection("stale")
+            return
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            self._stats["selection_received"] += 1
+            self._reject_selection("invalid_json")
             return
         if not isinstance(data, dict):
+            self._stats["selection_received"] += 1
+            self._reject_selection("invalid_json")
             return
-        if data.get("track_id") is not None:
-            self.request_user_review(track_id=data.get("track_id"))
-        elif isinstance(data.get("rect"), list) and len(data["rect"]) == 4:
-            # Box selection becomes a user_roi candidate for the next row.
-            x, y, w, h = (float(v) for v in data["rect"])
-            row.setdefault("candidates", []).append({
-                "source": "user_roi", "box": {"x": x, "y": y, "w": w, "h": h},
-                "sharpness": 50.0, "label_hint": "",
-                "crop_b64": data.get("crop_b64", ""),
-            })
+        self._apply_selection(data, now_ms)
 
-    def _consume_user_selection_after(self) -> None:
-        self._user_selection = None
+    def _reject_selection(self, reason: str) -> int:
+        self._stats["selection_rejected"] += 1
+        self._stats["selection_reject_reason"] = reason
+        return 0
+
+    def _apply_selection(self, data: dict, now_ms: float) -> int:
+        with self.lock:
+            self._stats["selection_received"] += 1
+            active = self.manager._active_scope
+            camera = str(data.get("camera_id") or "")
+            session = str(data.get("session_id") or "")
+            if active is not None:
+                if (camera and camera != active[0]) or (session and session != active[1]):
+                    return self._reject_selection("camera_session_mismatch")
+            target = None
+            key = data.get("track_key")
+            if isinstance(key, str) and key:
+                tr = self.manager.find(key)
+                if tr is not None:
+                    target = tr
+            if target is None and data.get("track_id") is not None:
+                # Legacy/direct selection by id: only within the active scope and
+                # only if the generation (when supplied) still matches.
+                for tr in self.manager.tracks.values():
+                    if tr.track_id != int(data["track_id"]):
+                        continue
+                    if data.get("generation") is not None and tr.generation != int(data["generation"]):
+                        continue
+                    target = tr
+                    break
+            rect = data.get("rect")
+            if target is None and isinstance(rect, list) and len(rect) == 4:
+                try:
+                    rx, ry, rw, rh = (float(v) for v in rect)
+                except (TypeError, ValueError):
+                    return self._reject_selection("invalid_rect")
+                fw = float(data.get("frame_w") or 0)
+                fh = float(data.get("frame_h") or 0)
+                # Accept source-pixel rects (frame size supplied) or normalized.
+                if fw > 1 and fh > 1:
+                    nx, ny, nw, nh = rx / fw, ry / fh, rw / fw, rh / fh
+                else:
+                    nx, ny, nw, nh = rx, ry, rw, rh
+                if nw <= 0 or nh <= 0:
+                    return self._reject_selection("invalid_rect")
+                rcx, rcy = nx + nw / 2.0, ny + nh / 2.0
+                best = None
+                for tr in self.manager.tracks.values():
+                    tcx, tcy, tw, th = tr.box
+                    inside = (abs(rcx - tcx) <= tw * 0.65 and abs(rcy - tcy) <= th * 0.65)
+                    ov = iou(tr.box, (rcx, rcy, nw, nh))
+                    score = ov + (0.5 if inside else 0.0)
+                    if score <= 0.02:
+                        continue
+                    if best is None or score > best[0]:
+                        best = (score, tr)
+                if best is not None:
+                    target = best[1]
+            if target is None:
+                return self._reject_selection("no_matching_track")
+            target.user_selected = True
+            target.review.next_allowed_ms = min(target.review.next_allowed_ms,
+                                                target.last_seen_ms)
+            self._maybe_enqueue(target, now_ms, force=True)
+            self._stats["selection_applied"] += 1
+            return 1
 
     def request_user_review(self, *, track_id: int | None = None,
                             track_key: str | None = None,
                             rect: list[float] | None = None) -> int:
+        data: dict = {}
+        if track_key:
+            data["track_key"] = track_key
+        if track_id is not None:
+            data["track_id"] = int(track_id)
+        if rect is not None:
+            data["rect"] = list(rect)
+        data["frame_w"] = 0
+        data["frame_h"] = 0
+        return self._apply_selection(data, (self._row_times[-1] if self._row_times
+                                            else self.now_fn() * 1000.0))
+
+    def tick(self, now_ms: float, *, force_publish: bool = False) -> dict:
+        """Timer-driven housekeeping, independent of incoming candidate rows.
+
+        Retires tracks whose last observation is older than the occlusion
+        tolerance, refreshes states and publishes the snapshot so a stopped
+        stream or removed object cannot keep an old box/label on the page.
+        """
         with self.lock:
-            if rect is not None:
-                # Select the track closest to / overlapping the selected rect.
-                cx, cy = rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
-                best = None
-                for tr in self.manager.tracks.values():
-                    d = math.hypot(tr.box[0] - cx, tr.box[1] - cy)
-                    if best is None or d < best[0]:
-                        best = (d, tr)
-                if best is None:
-                    return 0
-                best[1].user_selected = True
-                self._maybe_enqueue(best[1], best[1].last_seen_ms, force=True)
-                return 1
-            targets = []
-            for tr in self.manager.tracks.values():
-                if (track_key and tr.key == track_key) or (
-                        track_id is not None and tr.track_id == int(track_id)):
-                    targets.append(tr)
-            for tr in targets:
-                tr.user_selected = True
-                tr.review.next_allowed_ms = min(tr.review.next_allowed_ms,
-                                                tr.last_seen_ms)
-                self._maybe_enqueue(tr, tr.last_seen_ms, force=True)
-            return len(targets)
+            self._stats["ticks"] += 1
+            now_ms = float(now_ms)
+            # Expire first: a selection for an object that has already left the
+            # frame must be rejected, not applied to a track that is about to go.
+            expired = self.manager.retire_expired(now_ms)
+            if expired:
+                self._stats["expired_tracks"] += expired
+                self.evidence.clear_except(set(self.manager.tracks.keys()))
+            self._poll_user_selection(now_ms)
+            for tr in list(self.manager.tracks.values()):
+                self._refresh_track_state(tr, now_ms)
+                self._maybe_enqueue(tr, now_ms)
+            return self.publish(now_ms, force=force_publish)
 
     # ------------------------------------------------------------- states
     def _refresh_track_state(self, tr: ObjectTrack, now_ms: float) -> None:

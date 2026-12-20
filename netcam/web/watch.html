@@ -78,6 +78,13 @@
   #trackLayer {
     position: absolute; pointer-events: none; z-index: 2; display: none;
   }
+  #trackLayer.active {
+    pointer-events: auto; touch-action: none; cursor: crosshair;
+  }
+  #trackLayer .select-rect {
+    position: absolute; border: 2px dashed #facc15; background: rgba(250,204,21,.12);
+    box-sizing: border-box; pointer-events: none;
+  }
   .track-box {
     position: absolute; border: 2px solid #2f6fed; border-radius: 4px;
     box-shadow: 0 0 0 1px rgba(0,0,0,.35); box-sizing: border-box;
@@ -920,6 +927,25 @@ let objectNotifications = [];
 let objectEventKeys = null;         // first poll marks history as already seen
 let toastTimer = null;
 let lastTrackGeometryKey = '';
+let objectPollSeq = 0;
+let objectAppliedSeq = 0;
+let objectLastOkMono = 0;
+let objectFeedTimedOut = false;
+let objectScope = { camera_id: '', session_id: '' };
+const OBJECT_TRACK_STALE_MS = 2200;
+
+function objectFeedStale() {
+  if (!objectLastOkMono) return false;
+  return (performance.now() - objectLastOkMono) > OBJECT_TRACK_STALE_MS;
+}
+function invalidateStaleObjectTracks() {
+  if (objectFeedStale() && objectTracks.length) {
+    objectTracks = [];
+    lastTrackGeometryKey = '';
+    objectFeedTimedOut = true;
+    renderObjectTracks();
+  }
+}
 
 function overlayActive() {
   return overlayPref === null ? currentTier !== 'raw' : overlayPref;
@@ -961,55 +987,118 @@ function rotateNormalizedBox(x, y, w, h, deg) {
   return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
 }
 
+function normalizeDeg(deg) {
+  return ((Number(deg) || 0) % 360 + 360) % 360;
+}
+
+// Pure coordinate mapping from a browser client point to the unrotated source
+// frame. Handles object-fit letterboxing, side-by-side mosaic (left half) and
+// the rotation declared by the stream header. Exposed for unit checks.
+function mapClientToSource(opt) {
+  const c = opt.canvasRect;
+  const cw = Number(opt.canvasW), ch = Number(opt.canvasH);
+  if (!c || !cw || !ch || !c.width || !c.height) return null;
+  const area = opt.area || { x0: 0, y0: 0, w: 1, h: 1 };
+  const scale = Math.min(c.width / cw, c.height / ch);
+  const contentW = cw * scale, contentH = ch * scale;
+  const left = c.left + (c.width - contentW) / 2;
+  const top = c.top + (c.height - contentH) / 2;
+  const u = (opt.clientX - left) / contentW;
+  const v = (opt.clientY - top) / contentH;
+  if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return null;
+  const su = (u - area.x0) / area.w;
+  const sv = (v - area.y0) / area.h;
+  if (!(su >= 0 && su <= 1 && sv >= 0 && sv <= 1)) return null;
+  const r = normalizeDeg(opt.rotationDeg || 0);
+  let nx = su, ny = sv;
+  if (r === 90) { nx = sv; ny = 1 - su; }
+  else if (r === 180) { nx = 1 - su; ny = 1 - sv; }
+  else if (r === 270) { nx = 1 - sv; ny = su; }
+  return { u: nx, v: ny };
+}
+
+function canvasContentGeometry() {
+  const cw = canvas.width, ch = canvas.height;
+  const cbox = canvas.getBoundingClientRect();
+  const sbox = stageBox.getBoundingClientRect();
+  if (!cw || !ch || !cbox.width || !cbox.height) return null;
+  const scale = Math.min(cbox.width / cw, cbox.height / ch);
+  const contentW = cw * scale, contentH = ch * scale;
+  return {
+    cw, ch,
+    contentW, contentH,
+    contentLeft: cbox.left - sbox.left + (cbox.width - contentW) / 2,
+    contentTop: cbox.top - sbox.top + (cbox.height - contentH) / 2,
+  };
+}
+
+function clientToSourceNorm(clientX, clientY) {
+  const g = canvasContentGeometry();
+  if (!g || !player) return null;
+  const area = sourceAreaForFrame();
+  if (!area) return null;
+  const cbox = canvas.getBoundingClientRect();
+  return mapClientToSource({
+    clientX, clientY,
+    canvasRect: { left: cbox.left, top: cbox.top, width: cbox.width, height: cbox.height },
+    canvasW: g.cw, canvasH: g.ch, area,
+    rotationDeg: player.rotationDeg || 0,
+  });
+}
+
+function trackSourceRect(tr) {
+  const fw = Number(tr.frame_w) || cameraInfo.width || canvas.width;
+  const fh = Number(tr.frame_h) || cameraInfo.height || canvas.height;
+  const px = Array.isArray(tr.box_px) ? tr.box_px : null;
+  let nx, ny, nw, nh;
+  if (px && px.length === 4) {
+    nx = px[0] / fw; ny = px[1] / fh; nw = px[2] / fw; nh = px[3] / fh;
+  } else if (tr.box) {
+    nx = tr.box.cx - tr.box.w / 2; ny = tr.box.cy - tr.box.h / 2;
+    nw = tr.box.w; nh = tr.box.h;
+  } else {
+    return null;
+  }
+  return { nx, ny, nw, nh, fw, fh };
+}
+
 function renderObjectTracks() {
-  const on = overlayActive();
+  const on = overlayActive() && !!player && !objectFeedStale();
   updateOverlayToggle();
   if (!on || !player) {
     trackLayer.style.display = 'none';
+    trackLayer.classList.remove('active');
     lastTrackGeometryKey = '';
     return;
   }
   const area = sourceAreaForFrame();
   if (!area) {
     trackLayer.style.display = 'none';
+    trackLayer.classList.remove('active');
     return;
   }
-  const cw = canvas.width, ch = canvas.height;
-  const cbox = canvas.getBoundingClientRect();
-  const sbox = stageBox.getBoundingClientRect();
-  if (!cw || !ch || !cbox.width || !cbox.height) {
+  const g = canvasContentGeometry();
+  if (!g) {
     trackLayer.style.display = 'none';
+    trackLayer.classList.remove('active');
     return;
   }
-  const scale = Math.min(cbox.width / cw, cbox.height / ch);
-  const contentW = cw * scale, contentH = ch * scale;
-  const contentLeft = cbox.left - sbox.left + (cbox.width - contentW) / 2;
-  const contentTop = cbox.top - sbox.top + (cbox.height - contentH) / 2;
   trackLayer.style.display = 'block';
-  trackLayer.style.left = contentLeft + 'px';
-  trackLayer.style.top = contentTop + 'px';
-  trackLayer.style.width = contentW + 'px';
-  trackLayer.style.height = contentH + 'px';
+  trackLayer.classList.add('active');
+  trackLayer.style.left = g.contentLeft + 'px';
+  trackLayer.style.top = g.contentTop + 'px';
+  trackLayer.style.width = g.contentW + 'px';
+  trackLayer.style.height = g.contentH + 'px';
   const rot = (player && player.rotationDeg) ? player.rotationDeg : 0;
-  const geoKey = [cw, ch, contentLeft, contentTop, contentW, contentH, rot, currentTier,
-                  JSON.stringify(objectTracks)].join('|');
+  const geoKey = [g.cw, g.ch, g.contentLeft, g.contentTop, g.contentW, g.contentH, rot,
+                  currentTier, JSON.stringify(objectTracks)].join('|');
   if (geoKey === lastTrackGeometryKey) return;
   lastTrackGeometryKey = geoKey;
   trackLayer.textContent = '';
   for (const tr of objectTracks) {
-    const fw = Number(tr.frame_w) || cameraInfo.width || cw;
-    const fh = Number(tr.frame_h) || cameraInfo.height || ch;
-    const px = Array.isArray(tr.box_px) ? tr.box_px : null;
-    let nx, ny, nw, nh;
-    if (px && px.length === 4) {
-      nx = px[0] / fw; ny = px[1] / fh; nw = px[2] / fw; nh = px[3] / fh;
-    } else if (tr.box) {
-      nx = tr.box.cx - tr.box.w / 2; ny = tr.box.cy - tr.box.h / 2;
-      nw = tr.box.w; nh = tr.box.h;
-    } else {
-      continue;
-    }
-    const rb = rotateNormalizedBox(nx, ny, nw, nh, rot);
+    const sr = trackSourceRect(tr);
+    if (!sr) continue;
+    const rb = rotateNormalizedBox(sr.nx, sr.ny, sr.nw, sr.nh, rot);
     const el = document.createElement('div');
     el.className = 'track-box';
     el.setAttribute('data-state', tr.state || 'tracking');
@@ -1028,7 +1117,162 @@ function renderObjectTracks() {
     el.appendChild(lab);
     trackLayer.appendChild(el);
   }
+  // Re-draw any in-progress drag rectangle after the layer is rebuilt.
+  if (dragState && dragState.rectEl) trackLayer.appendChild(dragState.rectEl);
 }
+
+// ---- click / tap / drag selection -> POST /api/v1/object_select -------------
+let objectSelectionPosts = 0;
+let objectSelectionEvents = [];
+let objectSelectInFlight = false;
+let lastObjectSelectMono = 0;
+let lastObjectSelectKey = '';
+let dragState = null;          // {pointerId, x0, y0, x1, y1, rectEl, moved}
+
+function recordObjectSelection(ev) {
+  objectSelectionEvents.push(Object.assign({ t_ms: Math.round(performance.now()) }, ev));
+  if (objectSelectionEvents.length > 30) objectSelectionEvents.shift();
+}
+
+function sourceRectFromClientPoints(x0, y0, x1, y1) {
+  const p0 = clientToSourceNorm(x0, y0);
+  const p1 = clientToSourceNorm(x1, y1);
+  if (!p0 || !p1) return null;
+  const fw = Number(cameraInfo.width) || canvas.width || 1280;
+  const fh = Number(cameraInfo.height) || canvas.height || 720;
+  const nx = Math.min(p0.u, p1.u), ny = Math.min(p0.v, p1.v);
+  const nw = Math.abs(p1.u - p0.u), nh = Math.abs(p1.v - p0.v);
+  return { rect: [nx * fw, ny * fh, nw * fw, nh * fh], frame_w: fw, frame_h: fh,
+           norm: [nx, ny, nw, nh] };
+}
+
+function hitTestTrack(clientX, clientY) {
+  const p = clientToSourceNorm(clientX, clientY);
+  if (!p) return null;
+  let best = null;
+  for (const tr of objectTracks) {
+    const sr = trackSourceRect(tr);
+    if (!sr) continue;
+    const tol = 0.006;
+    if (p.u >= sr.nx - tol && p.u <= sr.nx + sr.nw + tol &&
+        p.v >= sr.ny - tol && p.v <= sr.ny + sr.nh + tol) {
+      const area = sr.nw * sr.nh;
+      if (!best || area < best.area) best = { tr, area };
+    }
+  }
+  return best ? best.tr : null;
+}
+
+async function submitObjectSelection(payload) {
+  const now = performance.now();
+  const key = payload.track_key || 'rect';
+  if (objectSelectInFlight || (key === lastObjectSelectKey && now - lastObjectSelectMono < 1500)) {
+    showToast('已提交复核，请稍候');
+    recordObjectSelection({ type: 'throttled', track_key: payload.track_key || null });
+    return false;
+  }
+  objectSelectInFlight = true;
+  lastObjectSelectMono = now;
+  lastObjectSelectKey = key;
+  try {
+    const res = await fetch('/api/v1/object_select', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin', cache: 'no-store',
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(4000),
+    });
+    if (res.status === 401) { location.replace('/login.html'); return false; }
+    if (!res.ok) throw new Error('object_select ' + res.status);
+    objectSelectionPosts += 1;
+    recordObjectSelection({ type: 'submitted', track_key: payload.track_key || null,
+                            payload });
+    showToast('已提交复核，正在识别');
+    // A manual selection should show feedback quickly even before the next poll.
+    const tr = payload.track_key
+      ? objectTracks.find(t => t.track_key === payload.track_key) : null;
+    if (tr) { tr.state = 'identifying'; tr.display_text = '正在识别'; renderObjectTracks(); }
+    return true;
+  } catch (_) {
+    recordObjectSelection({ type: 'failed', track_key: payload.track_key || null });
+    showToast('复核请求失败：连接中断或会话失效');
+    return false;
+  } finally {
+    objectSelectInFlight = false;
+  }
+}
+
+function selectTrackFromUi(tr) {
+  const sr = trackSourceRect(tr);
+  if (!sr) return false;
+  const payload = {
+    type: 'track', track_key: tr.track_key || '',
+    camera_id: tr.camera_id || objectScope.camera_id || '',
+    session_id: tr.session_id || '',
+    track_id: tr.track_id, generation: tr.generation,
+    rect: [sr.nx * sr.fw, sr.ny * sr.fh, sr.nw * sr.fw, sr.nh * sr.fh],
+    frame_w: sr.fw, frame_h: sr.fh,
+    client_ms: Date.now(),
+  };
+  return submitObjectSelection(payload);
+}
+
+function beginDrag(e) {
+  if (!overlayActive() || !player || objectFeedStale()) return;
+  dragState = { pointerId: e.pointerId, x0: e.clientX, y0: e.clientY,
+                x1: e.clientX, y1: e.clientY, rectEl: null, moved: false };
+  try { trackLayer.setPointerCapture(e.pointerId); } catch (_) {}
+}
+function updateDrag(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  dragState.x1 = e.clientX; dragState.y1 = e.clientY;
+  const dist = Math.hypot(dragState.x1 - dragState.x0, dragState.y1 - dragState.y0);
+  if (dist < 8) return;
+  dragState.moved = true;
+  const layer = trackLayer.getBoundingClientRect();
+  const left = Math.min(dragState.x0, dragState.x1) - layer.left;
+  const top = Math.min(dragState.y0, dragState.y1) - layer.top;
+  const w = Math.abs(dragState.x1 - dragState.x0);
+  const h = Math.abs(dragState.y1 - dragState.y0);
+  if (!dragState.rectEl) {
+    dragState.rectEl = document.createElement('div');
+    dragState.rectEl.className = 'select-rect';
+    trackLayer.appendChild(dragState.rectEl);
+  }
+  dragState.rectEl.style.left = left + 'px';
+  dragState.rectEl.style.top = top + 'px';
+  dragState.rectEl.style.width = w + 'px';
+  dragState.rectEl.style.height = h + 'px';
+}
+function endDrag(e, cancelled) {
+  if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+  const st = dragState;
+  dragState = null;
+  if (st.rectEl && st.rectEl.parentNode) st.rectEl.parentNode.removeChild(st.rectEl);
+  try { trackLayer.releasePointerCapture(st.pointerId); } catch (_) {}
+  if (cancelled) return;
+  if (!st.moved) {
+    const tr = hitTestTrack(st.x0, st.y0);
+    if (tr) { selectTrackFromUi(tr); }
+    else {
+      showToast('未选中物品：请点击跟踪框内，或拖动框选');
+      recordObjectSelection({ type: 'miss' });
+    }
+    return;
+  }
+  const sr = sourceRectFromClientPoints(st.x0, st.y0, st.x1, st.y1);
+  if (!sr || sr.rect[2] < 4 || sr.rect[3] < 4) {
+    showToast('未选中物品：选区无效或超出画面');
+    recordObjectSelection({ type: 'miss' });
+    return;
+  }
+  submitObjectSelection({
+    type: 'rect', camera_id: objectScope.camera_id || '', session_id: objectScope.session_id || '',
+    rect: sr.rect, frame_w: sr.frame_w, frame_h: sr.frame_h, client_ms: Date.now(),
+  });
+}
+trackLayer.addEventListener('pointerdown', (e) => { e.preventDefault(); beginDrag(e); });
+trackLayer.addEventListener('pointermove', updateDrag);
+trackLayer.addEventListener('pointerup', (e) => endDrag(e, false));
+trackLayer.addEventListener('pointercancel', (e) => endDrag(e, true));
 
 function showToast(text) {
   toast.textContent = text;
@@ -1055,6 +1299,7 @@ function announceObjectEvent(ev) {
 }
 
 async function pollObjectTracks() {
+  const seq = ++objectPollSeq;
   try {
     const res = await fetch('/api/v1/object_tracks', {
       cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(4000),
@@ -1062,9 +1307,25 @@ async function pollObjectTracks() {
     if (res.status === 401) { location.replace('/login.html'); return; }
     if (!res.ok) throw new Error('object_tracks ' + res.status);
     const d = await res.json();
-    objectTracks = Array.isArray(d.tracks) ? d.tracks : [];
+    // A slow, older response must never overwrite a newer snapshot.
+    if (seq < objectAppliedSeq) return;
+    objectAppliedSeq = seq;
+    const nowMono = performance.now();
+    objectLastOkMono = nowMono;
+    objectFeedTimedOut = false;
+    const rawTracks = Array.isArray(d.tracks) ? d.tracks : [];
+    const snapMono = Number(d.updated_mono_ms) || 0;
+    objectTracks = rawTracks.filter(tr => {
+      // Drop entries already past the server's tolerance in the same snapshot.
+      const seen = Number(tr.last_seen_ms);
+      if (snapMono > 0 && Number.isFinite(seen) && seen > 0 &&
+          (snapMono - seen) > OBJECT_TRACK_STALE_MS) return false;
+      return true;
+    });
     objectVlmAvailable = d.vlm_available !== false;
     objectStats = d.stats || {};
+    if (d.camera_id) objectScope.camera_id = d.camera_id;
+    if (d.session_id) objectScope.session_id = d.session_id;
     if (!objectVlmAvailable) {
       objectNotice.textContent = '识别暂不可用（视频继续播放）';
     } else if (objectTracks.length) {
@@ -1074,9 +1335,12 @@ async function pollObjectTracks() {
     }
     renderObjectTracks();
   } catch (_) {
-    // Gateway/worker unavailable: keep video running; the notice is advisory only.
+    if (seq < objectAppliedSeq) return;
+    // Gateway/worker unavailable: keep video running; drop stale boxes on timeout.
     objectVlmAvailable = false;
     objectNotice.textContent = '识别暂不可用（视频继续播放）';
+    invalidateStaleObjectTracks();
+    renderObjectTracks();
   }
   try {
     const res = await fetch('/api/v1/object_events', {
@@ -1223,6 +1487,8 @@ window.__netcamWatch = {
   drainTelemetry() { return drainTelemetry(); },
   finalizeTelemetry() { flushBuckets(true); return drainTelemetry(); },
   readCanvas() { return readCanvasOCR(); },
+  clientToSource(x, y) { return clientToSourceNorm(x, y); },
+  mapClientToSource(opt) { return mapClientToSource(opt); },
   getState() {
     const p = player;
     return {
@@ -1272,12 +1538,16 @@ window.__netcamWatch = {
       manual_refresh_count: 0,
       telemetry_enabled: tel.enabled,
       overlay_enabled: overlayActive(),
-      overlay_visible: trackLayer.style.display !== 'none',
+      object_overlay_visible: trackLayer.style.display !== 'none',
       object_tracks: objectTracks.slice(),
       object_notifications: objectNotifications.slice(),
       object_vlm_available: objectVlmAvailable,
       object_notice: objectNotice.textContent,
       object_stats: Object.assign({}, objectStats),
+      object_selection_posts: objectSelectionPosts,
+      object_selection_events: objectSelectionEvents.slice(),
+      object_feed_stale: objectFeedStale(),
+      object_feed_timed_out: objectFeedTimedOut,
       page_events: pageEvents.slice(-20),
     };
   },
@@ -1296,6 +1566,15 @@ setInterval(pollStatus, 3000);
 setInterval(pollAlerts, 1000);
 setInterval(pollObjectTracks, 600);
 setInterval(renderObjectTracks, 700);
+setInterval(() => {
+  if (objectFeedStale()) {
+    invalidateStaleObjectTracks();
+    objectVlmAvailable = false;
+    if (objectNotice.textContent.indexOf('识别暂不可用') < 0) {
+      objectNotice.textContent = '识别暂不可用（视频继续播放）';
+    }
+  }
+}, 500);
 uiTimer = setInterval(updateStatsUI, 500);
 staleTimer = setInterval(() => {
   if (!player || manualStop) return;

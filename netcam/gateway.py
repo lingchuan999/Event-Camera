@@ -956,6 +956,14 @@ def make_handler(state: GatewayState):
                 self._audit(session, 400, started)
                 return
             try:
+                parsed = json.loads(body.decode("utf-8"))
+                if not isinstance(parsed, dict):
+                    raise ValueError("selection must be a JSON object")
+            except (ValueError, UnicodeDecodeError):
+                self._error(400, "bad_request", "invalid selection JSON")
+                self._audit(session, 400, started)
+                return
+            try:
                 resp, conn = state.backend.request(
                     "POST", "/api/object_select", body=body,
                     headers={"Content-Type": "application/json",

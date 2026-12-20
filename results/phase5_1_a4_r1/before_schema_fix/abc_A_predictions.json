@@ -1,0 +1,24 @@
+{
+  "synthetic": false,
+  "source": "real Qwen3.5-2B-Q4_K_M via llama-server (public static images)",
+  "model_id": "/home/jetson/EventCamera/models/vlm/Qwen3.5-2B-Q4_K_M.gguf",
+  "condition": "A",
+  "records": [
+    {
+      "segment_id": "usb-5cc15722ff23",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "usb-28d92e02d2ba",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    }
+  ]
+}

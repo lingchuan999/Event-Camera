@@ -1,0 +1,106 @@
+{
+  "synthetic": false,
+  "source": "real Qwen3.5-2B-Q4_K_M via llama-server (public static images)",
+  "model_id": "/home/jetson/EventCamera/models/vlm/Qwen3.5-2B-Q4_K_M.gguf",
+  "condition": "C",
+  "model_requests_total": 19,
+  "parse_failures": 7,
+  "records": [
+    {
+      "segment_id": "usb-5cc15722ff23",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "usb-28d92e02d2ba",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "usb-cc770d75d2e1",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "usb-62e6091b66dd",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "U盘",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "usb-a12a533f2377",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "usb-5fe9ec539217",
+      "object_class": "usb",
+      "clear": true,
+      "predicted": "U盘",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "phone-6b4994a46a28",
+      "object_class": "phone",
+      "clear": true,
+      "predicted": "手机",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "phone-b7e0bac87670",
+      "object_class": "phone",
+      "clear": true,
+      "predicted": "手机",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "phone-79ab33f14193",
+      "object_class": "phone",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "phone-abcf878ecd7f",
+      "object_class": "phone",
+      "clear": true,
+      "predicted": "手机",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "phone-40c01f581730",
+      "object_class": "phone",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    },
+    {
+      "segment_id": "phone-eb5c29a3c5fa",
+      "object_class": "phone",
+      "clear": true,
+      "predicted": "未知",
+      "has_candidate": true,
+      "frames": []
+    }
+  ]
+}

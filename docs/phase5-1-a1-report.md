@@ -7,7 +7,7 @@
 - 功能分支 `feat/network-camera-v1`，起始 HEAD `f2e5020b84290eb072d878412e07df1f0b0a28fc`。本地工作区起始状态：4 个已修改文件（`netcam/web/watch.html`、`scripts/run_jetson.py`、`src/dashboard.html`、`src/vlm_worker.py`）和 3 个未跟踪文件（`scripts/setup_audio.py`、`src/audio_events.py`、`tests/test_audio_context.py`）。
 - 现场保护：上述 7 个文件逐文件复制到 `/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-preserve/20261220-baseline/`，同目录保存 `tracked-files.diff`、`SHA256SUMS` 与 `HEAD`。未使用 `git reset` / `git clean`，未用旧交接包覆盖，未纳入 `.workbuddy`、历史压测 `samples.jsonl`、私人媒体、凭据或权重。
 - 基线回归：`.venv-r3/bin/python -B -m unittest tests.test_audio_context tests.test_p48_vlm_output tests.test_runtime_config` → 22 项通过。
-- 设备状态：`ssh -o BatchMode=yes -o ConnectTimeout=6 jetson '...'` → `Connection closed by 192.168.55.1 port 22`，退出码 255。Jetson 相机、麦克风、已安装 `~/.local/share/eventcamera/audio-v1` 均**未能核验**。全部实机项标 BLOCKED，离线工作未中断。
+- 设备状态：`ssh -o BatchMode=yes -o ConnectTimeout=6 jetson '...'` → `Connection closed by jetson-usb port 22`，退出码 255。Jetson 相机、麦克风、已安装 `~/.local/share/eventcamera/audio-v1` 均**未能核验**。全部实机项标 BLOCKED，离线工作未中断。
 - 原 Phase 5.1 性能长测、上线与常驻部署继续暂停；没有向远端推送、没有创建 PR、没有修改 `main`。
 - 本地形成两个提交：`3ec2c72 Phase 5.1-A1: temporal fall, small-object prompts, dedup, offline audio evaluation`、`ea43b4e Add Phase 5.1-A1 offline retest logs`。`.workbuddy/` 与两份历史 `samples.jsonl` 未纳入提交。
 

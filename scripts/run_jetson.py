@@ -21,6 +21,7 @@ from runtime_config import (
     DEFAULT_VLM_MAX_TOKENS,
     DEFAULT_VLM_POLL_MS,
     resolve_engine_path,
+    sha256_file,
     write_runtime_manifest,
 )
 MODEL = ROOT / 'models/vlm'
@@ -60,6 +61,27 @@ def normalize_schedule(schedule: str) -> str:
     return s
 
 
+def object_ipc_name(args) -> str:
+    """Deterministic abstract Unix socket name shared by event_sim and worker."""
+    return f"eventcam-object-{args.port}"
+
+
+def resolve_object_tracking(args) -> tuple[bool, str]:
+    """Return (enabled, reason) for the experimental held-object pipeline.
+
+    Object tracking requires the VLM worker; combining it with --no-vlm is
+    explicitly disabled (never silently left half-enabled). Without
+    --object-tracking the producer does no extra encoding and writes nothing.
+    """
+    if not getattr(args, 'object_tracking', False):
+        return False, "disabled"
+    if getattr(args, 'no_vlm', False):
+        print("[WARN] --object-tracking disabled because the VLM worker is off (--no-vlm)",
+              file=sys.stderr, flush=True)
+        return False, "vlm_disabled_by_no_vlm"
+    return True, "enabled"
+
+
 def build_event_sim_cmd(args, engine_path: Path) -> tuple[list[str], float, str]:
     is_camera = args.source in ('c922', 'ov9782')
     eff_schedule = normalize_schedule(args.schedule)
@@ -76,6 +98,15 @@ def build_event_sim_cmd(args, engine_path: Path) -> tuple[list[str], float, str]
         '--tracker-mode', args.tracker_mode,
         '--trigger-pct', str(eff_trigger_pct),
     ]
+    enabled, _reason = resolve_object_tracking(args)
+    if not args.no_vlm:
+        cmd.extend(['--camera-id', args.device if is_camera else args.source])
+    if enabled:
+        # Memory-only IPC: no image-bearing JSONL is written to disk.
+        cmd.extend(['--object-export', '--object-ipc', object_ipc_name(args)])
+    else:
+        # Explicitly disable the producer so no crop encoding happens at all.
+        cmd.append('--no-object-export')
     if args.source == 'c922':
         cmd.extend([
             '--width', str(args.width or 1280),
@@ -102,7 +133,67 @@ def build_event_sim_cmd(args, engine_path: Path) -> tuple[list[str], float, str]
     return cmd, eff_trigger_pct, eff_schedule
 
 
-def main():
+def build_worker_cmd(args, runtime, log_dir, url: str = "", object_ipc: str = "") -> list[str]:
+    """Worker argv. Object tracking flags reach the worker only when enabled."""
+    enabled, _reason = resolve_object_tracking(args)
+    cmd = [
+        sys.executable, 'src/vlm_worker.py', '--runtime-dir', str(runtime),
+        '--log-dir', str(log_dir), '--stream-port', str(args.port),
+        '--vlm-url', url or f'http://127.0.0.1:{args.model_port}',
+        '--max-tokens', str(args.vlm_max_tokens), '--poll-ms', str(args.vlm_poll_ms),
+        '--prompt-variant', args.prompt_variant,
+        '--dedup-window-s', str(args.dedup_window_s),
+    ]
+    if args.audio_events:
+        cmd.append('--audio-events')
+    if args.no_evidence:
+        cmd.append('--no-evidence')
+    if args.fall_temporal:
+        cmd.append('--fall-temporal')
+    if enabled:
+        cmd += ['--object-tracking', '--object-ipc', object_ipc or object_ipc_name(args)]
+        if getattr(args, 'object_config', ''):
+            cmd += ['--object-config', str(args.object_config)]
+    return cmd
+
+
+def build_manifest_extra(args, fast_cmd, worker_cmd, enabled: bool, reason: str,
+                         engine_path: Path) -> dict:
+    """Effective switches, model/version and exact subprocess commands per launch."""
+    weights = MODEL / 'Qwen3.5-2B-Q4_K_M.gguf'
+    projector = MODEL / 'mmproj-Qwen3.5-2B-F16.gguf'
+    cfg_path = getattr(args, 'object_config', '') or ''
+    model_info = None
+    if not args.no_vlm:
+        model_info = {
+            'name': 'Qwen3.5-2B-Q4_K_M',
+            'path': str(weights),
+            'sha256': sha256_file(weights) if weights.is_file() else None,
+            'projector': str(projector),
+            'projector_sha256': sha256_file(projector) if projector.is_file() else None,
+            'llama_server': str(LLAMA),
+        }
+    return {
+        'width': args.width, 'height': args.height, 'fps': args.fps,
+        'port': args.port, 'audio_events': args.audio_events,
+        'object_tracking': bool(enabled),
+        'object_tracking_requested': bool(getattr(args, 'object_tracking', False)),
+        'object_tracking_disabled_reason': '' if enabled else reason,
+        'object_config': cfg_path or None,
+        'object_config_sha256': (sha256_file(Path(cfg_path)) if cfg_path and Path(cfg_path).is_file()
+                                 else None),
+        'object_ipc': (object_ipc_name(args) if enabled else None),
+        'object_export': bool(enabled),
+        'vlm_model': model_info,
+        'python_version': sys.version.split()[0],
+        'commands': {
+            'event_sim': list(fast_cmd),
+            'vlm_worker': list(worker_cmd) if worker_cmd else None,
+        },
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument('source', choices=['tcp', 'c922', 'ov9782', 'synth'])
     parser.add_argument('--device', default='/dev/video0')
@@ -139,9 +230,30 @@ def main():
                         help='Same target/action ordinary alerts are not repeated within this window')
     parser.add_argument('--prompt-variant', choices=['current', 'original', 'hand-crop'],
                         default='current', help='Small-object VLM prompt variant for A/B/C comparison')
+    parser.add_argument('--object-tracking', action='store_true',
+                        help='Experimental Phase 5.1-A4: continuous held-object tracking + '
+                             'memory-only IPC + async VLM re-review (off by default)')
+    parser.add_argument('--object-config', default='',
+                        help='Optional JSON overriding object tracking/review parameters')
+    return parser
+
+
+def main():
+    parser = build_parser()
     args = parser.parse_args()
     if args.audio_events and (args.source != 'c922' or args.no_vlm):
         parser.error('--audio-events requires c922 with the alert worker enabled')
+    object_tracking, object_tracking_reason = resolve_object_tracking(args)
+    if args.object_config and not object_tracking:
+        print(f"[WARN] --object-config ignored: object tracking disabled ({object_tracking_reason})",
+              file=sys.stderr, flush=True)
+    if object_tracking and args.object_config:
+        try:
+            cfg_data = json.loads(Path(args.object_config).read_text(encoding='utf-8'))
+            if not isinstance(cfg_data, dict):
+                parser.error('--object-config must contain a JSON object')
+        except (OSError, ValueError) as exc:
+            parser.error(f'--object-config unreadable: {exc}')
     is_camera = args.source in ('c922', 'ov9782')
     if is_camera and not Path(args.device).is_char_device():
         parser.error(f'Camera unavailable: {args.device}')
@@ -214,8 +326,11 @@ def main():
                     print('[WARN] tune_c922.sh exited non-zero; continuing with current camera controls',
                           file=sys.stderr, flush=True)
             fast, eff_trigger_pct, eff_schedule = build_event_sim_cmd(args, engine_path)
+            worker_cmd = (build_worker_cmd(args, runtime, log_dir, url,
+                                           object_ipc_name(args) if object_tracking else '')
+                          if not args.no_vlm else None)
             manifest_path = Path(args.manifest_out) if args.manifest_out else (log_dir / 'runtime_manifest.json')
-            write_runtime_manifest(
+            manifest = write_runtime_manifest(
                 manifest_path,
                 root=ROOT,
                 entrypoint='scripts/run_jetson.py',
@@ -228,8 +343,14 @@ def main():
                 vlm_ctx=DEFAULT_VLM_CTX,
                 vlm_max_tokens=args.vlm_max_tokens,
                 vlm_poll_ms=args.vlm_poll_ms,
-                extra={'width': args.width, 'height': args.height, 'fps': args.fps, 'port': args.port, 'audio_events': args.audio_events},
+                extra=build_manifest_extra(args, fast, worker_cmd, object_tracking,
+                                           object_tracking_reason, engine_path),
             )
+            print(f"[RUN] object_tracking={manifest['object_tracking']} "
+                  f"reason={manifest['object_tracking_disabled_reason']} "
+                  f"object_ipc={manifest['object_ipc']} "
+                  f"vlm={args.vlm_model_name if hasattr(args, 'vlm_model_name') else 'Qwen3.5-2B-Q4_K_M'} "
+                  f"manifest={manifest_path}", flush=True)
             children.append(subprocess.Popen(fast))
             for _ in range(100):
                 if children[-1].poll() is not None:
@@ -250,15 +371,7 @@ def main():
                     '--runtime-dir', runtime], env=dict(os.environ, PYTHONPATH=str(assets/'rt')))
                 children.append(audio_child)
             if not args.no_vlm:
-                children.append(subprocess.Popen([
-                    sys.executable, 'src/vlm_worker.py', '--runtime-dir', runtime,
-                    '--log-dir', log_dir, '--stream-port', str(args.port), '--vlm-url', url,
-                    '--max-tokens', str(args.vlm_max_tokens), '--poll-ms', str(args.vlm_poll_ms),
-                    '--prompt-variant', args.prompt_variant,
-                    '--dedup-window-s', str(args.dedup_window_s)]
-                    + (['--audio-events'] if args.audio_events else [])
-                    + (['--no-evidence'] if args.no_evidence else [])
-                    + (['--fall-temporal'] if args.fall_temporal else [])))
+                children.append(subprocess.Popen(worker_cmd))
             while True:
                 for child in children:
                     if child.poll() is not None:

@@ -57,6 +57,7 @@ constexpr int BAF_MODE_OFF = 4;
 #include "scheduler.h"
 #include "live_capture.h"
 #include "frame_seq.h"
+#include "object_ipc.h"
 #include "rtsp_source.h"
 #include <cstdlib>
 
@@ -283,11 +284,14 @@ struct Config {
     bool loop_playback = false;
     bool loop_reset_state = true;
     double duration_sec = 0.0;
-    // Phase 5.1-A4 held-object candidate export (consumed by vlm_worker --object-tracking).
+    // Phase 5.1-A4-R1 held-object candidate export (memory-only IPC consumed by
+    // vlm_worker --object-tracking). Off by default: when disabled there is no
+    // extra encoding and no candidate stream at all.
     std::string camera_id = "cam0";
-    bool object_export = true;
+    bool object_export = false;
     int object_export_interval_ms = 200;
     int object_crop_max = 480;
+    std::string object_ipc;  // abstract Unix socket name; empty -> derive from port
 };
 
 struct EventStats {
@@ -1672,7 +1676,9 @@ void print_usage(const char* prog) {
         << "  --benchmark <N>      Run N frames headlessly and print throughput\n"
         << "  --camera-id <id>     Camera identifier written to object candidate rows (default: cam0)\n"
         << "  --object-export-interval-ms <n>  Held-object candidate export period (default: 200)\n"
-        << "  --no-object-export   Disable the held-object candidate stream\n";
+        << "  --object-export      Enable the memory-only held-object candidate IPC stream (default: off)\n"
+        << "  --object-ipc <name>  Abstract Unix socket name for candidate rows (default: eventcam-object-<port>)\n"
+        << "  --no-object-export   Disable the held-object candidate stream (default)\n";
 }
 
 bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
@@ -1742,6 +1748,8 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--no-export") cfg.export_triggers=false;
         else if (a == "--camera-id") cfg.camera_id = next_val(a);
         else if (a == "--object-export-interval-ms") cfg.object_export_interval_ms = std::clamp(std::stoi(next_val(a)), 50, 2000);
+        else if (a == "--object-export") cfg.object_export = true;
+        else if (a == "--object-ipc") cfg.object_ipc = next_val(a);
         else if (a == "--no-object-export") cfg.object_export = false;
         else if (a == "--no-baf") rp.enable_baf = false;
         else if (a == "--cpu") rp.use_cuda = false;
@@ -1944,6 +1952,22 @@ int main(int argc, char** argv) {
     double last_track_export_ms = -1e9;
     double last_object_export_ms = -1e9;
     cv::Mat prev_obj_gray;
+    // Phase 5.1-A4-R1: image-bearing rows travel only through bounded in-memory
+    // IPC. If the socket cannot be created, image export stays off and says so;
+    // there is no fallback to a file on disk.
+    ObjectCandidateSink object_sink;
+    bool object_export_ready = false;
+    std::string object_ipc_name = cfg.object_ipc;
+    if (object_ipc_name.empty()) object_ipc_name = "eventcam-object-" + std::to_string(cfg.port);
+    if (cfg.object_export && cfg.export_triggers && !cfg.benchmark_frames) {
+        if (object_sink.open(object_ipc_name)) {
+            object_export_ready = true;
+            std::cerr << "[OBJECT] memory-only candidate IPC listening (abstract socket "
+                      << object_ipc_name << ")\n";
+        } else {
+            std::cerr << "[OBJECT] image export disabled: " << object_sink.error() << "\n";
+        }
+    }
     std::string det_mode = trt_det.is_loaded() ? "CRUISE" : "OFF";
 
     if (camera) live=std::make_unique<LiveCapture>(cap, cfg.source, cfg.width, cfg.height, cfg.fps);
@@ -2610,8 +2634,12 @@ int main(int argc, char** argv) {
         // never as ground truth), hand-neighbourhood motion blobs (person ROI
         // local motion) and other new motion regions (stable area candidates).
         // Fixed background never enters the stream because motion is required.
-        if (cfg.export_triggers && !cfg.benchmark_frames && cfg.object_export) {
-            if (ts_ms - last_object_export_ms >= cfg.object_export_interval_ms) {
+        if (cfg.export_triggers && !cfg.benchmark_frames && object_export_ready) {
+            // Only encode when a consumer is connected: with object tracking off
+            // (or the worker down) there is no crop encoding cost at all.
+            object_sink.poll_accept();
+            if (object_sink.connected() &&
+                ts_ms - last_object_export_ms >= cfg.object_export_interval_ms) {
                 last_object_export_ms = ts_ms;
                 const cv::Rect img_rect(0, 0, cfg.width, cfg.height);
                 const double frame_area = static_cast<double>(cfg.width) * cfg.height;
@@ -2742,7 +2770,7 @@ int main(int argc, char** argv) {
                     if (kept.size() >= 6) break;
                 }
 
-                // 4) Encode native crops and one context view (memory only).
+                // 4) Encode native crops and one row-level context view (memory only).
                 cv::Mat context_small;
                 cv::resize(color_bgr, context_small, cv::Size(320, 180), 0, 0, cv::INTER_AREA);
                 const std::string context_b64 = jpeg_b64(context_small, 80);
@@ -2789,36 +2817,31 @@ int main(int argc, char** argv) {
                        << ",\"sharpness\":" << c.sharpness
                        << ",\"mean_saturation\":" << c.saturation
                        << ",\"crop_b64\":\"" << crop_b64 << "\"";
-                    if (emitted == 1 && !context_b64.empty()) {
-                        cj << ",\"context_b64\":\"" << context_b64 << "\"";
-                    }
                     cj << "}";
                 }
                 cj << "]";
 
-                if (emitted > 0) {
-                    const double mono_ms = std::chrono::duration<double, std::milli>(
-                        now.time_since_epoch()).count();
-                    std::ostringstream oj;
-                    oj << std::fixed << std::setprecision(3)
-                       << "{\"ts_ms\":" << ts_ms
-                       << ",\"mono_ms\":" << mono_ms
-                       << ",\"camera_id\":\"" << json_escape(cfg.camera_id) << "\""
-                       << ",\"session_id\":\"" << session << "\""
-                       << ",\"frame_w\":" << cfg.width
-                       << ",\"frame_h\":" << cfg.height
-                       << ",\"persons\":" << pj.str()
-                       << ",\"candidates\":" << cj.str() << "}\n";
-                    const std::string obj_path = cfg.runtime_dir + "/object_candidates.jsonl";
-                    // Bounded runtime stream: truncate rather than grow without limit.
-                    // PersonTrackReader detects the size shrink and resets its offset.
-                    struct stat ost{};
-                    if (::stat(obj_path.c_str(), &ost) == 0 && ost.st_size > 8 * 1024 * 1024) {
-                        std::ofstream trunc(obj_path, std::ios::trunc | std::ios::binary);
-                    }
-                    std::ofstream of(obj_path, std::ios::app | std::ios::binary);
-                    if (of.is_open()) of << oj.str();
+                // Empty-candidate heartbeats are always sent while a consumer is
+                // connected so the worker can retire tracks that left the frame
+                // without waiting for the next object to appear.
+                const double mono_ms = std::chrono::duration<double, std::milli>(
+                    now.time_since_epoch()).count();
+                std::ostringstream oj;
+                oj << std::fixed << std::setprecision(3)
+                   << "{\"ts_ms\":" << ts_ms
+                   << ",\"mono_ms\":" << mono_ms
+                   << ",\"camera_id\":\"" << json_escape(cfg.camera_id) << "\""
+                   << ",\"session_id\":\"" << session << "\""
+                   << ",\"frame_w\":" << cfg.width
+                   << ",\"frame_h\":" << cfg.height
+                   << ",\"stream_state\":\"online\""
+                   << ",\"candidates\":" << cj.str()
+                   << ",\"persons\":" << pj.str();
+                if (!context_b64.empty()) {
+                    oj << ",\"context_b64\":\"" << context_b64 << "\"";
                 }
+                oj << "}";
+                object_sink.send_row(oj.str());
             }
             // Advance the previous-frame grayscale for local motion (every frame, so the
             // diff interval stays one frame even when the export tick is 200 ms).

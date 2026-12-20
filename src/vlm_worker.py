@@ -17,6 +17,8 @@ import os
 import queue
 import shutil
 import signal
+import socket
+import struct
 import sys
 import threading
 import time
@@ -486,6 +488,12 @@ def main():
                              "(off by default; rollback = omit this flag)")
     parser.add_argument("--object-config", default="",
                         help="Optional JSON file overriding object tracking/review parameters")
+    parser.add_argument("--object-ipc", default="",
+                        help="Phase 5.1-A4-R1: abstract Unix socket name for the in-memory "
+                             "candidate stream (event_sim --object-ipc). No image file on disk.")
+    parser.add_argument("--object-candidates", default="",
+                        help="Offline/synthetic only: JSONL candidate file path. Normal runs "
+                             "use --object-ipc; this flag exists for reproducible tests.")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, handle_sig)
@@ -699,20 +707,115 @@ def main():
         except Exception:
             pass
 
+        object_source = "ipc" if args.object_ipc else ("file" if args.object_candidates else "none")
+        if object_source == "none":
+            print("[OBJECT] no candidate source configured (use --object-ipc or --object-candidates); "
+                  "only expiry tick runs", flush=True)
+
+        def _handle_socket_loop(name: str):
+            """Read length-prefixed JSON rows from the abstract Unix socket."""
+            sock = None
+            buf = bytearray()
+            while RUNNING:
+                if sock is None:
+                    try:
+                        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                        sock.settimeout(0.2)
+                        sock.connect("\0" + name)
+                        buf = bytearray()
+                    except OSError:
+                        if sock is not None:
+                            try:
+                                sock.close()
+                            except OSError:
+                                pass
+                        sock = None
+                        time.sleep(0.2)
+                        continue
+                try:
+                    chunk = sock.recv(65536)
+                except socket.timeout:
+                    continue
+                except OSError:
+                    chunk = b""
+                if not chunk:
+                    try:
+                        sock.close()
+                    except OSError:
+                        pass
+                    sock = None
+                    buf = bytearray()
+                    time.sleep(0.05)
+                    continue
+                buf.extend(chunk)
+                if len(buf) > 4 * 1024 * 1024:
+                    # Bound memory on a malformed/oversized stream.
+                    try:
+                        sock.close()
+                    except OSError:
+                        pass
+                    sock = None
+                    buf = bytearray()
+                    continue
+                while len(buf) >= 4:
+                    n = struct.unpack("!I", bytes(buf[:4]))[0]
+                    if n <= 0 or n > 2 * 1024 * 1024:
+                        try:
+                            sock.close()
+                        except OSError:
+                            pass
+                        sock = None
+                        buf = bytearray()
+                        break
+                    if len(buf) < 4 + n:
+                        break
+                    payload = bytes(buf[4:4 + n])
+                    del buf[:4 + n]
+                    try:
+                        row = json.loads(payload.decode("utf-8"))
+                    except (ValueError, UnicodeDecodeError):
+                        continue
+                    if not RUNNING:
+                        break
+                    try:
+                        object_service.process_row(row)
+                    except Exception as exc:
+                        print(f"[OBJECT] row error: {exc}", flush=True)
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+
         def object_reader_loop():
-            reader = PersonTrackReader(runtime_dir / "object_candidates.jsonl")
+            if object_source == "ipc":
+                _handle_socket_loop(args.object_ipc)
+                return
+            if object_source == "file":
+                reader = PersonTrackReader(Path(args.object_candidates))
+                while RUNNING:
+                    try:
+                        for row in reader.poll():
+                            if not RUNNING:
+                                break
+                            object_service.process_row(row)
+                    except Exception as exc:
+                        print(f"[OBJECT] reader error: {exc}", flush=True)
+                    time.sleep(0.05)
+                return
+            while RUNNING:
+                time.sleep(0.2)
+
+        def object_tick_loop():
+            """Timer-driven expiry/publication, independent of any input rows."""
             while RUNNING:
                 try:
-                    for row in reader.poll():
-                        if not RUNNING:
-                            break
-                        object_service.process_row(row)
+                    object_service.tick(time.monotonic() * 1000.0)
                 except Exception as exc:
-                    print(f"[OBJECT] reader error: {exc}", flush=True)
+                    print(f"[OBJECT] tick error: {exc}", flush=True)
                 time.sleep(0.05)
 
         def object_review_loop():
-            import socket
             while RUNNING:
                 now_ms = time.monotonic() * 1000.0
                 busy = trigger_busy.is_set() or pending_path.exists()
@@ -751,8 +854,10 @@ def main():
                         object_service._inflight = None
 
         threading.Thread(target=object_reader_loop, name="object-reader", daemon=True).start()
+        threading.Thread(target=object_tick_loop, name="object-tick", daemon=True).start()
         threading.Thread(target=object_review_loop, name="object-review", daemon=True).start()
-        print("[OBJECT] continuous object tracking enabled (experimental)", flush=True)
+        print(f"[OBJECT] continuous object tracking enabled (experimental, source={object_source})",
+              flush=True)
 
     threading.Thread(target=heartbeat_loop, args=(heartbeat_path,), daemon=True).start()
 

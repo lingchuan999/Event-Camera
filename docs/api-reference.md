@@ -9,7 +9,7 @@
 | 通道/接口 | 地址 / 函数 | 协议与方式 | 调用方 → 接收方 | 调用频率 | 单次数据大小 | 典型响应时间 | 失败处理机制 |
 |---|---|---|---|---|---|---|---|
 | **YOLO 本地 TensorRT 推理** | `TrtYoloDetector::detect()` (`enqueueV3`) | 进程内 C++/CUDA API | `event_sim` → TensorRT Runtime | 按需（活跃每帧 / 静止 1/10） | 输入 `1×3×640×640 FP32` (4.92 MB)；输出 `1×84×8400 FP32` (2.82 MB) | ~8–14 ms（Jetson FP16） | 引擎未加载返回空集；`det_mode="OFF"` 降级 |
-| **TCP 视频推流** | `192.168.55.1:9000` | Raw TCP（4B 大端长度前缀 + JPEG） | `laptop_cam_sender` → `event_sim` | 30 FPS（受发送端摄像头限制） | 约 25–60 KB/帧（640×480 MJPG） | < 1 ms（USB 网卡直连） | 3 秒 `SO_RCVTIMEO` 超时断连；自动关闭客户端并重新 `accept` 等待重连；非法帧长（`0` 或 `>10MB`）丢弃重连 |
+| **TCP 视频推流** | `jetson-usb:9000` | Raw TCP（4B 大端长度前缀 + JPEG） | `laptop_cam_sender` → `event_sim` | 30 FPS（受发送端摄像头限制） | 约 25–60 KB/帧（640×480 MJPG） | < 1 ms（USB 网卡直连） | 3 秒 `SO_RCVTIMEO` 超时断连；自动关闭客户端并重新 `accept` 等待重连；非法帧长（`0` 或 `>10MB`）丢弃重连 |
 | **Web 监控台首页** | `GET /` | HTTP/1.1 GET | 浏览器 → `event_sim:8080` | 页面打开时 1 次 | ~15.3 KB（嵌入 `dashboard.inc` HTML/JS） | < 2 ms | 5 秒收发超时关闭连接；最多并发 32 客户端 |
 | **实时双画面流** | `GET /stream` | HTTP/1.1 GET (`multipart/x-mixed-replace`) | 浏览器 → `event_sim:8080` | 跟随主循环帧率（最高 30–60 FPS） | ~45–110 KB/帧（JPEG Q=80，宽上限 1280px） | 逐帧推送 | 对端断开或写超时（5 s）立即退出线程并释放 fd |
 | **本机存证流** | `GET /evidence` | HTTP/1.1 GET (`multipart/x-mixed-replace`) | `Recorder` → `event_sim:8080` | 跟随主循环帧率 | JPEG (~60 KB) + 原始极性平面 `W×H` B（640×400 约 256 KB，720p 约 921 KB） | 逐帧推送 | 强制校验 `INADDR_LOOPBACK`（非本机直接拒绝）；断流后 `Recorder` 休眠 1 s 自动重连 |

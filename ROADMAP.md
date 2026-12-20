@@ -45,7 +45,7 @@
     输出: 结构化自然语言告警 + 异常等级 -> [数据存证模块] 抓拍与前后 5 秒录像落盘
                                            │
                                            ▼
-    [浏览器实时监控台 http://192.168.55.1:8080/]
+    [浏览器实时监控台 http://jetson-usb:8080/]
     彩色原画+检测框与轨迹 | 事件流/Time Surface | 在线调参 | 研判记录与录像回放
 ```
 
@@ -77,7 +77,7 @@
 
 ### Phase 0：硬件连通、算力栈与工程仓库 ✅（已完成）
 - **已完成交付**：
-  - Jetson Orin Nano Super USB 网卡直连（`192.168.55.1`，延迟 0.33 ms）与免密 SSH (`ssh jetson`)；
+  - Jetson Orin Nano Super USB 网卡直连（`jetson-usb`，延迟 0.33 ms）与免密 SSH (`ssh jetson`)；
   - JetPack 6.2.1（CUDA 12.6 / cuDNN 9.3 / TensorRT 10.3）与 OpenCV 4.5.4 验收通过；
   - 初版 C++17 对数帧差模拟器 + BAF 去噪（CPU 640×400 实测 **1778+ FPS**）与笔记本 `/dev/video0` V4L2 推流端到端打通；
   - GitHub 仓库 [Event-Camera](https://github.com/lingchuan999/Event-Camera) 建立并同步。
@@ -89,7 +89,7 @@
 - **具体任务**：
   1. 升级 `src/event_sim.cpp`：保留原始彩色 BGR 帧，同步从亮度通道计算对数帧差、不应期、8 邻域 BAF 去噪、**Event Frame** 与 **Time Surface**；
   2. 新增事件活跃度统计与**运动 ROI 聚类框 + 三重门控触发指示器**（为 Milestone 2/3 预留标准触发接口）；
-  3. 升级 `http://192.168.55.1:8080/` 前端界面：在线调节对比度阈值 `C`、开关 BAF 去噪、切换视图（Event Frame / Time Surface / 彩色叠加）、实时显示 FPS / 事件率（MEv/s）与触发状态；
+  3. 升级 `http://jetson-usb:8080/` 前端界面：在线调节对比度阈值 `C`、开关 BAF 去噪、切换视图（Event Frame / Time Surface / 彩色叠加）、实时显示 FPS / 事件率（MEv/s）与触发状态；
   4. 新增 CUDA 12.6 GPU 加速版事件生成与去噪 Kernel（`src/event_cuda.cu`），完成 CPU vs GPU 耗时基准对比。
 - **验收标准**：笔记本摄像头联调流畅，网页在线调参实时生效，挥手/移动物体可准确高亮运动框并触发事件状态灯。
 

@@ -371,8 +371,16 @@ class ObjectTrackManager:
         self.dropped_candidates[reason] = self.dropped_candidates.get(reason, 0) + 1
 
     # -- ingestion ---------------------------------------------------------
-    def ingest_row(self, row: dict, now_ms: float | None = None) -> dict:
-        """Ingest one candidate row (one frame) and advance tracking."""
+    def ingest_row(self, row: dict, now_ms: float | None = None,
+                   present_keys: set[str] | None = None) -> dict:
+        """Ingest one candidate row (one frame) and advance tracking.
+
+        ``present_keys`` lists tracks verified as still present in the frame by
+        the local appearance/context check (no new crop evidence). They stay
+        alive without updating the box/label; absence retires them after the
+        normal 1 s tolerance.
+        """
+        present = present_keys or set()
         camera_id = str(row.get("camera_id") or "cam0")
         session_id = str(row.get("session_id") or "default")
         now = float(row.get("mono_ms", row.get("ts_ms", now_ms or time.monotonic() * 1000.0)))
@@ -389,6 +397,13 @@ class ObjectTrackManager:
                 continue
             if now < tr.last_source_ms:
                 # Out-of-order frame: ignore for tracking.
+                continue
+            if key in present:
+                # Seen by the presence re-check (context still matches): keep
+                # the same identity/label, do not treat as occluded/lost.
+                tr.last_seen_ms = now
+                tr.occluded = False
+                tr.missed_since_ms = None
                 continue
             silent_ms = now - tr.last_seen_ms
             if silent_ms > self.cfg.occlusion_recover_s * 1000.0:
@@ -483,10 +498,37 @@ class ObjectTrackManager:
             tr = self.tracks.get(key)
             if tr is None:
                 continue
+            if key in present:
+                continue
             if now - tr.last_seen_ms > self.cfg.retire_after_s * 1000.0:
                 self._retire(tr, now, "lost")
 
         return self.snapshot(now)
+
+    def retire_expired(self, now_ms: float, reason: str = "stream_timeout") -> int:
+        """Independently retire tracks whose last observation is too old.
+
+        Called on a timer by the worker so a stopped stream (no rows at all)
+        cannot leave a stale box/label on the page forever. Short gaps (<= 1 s)
+        keep the track and its label for occlusion recovery.
+        """
+        now = float(now_ms)
+        expired = 0
+        for key in list(self._order):
+            tr = self.tracks.get(key)
+            if tr is None:
+                continue
+            silent_ms = now - tr.last_seen_ms
+            if silent_ms > self.cfg.retire_after_s * 1000.0:
+                self._retire(tr, now, reason)
+                expired += 1
+            elif silent_ms > 0:
+                # Within the tolerance window: mark as occluded (still visible
+                # to the page as a short occlusion, never a restored old label).
+                if tr.missed_since_ms is None:
+                    tr.missed_since_ms = tr.last_seen_ms
+                tr.occluded = True
+        return expired
 
     def _parse_persons(self, persons: Any, tracks: Any) -> list[PersonInfo]:
         out: list[PersonInfo] = []

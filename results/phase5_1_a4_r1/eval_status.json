@@ -1,0 +1,377 @@
+{
+  "phase": "5.1-A4",
+  "thresholds_file": "/home/cuizhekai/Projects/EventCamera/results/phase5_1_a4/thresholds_frozen.json",
+  "thresholds": {
+    "frozen_before_testing": true,
+    "clear_usb_recall_min": 0.8,
+    "usb_reported_as_phone_rate_max": 0.05,
+    "true_phone_recall_min": 0.85,
+    "visible_box_iou_ge_0_5_ratio_min": 0.85,
+    "first_stable_to_page_p95_ms_max": 5000.0,
+    "duplicate_notifications_within_10s_max": 0,
+    "min_independent_segments_per_class": 30,
+    "required_classes": [
+      "usb",
+      "phone"
+    ],
+    "accepted_labels": [
+      "手机",
+      "U盘",
+      "钥匙",
+      "遥控器",
+      "耳机盒",
+      "其他",
+      "未知"
+    ],
+    "static_images_only_supplemental": true,
+    "notes": [
+      "分母包含应识别却没有产生候选的片段（missed_candidate_rate 单独列出，计入 recall 分母）。",
+      "模型分数未校准，不报告准确率；只报告阈值命中/未命中。",
+      "真实样本缺失、VLM 不可达或输入不完整时 gate 为 BLOCKED，不输出伪造数值。"
+    ]
+  },
+  "vlm_probe": {
+    "url": "http://192.168.1.83:18099",
+    "available": true,
+    "detail": "HTTP 200"
+  },
+  "manifest": {
+    "path": "results/phase5_1_a4_r1/dataset_manifest.json",
+    "present": true,
+    "ok": false,
+    "issues": [
+      "class usb: 6 independent segments < required 30",
+      "class phone: 6 independent segments < required 30",
+      "batch overlap between usb and phone: ['public_commons_20261220']"
+    ],
+    "counts": {
+      "usb": 6,
+      "phone": 6
+    },
+    "segments": 12,
+    "batches_by_class": {
+      "usb": 1,
+      "phone": 1
+    }
+  },
+  "static_images": {
+    "path": null,
+    "count": 0,
+    "supplemental_only": true,
+    "accepted_as_segment_evidence": false
+  },
+  "abc": {
+    "A": {
+      "status": "BLOCKED",
+      "reasons": [
+        "class usb: 6 independent segments < required 30",
+        "class phone: 6 independent segments < required 30",
+        "batch overlap between usb and phone: ['public_commons_20261220']"
+      ],
+      "metrics": {
+        "clear_usb_recall": 1.0,
+        "usb_reported_as_phone_rate": 0.0,
+        "true_phone_recall": 1.0,
+        "unknown_rate_by_class": {
+          "usb": 0.0,
+          "phone": 0.0
+        },
+        "missed_candidate_rate_by_class": {
+          "usb": 0.0,
+          "phone": 0.0
+        },
+        "counts_by_class": {
+          "usb": 6,
+          "phone": 6
+        },
+        "per_class_details": {
+          "usb": {
+            "n": 6,
+            "correct": 6,
+            "unknown": 0,
+            "wrong_phone": 0,
+            "missed_candidate": 0,
+            "clear_n": 6,
+            "clear_correct": 6
+          },
+          "phone": {
+            "n": 6,
+            "correct": 6,
+            "unknown": 0,
+            "wrong_phone": 0,
+            "missed_candidate": 0,
+            "clear_n": 6,
+            "clear_correct": 6
+          }
+        },
+        "visible_box_iou_ge_0_5_ratio": null,
+        "id_switch_count": 0,
+        "id_switch_note": "ID switches are reported separately; the frozen gate uses the visible box IoU ratio.",
+        "first_stable_to_page_latency_ms_p95": null,
+        "first_stable_to_page_latency_ms_max": null,
+        "latency_samples": 0,
+        "duplicate_notifications_within_10s": 0,
+        "notification_count_total": 0
+      },
+      "gates": {
+        "clear_usb_recall": {
+          "status": "BLOCKED",
+          "value": 1.0,
+          "computed_status_before_block": "PASS"
+        },
+        "usb_reported_as_phone_rate": {
+          "status": "BLOCKED",
+          "value": 0.0,
+          "computed_status_before_block": "PASS"
+        },
+        "true_phone_recall": {
+          "status": "BLOCKED",
+          "value": 1.0,
+          "computed_status_before_block": "PASS"
+        },
+        "visible_box_iou_ge_0_5_ratio": {
+          "status": "BLOCKED",
+          "value": null,
+          "reason": "no samples"
+        },
+        "first_stable_to_page_latency_ms_p95": {
+          "status": "BLOCKED",
+          "value": null,
+          "reason": "no samples"
+        },
+        "duplicate_notifications_within_10s": {
+          "status": "BLOCKED",
+          "value": 0,
+          "computed_status_before_block": "PASS"
+        }
+      },
+      "manifest_check": {
+        "ok": false,
+        "issues": [
+          "class usb: 6 independent segments < required 30",
+          "class phone: 6 independent segments < required 30",
+          "batch overlap between usb and phone: ['public_commons_20261220']"
+        ],
+        "counts": {
+          "usb": 6,
+          "phone": 6
+        },
+        "segments": 12,
+        "batches_by_class": {
+          "usb": 1,
+          "phone": 1
+        }
+      }
+    },
+    "B": {
+      "status": "BLOCKED",
+      "reasons": [
+        "class usb: 6 independent segments < required 30",
+        "class phone: 6 independent segments < required 30",
+        "batch overlap between usb and phone: ['public_commons_20261220']"
+      ],
+      "metrics": {
+        "clear_usb_recall": 1.0,
+        "usb_reported_as_phone_rate": 0.0,
+        "true_phone_recall": 1.0,
+        "unknown_rate_by_class": {
+          "usb": 0.0,
+          "phone": 0.0
+        },
+        "missed_candidate_rate_by_class": {
+          "usb": 0.0,
+          "phone": 0.0
+        },
+        "counts_by_class": {
+          "usb": 6,
+          "phone": 6
+        },
+        "per_class_details": {
+          "usb": {
+            "n": 6,
+            "correct": 6,
+            "unknown": 0,
+            "wrong_phone": 0,
+            "missed_candidate": 0,
+            "clear_n": 6,
+            "clear_correct": 6
+          },
+          "phone": {
+            "n": 6,
+            "correct": 6,
+            "unknown": 0,
+            "wrong_phone": 0,
+            "missed_candidate": 0,
+            "clear_n": 6,
+            "clear_correct": 6
+          }
+        },
+        "visible_box_iou_ge_0_5_ratio": null,
+        "id_switch_count": 0,
+        "id_switch_note": "ID switches are reported separately; the frozen gate uses the visible box IoU ratio.",
+        "first_stable_to_page_latency_ms_p95": null,
+        "first_stable_to_page_latency_ms_max": null,
+        "latency_samples": 0,
+        "duplicate_notifications_within_10s": 0,
+        "notification_count_total": 0
+      },
+      "gates": {
+        "clear_usb_recall": {
+          "status": "BLOCKED",
+          "value": 1.0,
+          "computed_status_before_block": "PASS"
+        },
+        "usb_reported_as_phone_rate": {
+          "status": "BLOCKED",
+          "value": 0.0,
+          "computed_status_before_block": "PASS"
+        },
+        "true_phone_recall": {
+          "status": "BLOCKED",
+          "value": 1.0,
+          "computed_status_before_block": "PASS"
+        },
+        "visible_box_iou_ge_0_5_ratio": {
+          "status": "BLOCKED",
+          "value": null,
+          "reason": "no samples"
+        },
+        "first_stable_to_page_latency_ms_p95": {
+          "status": "BLOCKED",
+          "value": null,
+          "reason": "no samples"
+        },
+        "duplicate_notifications_within_10s": {
+          "status": "BLOCKED",
+          "value": 0,
+          "computed_status_before_block": "PASS"
+        }
+      },
+      "manifest_check": {
+        "ok": false,
+        "issues": [
+          "class usb: 6 independent segments < required 30",
+          "class phone: 6 independent segments < required 30",
+          "batch overlap between usb and phone: ['public_commons_20261220']"
+        ],
+        "counts": {
+          "usb": 6,
+          "phone": 6
+        },
+        "segments": 12,
+        "batches_by_class": {
+          "usb": 1,
+          "phone": 1
+        }
+      }
+    },
+    "C": {
+      "status": "BLOCKED",
+      "reasons": [
+        "class usb: 6 independent segments < required 30",
+        "class phone: 6 independent segments < required 30",
+        "batch overlap between usb and phone: ['public_commons_20261220']"
+      ],
+      "metrics": {
+        "clear_usb_recall": 1.0,
+        "usb_reported_as_phone_rate": 0.0,
+        "true_phone_recall": 1.0,
+        "unknown_rate_by_class": {
+          "usb": 0.0,
+          "phone": 0.0
+        },
+        "missed_candidate_rate_by_class": {
+          "usb": 0.0,
+          "phone": 0.0
+        },
+        "counts_by_class": {
+          "usb": 6,
+          "phone": 6
+        },
+        "per_class_details": {
+          "usb": {
+            "n": 6,
+            "correct": 6,
+            "unknown": 0,
+            "wrong_phone": 0,
+            "missed_candidate": 0,
+            "clear_n": 6,
+            "clear_correct": 6
+          },
+          "phone": {
+            "n": 6,
+            "correct": 6,
+            "unknown": 0,
+            "wrong_phone": 0,
+            "missed_candidate": 0,
+            "clear_n": 6,
+            "clear_correct": 6
+          }
+        },
+        "visible_box_iou_ge_0_5_ratio": null,
+        "id_switch_count": 0,
+        "id_switch_note": "ID switches are reported separately; the frozen gate uses the visible box IoU ratio.",
+        "first_stable_to_page_latency_ms_p95": null,
+        "first_stable_to_page_latency_ms_max": null,
+        "latency_samples": 0,
+        "duplicate_notifications_within_10s": 0,
+        "notification_count_total": 0
+      },
+      "gates": {
+        "clear_usb_recall": {
+          "status": "BLOCKED",
+          "value": 1.0,
+          "computed_status_before_block": "PASS"
+        },
+        "usb_reported_as_phone_rate": {
+          "status": "BLOCKED",
+          "value": 0.0,
+          "computed_status_before_block": "PASS"
+        },
+        "true_phone_recall": {
+          "status": "BLOCKED",
+          "value": 1.0,
+          "computed_status_before_block": "PASS"
+        },
+        "visible_box_iou_ge_0_5_ratio": {
+          "status": "BLOCKED",
+          "value": null,
+          "reason": "no samples"
+        },
+        "first_stable_to_page_latency_ms_p95": {
+          "status": "BLOCKED",
+          "value": null,
+          "reason": "no samples"
+        },
+        "duplicate_notifications_within_10s": {
+          "status": "BLOCKED",
+          "value": 0,
+          "computed_status_before_block": "PASS"
+        }
+      },
+      "manifest_check": {
+        "ok": false,
+        "issues": [
+          "class usb: 6 independent segments < required 30",
+          "class phone: 6 independent segments < required 30",
+          "batch overlap between usb and phone: ['public_commons_20261220']"
+        ],
+        "counts": {
+          "usb": 6,
+          "phone": 6
+        },
+        "segments": 12,
+        "batches_by_class": {
+          "usb": 1,
+          "phone": 1
+        }
+      }
+    }
+  },
+  "status": "BLOCKED",
+  "reasons": [
+    "class usb: 6 independent segments < required 30",
+    "class phone: 6 independent segments < required 30",
+    "batch overlap between usb and phone: ['public_commons_20261220']"
+  ]
+}
