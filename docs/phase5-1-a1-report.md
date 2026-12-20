@@ -9,6 +9,7 @@
 - 基线回归：`.venv-r3/bin/python -B -m unittest tests.test_audio_context tests.test_p48_vlm_output tests.test_runtime_config` → 22 项通过。
 - 设备状态：`ssh -o BatchMode=yes -o ConnectTimeout=6 jetson '...'` → `Connection closed by 192.168.55.1 port 22`，退出码 255。Jetson 相机、麦克风、已安装 `~/.local/share/eventcamera/audio-v1` 均**未能核验**。全部实机项标 BLOCKED，离线工作未中断。
 - 原 Phase 5.1 性能长测、上线与常驻部署继续暂停；没有向远端推送、没有创建 PR、没有修改 `main`。
+- 本地形成两个提交：`3ec2c72 Phase 5.1-A1: temporal fall, small-object prompts, dedup, offline audio evaluation`、`ea43b4e Add Phase 5.1-A1 offline retest logs`。`.workbuddy/` 与两份历史 `samples.jsonl` 未纳入提交。
 
 ## 1. 跌倒漏报
 
