@@ -15,3 +15,20 @@ NO_PROJECT_PORTS
 NO_CAMERA_USERS
 --- project procs ---
 NO_PROJECT_PROCS
+
+timestamp=2026-12-21T12:32:55Z
+ACTION=second pause on user request: stop Jetson EventCamera user services (no disable/no unit changes)
+PRE: all six ec-* services active+running+enabled; camera held by event_sim
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled sub=dead
+ec-health            active=inactive enabled=enabled sub=dead
+ec-private           active=inactive enabled=enabled sub=dead
+ec-serve             active=inactive enabled=enabled sub=dead
+ec-web@lan           active=inactive enabled=enabled sub=dead
+ec-web@private       active=inactive enabled=enabled sub=dead
+--- ports ---
+NO_PROJECT_PORTS
+--- camera users ---
+NO_CAMERA_USERS
+--- project procs ---
+NO_PROJECT_PROCS
