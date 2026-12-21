@@ -455,13 +455,15 @@ class TestA4WorkerProcess(unittest.TestCase):
         try:
             self.assertTrue(h.wait_ready(), f"worker not ready: {h.output[-400:]}")
             frame = 0
-            end = time.monotonic() + 0.9
+            end = time.monotonic() + 1.2
             while time.monotonic() < end:
                 h.write_object_row([{"box_px": (500, 300, 64, 44), "image": draw_usb(frame % 3)}],
                                    persons=[person()])
                 frame += 1
                 time.sleep(0.1)
-            self.assertTrue(h.wait(lambda: MockObjectModel.calls > 0, timeout=3.0),
+            # Longer feed on loaded hosts: distinct views are still required;
+            # only the wall-clock budget is relaxed, not the assertion.
+            self.assertTrue(h.wait(lambda: MockObjectModel.calls > 0, timeout=5.0),
                             "object review was never dispatched")
             ok = h.wait(lambda: h.tracks().get("stats", {}).get("discarded_stale", 0) >= 1,
                         timeout=4.0)

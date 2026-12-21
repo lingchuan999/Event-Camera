@@ -1,0 +1,551 @@
+test_empty_ready_invalid (test_acceptance_check.CheckReworkTests.test_empty_ready_invalid) ... ok
+test_event_p95_12ms_fails (test_acceptance_check.CheckReworkTests.test_event_p95_12ms_fails) ... ok
+test_exact_boundary_passes (test_acceptance_check.CheckReworkTests.test_exact_boundary_passes) ... ok
+test_mixed_version_invalid (test_acceptance_check.CheckReworkTests.test_mixed_version_invalid) ... ok
+test_p48_29_31_distribution_reported (test_acceptance_check.CheckReworkTests.test_p48_29_31_distribution_reported)
+29/30/31 per-second distribution must be exposed for the pacing diagnosis. ... ok
+test_p48_duplicate_terminal_is_not_cancelled_by_missing_write (test_acceptance_check.CheckReworkTests.test_p48_duplicate_terminal_is_not_cancelled_by_missing_write)
+A duplicated terminal plus a missing write must NOT net out to a valid partition. ... ok
+test_p48_missing_frames_file_is_listed_not_skipped (test_acceptance_check.CheckReworkTests.test_p48_missing_frames_file_is_listed_not_skipped)
+A declared run whose frames file is absent must be reported, never silently dropped. ... ok
+test_p48_mixed_version_across_runs_invalid (test_acceptance_check.CheckReworkTests.test_p48_mixed_version_across_runs_invalid)
+Two runs in one batch with different git_commit must invalidate the batch. ... ok
+test_p48_no_successful_request_is_not_pass (test_acceptance_check.CheckReworkTests.test_p48_no_successful_request_is_not_pass)
+A run where every trigger failed must not report a VLM P95 or a passing criterion. ... ok
+test_p48_retry_double_accounting_detected (test_acceptance_check.CheckReworkTests.test_p48_retry_double_accounting_detected)
+The same (run_id, trigger_id, stage, attempt_id) twice must be flagged, not netted out. ... ok
+test_ram_5633_fails (test_acceptance_check.CheckReworkTests.test_ram_5633_fails) ... ok
+test_ram_missing_na_not_pass (test_acceptance_check.CheckReworkTests.test_ram_missing_na_not_pass) ... ok
+test_rep3_truncation_overwrite_accounting (test_acceptance_check.CheckReworkTests.test_rep3_truncation_overwrite_accounting) ... ok
+test_cross_run_same_trigger_id_is_separate (test_acceptance_check.CheckTests.test_cross_run_same_trigger_id_is_separate) ... ok
+test_diagnostic_mode_unverified (test_acceptance_check.CheckTests.test_diagnostic_mode_unverified) ... ok
+test_duplicate_evidence_and_model_failure (test_acceptance_check.CheckTests.test_duplicate_evidence_and_model_failure) ... ok
+test_duplicate_write_and_missing_write_counterexample (test_acceptance_check.CheckTests.test_duplicate_write_and_missing_write_counterexample) ... ok
+test_gzip_equivalence_with_p46_run (test_acceptance_check.CheckTests.test_gzip_equivalence_with_p46_run) ... ok
+test_gzip_manifest_runs_mode (test_acceptance_check.CheckTests.test_gzip_manifest_runs_mode) ... ok
+test_identical_timestamps (test_acceptance_check.CheckTests.test_identical_timestamps) ... ok
+test_independent_criteria_not_copied_from_summary (test_acceptance_check.CheckTests.test_independent_criteria_not_copied_from_summary) ... ok
+test_no_detection_and_no_event (test_acceptance_check.CheckTests.test_no_detection_and_no_event) ... ok
+test_normal_and_empty_second (test_acceptance_check.CheckTests.test_normal_and_empty_second) ... ok
+test_old_p46_batch_three_reps_all_fail (test_acceptance_check.CheckTests.test_old_p46_batch_three_reps_all_fail) ... ok
+test_repeatable_cli (test_acceptance_check.CheckTests.test_repeatable_cli) ... ok
+test_roi_only_detection (test_acceptance_check.CheckTests.test_roi_only_detection) ... ok
+test_strict_batch_verified_and_invalid (test_acceptance_check.CheckTests.test_strict_batch_verified_and_invalid) ... ok
+test_strict_missing_declared_run_listed (test_acceptance_check.CheckTests.test_strict_missing_declared_run_listed) ... ok
+test_explicit_level_wins (test_alert.AlertTest.test_explicit_level_wins) ... ok
+test_malformed (test_alert.AlertTest.test_malformed) ... ok
+test_clip_bundle_verification_valid_and_corrupt (test_alert_audit.TestAlertAuditAndJsonErrors.test_clip_bundle_verification_valid_and_corrupt) ... ok
+test_json_truncation_and_invalid_json_never_coerced_to_normal (test_alert_audit.TestAlertAuditAndJsonErrors.test_json_truncation_and_invalid_json_never_coerced_to_normal) ... ok
+test_reconcile_failed_and_overwritten_causal_pair (test_alert_audit.TestAlertAuditAndJsonErrors.test_reconcile_failed_and_overwritten_causal_pair) ... ok
+test_rep3_request41_max_token_truncation_and_42_overwrite_no_duplicate_alert (test_alert_audit.TestAlertAuditAndJsonErrors.test_rep3_request41_max_token_truncation_and_42_overwrite_no_duplicate_alert)
+Regression from Phase 4.7 short rep3: ID 41 hit max_tokens=160 -> unterminated JSON -> error; ... ok
+test_source_frame_mapping (test_alert_audit.TestAlertAuditAndJsonErrors.test_source_frame_mapping) ... ok
+test_ambiguous_labels_share_key (test_alert_dedup.TestAlertDedup.test_ambiguous_labels_share_key) ... ok
+test_danger_escalation_bypasses_window (test_alert_dedup.TestAlertDedup.test_danger_escalation_bypasses_window) ... ok
+test_different_target_and_recovery_open_new_event (test_alert_dedup.TestAlertDedup.test_different_target_and_recovery_open_new_event) ... ok
+test_raw_judgement_preserved_for_audit (test_alert_dedup.TestAlertDedup.test_raw_judgement_preserved_for_audit) ... ok
+test_same_fall_event_id_overrides_action_change (test_alert_dedup.TestAlertDedup.test_same_fall_event_id_overrides_action_change) ... ok
+test_same_target_action_suppressed_within_ten_seconds (test_alert_dedup.TestAlertDedup.test_same_target_action_suppressed_within_ten_seconds) ... ok
+test_missing_and_stale (test_audio_context.TestAudioContext.test_missing_and_stale) ... ok
+test_nearest_not_latest (test_audio_context.TestAudioContext.test_nearest_not_latest) ... ok
+test_phone_hint (test_audio_context.TestAudioContext.test_phone_hint) ... ok
+test_01_perfect_detection_and_tracking (test_eval_metrics.TestEvaluationMetrics.test_01_perfect_detection_and_tracking) ... ok
+test_02_all_missed (test_eval_metrics.TestEvaluationMetrics.test_02_all_missed) ... ok
+test_03_duplicate_detection (test_eval_metrics.TestEvaluationMetrics.test_03_duplicate_detection) ... ok
+test_04_partial_frame_inference_sync_gt (test_eval_metrics.TestEvaluationMetrics.test_04_partial_frame_inference_sync_gt) ... ok
+test_05_empty_scene_false_positives (test_eval_metrics.TestEvaluationMetrics.test_05_empty_scene_false_positives) ... ok
+test_06_ignore_region_suppression (test_eval_metrics.TestEvaluationMetrics.test_06_ignore_region_suppression) ... ok
+test_07_id_switch (test_eval_metrics.TestEvaluationMetrics.test_07_id_switch) ... ok
+test_08_track_interruption (test_eval_metrics.TestEvaluationMetrics.test_08_track_interruption) ... ok
+test_09_missing_target_class (test_eval_metrics.TestEvaluationMetrics.test_09_missing_target_class) ... ok
+test_10_mixed_predicted_and_real_boxes (test_eval_metrics.TestEvaluationMetrics.test_10_mixed_predicted_and_real_boxes) ... ok
+test_lab_export_fields_and_sums (test_export_p47.ExportV2Tests.test_lab_export_fields_and_sums) ... ok
+test_long_gzip_export (test_export_p47.ExportV2Tests.test_long_gzip_export) ... ok
+test_overwrite_refused (test_export_p47.ExportV2Tests.test_overwrite_refused) ... ok
+test_short_export_valid_with_supersedes (test_export_p47.ExportV2Tests.test_short_export_valid_with_supersedes) ... ok
+test_short_rejects_dirty_worktree (test_export_p47.ExportV2Tests.test_short_rejects_dirty_worktree) ... ok
+test_short_rejects_mismatched_runtime_commit (test_export_p47.ExportV2Tests.test_short_rejects_mismatched_runtime_commit) ... ok
+test_short_requires_full_40_hex (test_export_p47.ExportV2Tests.test_short_requires_full_40_hex) ... ok
+test_id_switch_keeps_alert_without_double_count (test_fall_temporal.TestFallTemporal.test_id_switch_keeps_alert_without_double_count) ... ok
+test_low_frame_rate_is_time_based (test_fall_temporal.TestFallTemporal.test_low_frame_rate_is_time_based) ... ok
+test_normal_sit_bend_crouch_and_shoelace_do_not_fire (test_fall_temporal.TestFallTemporal.test_normal_sit_bend_crouch_and_shoelace_do_not_fire) ... ok
+test_observations_from_trigger_and_merge_never_downgrade (test_fall_temporal.TestFallTemporal.test_observations_from_trigger_and_merge_never_downgrade) ... ok
+test_silent_slow_slide_fires_within_landing_window (test_fall_temporal.TestFallTemporal.test_silent_slow_slide_fires_within_landing_window) ... ok
+test_single_normal_does_not_clear_and_target_loss_is_not_recovery (test_fall_temporal.TestFallTemporal.test_single_normal_does_not_clear_and_target_loss_is_not_recovery) ... ok
+test_static_lying_without_drop_is_not_confirmed (test_fall_temporal.TestFallTemporal.test_static_lying_without_drop_is_not_confirmed) ... ok
+test_sustained_upright_recovery_opens_new_event (test_fall_temporal.TestFallTemporal.test_sustained_upright_recovery_opens_new_event) ... ok
+test_a_b_c_prompt_difference (test_fall_temporal.TestPromptVariants.test_a_b_c_prompt_difference) ... ok
+test_duplicates_and_out_of_order (test_frame_metrics.TestFrameMetrics.test_duplicates_and_out_of_order) ... ok
+test_known_5_of_100_missing_is_exactly_5_pct (test_frame_metrics.TestFrameMetrics.test_known_5_of_100_missing_is_exactly_5_pct) ... ok
+test_unavailable_hw_seq_reports_na (test_frame_metrics.TestFrameMetrics.test_unavailable_hw_seq_reports_na) ... ok
+test_windowed_fps_and_below_30_pct (test_frame_metrics.TestFrameMetrics.test_windowed_fps_and_below_30_pct) ... ok
+test_yolo_skips_do_not_increase_drop_rate (test_frame_metrics.TestFrameMetrics.test_yolo_skips_do_not_increase_drop_rate) ... ok
+test_basic_auth (test_mock_rtsp_source.AuthTests.test_basic_auth) ... ok
+test_challenge_then_accept (test_mock_rtsp_source.AuthTests.test_challenge_then_accept) ... ok
+test_missing_header_rejected (test_mock_rtsp_source.AuthTests.test_missing_header_rejected) ... ok
+test_wrong_password_rejected (test_mock_rtsp_source.AuthTests.test_wrong_password_rejected) ... ok
+test_fragmentation_preserves_nri (test_mock_rtsp_source.PacketizeTests.test_fragmentation_preserves_nri) ... ok
+test_large_nal_is_fragmented_as_fu_a (test_mock_rtsp_source.PacketizeTests.test_large_nal_is_fragmented_as_fu_a) ... ok
+test_rtp_header_fields (test_mock_rtsp_source.PacketizeTests.test_rtp_header_fields) ... ok
+test_sequence_and_timestamp_wrap (test_mock_rtsp_source.PacketizeTests.test_sequence_and_timestamp_wrap) ... ok
+test_small_nal_is_single_packet (test_mock_rtsp_source.PacketizeTests.test_small_nal_is_single_packet) ... ok
+test_fixture_builds_sdp_with_sprop (test_mock_rtsp_source.ParseTests.test_fixture_builds_sdp_with_sprop) ... ok
+test_fixture_requires_sps_and_pps (test_mock_rtsp_source.ParseTests.test_fixture_requires_sps_and_pps) ... ok
+test_group_access_units_by_aud (test_mock_rtsp_source.ParseTests.test_group_access_units_by_aud) ... ok
+test_group_access_units_without_aud (test_mock_rtsp_source.ParseTests.test_group_access_units_without_aud) ... ok
+test_split_nals_handles_3_byte_start_codes (test_mock_rtsp_source.ParseTests.test_split_nals_handles_3_byte_start_codes) ... ok
+test_split_nals_handles_4_byte_start_codes (test_mock_rtsp_source.ParseTests.test_split_nals_handles_4_byte_start_codes) ... ok
+test_log_never_contains_password (test_mock_rtsp_source.RedactionTests.test_log_never_contains_password) ... ok
+test_url_userinfo_is_redacted (test_mock_rtsp_source.RedactionTests.test_url_userinfo_is_redacted) ... ok
+test_url_without_userinfo_is_unchanged (test_mock_rtsp_source.RedactionTests.test_url_without_userinfo_is_unchanged) ... ok
+test_describe_returns_sdp (test_mock_rtsp_source.StreamTests.test_describe_returns_sdp) ... ok
+test_drop_after_ends_stream (test_mock_rtsp_source.StreamTests.test_drop_after_ends_stream) ... ok
+test_play_streams_interleaved_rtp (test_mock_rtsp_source.StreamTests.test_play_streams_interleaved_rtp) ... ok
+test_unauthenticated_request_gets_401 (test_mock_rtsp_source.StreamTests.test_unauthenticated_request_gets_401) ... ok
+test_connection_of_another_session_rejected (test_netcam_evidence.AuthRegressionTests.test_connection_of_another_session_rejected) ... ok
+test_cross_device_impersonation_rejected (test_netcam_evidence.AuthRegressionTests.test_cross_device_impersonation_rejected)
+A session enrolled as T01 must not be able to speak for T02. ... ok
+test_report_after_connection_closed_rejected (test_netcam_evidence.AuthRegressionTests.test_report_after_connection_closed_rejected) ... ok
+test_second_connection_for_same_terminal_rejected (test_netcam_evidence.AuthRegressionTests.test_second_connection_for_same_terminal_rejected)
+One device with three tabs must not pose as three devices. ... ok
+test_terminal_can_reconnect_after_close (test_netcam_evidence.AuthRegressionTests.test_terminal_can_reconnect_after_close) ... ok
+test_unenrolled_session_cannot_report (test_netcam_evidence.AuthRegressionTests.test_unenrolled_session_cannot_report) ... ok
+test_unknown_connection_rejected (test_netcam_evidence.AuthRegressionTests.test_unknown_connection_rejected) ... ok
+test_clock_id_changes_per_process (test_netcam_evidence.ConstantsTests.test_clock_id_changes_per_process) ... ok
+test_heartbeat_gap_is_the_documented_test_design_value (test_netcam_evidence.ConstantsTests.test_heartbeat_gap_is_the_documented_test_design_value) ... ok
+test_schema_revision (test_netcam_evidence.ConstantsTests.test_schema_revision) ... ok
+test_e2e_may_be_absent (test_netcam_evidence.DataQualityTests.test_e2e_may_be_absent)
+No comparable source clock means the automatic field stays empty. ... ok
+test_e2e_without_basis_rejected (test_netcam_evidence.DataQualityTests.test_e2e_without_basis_rejected)
+A latency with no stated basis cannot be attributed to a real measurement. ... ok
+test_e2e_without_error_rejected (test_netcam_evidence.DataQualityTests.test_e2e_without_error_rejected) ... ok
+test_first_display_requires_its_fields (test_netcam_evidence.DataQualityTests.test_first_display_requires_its_fields) ... ok
+test_infinite_value_rejected (test_netcam_evidence.DataQualityTests.test_infinite_value_rejected) ... ok
+test_invalid_client_event_kind_rejected (test_netcam_evidence.DataQualityTests.test_invalid_client_event_kind_rejected) ... ok
+test_invisible_page_is_recorded (test_netcam_evidence.DataQualityTests.test_invisible_page_is_recorded) ... ok
+test_manual_refresh_is_recorded (test_netcam_evidence.DataQualityTests.test_manual_refresh_is_recorded) ... ok
+test_nan_value_rejected (test_netcam_evidence.DataQualityTests.test_nan_value_rejected) ... ok
+test_negative_latency_rejected (test_netcam_evidence.DataQualityTests.test_negative_latency_rejected) ... ok
+test_negative_source_frame_seq_rejected (test_netcam_evidence.DataQualityTests.test_negative_source_frame_seq_rejected) ... ok
+test_offline_stale_frame_is_recorded_not_dropped (test_netcam_evidence.DataQualityTests.test_offline_stale_frame_is_recorded_not_dropped)
+A repeated old frame must be visible in the evidence, not silently dropped. ... ok
+test_unknown_network_is_allowed (test_netcam_evidence.DataQualityTests.test_unknown_network_is_allowed) ... ok
+test_unknown_network_kind_rejected (test_netcam_evidence.DataQualityTests.test_unknown_network_kind_rejected) ... ok
+test_batch_size_limit (test_netcam_evidence.DuplicateAndOrderTests.test_batch_size_limit) ... ok
+test_contiguous_batches_accepted (test_netcam_evidence.DuplicateAndOrderTests.test_contiguous_batches_accepted) ... ok
+test_duplicate_client_seq_rejected (test_netcam_evidence.DuplicateAndOrderTests.test_duplicate_client_seq_rejected) ... ok
+test_out_of_order_client_seq_rejected (test_netcam_evidence.DuplicateAndOrderTests.test_out_of_order_client_seq_rejected)
+R2 requires a contiguous sequence, so both a rollback and a gap are refused. ... ok
+test_whole_batch_rejected_on_one_bad_record (test_netcam_evidence.DuplicateAndOrderTests.test_whole_batch_rejected_on_one_bad_record) ... ok
+test_rate_limit_enforced (test_netcam_evidence.RateLimitTests.test_rate_limit_enforced) ... ok
+test_all_record_types_are_written_with_correlation_fields (test_netcam_evidence.RealFieldWriteTests.test_all_record_types_are_written_with_correlation_fields) ... ok
+test_client_cannot_override_server_owned_fields (test_netcam_evidence.RealFieldWriteTests.test_client_cannot_override_server_owned_fields) ... ok
+test_session_end_is_written (test_netcam_evidence.RealFieldWriteTests.test_session_end_is_written) ... ok
+test_invalid_terminal_id_rejected (test_netcam_evidence.RegistryTests.test_invalid_terminal_id_rejected) ... ok
+test_list_public_never_exposes_code_hash (test_netcam_evidence.RegistryTests.test_list_public_never_exposes_code_hash) ... ok
+test_register_returns_code_once_and_never_logs_it (test_netcam_evidence.RegistryTests.test_register_returns_code_once_and_never_logs_it) ... ok
+test_registry_is_frozen_against_re_registration (test_netcam_evidence.RegistryTests.test_registry_is_frozen_against_re_registration) ... ok
+test_unverified_terminal_does_not_count_as_device (test_netcam_evidence.RegistryTests.test_unverified_terminal_does_not_count_as_device) ... ok
+test_verification_ref_must_be_null_when_unverified (test_netcam_evidence.RegistryTests.test_verification_ref_must_be_null_when_unverified) ... ok
+test_verified_terminal_counts_as_device (test_netcam_evidence.RegistryTests.test_verified_terminal_counts_as_device) ... ok
+test_wrong_code_rejected (test_netcam_evidence.RegistryTests.test_wrong_code_rejected) ... ok
+test_admin_can_write_config (test_netcam_gateway.GatewayTests.test_admin_can_write_config) ... ok
+test_evidence_log_carries_no_session_identifier (test_netcam_gateway.GatewayTests.test_evidence_log_carries_no_session_identifier)
+R2 section 1: correlation is by connection_id, never by session identifier. ... ok
+test_first_frame_is_logged (test_netcam_gateway.GatewayTests.test_first_frame_is_logged) ... ok
+test_health_is_public_but_reveals_nothing_sensitive (test_netcam_gateway.GatewayTests.test_health_is_public_but_reveals_nothing_sensitive) ... ok
+test_health_reports_disk_headroom (test_netcam_gateway.GatewayTests.test_health_reports_disk_headroom) ... ok
+test_login_rejects_bad_password (test_netcam_gateway.GatewayTests.test_login_rejects_bad_password) ... ok
+test_login_sets_httponly_secure_cookie (test_netcam_gateway.GatewayTests.test_login_sets_httponly_secure_cookie) ... ok
+test_logout_invalidates_session (test_netcam_gateway.GatewayTests.test_logout_invalidates_session) ... ok
+test_n1_anonymous_stream (test_netcam_gateway.GatewayTests.test_n1_anonymous_stream) ... ok
+test_n2_anonymous_snapshot (test_netcam_gateway.GatewayTests.test_n2_anonymous_snapshot) ... ok
+test_n3_anonymous_recording_and_alerts (test_netcam_gateway.GatewayTests.test_n3_anonymous_recording_and_alerts) ... ok
+test_n4_viewer_cannot_write_config (test_netcam_gateway.GatewayTests.test_n4_viewer_cannot_write_config) ... ok
+test_n5_viewer_cannot_revoke (test_netcam_gateway.GatewayTests.test_n5_viewer_cannot_revoke) ... ok
+test_n6_revocation_cuts_live_stream (test_netcam_gateway.GatewayTests.test_n6_revocation_cuts_live_stream) ... ok
+test_n6_revoked_device_loses_access (test_netcam_gateway.GatewayTests.test_n6_revoked_device_loses_access) ... ok
+test_n8_url_token_rejected (test_netcam_gateway.GatewayTests.test_n8_url_token_rejected) ... ok
+test_n9_no_credentials_in_logs (test_netcam_gateway.GatewayTests.test_n9_no_credentials_in_logs) ... ok
+test_r2_accept_page_requires_auth (test_netcam_gateway.GatewayTests.test_r2_accept_page_requires_auth) ... ok
+test_r2_double_enroll_rejected (test_netcam_gateway.GatewayTests.test_r2_double_enroll_rejected) ... ok
+test_r2_enroll_and_report_round_trip (test_netcam_gateway.GatewayTests.test_r2_enroll_and_report_round_trip) ... ok
+test_r2_enroll_wrong_code_rejected (test_netcam_gateway.GatewayTests.test_r2_enroll_wrong_code_rejected) ... ok
+test_r2_network_self_report_cannot_claim_cellular (test_netcam_gateway.GatewayTests.test_r2_network_self_report_cannot_claim_cellular)
+A self-declared label alone is never accepted as proof. ... ok
+test_r2_registry_code_never_appears_in_logs (test_netcam_gateway.GatewayTests.test_r2_registry_code_never_appears_in_logs) ... ok
+test_r2_registry_requires_admin (test_netcam_gateway.GatewayTests.test_r2_registry_requires_admin) ... ok
+test_r2_report_without_enrollment_rejected (test_netcam_gateway.GatewayTests.test_r2_report_without_enrollment_rejected) ... ok
+test_r2_revoked_session_cannot_report (test_netcam_gateway.GatewayTests.test_r2_revoked_session_cannot_report) ... ok
+test_service_start_records_git_commit (test_netcam_gateway.GatewayTests.test_service_start_records_git_commit) ... ok
+test_snapshot_path_traversal_blocked (test_netcam_gateway.GatewayTests.test_snapshot_path_traversal_blocked) ... ok
+test_status_separates_three_fps_columns (test_netcam_gateway.GatewayTests.test_status_separates_three_fps_columns) ... ok
+test_stream_never_reports_a_cross_process_latency (test_netcam_gateway.GatewayTests.test_stream_never_reports_a_cross_process_latency)
+X-Client-Latency-Ms must be absent or null. ... ok
+test_stream_relays_frame_headers (test_netcam_gateway.GatewayTests.test_stream_relays_frame_headers) ... ok
+test_viewer_can_read (test_netcam_gateway.GatewayTests.test_viewer_can_read) ... ok
+test_hash_and_verify (test_netcam_gateway.PasswordTests.test_hash_and_verify) ... ok
+test_hash_is_salted (test_netcam_gateway.PasswordTests.test_hash_is_salted) ... ok
+test_redaction (test_netcam_gateway.PasswordTests.test_redaction) ... ok
+test_active_log_is_recreated_empty (test_netcam_logrotate.RotateTests.test_active_log_is_recreated_empty) ... ok
+test_keep_limit_prunes_oldest (test_netcam_logrotate.RotateTests.test_keep_limit_prunes_oldest) ... ok
+test_missing_file_is_not_an_error (test_netcam_logrotate.RotateTests.test_missing_file_is_not_an_error) ... ok
+test_no_rotation_below_limit (test_netcam_logrotate.RotateTests.test_no_rotation_below_limit) ... ok
+test_rapid_rotations_do_not_collide (test_netcam_logrotate.RotateTests.test_rapid_rotations_do_not_collide) ... ok
+test_rotating_log_emit_many_batch_atomic_lines (test_netcam_logrotate.RotateTests.test_rotating_log_emit_many_batch_atomic_lines) ... ok
+test_rotating_log_emits_without_losing_lines (test_netcam_logrotate.RotateTests.test_rotating_log_emits_without_losing_lines) ... ok
+test_rotation_creates_compressed_generation (test_netcam_logrotate.RotateTests.test_rotation_creates_compressed_generation) ... ok
+test_batch_reporting_keeps_sequence_across_batches (test_netcam_r2_browser_link.BrowserLinkTests.test_batch_reporting_keeps_sequence_across_batches) ... ok
+test_decode_failure_is_recorded (test_netcam_r2_browser_link.BrowserLinkTests.test_decode_failure_is_recorded) ... ok
+test_first_display_is_linked_to_the_same_displayed_frame (test_netcam_r2_browser_link.BrowserLinkTests.test_first_display_is_linked_to_the_same_displayed_frame) ... ok
+test_latency_samples_are_spread_over_distinct_frames (test_netcam_r2_browser_link.BrowserLinkTests.test_latency_samples_are_spread_over_distinct_frames) ... ok
+test_missing_terminal_state_is_not_fabricated (test_netcam_r2_browser_link.BrowserLinkTests.test_missing_terminal_state_is_not_fabricated) ... ok
+test_page_exit_terminal_state (test_netcam_r2_browser_link.BrowserLinkTests.test_page_exit_terminal_state) ... ok
+test_reconnect_cannot_continue_the_old_sequence (test_netcam_r2_browser_link.BrowserLinkTests.test_reconnect_cannot_continue_the_old_sequence) ... ok
+test_reconnect_uses_a_new_connection_and_restarts_the_sequence (test_netcam_r2_browser_link.BrowserLinkTests.test_reconnect_uses_a_new_connection_and_restarts_the_sequence) ... ok
+test_stale_frame_after_offline_is_recorded (test_netcam_r2_browser_link.BrowserLinkTests.test_stale_frame_after_offline_is_recorded) ... ok
+test_visibility_change_cuts_the_evidence (test_netcam_r2_browser_link.BrowserLinkTests.test_visibility_change_cuts_the_evidence) ... ok
+test_client_seq_is_incremented_not_reused (test_netcam_r2_browser_link.PlayerSourceTests.test_client_seq_is_incremented_not_reused) ... ok
+test_decode_failure_is_reported_not_swallowed (test_netcam_r2_browser_link.PlayerSourceTests.test_decode_failure_is_reported_not_swallowed) ... ok
+test_e2e_latency_is_not_fabricated (test_netcam_r2_browser_link.PlayerSourceTests.test_e2e_latency_is_not_fabricated)
+R3/R4: e2e is filled only from a live clockProvider calibration, never a constant. ... ok
+test_failed_report_is_retained_for_retry (test_netcam_r2_browser_link.PlayerSourceTests.test_failed_report_is_retained_for_retry) ... ok
+test_frame_counts_only_after_canvas_commit (test_netcam_r2_browser_link.PlayerSourceTests.test_frame_counts_only_after_canvas_commit) ... ok
+test_frame_is_decoded_before_display (test_netcam_r2_browser_link.PlayerSourceTests.test_frame_is_decoded_before_display) ... ok
+test_heartbeat_interval_is_one_second (test_netcam_r2_browser_link.PlayerSourceTests.test_heartbeat_interval_is_one_second) ... ok
+test_manual_refresh_is_not_silently_absorbed (test_netcam_r2_browser_link.PlayerSourceTests.test_manual_refresh_is_not_silently_absorbed) ... ok
+test_page_exit_sends_a_terminal_state (test_netcam_r2_browser_link.PlayerSourceTests.test_page_exit_sends_a_terminal_state) ... ok
+test_source_seq_is_read_from_the_frame_header (test_netcam_r2_browser_link.PlayerSourceTests.test_source_seq_is_read_from_the_frame_header) ... ok
+test_unmeasurable_latency_is_dropped_not_clamped (test_netcam_r2_browser_link.PlayerSourceTests.test_unmeasurable_latency_is_dropped_not_clamped)
+R4: a broken cross-machine reference must never be published as a 0 ms latency. ... ok
+test_visibility_is_tracked (test_netcam_r2_browser_link.PlayerSourceTests.test_visibility_is_tracked) ... ok
+test_bad_batch_id_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_bad_batch_id_rejected) ... ok
+test_batch_summary_is_also_written (test_netcam_r2_defects.D1OfflineImportTests.test_batch_summary_is_also_written) ... ok
+test_conflicting_retry_is_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_conflicting_retry_is_rejected) ... ok
+test_duplicate_frame_within_batch_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_duplicate_frame_within_batch_rejected) ... ok
+test_empty_batch_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_empty_batch_rejected) ... ok
+test_identical_retry_is_deduplicated (test_netcam_r2_defects.D1OfflineImportTests.test_identical_retry_is_deduplicated) ... ok
+test_import_after_session_closed_still_allowed (test_netcam_r2_defects.D1OfflineImportTests.test_import_after_session_closed_still_allowed)
+An authorised offline import may attach to a sealed connection. ... ok
+test_import_persists_every_per_frame_value (test_netcam_r2_defects.D1OfflineImportTests.test_import_persists_every_per_frame_value) ... ok
+test_import_rows_carry_full_correlation_keys (test_netcam_r2_defects.D1OfflineImportTests.test_import_rows_carry_full_correlation_keys) ... ok
+test_missing_evidence_ref_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_missing_evidence_ref_rejected) ... ok
+test_missing_frame_ref_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_missing_frame_ref_rejected)
+Without a locating frame an imported value cannot be checked against anything. ... ok
+test_negative_value_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_negative_value_rejected) ... ok
+test_non_finite_value_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_non_finite_value_rejected) ... ok
+test_rejected_batch_leaves_no_partial_rows (test_netcam_r2_defects.D1OfflineImportTests.test_rejected_batch_leaves_no_partial_rows) ... ok
+test_unknown_connection_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_unknown_connection_rejected) ... ok
+test_unknown_source_frame_is_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_unknown_source_frame_is_rejected) ... ok
+test_wrong_terminal_rejected (test_netcam_r2_defects.D1OfflineImportTests.test_wrong_terminal_rejected) ... ok
+test_boolean_client_seq_is_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_boolean_client_seq_is_rejected) ... ok
+test_contiguous_sequence_is_accepted (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_contiguous_sequence_is_accepted) ... ok
+test_float_client_seq_is_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_float_client_seq_is_rejected) ... ok
+test_gap_in_client_seq_is_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_gap_in_client_seq_is_rejected)
+A missing sequence number must not be able to form continuous evidence. ... ok
+test_missing_client_seq_is_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_missing_client_seq_is_rejected) ... ok
+test_missing_client_seq_rejected_for_every_client_event (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_missing_client_seq_rejected_for_every_client_event) ... ok
+test_missing_sequence_is_logged_as_a_rejection (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_missing_sequence_is_logged_as_a_rejection) ... ok
+test_null_client_seq_is_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_null_client_seq_is_rejected) ... ok
+test_sequence_must_start_at_one (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_sequence_must_start_at_one) ... ok
+test_sequence_state_survives_across_batches (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_sequence_state_survives_across_batches) ... ok
+test_string_client_seq_is_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_string_client_seq_is_rejected) ... ok
+test_zero_and_negative_client_seq_rejected (test_netcam_r2_defects.D2ClientSeqMandatoryTests.test_zero_and_negative_client_seq_rejected) ... ok
+test_heartbeat_requires_displayed_frames (test_netcam_r2_defects.D3RequiredFieldsTests.test_heartbeat_requires_displayed_frames) ... ok
+test_heartbeat_requires_freshness (test_netcam_r2_defects.D3RequiredFieldsTests.test_heartbeat_requires_freshness) ... ok
+test_heartbeat_requires_visibility (test_netcam_r2_defects.D3RequiredFieldsTests.test_heartbeat_requires_visibility) ... ok
+test_latency_sample_requires_source_frame_seq (test_netcam_r2_defects.D3RequiredFieldsTests.test_latency_sample_requires_source_frame_seq) ... ok
+test_record_without_source_frame_seq_is_rejected (test_netcam_r2_defects.D3RequiredFieldsTests.test_record_without_source_frame_seq_is_rejected) ... ok
+test_written_records_always_carry_the_full_key_set (test_netcam_r2_defects.D3RequiredFieldsTests.test_written_records_always_carry_the_full_key_set) ... ok
+test_digest_is_sha256_of_sorted_compact_array (test_netcam_r3_integrity.CanonicalDigestTests.test_digest_is_sha256_of_sorted_compact_array) ... ok
+test_digest_matches_persisted_rows_in_write_order (test_netcam_r3_integrity.CanonicalDigestTests.test_digest_matches_persisted_rows_in_write_order) ... ok
+test_batch_rows_then_summary_and_recomputable_digest (test_netcam_r3_integrity.ProductBatchIntegrityTests.test_batch_rows_then_summary_and_recomputable_digest) ... ok
+test_single_append_call_carries_whole_batch (test_netcam_r3_integrity.ProductBatchIntegrityTests.test_single_append_call_carries_whole_batch) ... ok
+test_write_failure_is_not_accepted_and_retry_can_complete (test_netcam_r3_integrity.ProductBatchIntegrityTests.test_write_failure_is_not_accepted_and_retry_can_complete) ... ok
+test_player_verifies_geometry_and_stage_timestamps (test_netcam_r4_stream.R4PageStaticTests.test_player_verifies_geometry_and_stage_timestamps) ... ok
+test_watch_handles_offline_overlay_reconnect_and_unauthorized_clear (test_netcam_r4_stream.R4PageStaticTests.test_watch_handles_offline_overlay_reconnect_and_unauthorized_clear) ... ok
+test_watch_has_required_controls_and_tiers (test_netcam_r4_stream.R4PageStaticTests.test_watch_has_required_controls_and_tiers) ... ok
+test_watch_page_is_formal_player_page_not_img_stream (test_netcam_r4_stream.R4PageStaticTests.test_watch_page_is_formal_player_page_not_img_stream) ... ok
+test_anonymous_access_refused_for_every_tier (test_netcam_r4_stream.R4TierRoutingTests.test_anonymous_access_refused_for_every_tier) ... ok
+test_each_tier_routes_to_its_backend_path_and_relays_geometry_headers (test_netcam_r4_stream.R4TierRoutingTests.test_each_tier_routes_to_its_backend_path_and_relays_geometry_headers) ... ok
+test_logs_never_contain_credentials_or_tokens (test_netcam_r4_stream.R4TierRoutingTests.test_logs_never_contain_credentials_or_tokens) ... ok
+test_stream_open_logged_with_tier_and_logout_cuts_relay (test_netcam_r4_stream.R4TierRoutingTests.test_stream_open_logged_with_tier_and_logout_cuts_relay) ... ok
+test_empty_segment_still_emits_stop (test_netcam_recorder.RecorderTests.test_empty_segment_still_emits_stop) ... ok
+test_events_are_logged (test_netcam_recorder.RecorderTests.test_events_are_logged) ... ok
+test_low_space_stops_new_recording_without_deleting (test_netcam_recorder.RecorderTests.test_low_space_stops_new_recording_without_deleting) ... ok
+test_no_frames_writes_nothing (test_netcam_recorder.RecorderTests.test_no_frames_writes_nothing) ... ok
+test_segment_boundary_events_are_paired (test_netcam_recorder.RecorderTests.test_segment_boundary_events_are_paired) ... ok
+test_status_reports_limits (test_netcam_recorder.RecorderTests.test_status_reports_limits) ... ok
+test_writes_a_segment (test_netcam_recorder.RecorderTests.test_writes_a_segment) ... ok
+test_expiry_disabled_by_default_keeps_evidence (test_netcam_recorder.SegmentStoreTests.test_expiry_disabled_by_default_keeps_evidence) ... ok
+test_expiry_never_removes_within_retention_window (test_netcam_recorder.SegmentStoreTests.test_expiry_never_removes_within_retention_window) ... ok
+test_expiry_removes_oldest_first (test_netcam_recorder.SegmentStoreTests.test_expiry_removes_oldest_first) ... ok
+test_expiry_requires_both_age_and_quota (test_netcam_recorder.SegmentStoreTests.test_expiry_requires_both_age_and_quota) ... ok
+test_low_space_detection (test_netcam_recorder.SegmentStoreTests.test_low_space_detection) ... ok
+test_missing_file_is_dropped_from_inventory (test_netcam_recorder.SegmentStoreTests.test_missing_file_is_dropped_from_inventory) ... ok
+test_register_records_hash_and_size (test_netcam_recorder.SegmentStoreTests.test_register_records_hash_and_size) ... ok
+test_manifest_is_written_before_spawn (test_nettest.ManifestTests.test_manifest_is_written_before_spawn) ... ok
+test_manifest_records_and_removes (test_nettest.ManifestTests.test_manifest_records_and_removes) ... ok
+test_lock_released_allows_next (test_nettest.MutexTests.test_lock_released_allows_next) ... ok
+test_second_instance_refused (test_nettest.MutexTests.test_second_instance_refused) ... ok
+test_no_subprocess_call_uses_a_shell_pattern_kill (test_nettest.NoGlobalKillTests.test_no_subprocess_call_uses_a_shell_pattern_kill)
+No subprocess invocation may pass a kill command through a shell. ... ok
+test_source_contains_no_global_kill (test_nettest.NoGlobalKillTests.test_source_contains_no_global_kill)
+A global pkill/killall would violate the Phase 4.8 lesson. ... ok
+test_busy_port_detected (test_nettest.PortCheckTests.test_busy_port_detected) ... ok
+test_check_ports_refuses_without_killing (test_nettest.PortCheckTests.test_check_ports_refuses_without_killing)
+Case 4: a foreign process holds the port; we must refuse, not kill. ... ok
+test_free_port_detected (test_nettest.PortCheckTests.test_free_port_detected) ... ok
+test_run_returns_4_when_port_busy (test_nettest.PortCheckTests.test_run_returns_4_when_port_busy) ... [NETTEST] port(s) already in use; refusing to start and NOT killing anything:
+  44569: LISTEN 0      1          127.0.0.1:44569      0.0.0.0:*    users:(("python",pid=1707,fd=4))
+Stop the owning process yourself, or pass different ports.
+ok
+test_ctrl_c_path_signals_only_our_children (test_nettest.ShutdownTests.test_ctrl_c_path_signals_only_our_children)
+Case 3: an unrelated process must survive our shutdown. ... [NETTEST] started ours pid=1710 log=ours.log
+[NETTEST] shutting down (signal 2); 1 child(ren) owned by this run
+[NETTEST] stopped ours pid=1710
+ok
+test_no_residue_within_10_seconds (test_nettest.ShutdownTests.test_no_residue_within_10_seconds)
+Explicit timing check required by the task book. ... [NETTEST] started c0 pid=1711 log=c0.log
+[NETTEST] started c1 pid=1712 log=c1.log
+[NETTEST] started c2 pid=1713 log=c2.log
+[NETTEST] shutting down (normal); 3 child(ren) owned by this run
+[NETTEST] stopped c2 pid=1713
+[NETTEST] stopped c1 pid=1712
+[NETTEST] stopped c0 pid=1711
+ok
+test_normal_shutdown_leaves_no_residue (test_nettest.ShutdownTests.test_normal_shutdown_leaves_no_residue)
+Case 1: normal exit releases everything this run started. ... [NETTEST] started consumer pid=1714 log=consumer.log
+[NETTEST] started producer pid=1715 log=producer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped producer pid=1715
+[NETTEST] stopped consumer pid=1714
+ok
+test_shutdown_skips_pid_no_longer_ours (test_nettest.ShutdownTests.test_shutdown_skips_pid_no_longer_ours)
+A recycled PID that no longer matches our argv must not be signalled. ... [NETTEST] started real pid=1717 log=real.log
+[NETTEST] shutting down (normal); 1 child(ren) owned by this run
+[NETTEST] stopped real pid=1717
+ok
+test_shutdown_stops_consumers_before_producers (test_nettest.ShutdownTests.test_shutdown_stops_consumers_before_producers) ... [NETTEST] started producer pid=1718 log=producer.log
+[NETTEST] started consumer pid=1719 log=consumer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped consumer pid=1719
+[NETTEST] stopped producer pid=1718
+ok
+test_startup_failure_cleans_partial_spawn (test_nettest.ShutdownTests.test_startup_failure_cleans_partial_spawn)
+Case 2: a child that dies during startup must not be left behind. ... [NETTEST] started first pid=1720 log=first.log
+[NETTEST] started second pid=1721 log=second.log
+[NETTEST] shutting down (failure); 2 child(ren) owned by this run
+[NETTEST] stopped first pid=1720
+ok
+test_a1_1_source_pace_fencepost_and_edge_cases (test_p45_credibility.TestPhase45Credibility.test_a1_1_source_pace_fencepost_and_edge_cases) ... ok
+test_a1_2_run_jetson_schedule_alignment_and_tracker_independence (test_p45_credibility.TestPhase45Credibility.test_a1_2_run_jetson_schedule_alignment_and_tracker_independence) ... [WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+ok
+test_a1_3_deploy_manifest_and_abcde_resume_fingerprint (test_p45_credibility.TestPhase45Credibility.test_a1_3_deploy_manifest_and_abcde_resume_fingerprint) ... ok
+test_a1_4_label_shuffle_invariance_and_negative_control (test_p45_credibility.TestPhase45Credibility.test_a1_4_label_shuffle_invariance_and_negative_control) ... skipped 'OpenCV not installed in system python'
+test_a1_5_real_jpeg_decode_distinguishes_preview_vs_event_plane (test_p45_credibility.TestPhase45Credibility.test_a1_5_real_jpeg_decode_distinguishes_preview_vs_event_plane) ... skipped 'OpenCV not installed in system python'
+test_attempt_id_recorded_only_when_given (test_p48_vlm_output.TestP48StructuredOutput.test_attempt_id_recorded_only_when_given) ... ok
+test_bounded_schema_rejects_overlong_values_at_parse_time (test_p48_vlm_output.TestP48StructuredOutput.test_bounded_schema_rejects_overlong_values_at_parse_time)
+The schema bounds generation; parse_alert still enforces the closed enum. ... ok
+test_detail_is_truncated_not_unbounded (test_p48_vlm_output.TestP48StructuredOutput.test_detail_is_truncated_not_unbounded) ... ok
+test_empty_response_is_rejected (test_p48_vlm_output.TestP48StructuredOutput.test_empty_response_is_rejected) ... ok
+test_empty_string_field_is_rejected (test_p48_vlm_output.TestP48StructuredOutput.test_empty_string_field_is_rejected) ... ok
+test_grammar_mode_is_not_offered (test_p48_vlm_output.TestP48StructuredOutput.test_grammar_mode_is_not_offered)
+Top-level GBNF returns HTTP 500 on the deployed llama-server; it must not be selectable. ... ok
+test_http_error_is_distinguished_from_parse_error (test_p48_vlm_output.TestP48StructuredOutput.test_http_error_is_distinguished_from_parse_error)
+The two failure kinds must carry distinguishable detail prefixes. ... ok
+test_illegal_level_enum_is_rejected (test_p48_vlm_output.TestP48StructuredOutput.test_illegal_level_enum_is_rejected) ... ok
+test_legacy_modes_still_available (test_p48_vlm_output.TestP48StructuredOutput.test_legacy_modes_still_available) ... ok
+test_maxlen_payload_is_selected_by_default (test_p48_vlm_output.TestP48StructuredOutput.test_maxlen_payload_is_selected_by_default) ... ok
+test_maxlen_schema_constrains_every_string_field (test_p48_vlm_output.TestP48StructuredOutput.test_maxlen_schema_constrains_every_string_field) ... ok
+test_missing_or_extra_field_is_rejected (test_p48_vlm_output.TestP48StructuredOutput.test_missing_or_extra_field_is_rejected) ... ok
+test_non_string_field_is_rejected (test_p48_vlm_output.TestP48StructuredOutput.test_non_string_field_is_rejected) ... ok
+test_retry_exhaustion_produces_one_error_terminal (test_p48_vlm_output.TestP48StructuredOutput.test_retry_exhaustion_produces_one_error_terminal)
+Two failed attempts must yield exactly one vlm_failed terminal for the trigger. ... ok
+test_retry_recovery_keeps_single_success_terminal (test_p48_vlm_output.TestP48StructuredOutput.test_retry_recovery_keeps_single_success_terminal) ... ok
+test_truncated_json_is_rejected (test_p48_vlm_output.TestP48StructuredOutput.test_truncated_json_is_rejected) ... ok
+test_valid_output_is_accepted (test_p48_vlm_output.TestP48StructuredOutput.test_valid_output_is_accepted) ... ok
+test_29_31_alternating_detected_as_boundary_quantization (test_pace_metrics.PaceMetricsTests.test_29_31_alternating_detected_as_boundary_quantization) ... ok
+test_empty_second_counted_as_zero (test_pace_metrics.PaceMetricsTests.test_empty_second_counted_as_zero) ... ok
+test_ideal_30fps_all_seconds_satisfy_30 (test_pace_metrics.PaceMetricsTests.test_ideal_30fps_all_seconds_satisfy_30) ... ok
+test_latency_spike_appears_as_deadline_lateness_and_low_second (test_pace_metrics.PaceMetricsTests.test_latency_spike_appears_as_deadline_lateness_and_low_second) ... ok
+test_linear_quantile_and_longest_low_run (test_pace_metrics.PaceMetricsTests.test_linear_quantile_and_longest_low_run) ... ok
+test_missing_frame_reported_and_bucket_short (test_pace_metrics.PaceMetricsTests.test_missing_frame_reported_and_bucket_short) ... ok
+test_shift_diagnostic_changes_boundary_but_not_acceptance (test_pace_metrics.PaceMetricsTests.test_shift_diagnostic_changes_boundary_but_not_acceptance) ... ok
+test_trailing_incomplete_second_excluded (test_pace_metrics.PaceMetricsTests.test_trailing_incomplete_second_excluded) ... ok
+test_two_people_are_both_published_and_rendered (test_phase5_1_a2_alert_feed.TestAlertFeedPageDisplay.test_two_people_are_both_published_and_rendered) ... ok
+test_fall_is_published_without_any_semantic_answer (test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_fall_is_published_without_any_semantic_answer) ... ok
+test_missing_file_is_tolerated (test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_missing_file_is_tolerated) ... ok
+test_non_person_label_never_reaches_a_fall (test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_non_person_label_never_reaches_a_fall) ... ok
+test_reader_survives_a_partial_tail_and_a_recreated_file (test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_reader_survives_a_partial_tail_and_a_recreated_file) ... ok
+test_exception_and_exit_sweep_removes_every_leftover (test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_exception_and_exit_sweep_removes_every_leftover) ... ok
+test_failure_and_overwrite_paths_remove_the_trigger_image (test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_failure_and_overwrite_paths_remove_the_trigger_image) ... ok
+test_success_path_removes_the_trigger_image (test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_success_path_removes_the_trigger_image) ... ok
+test_tmpfs_detection (test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_tmpfs_detection) ... ok
+test_worker_failure_leaves_no_image (test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_worker_failure_leaves_no_image) ... ok
+test_worker_success_leaves_no_image (test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_worker_success_leaves_no_image) ... ok
+test_grounded_evidence_survives_a_dropped_frame (test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_grounded_evidence_survives_a_dropped_frame)
+A dropped frame between observations must not discard the fall. ... ok
+test_long_gap_does_not_stall_in_suspected (test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_long_gap_does_not_stall_in_suspected)
+The 3 s semantic cooldown must not pin the state machine. ... ok
+test_publication_survives_missing_semantic_answer (test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_publication_survives_missing_semantic_answer)
+The fall must publish even when the VLM never answered. ... ok
+test_short_gap_reaches_alert (test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_short_gap_reaches_alert) ... ok
+test_identical_cell_phone_box_is_not_alert (test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_identical_cell_phone_box_is_not_alert)
+Codex: the exact same geometry labelled ``cell phone``. ... ok
+test_merge_does_not_upgrade_from_another_person (test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_merge_does_not_upgrade_from_another_person)
+apply_fall_decision must not lift the shared alert off p1's evidence. ... ok
+test_non_person_target_is_ignored_entirely (test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_non_person_target_is_ignored_entirely) ... ok
+test_real_fall_after_upright_baseline_still_alerts (test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_real_fall_after_upright_baseline_still_alerts)
+The fix must not weaken genuine fall detection. ... ok
+test_single_person_evidence_does_not_leak_to_others (test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_single_person_evidence_does_not_leak_to_others)
+D3-adjacent: one person's fall must not upgrade another. ... ok
+test_static_lying_from_the_first_frame_is_not_alert (test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_static_lying_from_the_first_frame_is_not_alert)
+Codex: the very first frame already lying down must not alert. ... ok
+test_danger_escalation_and_recovery_still_publish (test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_danger_escalation_and_recovery_still_publish) ... ok
+test_restart_rebuild_ignores_suppressed_rows (test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_restart_rebuild_ignores_suppressed_rows)
+Rebuilding from alerts.jsonl must not re-publish suppressed rows. ... ok
+test_same_person_same_action_within_ten_seconds_is_suppressed (test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_same_person_same_action_within_ten_seconds_is_suppressed) ... ok
+test_session_is_part_of_the_key (test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_session_is_part_of_the_key) ... ok
+test_two_people_one_second_apart_both_publish (test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_two_people_one_second_apart_both_publish) ... ok
+test_crop_must_come_from_the_colour_frame (test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_crop_must_come_from_the_colour_frame) ... ok
+test_prompt_with_a_valid_crop_may_claim_it (test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_with_a_valid_crop_may_claim_it) ... ok
+test_prompt_with_an_invalid_crop_must_fall_back (test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_with_an_invalid_crop_must_fall_back) ... ok
+test_prompt_without_a_crop_must_not_claim_one (test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_without_a_crop_must_not_claim_one) ... ok
+test_manifest_has_no_duplicate_paths_or_contents (test_phase5_1_a2_regressions.TestD5DatasetIntegrity.test_manifest_has_no_duplicate_paths_or_contents) ... ok
+test_negative_examples_come_from_the_other_classes (test_phase5_1_a2_regressions.TestD6AudioMetrics.test_negative_examples_come_from_the_other_classes) ... ok
+test_prf_uses_the_real_false_positive_count (test_phase5_1_a2_regressions.TestD6AudioMetrics.test_prf_uses_the_real_false_positive_count) ... ok
+test_single_label_prediction_picks_one_class_per_clip (test_phase5_1_a2_regressions.TestD6AudioMetrics.test_single_label_prediction_picks_one_class_per_clip) ... ok
+test_continuous_track_publishes_without_semantic_trigger (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_continuous_track_publishes_without_semantic_trigger) ... ok
+test_default_config_publishes_two_different_people (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_default_config_publishes_two_different_people) ... ok
+test_file_rotation_is_followed (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_file_rotation_is_followed) ... ok
+test_long_growing_stream_does_not_duplicate (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_long_growing_stream_does_not_duplicate) ... ok
+test_old_tracks_are_not_replayed_after_restart (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_old_tracks_are_not_replayed_after_restart) ... ok
+test_restart_hides_suppressed_rows_but_keeps_audit (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_restart_hides_suppressed_rows_but_keeps_audit) ... ok
+test_same_person_same_action_within_ten_seconds_is_once (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_same_person_same_action_within_ten_seconds_is_once) ... ok
+test_session_switch_does_not_carry_over_a_fall (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_session_switch_does_not_carry_over_a_fall) ... ok
+test_track_publishes_while_model_is_blocked (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_track_publishes_while_model_is_blocked) ... ok
+test_upgraded_level_matches_visible_text_in_both_pages (test_phase5_1_a3_integration.TestA3ProcessIntegration.test_upgraded_level_matches_visible_text_in_both_pages) ... ok
+test_fall_is_visible_on_official_watch_page_within_three_seconds (test_phase5_1_a3_page_timing.TestPageVisibilityTiming.test_fall_is_visible_on_official_watch_page_within_three_seconds) ... ok
+test_raw_normal_upgraded_alert_uses_final_wording_on_both_pages (test_phase5_1_a3_page_timing.TestPageVisibilityTiming.test_raw_normal_upgraded_alert_uses_final_wording_on_both_pages)
+Regression: raw VLM normal + temporal upgrade must render as 告警/倒地. ... ok
+test_capture_reads_sequence_under_the_same_lock (test_phase5_1_a3_usb_seq.TestUsbFrameSequence.test_capture_reads_sequence_under_the_same_lock) ... ok
+test_frame_sequence_policy_compiled (test_phase5_1_a3_usb_seq.TestUsbFrameSequence.test_frame_sequence_policy_compiled) ... ok
+test_sim_rejects_repeated_sequence_and_reports_offline (test_phase5_1_a3_usb_seq.TestUsbFrameSequence.test_sim_rejects_repeated_sequence_and_reports_offline) ... ok
+test_background_candidate_never_creates_a_track (test_phase5_1_a4_objects.TestCandidateFilter.test_background_candidate_never_creates_a_track) ... ok
+test_rejects_background_reflection_shadow_and_tiny (test_phase5_1_a4_objects.TestCandidateFilter.test_rejects_background_reflection_shadow_and_tiny) ... ok
+test_occluded_frames_are_not_selected (test_phase5_1_a4_objects.TestEvidenceSelection.test_occluded_frames_are_not_selected) ... ok
+test_packet_is_never_upscaled (test_phase5_1_a4_objects.TestEvidenceSelection.test_packet_is_never_upscaled) ... ok
+test_selects_native_sharp_diverse_frames_and_waits_when_blurry (test_phase5_1_a4_objects.TestEvidenceSelection.test_selects_native_sharp_diverse_frames_and_waits_when_blurry) ... ok
+test_sharpness_ranking_blur_low (test_phase5_1_a4_objects.TestEvidenceSelection.test_sharpness_ranking_blur_low) ... ok
+test_small_crop_is_rejected_not_upscaled (test_phase5_1_a4_objects.TestEvidenceSelection.test_small_crop_is_rejected_not_upscaled) ... ok
+test_alias_mapping_is_neutral_and_bounded (test_phase5_1_a4_objects.TestLabelVocabulary.test_alias_mapping_is_neutral_and_bounded) ... ok
+test_ambiguous_tie_without_history_is_not_guessed (test_phase5_1_a4_objects.TestPersonAttribution.test_ambiguous_tie_without_history_is_not_guessed) ... ok
+test_handover_updates_owner_by_motion_not_fixed_first (test_phase5_1_a4_objects.TestPersonAttribution.test_handover_updates_owner_by_motion_not_fixed_first) ... ok
+test_nearest_hand_not_first_person (test_phase5_1_a4_objects.TestPersonAttribution.test_nearest_hand_not_first_person) ... ok
+test_relative_motion_breaks_near_tie (test_phase5_1_a4_objects.TestPersonAttribution.test_relative_motion_breaks_near_tie) ... ok
+test_parse_review_rejects_wrong_track_and_bad_fields (test_phase5_1_a4_objects.TestReviewPrompts.test_parse_review_rejects_wrong_track_and_bad_fields) ... ok
+test_prompt_has_track_association_neutral_candidates_and_no_usb_hardcode (test_phase5_1_a4_objects.TestReviewPrompts.test_prompt_has_track_association_neutral_candidates_and_no_usb_hardcode) ... ok
+test_acceptance_story_usb_shake_stop_occlude_then_phone (test_phase5_1_a4_objects.TestReviewServicePipeline.test_acceptance_story_usb_shake_stop_occlude_then_phone)
+Full required story: shake -> stop -> turn -> short occlusion -> ... ok
+test_bounded_queue_drops_and_keeps_tracks_visible (test_phase5_1_a4_objects.TestReviewServicePipeline.test_bounded_queue_drops_and_keeps_tracks_visible) ... ok
+test_cannot_distinguish_gives_uncertain_name (test_phase5_1_a4_objects.TestReviewServicePipeline.test_cannot_distinguish_gives_uncertain_name) ... ok
+test_expensive_review_never_blocks_fall_alert (test_phase5_1_a4_objects.TestReviewServicePipeline.test_expensive_review_never_blocks_fall_alert) ... ok
+test_low_clarity_waits_and_shows_uncertain_not_guessed (test_phase5_1_a4_objects.TestReviewServicePipeline.test_low_clarity_waits_and_shows_uncertain_not_guessed) ... ok
+test_memory_only_no_crop_files_written (test_phase5_1_a4_objects.TestReviewServicePipeline.test_memory_only_no_crop_files_written) ... ok
+test_one_inflight_and_five_second_cooldown (test_phase5_1_a4_objects.TestReviewServicePipeline.test_one_inflight_and_five_second_cooldown) ... ok
+test_stale_result_after_object_change_is_discarded (test_phase5_1_a4_objects.TestReviewServicePipeline.test_stale_result_after_object_change_is_discarded) ... ok
+test_vlm_unavailable_marks_state_and_keeps_tracks_visible (test_phase5_1_a4_objects.TestReviewServicePipeline.test_vlm_unavailable_marks_state_and_keeps_tracks_visible) ... ok
+test_wrong_phone_label_is_corrected_by_stable_usb_evidence_and_notifies_once (test_phase5_1_a4_objects.TestReviewServicePipeline.test_wrong_phone_label_is_corrected_by_stable_usb_evidence_and_notifies_once) ... ok
+test_crossing_tracks_keep_identity_by_appearance (test_phase5_1_a4_objects.TestTrackingOcclusionAndGeneration.test_crossing_tracks_keep_identity_by_appearance) ... ok
+test_short_occlusion_recovers_same_track_generation (test_phase5_1_a4_objects.TestTrackingOcclusionAndGeneration.test_short_occlusion_recovers_same_track_generation) ... ok
+test_timeout_rebuild_bumps_generation_and_clears_label (test_phase5_1_a4_objects.TestTrackingOcclusionAndGeneration.test_timeout_rebuild_bumps_generation_and_clears_label) ... ok
+test_formal_login_gateway_click_review_page_visible_closed_loop (test_phase5_1_a4_r1.TestGatewaySelectionAndClosedLoopR1.test_formal_login_gateway_click_review_page_visible_closed_loop) ... ok
+test_gateway_select_auth_rejects_anonymous_expired_oversize_and_bad_json (test_phase5_1_a4_r1.TestGatewaySelectionAndClosedLoopR1.test_gateway_select_auth_rejects_anonymous_expired_oversize_and_bad_json) ... ok
+test_get_state_has_single_overlay_visible_and_separate_object_overlay (test_phase5_1_a4_r1.TestOverlayStateFieldsR1.test_get_state_has_single_overlay_visible_and_separate_object_overlay) ... ok
+test_event_sim_uses_memory_ipc_and_never_writes_candidate_jsonl (test_phase5_1_a4_r1.TestPrivacySourceR1.test_event_sim_uses_memory_ipc_and_never_writes_candidate_jsonl) ... ok
+test_worker_supports_ipc_and_never_writes_media (test_phase5_1_a4_r1.TestPrivacySourceR1.test_worker_supports_ipc_and_never_writes_media) ... ok
+test_bounded_schema_and_token_budget_are_production_defaults (test_phase5_1_a4_r1.TestRealQwenStructuredOutputR1.test_bounded_schema_and_token_budget_are_production_defaults) ... ok
+test_real_qwen_multimodal_response_is_structured_not_preset (test_phase5_1_a4_r1.TestRealQwenStructuredOutputR1.test_real_qwen_multimodal_response_is_structured_not_preset) ... skipped 'set EC_R1_VLM_URL to a real llama-server endpoint'
+test_commands_and_manifest_enable_or_disable_object_pipeline (test_phase5_1_a4_r1.TestRunJetsonR1.test_commands_and_manifest_enable_or_disable_object_pipeline) ... [WARN] --object-tracking disabled because the VLM worker is off (--no-vlm)
+ok
+test_parser_exposes_object_tracking_and_object_config (test_phase5_1_a4_r1.TestRunJetsonR1.test_parser_exposes_object_tracking_and_object_config) ... ok
+test_camera_switch_drops_old_tracks_and_rejects_old_selection (test_phase5_1_a4_r1.TestSelectionServiceR1.test_camera_switch_drops_old_tracks_and_rejects_old_selection) ... ok
+test_click_track_and_box_select_the_correct_track_without_rows (test_phase5_1_a4_r1.TestSelectionServiceR1.test_click_track_and_box_select_the_correct_track_without_rows) ... ok
+test_selection_rejects_camera_session_stale_old_key_and_empty_area (test_phase5_1_a4_r1.TestSelectionServiceR1.test_selection_rejects_camera_session_stale_old_key_and_empty_area) ... ok
+test_static_object_is_kept_alive_by_context_presence_and_expires_on_removal (test_phase5_1_a4_r1.TestStaticPresenceR1.test_static_object_is_kept_alive_by_context_presence_and_expires_on_removal) ... ok
+test_empty_heartbeat_retires_expired_track (test_phase5_1_a4_r1.TestTrackExpiryR1.test_empty_heartbeat_retires_expired_track) ... ok
+test_track_expires_within_two_seconds_after_candidates_stop (test_phase5_1_a4_r1.TestTrackExpiryR1.test_track_expires_within_two_seconds_after_candidates_stop) ... ok
+test_click_box_submits_correct_track_and_repeat_is_throttled (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_click_box_submits_correct_track_and_repeat_is_throttled) ... ok
+test_click_empty_area_gives_feedback_and_drag_box_selects_region (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_click_empty_area_gives_feedback_and_drag_box_selects_region) ... ok
+test_coordinate_mapping_letterbox_rotation_resolution_and_mosaic (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_coordinate_mapping_letterbox_rotation_resolution_and_mosaic) ... ok
+test_mobile_tap_selects_track (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_mobile_tap_selects_track) ... ok
+test_offline_select_failure_feedback_and_video_stays_mounted (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_offline_select_failure_feedback_and_video_stays_mounted) ... ok
+test_overlay_state_fields_four_combinations_with_real_canvas (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_overlay_state_fields_four_combinations_with_real_canvas) ... ok
+test_stale_poll_clears_boxes_and_old_response_is_ignored (test_phase5_1_a4_r1.TestWatchPageSelectionR1.test_stale_poll_clears_boxes_and_old_response_is_ignored) ... ok
+test_distinct_native_frames_are_selected_with_trace (test_phase5_1_a4_r2.TestR2EvidenceQuality.test_distinct_native_frames_are_selected_with_trace) ... ok
+test_global_crop_cache_is_bounded (test_phase5_1_a4_r2.TestR2EvidenceQuality.test_global_crop_cache_is_bounded) ... ok
+test_low_detail_crop_waits_without_guess (test_phase5_1_a4_r2.TestR2EvidenceQuality.test_low_detail_crop_waits_without_guess) ... ok
+test_mirror_and_duplicate_are_not_independent_frames (test_phase5_1_a4_r2.TestR2EvidenceQuality.test_mirror_and_duplicate_are_not_independent_frames) ... ok
+test_object_config_can_tune_native_pixel_budget (test_phase5_1_a4_r2.TestR2EvidenceQuality.test_object_config_can_tune_native_pixel_budget) ... ok
+test_reflected_crop_is_rejected (test_phase5_1_a4_r2.TestR2EvidenceQuality.test_reflected_crop_is_rejected) ... ok
+test_no_box_rows_and_stage_trace_are_recorded (test_phase5_1_a4_r2.TestR2PipelineTrace.test_no_box_rows_and_stage_trace_are_recorded) ... ok
+test_low_detail_evidence_never_uses_detector_hint (test_phase5_1_a4_r2.TestR2Prompt.test_low_detail_evidence_never_uses_detector_hint) ... ok
+test_real_qwen_structured_response_and_native_pixel_gate (test_phase5_1_a4_r2.TestR2RealQwen.test_real_qwen_structured_response_and_native_pixel_gate) ... skipped 'set EC_R2_VLM_URL to the isolated real llama-server'
+test_distinct_frames_recover_to_usb_after_tiny_false_phone (test_phase5_1_a4_r2.TestR2ReviewService.test_distinct_frames_recover_to_usb_after_tiny_false_phone) ... ok
+test_duplicate_frames_do_not_count_as_two_confirmations (test_phase5_1_a4_r2.TestR2ReviewService.test_duplicate_frames_do_not_count_as_two_confirmations) ... ok
+test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label (test_phase5_1_a4_r2.TestR2ReviewService.test_tiny_usb_hint_as_phone_waits_and_never_publishes_a_label) ... ok
+test_clear_evidence_after_padded_wait_recovers_automatically (test_phase5_1_a4_r3.TestR3PaddedCropRegression.test_clear_evidence_after_padded_wait_recovers_automatically) ... ok
+test_six_padded_usb_samples_never_call_model_or_announce (test_phase5_1_a4_r3.TestR3PaddedCropRegression.test_six_padded_usb_samples_never_call_model_or_announce) ... ok
+test_blurry_target_with_sharp_background_is_rejected (test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_blurry_target_with_sharp_background_is_rejected) ... ok
+test_edge_truncation_too_narrow_is_rejected (test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_edge_truncation_too_narrow_is_rejected) ... ok
+test_edge_truncation_uses_only_visible_target_pixels (test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_edge_truncation_uses_only_visible_target_pixels) ... ok
+test_grey_padding_does_not_inflate_area_or_detail (test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_grey_padding_does_not_inflate_area_or_detail) ... ok
+test_reflective_target_is_rejected_even_when_sharp (test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_reflective_target_is_rejected_even_when_sharp) ... ok
+test_quality_rank_1000_1300_1040_never_selects_40ms_pair (test_phase5_1_a4_r3.TestR3ViewDistinctness.test_quality_rank_1000_1300_1040_never_selects_40ms_pair) ... ok
+test_rotating_object_selects_spaced_views_without_endless_wait (test_phase5_1_a4_r3.TestR3ViewDistinctness.test_rotating_object_selects_spaced_views_without_endless_wait) ... ok
+test_stationary_object_stays_uncertain_in_auto_but_user_select_works (test_phase5_1_a4_r3.TestR3ViewDistinctness.test_stationary_object_stays_uncertain_in_auto_but_user_select_works) ... ok
+test_translation_mirror_compression_are_not_independent_views (test_phase5_1_a4_r3.TestR3ViewDistinctness.test_translation_mirror_compression_are_not_independent_views) ... ok
+test_clipping_and_missing_frames_are_reported (test_phase5_1_a4_r3_tools.TestAudioSignalTool.test_clipping_and_missing_frames_are_reported) ... ok
+test_consent_gate_refuses_capture_without_flag (test_phase5_1_a4_r3_tools.TestAudioSignalTool.test_consent_gate_refuses_capture_without_flag) ... ok
+test_stereo_sine_passes_and_silence_fails (test_phase5_1_a4_r3_tools.TestAudioSignalTool.test_stereo_sine_passes_and_silence_fails) ... ok
+test_gap_free_capture_passes_and_gap_fails (test_phase5_1_a4_r3_tools.TestAvJointTool.test_gap_free_capture_passes_and_gap_fails) ... ok
+test_offline_selftest_passes (test_phase5_1_a4_r3_tools.TestObjectAcceptanceTool.test_offline_selftest_passes) ... ok
+test_record_requires_consent (test_phase5_1_a4_r3_tools.TestObjectAcceptanceTool.test_record_requires_consent) ... ok
+test_gateway_and_watch_wire_object_routes (test_phase5_1_a4_worker.TestA4SourceWiring.test_gateway_and_watch_wire_object_routes) ... ok
+test_sim_exports_native_memory_only_candidates (test_phase5_1_a4_worker.TestA4SourceWiring.test_sim_exports_native_memory_only_candidates) ... ok
+test_overlay_labels_toggle_unavailable_notice_and_dedup (test_phase5_1_a4_worker.TestA4WatchPageOverlay.test_overlay_labels_toggle_unavailable_notice_and_dedup) ... ok
+test_fall_alert_is_published_while_object_review_is_blocked (test_phase5_1_a4_worker.TestA4WorkerProcess.test_fall_alert_is_published_while_object_review_is_blocked) ... ok
+test_real_worker_confirms_usb_once_and_keeps_memory_only (test_phase5_1_a4_worker.TestA4WorkerProcess.test_real_worker_confirms_usb_once_and_keeps_memory_only) ... ok
+test_stale_review_result_is_discarded (test_phase5_1_a4_worker.TestA4WorkerProcess.test_stale_review_result_is_discarded) ... ok
+test_vlm_unavailable_marks_uncertain_and_worker_keeps_running (test_phase5_1_a4_worker.TestA4WorkerProcess.test_vlm_unavailable_marks_uncertain_and_worker_keeps_running) ... ok
+test_decode_draw_freeze_corrupt_and_calibrated_sample (test_r3_browser.R3RealBrowserSmoke.test_decode_draw_freeze_corrupt_and_calibrated_sample) ... ok
+test_clock_calibration_is_real_round_trip (test_r3_browser.R3StaticChecks.test_clock_calibration_is_real_round_trip) ... ok
+test_explicit_sample_hook_for_pixel_evidence (test_r3_browser.R3StaticChecks.test_explicit_sample_hook_for_pixel_evidence) ... ok
+test_frozen_visual_detection_present (test_r3_browser.R3StaticChecks.test_frozen_visual_detection_present) ... ok
+test_manual_refresh_not_emitted_on_initial_start (test_r3_browser.R3StaticChecks.test_manual_refresh_not_emitted_on_initial_start) ... ok
+test_pagehide_does_not_double_end_after_stop (test_r3_browser.R3StaticChecks.test_pagehide_does_not_double_end_after_stop) ... ok
+test_reconnect_timers_reference_current_player (test_r3_browser.R3StaticChecks.test_reconnect_timers_reference_current_player) ... ok
+test_corrupted_jpeg_recorded_not_counted (test_r4_browser.R4BrowserSmoke.test_corrupted_jpeg_recorded_not_counted) ... ok
+test_dimension_mismatch_rejected_and_not_counted (test_r4_browser.R4BrowserSmoke.test_dimension_mismatch_rejected_and_not_counted) ... ok
+test_legally_static_sd_scene_counts_new_encodings (test_r4_browser.R4BrowserSmoke.test_legally_static_sd_scene_counts_new_encodings) ... ok
+test_live_right_half_motion_with_frozen_left_is_stale (test_r4_browser.R4BrowserSmoke.test_live_right_half_motion_with_frozen_left_is_stale) ... ok
+test_pre_post_and_overlap (test_recorder.ClipTest.test_pre_post_and_overlap) ... {"page": "netcam/web/watch.html", "track_written_monotonic": 2473.635, "alerts_json_updated_monotonic": 2473.677, "page_visible_monotonic": 2474.643, "to_file_ms": 41.58, "to_page_ms": 1007.35, "alert_count": 1, "visible_row": "时间等级目标描述2026/12/21 10:11:33告警人检测到人员倒地（连续轨迹时序判定，非VLM文本）"}
+[CLIP] /tmp/tmpmh1f0ir5/trig_1.mjpg
+[CLIP] /tmp/tmpmh1f0ir5/trig_2.mjpg
+ok
+test_missing_engine_fails_loudly_no_fallback (test_runtime_config.TestRuntimeConfig.test_missing_engine_fails_loudly_no_fallback) ... ok
+test_valid_engine_manifest_records_sha256_and_params (test_runtime_config.TestRuntimeConfig.test_valid_engine_manifest_records_sha256_and_params) ... ok
+test_1000_rapid_writes_vs_slow_consumer_3_repeats (test_trigger_accounting.TestTriggerAccounting.test_1000_rapid_writes_vs_slow_consumer_3_repeats) ... ok
+test_http_timeout_json_error_inflight_and_restart_isolation (test_trigger_accounting.TestTriggerAccounting.test_http_timeout_json_error_inflight_and_restart_isolation) ... ok
+test_skipped_ids_and_consecutive_overwrites_real_old_id (test_trigger_accounting.TestTriggerAccounting.test_skipped_ids_and_consecutive_overwrites_real_old_id) ... ok
+test_auto_roi_never_falls_back_to_gt (test_vlm_blind.TestVlmBlindAntiLeakage.test_auto_roi_never_falls_back_to_gt) ... ok
+test_inference_manifest_independent_of_hidden_gt (test_vlm_blind.TestVlmBlindAntiLeakage.test_inference_manifest_independent_of_hidden_gt) ... ok
+test_label_shuffle_invariance (test_vlm_blind.TestVlmBlindAntiLeakage.test_label_shuffle_invariance) ... ok
+test_leakage_detector_catches_bad_tokens (test_vlm_blind.TestVlmBlindAntiLeakage.test_leakage_detector_catches_bad_tokens) ... ok
+
+----------------------------------------------------------------------
+Ran 466 tests in 148.099s
+
+OK (skipped=4)

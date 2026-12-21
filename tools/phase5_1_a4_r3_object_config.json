@@ -1,0 +1,11 @@
+{
+  "_note": "Phase 5.1-A4-R3 isolated acceptance: all fields use production defaults. Override only for a documented experiment; never lower quality gates silently.",
+  "evidence": {
+    "min_frame_gap_ms": 150.0,
+    "min_crop_side": 32,
+    "min_effective_pixels": 2048,
+    "min_detail_score": 0.02,
+    "max_frames": 3,
+    "min_frames_strong": 2
+  }
+}

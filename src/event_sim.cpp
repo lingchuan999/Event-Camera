@@ -2793,12 +2793,23 @@ int main(int argc, char** argv) {
                     if (crop_rect.width < 12 || crop_rect.height < 12) continue;
                     // Native-resolution crop: original colour pixels, no resize/upscale.
                     cv::Mat crop = color_bgr(crop_rect).clone();
-                    c.sharpness = image_sharpness_bgr(crop);
-                    c.saturation = mean_saturation_bgr(crop);
-                    const double brightness = mean_brightness_bgr(crop);
-                    // A washed-out, very bright patch is treated as a reflection flag
-                    // (the Python filter decides whether to reject it).
-                    c.reflection = (brightness > 232.0 && c.saturation < 0.10);
+                    // Quality flags are measured on the ORIGINAL target box only
+                    // (clipped to the frame); the padded background is context and
+                    // must not inflate area/sharpness or trigger reflection.
+                    const cv::Rect target_rect = c.box & img_rect;
+                    if (target_rect.width > 0 && target_rect.height > 0) {
+                        const cv::Mat target_patch = color_bgr(target_rect);
+                        c.sharpness = image_sharpness_bgr(target_patch);
+                        c.saturation = mean_saturation_bgr(target_patch);
+                        const double brightness = mean_brightness_bgr(target_patch);
+                        // A washed-out, very bright target is treated as a reflection
+                        // flag (the Python filter decides whether to reject it).
+                        c.reflection = (brightness > 232.0 && c.saturation < 0.10);
+                    } else {
+                        c.sharpness = 0.0;
+                        c.saturation = 0.0;
+                        c.reflection = false;
+                    }
                     const std::string crop_b64 = jpeg_b64(crop, 90);
                     if (crop_b64.empty()) continue;
                     if (emitted++) cj << ",";
@@ -2806,6 +2817,10 @@ int main(int argc, char** argv) {
                        << "{\"source\":\"" << c.source << "\""
                        << ",\"box\":{\"x\":" << c.box.x << ",\"y\":" << c.box.y
                        << ",\"w\":" << c.box.width << ",\"h\":" << c.box.height << "}"
+                       << ",\"crop_rect\":{\"x\":" << crop_rect.x
+                       << ",\"y\":" << crop_rect.y
+                       << ",\"w\":" << crop_rect.width
+                       << ",\"h\":" << crop_rect.height << "}"
                        << ",\"frame_w\":" << cfg.width
                        << ",\"frame_h\":" << cfg.height
                        << ",\"det_track_id\":" << c.det_track_id

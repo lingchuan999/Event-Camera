@@ -1,0 +1,21 @@
+== R3 failing-before log is preserved at results/phase5_1_a4_r3/repro/r3_tests_before.log ==
+== R3 regression after fix ==
+----------------------------------------------------------------------
+Ran 17 tests in 4.768s
+
+OK
+== A4/R3 core regression ==
+----------------------------------------------------------------------
+Ran 85 tests in 46.644s
+
+OK (skipped=2)
+== Full suite ==
+----------------------------------------------------------------------
+Ran 466 tests in 148.099s
+
+OK (skipped=4)
+== Prepared acceptance-tool offline self-test ==
+SELFTEST OK: mock record, blind record shape, 30+30 gate math, small-dataset BLOCKED, snapshot reachable. Synthetic selftest records are not acceptance evidence.
+EC_R3_VLM_URL unset: real-Qwen probes are NOT re-run; existing raw records are kept.
+== Whitespace ==
+R3 reproduction complete (rc=0).

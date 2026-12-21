@@ -52,6 +52,8 @@ try:
         decode_jpeg_b64,
         image_sharpness,
         mean_saturation,
+        split_target_crop,
+        target_reflection_flag,
     )
 except ImportError:  # imported as ``src.object_review`` from the repository root
     from src.object_tracking import (
@@ -72,6 +74,8 @@ except ImportError:  # imported as ``src.object_review`` from the repository roo
         decode_jpeg_b64,
         image_sharpness,
         mean_saturation,
+        split_target_crop,
+        target_reflection_flag,
     )
 
 # Qwen3.5 emits reasoning_content before the answer. A long system prompt made
@@ -395,8 +399,34 @@ class ObjectReviewService:
                 if crop is not None:
                     raw["crop_pixels"] = crop
                     self._stats["crops_decoded"] += 1
-                    raw.setdefault("sharpness", image_sharpness(crop))
-                    raw.setdefault("mean_saturation", mean_saturation(crop))
+                    # Measure the original target region only. The padded crop
+                    # background must never inflate area/sharpness/detail.
+                    box = raw.get("box") or {}
+                    rect = None
+                    if isinstance(box, dict):
+                        try:
+                            rect = (int(round(float(box["x"]))),
+                                    int(round(float(box["y"]))),
+                                    int(round(float(box["w"]))),
+                                    int(round(float(box["h"]))))
+                        except (KeyError, TypeError, ValueError):
+                            rect = None
+                    fw = int(raw.get("frame_w") or row.get("frame_w") or 0)
+                    fh = int(raw.get("frame_h") or row.get("frame_h") or 0)
+                    target_img, eff_rect, crop_rect, geom_err = split_target_crop(
+                        crop, rect, raw.get("crop_rect"), fw, fh)
+                    raw["_target_image"] = target_img
+                    raw["_target_effective_rect"] = eff_rect
+                    raw["_target_geometry_error"] = geom_err
+                    if target_img is not None and not geom_err:
+                        raw["sharpness"] = image_sharpness(target_img)
+                        raw["mean_saturation"] = mean_saturation(target_img)
+                        raw["reflection"] = (
+                            bool(raw.get("reflection"))
+                            or target_reflection_flag(target_img))
+                    else:
+                        raw["sharpness"] = 0.0
+                        raw["mean_saturation"] = 1.0
                 if row_ctx is None and raw.get("context_b64"):
                     ctx = decode_jpeg_b64(raw.get("context_b64"))
                     if ctx is not None:
@@ -432,10 +462,11 @@ class ObjectReviewService:
                     key, mono, raw.get("crop_pixels"), rect,
                     int(raw.get("frame_w") or tr.frame_w),
                     int(raw.get("frame_h") or tr.frame_h),
-                    sharpness=float(raw.get("sharpness", 0.0) or 0.0),
+                    sharpness=raw.get("sharpness"),
                     occluded_reason=occluded,
                     angle_tag=str(raw.get("angle_tag") or ""),
-                    reflection=reflected)
+                    reflection=reflected,
+                    crop_rect_px=raw.get("crop_rect"))
                 if row.get("_decoded_context") is not None:
                     self.evidence.add_context(key, mono, row["_decoded_context"])
             # Expire evidence buffers for tracks that no longer exist.

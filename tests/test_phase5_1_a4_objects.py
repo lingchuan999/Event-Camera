@@ -474,9 +474,10 @@ class TestReviewServicePipeline(unittest.TestCase):
     def _feed(self, svc, t, duration_ms, objects, step_ms=100, **kwargs):
         """Feed continuous frames so a track never times out artificially.
 
-        R2 requires genuinely different observations for a strong review. A
-        tiny rotation makes each synthetic frame a different moment instead of
-        replaying the identical crop; no mirroring or upscaling is involved.
+        R3 requires genuinely different observations for a strong review:
+        same-source translation/mirror/compression is one view. Alternate a
+        0°/18° rotation of the synthetic object so consecutive frames over
+        the 150 ms spacing carry two real views; no mirroring or upscaling.
         """
         end = t + duration_ms
         idx = 0
@@ -487,9 +488,14 @@ class TestReviewServicePipeline(unittest.TestCase):
                 item = dict(obj)
                 img = item.get("image")
                 if img is not None:
-                    # A one/two-pixel translation keeps native detail and
-                    # sharpness unchanged while representing a new moment.
-                    item["image"] = ImageChops.offset(img, idx % 3, 0)
+                    # Start with the rotated view so the final frame of a
+                    # long feed is the sharp native orientation (preserving
+                    # the original "sharper evidence arrived" timing).
+                    angle = 18.0 if idx % 2 == 0 else 0.0
+                    if angle:
+                        edge = img.getpixel((0, 0))
+                        item["image"] = img.rotate(angle, resample=Image.BILINEAR,
+                                                   fillcolor=edge)
                 varied.append(item)
             svc.process_row(make_row(t, varied, **kwargs))
             idx += 1

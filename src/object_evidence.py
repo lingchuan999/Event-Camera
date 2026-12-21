@@ -115,6 +115,93 @@ def view_fingerprint(image: Image.Image | np.ndarray | None) -> str:
     return f"{min(_pack(bits), _pack(bits[:, ::-1])):032x}"
 
 
+def view_feature(image: Image.Image | np.ndarray | None, size: int = 32) -> np.ndarray | None:
+    """Small zero-mean luminance map used for same-view comparison."""
+    if image is None:
+        return None
+    try:
+        if isinstance(image, Image.Image):
+            grey = image.convert("L")
+        else:
+            arr = np.asarray(image, dtype=np.float32)
+            if arr.ndim == 3:
+                arr = arr[..., :3].mean(axis=2)
+            grey = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+        arr = np.asarray(grey.resize((size, size), Image.BILINEAR), dtype=np.float32)
+    except Exception:
+        return None
+    arr = arr - float(arr.mean())
+    std = float(arr.std())
+    if std > 1e-6:
+        arr = arr / std
+    return arr
+
+
+def view_similarity(a: np.ndarray | None, b: np.ndarray | None) -> float:
+    """Best normalized correlation allowing mirror and a small 2-cell shift.
+
+    Same-source translation (1-3 px), mirror and slight JPEG compression stay
+    above ~0.95 on the 32x32 map; genuinely different object angles/rotations
+    drop well below 0.8. The threshold is a view-duplicate guard, not an
+    accuracy claim.
+    """
+    if a is None or b is None or a.shape != b.shape:
+        return 0.0
+    size = a.shape[0]
+    best = -1.0
+    for flipped in (b, b[:, ::-1]):
+        for dy in (-2, -1, 0, 1, 2):
+            for dx in (-2, -1, 0, 1, 2):
+                ys0 = max(0, dy)
+                ys1 = min(size, size + dy)
+                xs0 = max(0, dx)
+                xs1 = min(size, size + dx)
+                if ys1 - ys0 < 8 or xs1 - xs0 < 8:
+                    continue
+                aa = a[ys0:ys1, xs0:xs1]
+                bb = flipped[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
+                aa = aa - float(aa.mean())
+                bb = bb - float(bb.mean())
+                denom = float(np.sqrt((aa * aa).sum() * (bb * bb).sum()))
+                if denom <= 1e-6:
+                    continue
+                score = float((aa * bb).sum() / denom)
+                if score > best:
+                    best = score
+    return max(0.0, best)
+
+
+def same_view(a: CropItem | Image.Image | np.ndarray | None,
+              b: CropItem | Image.Image | np.ndarray | None,
+              threshold: float = 0.93) -> bool:
+    """True when two crops are the same observation (mirror/translation/JPEG)."""
+    if a is None or b is None:
+        return False
+    fa = a.view_feature if isinstance(a, CropItem) else view_feature(a)
+    fb = b.view_feature if isinstance(b, CropItem) else view_feature(b)
+    if fa is None or fb is None:
+        return False
+    return view_similarity(fa, fb) >= threshold
+
+
+def target_reflection_flag(image: Image.Image | np.ndarray | None) -> bool:
+    """Reflection heuristic measured on the original target region only."""
+    if image is None:
+        return False
+    if isinstance(image, Image.Image):
+        arr = np.asarray(image.convert("RGB"), dtype=np.float32)
+    else:
+        arr = np.asarray(image, dtype=np.float32)
+        if arr.ndim == 2:
+            arr = np.repeat(arr[..., None], 3, axis=2)
+        elif arr.shape[2] > 3:
+            arr = arr[..., :3]
+    if arr.size == 0:
+        return False
+    brightness = float(arr.mean())
+    return brightness > 232.0 and mean_saturation(image) < 0.10
+
+
 @dataclass
 class EvidenceConfig:
     buffer_window_ms: float = 3000.0
@@ -150,6 +237,10 @@ class CropItem:
     reflection: bool = False
     view_hash: str = ""
     detail_score: float = 0.0
+    crop_rect_px: tuple[int, int, int, int] = (0, 0, 0, 0)
+    effective_rect_px: tuple[int, int, int, int] = (0, 0, 0, 0)
+    geometry_error: str = ""
+    view_feature: Any = field(default=None, repr=False, compare=False)
 
     @property
     def width(self) -> int:
@@ -158,6 +249,67 @@ class CropItem:
     @property
     def height(self) -> int:
         return self.image.height
+
+
+def _rect4(value) -> tuple[int, int, int, int] | None:
+    try:
+        if isinstance(value, dict):
+            x, y, w, h = (value["x"], value["y"], value["w"], value["h"])
+        else:
+            x, y, w, h = value[:4]
+        return (int(round(float(x))), int(round(float(y))),
+                int(round(float(w))), int(round(float(h))))
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+
+def split_target_crop(image: Image.Image | None,
+                      rect_px: tuple[int, int, int, int] | None,
+                      crop_rect_px=None,
+                      frame_w: int = 0, frame_h: int = 0
+                      ) -> tuple[Image.Image | None, tuple[int, int, int, int],
+                                 tuple[int, int, int, int], str]:
+    """Extract the original target box out of a padded crop.
+
+    ``event_sim.cpp`` expands the target box by ``max(6, side/4)`` on every
+    side (and clips/caps the result). Quality metrics must be computed on the
+    original target pixels only; the padded background is context, never
+    evidence. Returns ``(target_image, effective_rect, crop_rect, error)``.
+    Effective rect handles frame-edge truncation.
+    """
+    if image is None:
+        return None, (0, 0, 0, 0), (0, 0, 0, 0), "no_image"
+    target = _rect4(rect_px) if rect_px is not None else None
+    if target is None or target[2] <= 0 or target[3] <= 0:
+        return None, (0, 0, 0, 0), (0, 0, 0, 0), "invalid_target_rect"
+    if crop_rect_px is None:
+        # Legacy callers pass the exact target crop as the image. Keep that
+        # contract; the production C++ path always supplies crop_rect.
+        fw = int(frame_w) if frame_w and frame_w > 0 else image.width
+        fh = int(frame_h) if frame_h and frame_h > 0 else image.height
+        x0, y0 = max(0, target[0]), max(0, target[1])
+        x1 = min(fw, target[0] + target[2])
+        y1 = min(fh, target[1] + target[3])
+        eff = (x0, y0, max(0, x1 - x0), max(0, y1 - y0))
+        return image, eff, (target[0], target[1], image.width, image.height), ""
+    crop = _rect4(crop_rect_px)
+    if crop is None or crop[2] <= 0 or crop[3] <= 0:
+        return None, (0, 0, 0, 0), crop or (0, 0, 0, 0), "invalid_crop_rect"
+    if (crop[2], crop[3]) != (image.width, image.height):
+        return (None, (0, 0, 0, 0), crop, "crop_rect_size_mismatch")
+    fw = int(frame_w) if frame_w and frame_w > 0 else crop[0] + crop[2]
+    fh = int(frame_h) if frame_h and frame_h > 0 else crop[1] + crop[3]
+    # Intersect original box with the actual crop and the frame bounds.
+    ix0 = max(target[0], crop[0], 0)
+    iy0 = max(target[1], crop[1], 0)
+    ix1 = min(target[0] + target[2], crop[0] + crop[2], fw)
+    iy1 = min(target[1] + target[3], crop[1] + crop[3], fh)
+    if ix1 <= ix0 or iy1 <= iy0:
+        return None, (0, 0, 0, 0), crop, "target_outside_crop"
+    rel = (ix0 - crop[0], iy0 - crop[1], ix1 - crop[0], iy1 - crop[1])
+    target_img = image.crop(rel).convert("RGB")
+    eff = (ix0, iy0, ix1 - ix0, iy1 - iy0)
+    return target_img, eff, crop, ""
 
 
 @dataclass
@@ -193,19 +345,42 @@ class TrackEvidenceStore:
     def add_crop(self, track_key: str, ts_ms: float, image: Image.Image | None,
                  rect_px: tuple[int, int, int, int], frame_w: int, frame_h: int,
                  *, sharpness: float | None = None, occluded_reason: str = "",
-                 angle_tag: str = "", reflection: bool = False) -> CropItem | None:
+                 angle_tag: str = "", reflection: bool = False,
+                 crop_rect_px=None) -> CropItem | None:
         if image is None:
             return None
-        img = image.convert("RGB") if isinstance(image, Image.Image) else Image.fromarray(np.asarray(image, dtype=np.uint8))
-        # A crop is kept at its native size. Nothing is upscaled here.
-        if img.width <= 0 or img.height <= 0:
+        raw = image.convert("RGB") if isinstance(image, Image.Image) else Image.fromarray(np.asarray(image, dtype=np.uint8))
+        if raw.width <= 0 or raw.height <= 0:
             return None
-        sharp = image_sharpness(img) if sharpness is None else float(sharpness)
-        item = CropItem(ts_ms=float(ts_ms), image=img, rect_px=tuple(int(v) for v in rect_px),
-                        sharpness=sharp, frame_w=int(frame_w), frame_h=int(frame_h),
-                        occluded_reason=occluded_reason, angle_tag=angle_tag,
-                        reflection=bool(reflection), view_hash=view_fingerprint(img),
-                        detail_score=detail_score(img))
+        target_img, eff_rect, crop_rect, geom_err = split_target_crop(
+            raw, rect_px, crop_rect_px, frame_w, frame_h)
+        if target_img is None or geom_err:
+            # Keep a placeholder so select() records the geometry reason while
+            # tracking continues on the original box.
+            blank = Image.new("RGB", (1, 1), (0, 0, 0))
+            item = CropItem(
+                ts_ms=float(ts_ms), image=blank, rect_px=tuple(int(v) for v in rect_px),
+                sharpness=0.0, frame_w=int(frame_w), frame_h=int(frame_h),
+                occluded_reason=occluded_reason, angle_tag=angle_tag,
+                reflection=bool(reflection), view_hash="",
+                detail_score=0.0, crop_rect_px=crop_rect, effective_rect_px=eff_rect,
+                geometry_error=geom_err or "invalid_crop",
+                view_feature=None)
+        else:
+            # A crop is kept at its native target size. Nothing is upscaled and
+            # padded background never contributes area/sharpness/detail.
+            img = target_img
+            sharp = image_sharpness(img) if sharpness is None else float(sharpness)
+            item = CropItem(
+                ts_ms=float(ts_ms), image=img,
+                rect_px=tuple(int(v) for v in rect_px),
+                sharpness=sharp, frame_w=int(frame_w), frame_h=int(frame_h),
+                occluded_reason=occluded_reason, angle_tag=angle_tag,
+                reflection=bool(reflection) or target_reflection_flag(img),
+                view_hash=view_fingerprint(img),
+                detail_score=detail_score(img),
+                crop_rect_px=crop_rect, effective_rect_px=eff_rect,
+                geometry_error="", view_feature=view_feature(img))
         buf = self._buffers.setdefault(track_key, deque())
         buf.append(item)
         while len(buf) > self.cfg.max_crops_per_track:
@@ -278,14 +453,18 @@ class TrackEvidenceStore:
         usable: list[CropItem] = []
         reasons: list[str] = []
         for c in window:
+            if c.geometry_error:
+                reasons.append("invalid_geometry")
+                continue
             if c.reflection:
                 reasons.append("reflection")
                 continue
             if c.occluded_reason:
                 reasons.append(c.occluded_reason)
                 continue
-            # Native-pixel budget: never interpolate a tiny ROI into a fake
-            # "high resolution" crop, and never let a bright reflection vote.
+            # Native-pixel budget on the original target only: never
+            # interpolate a tiny ROI into a fake "high resolution" crop, and
+            # never let padded background or a bright reflection vote.
             if min(c.width, c.height) < self.cfg.min_crop_side or \
                     c.width * c.height < self.cfg.min_effective_pixels:
                 reasons.append("too_small")
@@ -313,6 +492,7 @@ class TrackEvidenceStore:
             "detail_class": detail_class,
             "independent_frames": 0,
             "buffer_window_ms": self.cfg.buffer_window_ms,
+            "target_pixels_only": True,
         }
         if not usable:
             reason = reasons[0] if reasons else "no_frames"
@@ -320,26 +500,32 @@ class TrackEvidenceStore:
                 reason = "low_clarity"
             elif "too_small" in reasons:
                 reason = "too_small"
+            elif "invalid_geometry" in reasons:
+                reason = "invalid_geometry"
             elif "reflection" in reasons:
                 reason = "reflection"
             elif "occluded" in reasons or "occluded_partial" in reasons:
                 reason = "occluded"
             return ReviewEvidence(status="wait", reason=reason, meta=base_meta)
 
-        # Select genuinely different observations: a mirror, resize or repeat of
-        # the same frame shares a view_hash and cannot supply a second vote.
+        # Select genuinely different observations: same-source translation,
+        # mirror, JPEG recompression or repeated frames are one view; every
+        # pair of selected timestamps must be >= min_frame_gap_ms apart.
         ranked = sorted(usable, key=lambda c: (-c.detail_score, -c.sharpness))
         selected: list[CropItem] = []
-        selected_hashes: set[str] = set()
+        dup_views = 0
+        gap_rejected = 0
         for c in ranked:
             if len(selected) >= self.cfg.max_frames:
                 break
-            if c.view_hash in selected_hashes:
+            if any(same_view(c, s) for s in selected):
+                dup_views += 1
                 continue
-            if selected and abs(c.ts_ms - selected[-1].ts_ms) < self.cfg.min_frame_gap_ms:
+            if any(abs(c.ts_ms - s.ts_ms) < self.cfg.min_frame_gap_ms
+                   for s in selected):
+                gap_rejected += 1
                 continue
             selected.append(c)
-            selected_hashes.add(c.view_hash)
         selected.sort(key=lambda c: c.ts_ms)
         strong_needed = 1 if user_selected else self.cfg.min_frames_strong
         independent_frames = len(selected)
@@ -347,8 +533,10 @@ class TrackEvidenceStore:
             "selected_frames": len(selected),
             "independent_frames": independent_frames,
             "view_hashes": [c.view_hash for c in selected],
-            "duplicate_frames": len(usable) - independent_frames,
-            "detail_score_min": round(min(c.detail_score for c in selected), 3),
+            "duplicate_frames": dup_views,
+            "gap_rejected_frames": gap_rejected,
+            "detail_score_min": round(min(c.detail_score for c in selected), 3)
+            if selected else 0.0,
         })
         if independent_frames < strong_needed:
             base_meta["reason"] = "insufficient_independent_frames"
@@ -364,6 +552,8 @@ class TrackEvidenceStore:
                 "ts_ms": round(c.ts_ms, 1),
                 "px": [c.width, c.height],
                 "rect_px": list(c.rect_px),
+                "effective_rect_px": list(c.effective_rect_px),
+                "crop_rect_px": list(c.crop_rect_px),
                 "sharpness": round(c.sharpness, 2),
                 "detail_score": round(c.detail_score, 3),
                 "view_hash": c.view_hash,
@@ -372,6 +562,7 @@ class TrackEvidenceStore:
             "sharpness_mean": round(sum(c.sharpness for c in selected) / len(selected), 2),
             "sharpness_min": round(min(c.sharpness for c in selected), 2),
             "native_pixels_only": True,
+            "target_pixels_only": True,
             "upscaled": False,
             "context": "available" if context is not None else "missing",
         })

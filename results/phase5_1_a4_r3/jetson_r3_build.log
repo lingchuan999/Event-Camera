@@ -1,0 +1,37 @@
+SOURCE_HASH_CHECK: all 13 files MATCH local<->jetson /tmp/ec_r3_build
+66751ddf70d6aa4619047b30d02428aaa759ea16ea8c627060c1742ce17aba99  netcam/gateway.py
+327629a1d4a868b8359c261d1fb3cf96f595d4a11ec7a864ef0b93bf622ff8fb  netcam/web/watch.html
+9100a1b9e0bd863d09367f5aa1d5db80a6fc534e090cde8b76f2ee966928f937  scripts/run_jetson.py
+59c855831a1f984a72a308838b67b26b9d8fc4d88cf0f14ca94c223f0f721b6b  src/event_sim.cpp
+e96772c2f4a71ed4136a3cd1b757d5938038d9f2f3e1f9d940581eb7bbbbd8df  src/object_evidence.py
+f2c5da19ede7789642089835670f56c1d7f1ac7c5bef32b98c6a5bf0493255a7  src/object_review.py
+e7a5914462a0066bd2a6f3d9a388f1c3aa616c59098135c65e24a0d1a432e798  src/object_tracking.py
+9b9ceefa117813955d90b70ea2077a5aa3773ef3a6e0f0bbc3c0725c0c234a12  src/vlm_worker.py
+f57aedfa510a5e10d469e8c4414cf64f4258e4c4213ca0f384f808b5837cda1b  tests/test_phase5_1_a4_objects.py
+c2715e81af99d6289e879bcfec5cbb95ea6b5aa5ba8275a924bffec5029bafb9  tests/test_phase5_1_a4_r2.py
+94c121611d4855295bd4be7e218b4754945ecff56b0b12eded33169964561f17  tests/test_phase5_1_a4_r3.py
+aed5b302801db27465eb579686463a074bb2db90df3d2f5a87ae0b805561d930  tools/phase5_1_a4_r3_context_compare.py
+c60051f11a805bcbf164ebde783a3e7f4171053e568cdcab2a32e6cdd92f6068  tools/phase5_1_a4_r3_eval.py
+FULL_BUILD=0
+/usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_87 -c src/event_cuda.cu -o build/event_cuda.o
+/usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_87 -c src/yolo_preprocess.cu -o build/yolo_preprocess.o
+g++ -O3 -std=c++17 -Wall -Wextra -pthread -I/usr/include/opencv4 -I/usr/local/include/opencv4 -DUSE_CUDA -I/usr/local/cuda/include -DUSE_TRT -c src/trt_detector.cpp -o build/trt_detector.o
+g++ -O3 -std=c++17 -Wall -Wextra -pthread -I/usr/include/opencv4 -I/usr/local/include/opencv4 -DUSE_CUDA -I/usr/local/cuda/include -DUSE_TRT -Ibuild -o build/event_sim src/event_sim.cpp build/event_cuda.o build/yolo_preprocess.o build/trt_detector.o -pthread -L/usr/local/lib -lopencv_gapi -lopencv_highgui -lopencv_ml -lopencv_objdetect -lopencv_photo -lopencv_stitching -lopencv_video -lopencv_calib3d -lopencv_features2d -lopencv_dnn -lopencv_flann -lopencv_videoio -lopencv_imgcodecs -lopencv_imgproc -lopencv_core -L/usr/local/cuda/lib64 -lcudart -lnvinfer
+TEST_BUILD=0
+==test_object_ipc==
+test_object_ipc OK (sent=4, dropped=4, slow=1)
+exit=0
+==test_gate==
+exit=0
+==test_tracker==
+Tracker OK
+exit=0
+==test_frame_seq==
+frame_seq tests: PASS
+exit=0
+
+== FINAL VERSION CHECK (after all local edits) ==
+17/17 r3_working_tree files MATCH local manifest in Jetson /tmp/ec_r3_build.
+scripts/run_jetson.py hash updated for --vlm-ctx (Python only); C++ sources unchanged since FULL_BUILD=0 above.
+Jetson Python regression: Ran 63 tests OK (skipped=4) - see jetson_r3_py_tests.log.
+No official deployment, service or network configuration was modified.

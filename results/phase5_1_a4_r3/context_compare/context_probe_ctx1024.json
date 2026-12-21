@@ -1,0 +1,213 @@
+{
+  "context_label": "ctx1024",
+  "vlm_url": "http://127.0.0.1:18099",
+  "records": [
+    {
+      "probe": "standard_3x96x72",
+      "context_label": "ctx1024",
+      "packet_size": [
+        336,
+        302
+      ],
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1006.95
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 588.72
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 216,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 795.22
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 14763
+      },
+      "packet_bytes": 14763,
+      "packet_sha256": "4e583ce483a67d1cb05eb6f7f6da7be93b88be7f2bef9f8cac83729d41ba55ff",
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.809,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 457,
+          "total_tokens": 492,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      ],
+      "raw_preview": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色U盘，白色接口\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色U盘，白色接口"
+        ],
+        "cannot_distinguish": false
+      }
+    },
+    {
+      "probe": "large_3x480x360",
+      "context_label": "ctx1024",
+      "packet_size": [
+        1472,
+        590
+      ],
+      "packet_layout": {
+        "width": 1472,
+        "height": 590,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 480,
+            "h": 360,
+            "sharpness": 314.64
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 496,
+            "y": 8,
+            "w": 480,
+            "h": 360,
+            "sharpness": 191.81
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 984,
+            "y": 8,
+            "w": 480,
+            "h": 360,
+            "sharpness": 232.7
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 402,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 72687
+      },
+      "packet_bytes": 72687,
+      "packet_sha256": "f40e2179ab6d6f95186f6a5ed07e5a81d88d30199a45282e87ac77c1ac74b874",
+      "stage": "http_error",
+      "error": "HTTPError: HTTP Error 400: Bad Request",
+      "elapsed_s": 0.155,
+      "model_requests": 0,
+      "finish_reason": null,
+      "reasoning_chars": [],
+      "usage": [],
+      "raw_preview": "",
+      "parsed": null
+    },
+    {
+      "probe": "max_3x480x480",
+      "context_label": "ctx1024",
+      "packet_size": [
+        1472,
+        710
+      ],
+      "packet_layout": {
+        "width": 1472,
+        "height": 710,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 480,
+            "h": 480,
+            "sharpness": 291.81
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 496,
+            "y": 8,
+            "w": 480,
+            "h": 480,
+            "sharpness": 178.53
+          },
+          {
+            "kind": "crop",
+            "index": 3,
+            "x": 984,
+            "y": 8,
+            "w": 480,
+            "h": 480,
+            "sharpness": 218.28
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 522,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 91395
+      },
+      "packet_bytes": 91395,
+      "packet_sha256": "430d3f63c0ff1a6900aa9ed3da5655dd17883209066d48e3a6bd31177b08f82d",
+      "stage": "http_error",
+      "error": "HTTPError: HTTP Error 400: Bad Request",
+      "elapsed_s": 0.229,
+      "model_requests": 0,
+      "finish_reason": null,
+      "reasoning_chars": [],
+      "usage": [],
+      "raw_preview": "",
+      "parsed": null
+    }
+  ]
+}

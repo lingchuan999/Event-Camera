@@ -1,0 +1,17 @@
+{
+  "root": "/tmp/ec_r3_build",
+  "manifest": "results/phase5_1_a4_r3/version_manifest.json",
+  "section": "r3_working_tree",
+  "checked": 17,
+  "matched": 17,
+  "status": "PASS",
+  "problems": []
+}
+VERIFY_EXIT=0
+PYTEST_EXIT=0
+test_vlm_unavailable_marks_uncertain_and_worker_keeps_running (tests.test_phase5_1_a4_worker.TestA4WorkerProcess) ... ok
+
+----------------------------------------------------------------------
+Ran 63 tests in 18.695s
+
+OK (skipped=4)

@@ -219,6 +219,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help='Deploy trigger threshold %% (default: 2.0 live, 0.4 synth; playback soak uses 0.5)')
     parser.add_argument('--vlm-max-tokens', type=int, default=DEFAULT_VLM_MAX_TOKENS)
     parser.add_argument('--vlm-poll-ms', type=float, default=DEFAULT_VLM_POLL_MS)
+    parser.add_argument('--vlm-ctx', type=int, default=DEFAULT_VLM_CTX,
+                        help='Isolated llama-server context size (formal default 1024; '
+                             '4096 is required for large 3x480 review packets, see R3 report)')
     parser.add_argument('--manifest-out', default='')
     parser.add_argument('--audio-events', action='store_true',
                         help='C922 only: attach local YAMNet candidate labels to visual alerts')
@@ -243,6 +246,8 @@ def main():
     args = parser.parse_args()
     if args.audio_events and (args.source != 'c922' or args.no_vlm):
         parser.error('--audio-events requires c922 with the alert worker enabled')
+    if args.vlm_ctx < 512:
+        parser.error('--vlm-ctx must be >= 512')
     object_tracking, object_tracking_reason = resolve_object_tracking(args)
     if args.object_config and not object_tracking:
         print(f"[WARN] --object-config ignored: object tracking disabled ({object_tracking_reason})",
@@ -299,7 +304,7 @@ def main():
             if not args.no_vlm:
                 model = subprocess.Popen([
                     LLAMA, '-m', weights, '--mmproj', projector, '-ngl', '99',
-                    '-c', '1024', '--parallel', '1', '--cache-ram', '0',
+                    '-c', str(args.vlm_ctx), '--parallel', '1', '--cache-ram', '0',
                     '--reasoning-budget', '0', '--port', str(args.model_port),
                     '--host', '127.0.0.1'])
                 children.append(model)
@@ -340,7 +345,7 @@ def main():
                 tracker=args.tracker_mode,
                 trigger_pct=eff_trigger_pct,
                 vlm_enabled=not args.no_vlm,
-                vlm_ctx=DEFAULT_VLM_CTX,
+                vlm_ctx=args.vlm_ctx,
                 vlm_max_tokens=args.vlm_max_tokens,
                 vlm_poll_ms=args.vlm_poll_ms,
                 extra=build_manifest_extra(args, fast, worker_cmd, object_tracking,
