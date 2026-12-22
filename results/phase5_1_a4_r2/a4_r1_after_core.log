@@ -1,0 +1,6 @@
+........................................s[WARN] --object-tracking disabled because the VLM worker is off (--no-vlm)
+...............
+----------------------------------------------------------------------
+Ran 56 tests in 41.218s
+
+OK (skipped=1)

@@ -1,0 +1,80 @@
+{
+  "asset_sha256": {
+    "yamnet.tflite": "e193da5676a2fdb7a3702c10fba62aa27d76f64e4534467443811c1a2ff1667d",
+    "classes.csv": "cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2",
+    "esc50.csv": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246"
+  },
+  "window_samples": 15600,
+  "hop_samples": 7680,
+  "sample_rate": 16000,
+  "score_threshold": 0.1,
+  "classes": {},
+  "silence_control": {
+    "windows": 9,
+    "labels": [
+      "Silence"
+    ],
+    "target_hits": []
+  },
+  "macro_f1_heldout": 0.9358,
+  "heldout": {
+    "dog": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rain": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.9062,
+      "f1": 0.9508
+    },
+    "rooster": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "clock_tick": {
+      "tp": 21,
+      "fp": 0,
+      "fn": 11,
+      "precision": 1.0,
+      "recall": 0.6562,
+      "f1": 0.7925
+    }
+  },
+  "mixes": {
+    "dog_at_-5dB": {
+      "pairs": 32,
+      "both_clip": 17,
+      "dog_only": 4,
+      "rain_only": 7,
+      "neither": 4,
+      "same_window": 0
+    },
+    "dog_at_+0dB": {
+      "pairs": 32,
+      "both_clip": 19,
+      "dog_only": 11,
+      "rain_only": 2,
+      "neither": 0,
+      "same_window": 0
+    },
+    "dog_at_+5dB": {
+      "pairs": 32,
+      "both_clip": 16,
+      "dog_only": 16,
+      "rain_only": 0,
+      "neither": 0,
+      "same_window": 0
+    }
+  }
+}

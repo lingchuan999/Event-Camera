@@ -1,0 +1,241 @@
+EEEEEEEEEE.E.FFF.F.FEEE
+======================================================================
+ERROR: test_grounded_evidence_survives_a_dropped_frame (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_grounded_evidence_survives_a_dropped_frame)
+A dropped frame between observations must not discard the fall.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 79, in test_grounded_evidence_survives_a_dropped_frame
+    tracker.observe(obs(1000, 0.4, 0.5, 0.2))
+                    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_long_gap_does_not_stall_in_suspected (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_long_gap_does_not_stall_in_suspected)
+The 3 s semantic cooldown must not pin the state machine.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 72, in test_long_gap_does_not_stall_in_suspected
+    decisions = [tracker.observe(obs(t, cy, h, w)) for t, _cx, cy, h, w in frames]
+                                 ~~~^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_publication_survives_missing_semantic_answer (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_publication_survives_missing_semantic_answer)
+The fall must publish even when the VLM never answered.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 95, in test_publication_survives_missing_semantic_answer
+    decision = tracker.observe(obs(t, 0.78, 0.15, 0.5, level="normal"))
+                               ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_short_gap_reaches_alert (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_short_gap_reaches_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 61, in test_short_gap_reaches_alert
+    decisions = [tracker.observe(obs(t, cy, h, w)) for t, _cx, cy, h, w in frames]
+                                 ~~~^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_identical_cell_phone_box_is_not_alert (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_identical_cell_phone_box_is_not_alert)
+Codex: the exact same geometry labelled ``cell phone``.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 124, in test_identical_cell_phone_box_is_not_alert
+    decision = tracker.observe(obs(t, 0.78, 0.15, 0.5, motion=0,
+                               ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                   label="cell phone"))
+                                   ^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_merge_does_not_upgrade_from_another_person (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_merge_does_not_upgrade_from_another_person)
+apply_fall_decision must not lift the shared alert off p1's evidence.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 158, in test_merge_does_not_upgrade_from_another_person
+    tracker.observe(obs(1000, 0.4, 0.5, 0.2, pid="1"))
+                    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_non_person_target_is_ignored_entirely (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_non_person_target_is_ignored_entirely)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 132, in test_non_person_target_is_ignored_entirely
+    decision = tracker.observe(obs(t, 0.78, 0.15, 0.5, motion=0,
+                               ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                   label="cell phone"))
+                                   ^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_real_fall_after_upright_baseline_still_alerts (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_real_fall_after_upright_baseline_still_alerts)
+The fix must not weaken genuine fall detection.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 140, in test_real_fall_after_upright_baseline_still_alerts
+    tracker.observe(obs(1000, 0.4, 0.5, 0.2))
+                    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_single_person_evidence_does_not_leak_to_others (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_single_person_evidence_does_not_leak_to_others)
+D3-adjacent: one person's fall must not upgrade another.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 148, in test_single_person_evidence_does_not_leak_to_others
+    tracker.observe(obs(1000, 0.4, 0.5, 0.2, pid="1"))
+                    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_static_lying_from_the_first_frame_is_not_alert (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_static_lying_from_the_first_frame_is_not_alert)
+Codex: the very first frame already lying down must not alert.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 116, in test_static_lying_from_the_first_frame_is_not_alert
+    decision = tracker.observe(obs(t, 0.78, 0.15, 0.5, motion=0))
+                               ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 33, in obs
+    return Observation(person_id=pid, t_ms=t, cx=0.5, cy=cy, h=h, w=w,
+                       vlm_level=level, vlm_text=text, motion_px_s=motion,
+                       visible=visible, label=label,
+                       frame_w=frame_w, frame_h=frame_h)
+TypeError: Observation.__init__() got an unexpected keyword argument 'label'
+
+======================================================================
+ERROR: test_restart_rebuild_ignores_suppressed_rows (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_restart_rebuild_ignores_suppressed_rows)
+Rebuilding from alerts.jsonl must not re-publish suppressed rows.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 211, in test_restart_rebuild_ignores_suppressed_rows
+    from alert_policy import rebuild_dedup_state
+ImportError: cannot import name 'rebuild_dedup_state' from 'alert_policy' (/home/cuizhekai/Projects/EventCamera/src/alert_policy.py)
+
+======================================================================
+ERROR: test_negative_examples_come_from_the_other_classes (tests.test_phase5_1_a2_regressions.TestD6AudioMetrics.test_negative_examples_come_from_the_other_classes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 299, in test_negative_examples_come_from_the_other_classes
+    from phase5_1_a1_audio_eval import class_scores_from_clips
+ModuleNotFoundError: No module named 'phase5_1_a1_audio_eval'
+
+======================================================================
+ERROR: test_prf_uses_the_real_false_positive_count (tests.test_phase5_1_a2_regressions.TestD6AudioMetrics.test_prf_uses_the_real_false_positive_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 286, in test_prf_uses_the_real_false_positive_count
+    from phase5_1_a1_audio_eval import prf
+ModuleNotFoundError: No module named 'phase5_1_a1_audio_eval'
+
+======================================================================
+ERROR: test_single_label_prediction_picks_one_class_per_clip (tests.test_phase5_1_a2_regressions.TestD6AudioMetrics.test_single_label_prediction_picks_one_class_per_clip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 293, in test_single_label_prediction_picks_one_class_per_clip
+    from phase5_1_a1_audio_eval import single_label_prediction
+ModuleNotFoundError: No module named 'phase5_1_a1_audio_eval'
+
+======================================================================
+FAIL: test_session_is_part_of_the_key (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_session_is_part_of_the_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 206, in test_session_is_part_of_the_key
+    self.assertTrue(dedup.decide(b, 1100).announce,
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "a new session must not be suppressed by the old one")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : a new session must not be suppressed by the old one
+
+======================================================================
+FAIL: test_two_people_one_second_apart_both_publish (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_two_people_one_second_apart_both_publish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 178, in test_two_people_one_second_apart_both_publish
+    self.assertTrue(dedup.decide(second, 2000).announce,
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "a different person must not be suppressed")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : a different person must not be suppressed
+
+======================================================================
+FAIL: test_crop_must_come_from_the_colour_frame (tests.test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_crop_must_come_from_the_colour_frame)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 251, in test_crop_must_come_from_the_colour_frame
+    self.assertNotIn("手部高清裁剪", prompt,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+                     "a crop taken from the event view is not a colour crop")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '手部高清裁剪' unexpectedly found in '有效历史帧2张。检测候选与速度（右下为正）：#9 手持物（有干净手部高清裁剪） dx=2。图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。候选可能错误。手中物品看不清时写手持物，勿推测品名。' : a crop taken from the event view is not a colour crop
+
+======================================================================
+FAIL: test_prompt_with_an_invalid_crop_must_fall_back (tests.test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_with_an_invalid_crop_must_fall_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 245, in test_prompt_with_an_invalid_crop_must_fall_back
+    self.assertNotIn("手部高清裁剪", prompt)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '手部高清裁剪' unexpectedly found in '有效历史帧2张。检测候选与速度（右下为正）：#9 手持物（有干净手部高清裁剪） dx=2。图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。候选可能错误。手中物品看不清时写手持物，勿推测品名。'
+
+======================================================================
+FAIL: test_manifest_has_no_duplicate_paths_or_contents (tests.test_phase5_1_a2_regressions.TestD5DatasetIntegrity.test_manifest_has_no_duplicate_paths_or_contents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_regressions.py", line 265, in test_manifest_has_no_duplicate_paths_or_contents
+    self.assertEqual(len(ids), len(set(ids)), "duplicate sample ids")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 180 != 179 : duplicate sample ids
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.006s
+
+FAILED (failures=5, errors=14)

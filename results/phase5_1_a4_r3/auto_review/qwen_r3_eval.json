@@ -1,0 +1,1472 @@
+{
+  "purpose": "R3 automatic-review screening/recovery; static probes are separate",
+  "selection_mode": "user_selected=False (ObjectReviewService automatic path)",
+  "model": "Qwen3.5-2B-Q4_K_M (isolated llama-server, reasoning off)",
+  "vlm_url": "http://127.0.0.1:18099",
+  "prompt_version": "r3-production-build-review-prompt",
+  "summary": {
+    "synthetic_padded_48x36": {
+      "n": 6,
+      "model_requests": 0,
+      "parse_ok": 0,
+      "correct": 0,
+      "wrong": 0,
+      "unknown_label": 0,
+      "unnamed": 6,
+      "rejected": 6,
+      "notifications": 0,
+      "no_box": 0,
+      "final_states": {
+        "uncertain": 6
+      },
+      "avg_elapsed_s": 0.0
+    },
+    "clear_recovery": {
+      "n": 6,
+      "model_requests": 6,
+      "parse_ok": 6,
+      "correct": 5,
+      "wrong": 1,
+      "unknown_label": 0,
+      "unnamed": 0,
+      "rejected": 0,
+      "notifications": 6,
+      "no_box": 0,
+      "final_states": {
+        "confirmed": 6
+      },
+      "avg_elapsed_s": 1.629
+    },
+    "no_box_segment": {
+      "n": 1,
+      "model_requests": 0,
+      "parse_ok": 0,
+      "correct": 0,
+      "wrong": 0,
+      "unknown_label": 0,
+      "unnamed": 0,
+      "rejected": 0,
+      "notifications": 0,
+      "no_box": 3,
+      "final_states": {
+        "no_box": 1
+      },
+      "avg_elapsed_s": 0.0
+    }
+  },
+  "r2_original_preserved": {
+    "source": "results/phase5_1_a4_r2/qwen_audit/qwen_static_eval.json",
+    "records": 60,
+    "model_requests": 36,
+    "quality_rejected": 24,
+    "selection_mode": "user_selected=True (static single/multi-view probes)",
+    "conditions": {
+      "neutral": {
+        "n": 12,
+        "requests": 12,
+        "quality_reject": 0
+      },
+      "packet": {
+        "n": 12,
+        "requests": 12,
+        "quality_reject": 0
+      },
+      "mid": {
+        "n": 12,
+        "requests": 12,
+        "quality_reject": 0
+      },
+      "small": {
+        "n": 12,
+        "requests": 0,
+        "quality_reject": 12
+      },
+      "small_nohint": {
+        "n": 12,
+        "requests": 0,
+        "quality_reject": 12
+      }
+    },
+    "abc_records": 36,
+    "abc_requests": 36,
+    "erratum": "R2 audit is 60 records, 36 real HTTP requests and 24 quality-gate rejections; earlier handoff wording '48 条记录仅 12 张图' is corrected here. These static probes used user_selected=True and are listed separately from R3 automatic review."
+  },
+  "records": [
+    {
+      "condition": "synthetic_padded_48x36",
+      "sample_id": "usb_002",
+      "truth_class": "usb",
+      "select_status": "wait",
+      "select_reason": "too_small",
+      "select_meta": {
+        "observed_frames": 2,
+        "usable_frames": 0,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 0,
+        "detail_class": "low",
+        "independent_frames": 0,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true
+      },
+      "service_request_dispatched": false,
+      "model_requests": 0,
+      "service_errors": [],
+      "notifications": 0,
+      "state": "uncertain",
+      "label": "未知",
+      "display_text": "未确定",
+      "uncertainty_reason": "too_small",
+      "confidence_announced": false
+    },
+    {
+      "condition": "synthetic_padded_48x36",
+      "sample_id": "usb_003",
+      "truth_class": "usb",
+      "select_status": "wait",
+      "select_reason": "too_small",
+      "select_meta": {
+        "observed_frames": 2,
+        "usable_frames": 0,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 0,
+        "detail_class": "low",
+        "independent_frames": 0,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true
+      },
+      "service_request_dispatched": false,
+      "model_requests": 0,
+      "service_errors": [],
+      "notifications": 0,
+      "state": "uncertain",
+      "label": "未知",
+      "display_text": "未确定",
+      "uncertainty_reason": "too_small",
+      "confidence_announced": false
+    },
+    {
+      "condition": "synthetic_padded_48x36",
+      "sample_id": "usb_006",
+      "truth_class": "usb",
+      "select_status": "wait",
+      "select_reason": "too_small",
+      "select_meta": {
+        "observed_frames": 2,
+        "usable_frames": 0,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 0,
+        "detail_class": "low",
+        "independent_frames": 0,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true
+      },
+      "service_request_dispatched": false,
+      "model_requests": 0,
+      "service_errors": [],
+      "notifications": 0,
+      "state": "uncertain",
+      "label": "未知",
+      "display_text": "未确定",
+      "uncertainty_reason": "too_small",
+      "confidence_announced": false
+    },
+    {
+      "condition": "synthetic_padded_48x36",
+      "sample_id": "usb_009",
+      "truth_class": "usb",
+      "select_status": "wait",
+      "select_reason": "too_small",
+      "select_meta": {
+        "observed_frames": 2,
+        "usable_frames": 0,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 0,
+        "detail_class": "low",
+        "independent_frames": 0,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true
+      },
+      "service_request_dispatched": false,
+      "model_requests": 0,
+      "service_errors": [],
+      "notifications": 0,
+      "state": "uncertain",
+      "label": "未知",
+      "display_text": "未确定",
+      "uncertainty_reason": "too_small",
+      "confidence_announced": false
+    },
+    {
+      "condition": "synthetic_padded_48x36",
+      "sample_id": "usb_017",
+      "truth_class": "usb",
+      "select_status": "wait",
+      "select_reason": "too_small",
+      "select_meta": {
+        "observed_frames": 2,
+        "usable_frames": 0,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 0,
+        "detail_class": "low",
+        "independent_frames": 0,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true
+      },
+      "service_request_dispatched": false,
+      "model_requests": 0,
+      "service_errors": [],
+      "notifications": 0,
+      "state": "uncertain",
+      "label": "未知",
+      "display_text": "未确定",
+      "uncertainty_reason": "too_small",
+      "confidence_announced": false
+    },
+    {
+      "condition": "synthetic_padded_48x36",
+      "sample_id": "usb_027",
+      "truth_class": "usb",
+      "select_status": "wait",
+      "select_reason": "too_small",
+      "select_meta": {
+        "observed_frames": 2,
+        "usable_frames": 0,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 0,
+        "detail_class": "low",
+        "independent_frames": 0,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true
+      },
+      "service_request_dispatched": false,
+      "model_requests": 0,
+      "service_errors": [],
+      "notifications": 0,
+      "state": "uncertain",
+      "label": "未知",
+      "display_text": "未确定",
+      "uncertainty_reason": "too_small",
+      "confidence_announced": false
+    },
+    {
+      "condition": "clear_recovery",
+      "sample_id": "usb_002",
+      "truth_class": "usb",
+      "first_padded_request_dispatched": false,
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.78,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 37,
+          "prompt_tokens": 445,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U形金属外壳",
+          "USB接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw_preview": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U形金属外壳\", \"USB接口\"], \"cannot_distinguish\": false}",
+      "packet_bytes": 10304,
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1506.85
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 820.52
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 10304
+      },
+      "evidence_meta": {
+        "observed_frames": 6,
+        "usable_frames": 4,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 6912,
+        "detail_class": "medium",
+        "independent_frames": 2,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true,
+        "selected_frames": 2,
+        "view_hashes": [
+          "ffffffffffff7fff703f003f003f003f4003e701e740e5c0ff81ffe1ffffffff",
+          "fffffffffffffefffe3ffc0f9c0700000000000002fa80cdffcfffffffffffff"
+        ],
+        "duplicate_frames": 2,
+        "gap_rejected_frames": 0,
+        "detail_score_min": 0.099,
+        "frames": [
+          {
+            "ts_ms": 2000.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 1506.85,
+            "detail_score": 0.099,
+            "view_hash": "ffffffffffff7fff703f003f003f003f4003e701e740e5c0ff81ffe1ffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 2300.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 820.52,
+            "detail_score": 0.102,
+            "view_hash": "fffffffffffffefffe3ffc0f9c0700000000000002fa80cdffcfffffffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1163.68,
+        "sharpness_min": 820.52,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available",
+        "packet": {
+          "width": 336,
+          "height": 302,
+          "scale": 1.0,
+          "upscaled": false,
+          "tiles": [
+            {
+              "kind": "crop",
+              "index": 1,
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 1506.85
+            },
+            {
+              "kind": "crop",
+              "index": 2,
+              "x": 112,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 820.52
+            },
+            {
+              "kind": "context",
+              "x": 8,
+              "y": 114,
+              "w": 320,
+              "h": 180
+            }
+          ],
+          "context": "context tile bottom-right",
+          "bytes": 10304
+        }
+      },
+      "notifications": 1,
+      "state": "confirmed",
+      "label": "U盘",
+      "display_text": "U盘"
+    },
+    {
+      "condition": "clear_recovery",
+      "sample_id": "usb_003",
+      "truth_class": "usb",
+      "first_padded_request_dispatched": false,
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.587,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 35,
+          "prompt_tokens": 445,
+          "total_tokens": 480,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "其他",
+        "visible_evidence": [
+          "棕色挂绳",
+          "黑色包"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw_preview": "{\"track_id\": 1, \"label\": \"其他\", \"visible_evidence\": [\"棕色挂绳\", \"黑色包\"], \"cannot_distinguish\": false}",
+      "packet_bytes": 11276,
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1925.87
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 914.13
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 11276
+      },
+      "evidence_meta": {
+        "observed_frames": 6,
+        "usable_frames": 4,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 6912,
+        "detail_class": "medium",
+        "independent_frames": 2,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true,
+        "selected_frames": 2,
+        "view_hashes": [
+          "f380d7818f8007800780038003800380078047806780e780ff80ff81ff81ff8",
+          "6f01cf011f010f010700038003800780078007c027c037c07fc07fc07fc07f0"
+        ],
+        "duplicate_frames": 2,
+        "gap_rejected_frames": 0,
+        "detail_score_min": 0.105,
+        "frames": [
+          {
+            "ts_ms": 2000.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 1925.87,
+            "detail_score": 0.135,
+            "view_hash": "f380d7818f8007800780038003800380078047806780e780ff80ff81ff81ff8",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 2300.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 914.13,
+            "detail_score": 0.105,
+            "view_hash": "6f01cf011f010f010700038003800780078007c027c037c07fc07fc07fc07f0",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1420.0,
+        "sharpness_min": 914.13,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available",
+        "packet": {
+          "width": 336,
+          "height": 302,
+          "scale": 1.0,
+          "upscaled": false,
+          "tiles": [
+            {
+              "kind": "crop",
+              "index": 1,
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 1925.87
+            },
+            {
+              "kind": "crop",
+              "index": 2,
+              "x": 112,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 914.13
+            },
+            {
+              "kind": "context",
+              "x": 8,
+              "y": 114,
+              "w": 320,
+              "h": 180
+            }
+          ],
+          "context": "context tile bottom-right",
+          "bytes": 11276
+        }
+      },
+      "notifications": 1,
+      "state": "confirmed",
+      "label": "其他",
+      "display_text": "其他"
+    },
+    {
+      "condition": "clear_recovery",
+      "sample_id": "usb_006",
+      "truth_class": "usb",
+      "first_padded_request_dispatched": false,
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.465,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 36,
+          "prompt_tokens": 446,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "白色U盘，带蓝色标志"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw_preview": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"白色U盘，带蓝色标志\"], \"cannot_distinguish\": false}",
+      "packet_bytes": 11659,
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 3884.82
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 2263.35
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 11659
+      },
+      "evidence_meta": {
+        "observed_frames": 6,
+        "usable_frames": 4,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 6912,
+        "detail_class": "medium",
+        "independent_frames": 2,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true,
+        "selected_frames": 2,
+        "view_hashes": [
+          "fffffffffffffffff29ffe1ffe1f9e01e001e001fff3e001e00100000000",
+          "7e03fe1ffefffeffdffe7df8fbf8f7f807f807c07fc5e34f04786043805c00"
+        ],
+        "duplicate_frames": 2,
+        "gap_rejected_frames": 0,
+        "detail_score_min": 0.132,
+        "frames": [
+          {
+            "ts_ms": 2000.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 3884.82,
+            "detail_score": 0.132,
+            "view_hash": "fffffffffffffffff29ffe1ffe1f9e01e001e001fff3e001e00100000000",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 2300.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 2263.35,
+            "detail_score": 0.157,
+            "view_hash": "7e03fe1ffefffeffdffe7df8fbf8f7f807f807c07fc5e34f04786043805c00",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 3074.09,
+        "sharpness_min": 2263.35,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available",
+        "packet": {
+          "width": 336,
+          "height": 302,
+          "scale": 1.0,
+          "upscaled": false,
+          "tiles": [
+            {
+              "kind": "crop",
+              "index": 1,
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 3884.82
+            },
+            {
+              "kind": "crop",
+              "index": 2,
+              "x": 112,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 2263.35
+            },
+            {
+              "kind": "context",
+              "x": 8,
+              "y": 114,
+              "w": 320,
+              "h": 180
+            }
+          ],
+          "context": "context tile bottom-right",
+          "bytes": 11659
+        }
+      },
+      "notifications": 1,
+      "state": "confirmed",
+      "label": "U盘",
+      "display_text": "U盘"
+    },
+    {
+      "condition": "clear_recovery",
+      "sample_id": "usb_009",
+      "truth_class": "usb",
+      "first_padded_request_dispatched": false,
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.744,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 42,
+          "prompt_tokens": 445,
+          "total_tokens": 487,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色U盘，红色背景",
+          "U盘侧面接口清晰"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw_preview": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色U盘，红色背景\", \"U盘侧面接口清晰\"], \"cannot_distinguish\": false}",
+      "packet_bytes": 10622,
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 2125.78
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 813.54
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 10622
+      },
+      "evidence_meta": {
+        "observed_frames": 6,
+        "usable_frames": 4,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 6912,
+        "detail_class": "medium",
+        "independent_frames": 2,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true,
+        "selected_frames": 2,
+        "view_hashes": [
+          "fffffffffffffc7ffc7ff87ff9fff87ff87ff87ff87ff87ff87ffc7fffffffef",
+          "fffffffffffffc7ffc3ffc1fff1ffe1ffe1ffe1ffe0ffe0fff1fff7fffffffff"
+        ],
+        "duplicate_frames": 2,
+        "gap_rejected_frames": 0,
+        "detail_score_min": 0.118,
+        "frames": [
+          {
+            "ts_ms": 2000.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 2125.78,
+            "detail_score": 0.199,
+            "view_hash": "fffffffffffffc7ffc7ff87ff9fff87ff87ff87ff87ff87ff87ffc7fffffffef",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 2300.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 813.54,
+            "detail_score": 0.118,
+            "view_hash": "fffffffffffffc7ffc3ffc1fff1ffe1ffe1ffe1ffe0ffe0fff1fff7fffffffff",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1469.66,
+        "sharpness_min": 813.54,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available",
+        "packet": {
+          "width": 336,
+          "height": 302,
+          "scale": 1.0,
+          "upscaled": false,
+          "tiles": [
+            {
+              "kind": "crop",
+              "index": 1,
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 2125.78
+            },
+            {
+              "kind": "crop",
+              "index": 2,
+              "x": 112,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 813.54
+            },
+            {
+              "kind": "context",
+              "x": 8,
+              "y": 114,
+              "w": 320,
+              "h": 180
+            }
+          ],
+          "context": "context tile bottom-right",
+          "bytes": 10622
+        }
+      },
+      "notifications": 1,
+      "state": "confirmed",
+      "label": "U盘",
+      "display_text": "U盘"
+    },
+    {
+      "condition": "clear_recovery",
+      "sample_id": "usb_017",
+      "truth_class": "usb",
+      "first_padded_request_dispatched": false,
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.705,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 36,
+          "prompt_tokens": 446,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "粉色U盘，带金属环"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw_preview": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"粉色U盘，带金属环\"], \"cannot_distinguish\": false}",
+      "packet_bytes": 10236,
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1301.22
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1080.33
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 10236
+      },
+      "evidence_meta": {
+        "observed_frames": 6,
+        "usable_frames": 4,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 6912,
+        "detail_class": "medium",
+        "independent_frames": 2,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true,
+        "selected_frames": 2,
+        "view_hashes": [
+          "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff7fff3fff1fff",
+          "3fc0ffc7ffefffefffeff87e603c007e007e00ff83f7fff7fff7ffc7ff07fc0"
+        ],
+        "duplicate_frames": 2,
+        "gap_rejected_frames": 0,
+        "detail_score_min": 0.085,
+        "frames": [
+          {
+            "ts_ms": 2000.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 1301.22,
+            "detail_score": 0.085,
+            "view_hash": "1ffe3ffe7fff7fffffe7ffc7e003c007c017e01ff01fffff7fff7fff3fff1fff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 2300.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 1080.33,
+            "detail_score": 0.097,
+            "view_hash": "3fc0ffc7ffefffefffeff87e603c007e007e00ff83f7fff7fff7ffc7ff07fc0",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1190.78,
+        "sharpness_min": 1080.33,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available",
+        "packet": {
+          "width": 336,
+          "height": 302,
+          "scale": 1.0,
+          "upscaled": false,
+          "tiles": [
+            {
+              "kind": "crop",
+              "index": 1,
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 1301.22
+            },
+            {
+              "kind": "crop",
+              "index": 2,
+              "x": 112,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 1080.33
+            },
+            {
+              "kind": "context",
+              "x": 8,
+              "y": 114,
+              "w": 320,
+              "h": 180
+            }
+          ],
+          "context": "context tile bottom-right",
+          "bytes": 10236
+        }
+      },
+      "notifications": 1,
+      "state": "confirmed",
+      "label": "U盘",
+      "display_text": "U盘"
+    },
+    {
+      "condition": "clear_recovery",
+      "sample_id": "usb_027",
+      "truth_class": "usb",
+      "first_padded_request_dispatched": false,
+      "stage": "parse_ok",
+      "error": "",
+      "elapsed_s": 1.494,
+      "model_requests": 1,
+      "finish_reason": "stop",
+      "reasoning_chars": [
+        0
+      ],
+      "usage": [
+        {
+          "completion_tokens": 38,
+          "prompt_tokens": 446,
+          "total_tokens": 484,
+          "prompt_tokens_details": {
+            "cached_tokens": 62
+          }
+        }
+      ],
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "U形金属接头",
+          "白色塑料外壳"
+        ],
+        "cannot_distinguish": false
+      },
+      "raw_preview": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"U形金属接头\", \"白色塑料外壳\"], \"cannot_distinguish\": false}",
+      "packet_bytes": 10739,
+      "packet_layout": {
+        "width": 336,
+        "height": 302,
+        "scale": 1.0,
+        "upscaled": false,
+        "tiles": [
+          {
+            "kind": "crop",
+            "index": 1,
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1564.49
+          },
+          {
+            "kind": "crop",
+            "index": 2,
+            "x": 112,
+            "y": 8,
+            "w": 96,
+            "h": 72,
+            "sharpness": 1748.57
+          },
+          {
+            "kind": "context",
+            "x": 8,
+            "y": 114,
+            "w": 320,
+            "h": 180
+          }
+        ],
+        "context": "context tile bottom-right",
+        "bytes": 10739
+      },
+      "evidence_meta": {
+        "observed_frames": 6,
+        "usable_frames": 4,
+        "reject_reasons": {
+          "too_small": 2
+        },
+        "min_crop_side": 32,
+        "min_effective_pixels": 2048,
+        "min_frame_gap_ms": 150.0,
+        "native_pixels_min": 6912,
+        "detail_class": "medium",
+        "independent_frames": 2,
+        "buffer_window_ms": 3000.0,
+        "target_pixels_only": true,
+        "selected_frames": 2,
+        "view_hashes": [
+          "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff",
+          "3fe0ffe7ffefffeff7bfe01fc01f001f001e003e0cff3ff7fff7ffe7ff87fc0"
+        ],
+        "duplicate_frames": 2,
+        "gap_rejected_frames": 0,
+        "detail_score_min": 0.128,
+        "frames": [
+          {
+            "ts_ms": 2000.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 1564.49,
+            "detail_score": 0.128,
+            "view_hash": "fffffffffffffffffdfffc1f800f8007800780078187c3ffffffffffffffffff",
+            "occluded_reason": ""
+          },
+          {
+            "ts_ms": 2300.0,
+            "px": [
+              96,
+              72
+            ],
+            "rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "effective_rect_px": [
+              100,
+              100,
+              96,
+              72
+            ],
+            "crop_rect_px": [
+              76,
+              82,
+              144,
+              108
+            ],
+            "sharpness": 1748.57,
+            "detail_score": 0.144,
+            "view_hash": "3fe0ffe7ffefffeff7bfe01fc01f001f001e003e0cff3ff7fff7ffe7ff87fc0",
+            "occluded_reason": ""
+          }
+        ],
+        "sharpness_mean": 1656.53,
+        "sharpness_min": 1564.49,
+        "native_pixels_only": true,
+        "upscaled": false,
+        "context": "available",
+        "packet": {
+          "width": 336,
+          "height": 302,
+          "scale": 1.0,
+          "upscaled": false,
+          "tiles": [
+            {
+              "kind": "crop",
+              "index": 1,
+              "x": 8,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 1564.49
+            },
+            {
+              "kind": "crop",
+              "index": 2,
+              "x": 112,
+              "y": 8,
+              "w": 96,
+              "h": 72,
+              "sharpness": 1748.57
+            },
+            {
+              "kind": "context",
+              "x": 8,
+              "y": 114,
+              "w": 320,
+              "h": 180
+            }
+          ],
+          "context": "context tile bottom-right",
+          "bytes": 10739
+        }
+      },
+      "notifications": 1,
+      "state": "confirmed",
+      "label": "U盘",
+      "display_text": "U盘"
+    },
+    {
+      "condition": "no_box_segment",
+      "sample_id": "no_box_person_rows",
+      "truth_class": "segment",
+      "stage": "no_box",
+      "no_box_rows": 3,
+      "model_requests": 0,
+      "tracks": 0,
+      "note": "person rows without an object box are retained and counted, not dropped"
+    }
+  ]
+}

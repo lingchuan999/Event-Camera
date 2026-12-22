@@ -1,0 +1,2 @@
+{"ts_unix": 1797643494.811197, "ts_mono": 664.715712, "event": "e2e_import_rejected", "schema_revision": "p50r2", "run_id": "run_0a1b2c3d4e5f6071", "batch_id": "imp_1b2c3d4e5f6071ab", "reason": "unknown_connection", "detail": "con_0000000000000000"}
+{"ts_unix": 1797643494.812907, "ts_mono": 664.717421, "event": "report_rejected", "schema_revision": "p50r2", "run_id": "run_0a1b2c3d4e5f6071", "connection_id": "con_af8f39c5ce4ca208", "reason": "client_seq_missing", "detail": "playback_heartbeat"}

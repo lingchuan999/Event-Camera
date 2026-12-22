@@ -1,0 +1,67 @@
+{
+  "all_exact_equivalent": true,
+  "frozen_inputs": {
+    "MOT17-02-FRCNN": {
+      "trace_sha256": "316ea863e72c495978e9a55ac9ccda45b86a0f90114e30881226e0b8769e1c88",
+      "frozen_dets_sha256": "80cebd12e46b3deb89a6e1d59f77a2546f9da60ac5c7d25cca3566c6a274f8df",
+      "live_F2_sha256": "fa93434af30700db3f06b9e23e85efb80ec7ac949766868a6cb8d2148d3bdec5",
+      "frames": 600
+    },
+    "MOT17-04-FRCNN": {
+      "trace_sha256": "0f794a9b861993f21e9e29eee2152001278d0e2b7baaf0d1c90916161ad64043",
+      "frozen_dets_sha256": "b2adafbf2366acceab90fc0c377d03b7b3349222d40b94bb868236cf2d17f002",
+      "live_F2_sha256": "148f0a2ddae347d1034e743efc0ede7570f96fbed1b30995b4980677f36a3c64",
+      "frames": 1050
+    },
+    "MOT17-09-FRCNN": {
+      "trace_sha256": "5937329d96108b04155f80c93ef4f49dcd7a08583ce0f258fb4158a3d4802689",
+      "frozen_dets_sha256": "908ff79c530a0926110f27c44b842101d69def9e0f7449d641eaa86f4e5e985c",
+      "live_F2_sha256": "deae1db576048cf07c81fd89c7e9739b6158cd92051c12c61bf178291f734925",
+      "frames": 525
+    },
+    "KITTI-0000": {
+      "trace_sha256": "0f4e399d21863555037ce99d0f839b688765f22263f69a6d6f9bee18c0f7194d",
+      "frozen_dets_sha256": "c5a45bf11cd96d8c2d5fe3f1b5ade98c2e059a52f8c4d835a91265063a989c9b",
+      "live_F2_sha256": "c41bf92328a62f3281f7a015d5064064314e3c708203026852791d1a1387569d",
+      "frames": 154
+    }
+  },
+  "live_replay_diff": [
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "total_frames_checked": 600,
+      "exact_match_frames": 600,
+      "mismatched_frames": 0,
+      "exact_equivalence": true,
+      "max_box_diff_px": 0,
+      "first_diff": null
+    },
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "total_frames_checked": 1050,
+      "exact_match_frames": 1050,
+      "mismatched_frames": 0,
+      "exact_equivalence": true,
+      "max_box_diff_px": 0,
+      "first_diff": null
+    },
+    {
+      "sequence": "MOT17-09-FRCNN",
+      "total_frames_checked": 525,
+      "exact_match_frames": 525,
+      "mismatched_frames": 0,
+      "exact_equivalence": true,
+      "max_box_diff_px": 0,
+      "first_diff": null
+    },
+    {
+      "sequence": "KITTI-0000",
+      "total_frames_checked": 154,
+      "exact_match_frames": 154,
+      "mismatched_frames": 0,
+      "exact_equivalence": true,
+      "max_box_diff_px": 0,
+      "first_diff": null
+    }
+  ]
+}

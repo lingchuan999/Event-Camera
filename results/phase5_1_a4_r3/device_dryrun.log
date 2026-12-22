@@ -1,0 +1,4 @@
+{"status": "DRY_RUN", "ready_for_capture": true, "device": "hw:Webcam,0", "seconds": 15, "sample_rate": 32000, "channels": 2}
+AUDIO_DRY_EXIT=0
+{"status": "DRY_RUN", "ready_for_capture": true, "cv2": "4.5.4", "video_device_exists": true, "c922_audio_interface": true}
+AV_DRY_EXIT=0

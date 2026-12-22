@@ -1,0 +1,21 @@
+{
+  "created_utc": "2026-12-18T00:26:27Z",
+  "branch": "feat/phase4-5-software-validation",
+  "base_commit": "c472427e5534bf9f750f8b982315eb9843c5db58",
+  "run_id": "20261218_p45",
+  "jetson_hashes": {
+    "build/event_sim": "9e65fb7f235a066ea60d93f189037eb206c2a5ff8933f5b97a367e81d685bc38",
+    "models/yolo11n_fp16.engine": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b"
+  },
+  "local_hashes": {
+    "scripts/run_jetson.py": "9f5dda627de6d4490c41c493ec84825580bb7cb905da764ac317215fc5bb9207",
+    "scripts/soak.py": "572d0ea61513249953ffc3b749a2bc173a31379b55266bdd460c19adfe0b4426",
+    "scripts/runtime_config.py": "3cb9cccf55625e1d2b40aa84f83c1b73a048195c36517bb5edb3cf1889700852",
+    "src/event_sim.cpp": "0c39cec5311fba4cf8e909d6ec1e332be02a0b37b1153eb27380f73bf7abe10d",
+    "src/vlm_worker.py": "8755d6d6e38a766ea00124207dd94c3c32ba1ad7252d4d9ecac10e6e455fe653",
+    "benchmarks/analyze_source_pace.py": "5dc30a0512a901c22e7fb6a839d52b3a73b88ef4771901286514d13c9edc1630",
+    "benchmarks/audit_alerts.py": "f72609364328d5afbf455ce5655ca67e9e901a6d53376493056cae618987fb3a",
+    "benchmarks/prepare_p4_heldout_vlm.py": "e6292b72fa7e4ae8c612b7f4405b3af175199ad4c761716551c3cbd90adbfc7e",
+    "benchmarks/evaluate_phase2_abcde.py": "ef8d6113fcd23cf94b26c6836a0a67e664fb384f51bd2eb9b66c01b3a4b6336e"
+  }
+}

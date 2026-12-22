@@ -1,0 +1,19 @@
+{
+  "engine": "models/yolo11n_fp16.engine",
+  "engine_sha256": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+  "engine_hi": "models/yolo11n_960_fp16.engine",
+  "engine_hi_sha256": "efa32d6f95ab65c954652745980cbd3415cff3cd046a166bac725cb0401b5b6a",
+  "engine_hi_exists": true,
+  "sequences": [
+    "MOT17-02-FRCNN",
+    "MOT17-04-FRCNN",
+    "MOT17-09-FRCNN",
+    "KITTI-0000"
+  ],
+  "frozen_small_object_definition": "GT box height buckets tiny_<32px / small_32_64px / med_64_128px / large_>128px, IoU>=0.5; aggregate = tiny+small pooled TP/GT",
+  "roi_cap": 0,
+  "conf": 0.35,
+  "nms": 0.45,
+  "schedule": "adaptive",
+  "tracker": "kalman"
+}

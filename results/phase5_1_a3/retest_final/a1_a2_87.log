@@ -1,0 +1,113 @@
+test_explicit_level_wins (tests.test_alert.AlertTest.test_explicit_level_wins) ... ok
+test_malformed (tests.test_alert.AlertTest.test_malformed) ... ok
+test_clip_bundle_verification_valid_and_corrupt (tests.test_alert_audit.TestAlertAuditAndJsonErrors.test_clip_bundle_verification_valid_and_corrupt) ... ok
+test_json_truncation_and_invalid_json_never_coerced_to_normal (tests.test_alert_audit.TestAlertAuditAndJsonErrors.test_json_truncation_and_invalid_json_never_coerced_to_normal) ... ok
+test_reconcile_failed_and_overwritten_causal_pair (tests.test_alert_audit.TestAlertAuditAndJsonErrors.test_reconcile_failed_and_overwritten_causal_pair) ... ok
+test_rep3_request41_max_token_truncation_and_42_overwrite_no_duplicate_alert (tests.test_alert_audit.TestAlertAuditAndJsonErrors.test_rep3_request41_max_token_truncation_and_42_overwrite_no_duplicate_alert)
+Regression from Phase 4.7 short rep3: ID 41 hit max_tokens=160 -> unterminated JSON -> error; ... ok
+test_source_frame_mapping (tests.test_alert_audit.TestAlertAuditAndJsonErrors.test_source_frame_mapping) ... ok
+test_ambiguous_labels_share_key (tests.test_alert_dedup.TestAlertDedup.test_ambiguous_labels_share_key) ... ok
+test_danger_escalation_bypasses_window (tests.test_alert_dedup.TestAlertDedup.test_danger_escalation_bypasses_window) ... ok
+test_different_target_and_recovery_open_new_event (tests.test_alert_dedup.TestAlertDedup.test_different_target_and_recovery_open_new_event) ... ok
+test_raw_judgement_preserved_for_audit (tests.test_alert_dedup.TestAlertDedup.test_raw_judgement_preserved_for_audit) ... ok
+test_same_fall_event_id_overrides_action_change (tests.test_alert_dedup.TestAlertDedup.test_same_fall_event_id_overrides_action_change) ... ok
+test_same_target_action_suppressed_within_ten_seconds (tests.test_alert_dedup.TestAlertDedup.test_same_target_action_suppressed_within_ten_seconds) ... ok
+test_missing_and_stale (tests.test_audio_context.TestAudioContext.test_missing_and_stale) ... ok
+test_nearest_not_latest (tests.test_audio_context.TestAudioContext.test_nearest_not_latest) ... ok
+test_phone_hint (tests.test_audio_context.TestAudioContext.test_phone_hint) ... ok
+test_01_perfect_detection_and_tracking (tests.test_eval_metrics.TestEvaluationMetrics.test_01_perfect_detection_and_tracking) ... ok
+test_02_all_missed (tests.test_eval_metrics.TestEvaluationMetrics.test_02_all_missed) ... ok
+test_03_duplicate_detection (tests.test_eval_metrics.TestEvaluationMetrics.test_03_duplicate_detection) ... ok
+test_04_partial_frame_inference_sync_gt (tests.test_eval_metrics.TestEvaluationMetrics.test_04_partial_frame_inference_sync_gt) ... ok
+test_05_empty_scene_false_positives (tests.test_eval_metrics.TestEvaluationMetrics.test_05_empty_scene_false_positives) ... ok
+test_06_ignore_region_suppression (tests.test_eval_metrics.TestEvaluationMetrics.test_06_ignore_region_suppression) ... ok
+test_07_id_switch (tests.test_eval_metrics.TestEvaluationMetrics.test_07_id_switch) ... ok
+test_08_track_interruption (tests.test_eval_metrics.TestEvaluationMetrics.test_08_track_interruption) ... ok
+test_09_missing_target_class (tests.test_eval_metrics.TestEvaluationMetrics.test_09_missing_target_class) ... ok
+test_10_mixed_predicted_and_real_boxes (tests.test_eval_metrics.TestEvaluationMetrics.test_10_mixed_predicted_and_real_boxes) ... ok
+test_id_switch_keeps_alert_without_double_count (tests.test_fall_temporal.TestFallTemporal.test_id_switch_keeps_alert_without_double_count) ... ok
+test_low_frame_rate_is_time_based (tests.test_fall_temporal.TestFallTemporal.test_low_frame_rate_is_time_based) ... ok
+test_normal_sit_bend_crouch_and_shoelace_do_not_fire (tests.test_fall_temporal.TestFallTemporal.test_normal_sit_bend_crouch_and_shoelace_do_not_fire) ... ok
+test_observations_from_trigger_and_merge_never_downgrade (tests.test_fall_temporal.TestFallTemporal.test_observations_from_trigger_and_merge_never_downgrade) ... ok
+test_silent_slow_slide_fires_within_landing_window (tests.test_fall_temporal.TestFallTemporal.test_silent_slow_slide_fires_within_landing_window) ... ok
+test_single_normal_does_not_clear_and_target_loss_is_not_recovery (tests.test_fall_temporal.TestFallTemporal.test_single_normal_does_not_clear_and_target_loss_is_not_recovery) ... ok
+test_static_lying_without_drop_is_not_confirmed (tests.test_fall_temporal.TestFallTemporal.test_static_lying_without_drop_is_not_confirmed) ... ok
+test_sustained_upright_recovery_opens_new_event (tests.test_fall_temporal.TestFallTemporal.test_sustained_upright_recovery_opens_new_event) ... ok
+test_a_b_c_prompt_difference (tests.test_fall_temporal.TestPromptVariants.test_a_b_c_prompt_difference) ... ok
+test_attempt_id_recorded_only_when_given (tests.test_p48_vlm_output.TestP48StructuredOutput.test_attempt_id_recorded_only_when_given) ... ok
+test_bounded_schema_rejects_overlong_values_at_parse_time (tests.test_p48_vlm_output.TestP48StructuredOutput.test_bounded_schema_rejects_overlong_values_at_parse_time)
+The schema bounds generation; parse_alert still enforces the closed enum. ... ok
+test_detail_is_truncated_not_unbounded (tests.test_p48_vlm_output.TestP48StructuredOutput.test_detail_is_truncated_not_unbounded) ... ok
+test_empty_response_is_rejected (tests.test_p48_vlm_output.TestP48StructuredOutput.test_empty_response_is_rejected) ... ok
+test_empty_string_field_is_rejected (tests.test_p48_vlm_output.TestP48StructuredOutput.test_empty_string_field_is_rejected) ... ok
+test_grammar_mode_is_not_offered (tests.test_p48_vlm_output.TestP48StructuredOutput.test_grammar_mode_is_not_offered)
+Top-level GBNF returns HTTP 500 on the deployed llama-server; it must not be selectable. ... ok
+test_http_error_is_distinguished_from_parse_error (tests.test_p48_vlm_output.TestP48StructuredOutput.test_http_error_is_distinguished_from_parse_error)
+The two failure kinds must carry distinguishable detail prefixes. ... ok
+test_illegal_level_enum_is_rejected (tests.test_p48_vlm_output.TestP48StructuredOutput.test_illegal_level_enum_is_rejected) ... ok
+test_legacy_modes_still_available (tests.test_p48_vlm_output.TestP48StructuredOutput.test_legacy_modes_still_available) ... ok
+test_maxlen_payload_is_selected_by_default (tests.test_p48_vlm_output.TestP48StructuredOutput.test_maxlen_payload_is_selected_by_default) ... ok
+test_maxlen_schema_constrains_every_string_field (tests.test_p48_vlm_output.TestP48StructuredOutput.test_maxlen_schema_constrains_every_string_field) ... ok
+test_missing_or_extra_field_is_rejected (tests.test_p48_vlm_output.TestP48StructuredOutput.test_missing_or_extra_field_is_rejected) ... ok
+test_non_string_field_is_rejected (tests.test_p48_vlm_output.TestP48StructuredOutput.test_non_string_field_is_rejected) ... ok
+test_retry_exhaustion_produces_one_error_terminal (tests.test_p48_vlm_output.TestP48StructuredOutput.test_retry_exhaustion_produces_one_error_terminal)
+Two failed attempts must yield exactly one vlm_failed terminal for the trigger. ... ok
+test_retry_recovery_keeps_single_success_terminal (tests.test_p48_vlm_output.TestP48StructuredOutput.test_retry_recovery_keeps_single_success_terminal) ... ok
+test_truncated_json_is_rejected (tests.test_p48_vlm_output.TestP48StructuredOutput.test_truncated_json_is_rejected) ... ok
+test_valid_output_is_accepted (tests.test_p48_vlm_output.TestP48StructuredOutput.test_valid_output_is_accepted) ... ok
+test_pre_post_and_overlap (tests.test_recorder.ClipTest.test_pre_post_and_overlap) ... [CLIP] /tmp/tmpxvohwj4d/trig_1.mjpg
+[CLIP] /tmp/tmpxvohwj4d/trig_2.mjpg
+ok
+test_two_people_are_both_published_and_rendered (tests.test_phase5_1_a2_alert_feed.TestAlertFeedPageDisplay.test_two_people_are_both_published_and_rendered) ... Exception ignored in: <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39899)>
+Traceback (most recent call last):
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py", line 606, in _callTestMethod
+    if method() is not None:
+ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39899)>
+ok
+test_fall_is_published_without_any_semantic_answer (tests.test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_fall_is_published_without_any_semantic_answer) ... ok
+test_missing_file_is_tolerated (tests.test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_missing_file_is_tolerated) ... ok
+test_non_person_label_never_reaches_a_fall (tests.test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_non_person_label_never_reaches_a_fall) ... ok
+test_reader_survives_a_partial_tail_and_a_recreated_file (tests.test_phase5_1_a2_fall_stream.TestContinuousFallJudge.test_reader_survives_a_partial_tail_and_a_recreated_file) ... ok
+test_exception_and_exit_sweep_removes_every_leftover (tests.test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_exception_and_exit_sweep_removes_every_leftover) ... ok
+test_failure_and_overwrite_paths_remove_the_trigger_image (tests.test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_failure_and_overwrite_paths_remove_the_trigger_image) ... ok
+test_success_path_removes_the_trigger_image (tests.test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_success_path_removes_the_trigger_image) ... ok
+test_tmpfs_detection (tests.test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_tmpfs_detection) ... ok
+test_worker_failure_leaves_no_image (tests.test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_worker_failure_leaves_no_image) ... ok
+test_worker_success_leaves_no_image (tests.test_phase5_1_a2_no_evidence.TestNoEvidenceCleanup.test_worker_success_leaves_no_image) ... ok
+test_grounded_evidence_survives_a_dropped_frame (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_grounded_evidence_survives_a_dropped_frame)
+A dropped frame between observations must not discard the fall. ... ok
+test_long_gap_does_not_stall_in_suspected (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_long_gap_does_not_stall_in_suspected)
+The 3 s semantic cooldown must not pin the state machine. ... ok
+test_publication_survives_missing_semantic_answer (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_publication_survives_missing_semantic_answer)
+The fall must publish even when the VLM never answered. ... ok
+test_short_gap_reaches_alert (tests.test_phase5_1_a2_regressions.TestD1FallTimingConflict.test_short_gap_reaches_alert) ... ok
+test_identical_cell_phone_box_is_not_alert (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_identical_cell_phone_box_is_not_alert)
+Codex: the exact same geometry labelled ``cell phone``. ... ok
+test_merge_does_not_upgrade_from_another_person (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_merge_does_not_upgrade_from_another_person)
+apply_fall_decision must not lift the shared alert off p1's evidence. ... ok
+test_non_person_target_is_ignored_entirely (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_non_person_target_is_ignored_entirely) ... ok
+test_real_fall_after_upright_baseline_still_alerts (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_real_fall_after_upright_baseline_still_alerts)
+The fix must not weaken genuine fall detection. ... ok
+test_single_person_evidence_does_not_leak_to_others (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_single_person_evidence_does_not_leak_to_others)
+D3-adjacent: one person's fall must not upgrade another. ... ok
+test_static_lying_from_the_first_frame_is_not_alert (tests.test_phase5_1_a2_regressions.TestD2NonPersonFalseAlert.test_static_lying_from_the_first_frame_is_not_alert)
+Codex: the very first frame already lying down must not alert. ... ok
+test_danger_escalation_and_recovery_still_publish (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_danger_escalation_and_recovery_still_publish) ... ok
+test_restart_rebuild_ignores_suppressed_rows (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_restart_rebuild_ignores_suppressed_rows)
+Rebuilding from alerts.jsonl must not re-publish suppressed rows. ... ok
+test_same_person_same_action_within_ten_seconds_is_suppressed (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_same_person_same_action_within_ten_seconds_is_suppressed) ... ok
+test_session_is_part_of_the_key (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_session_is_part_of_the_key) ... ok
+test_two_people_one_second_apart_both_publish (tests.test_phase5_1_a2_regressions.TestD3MultiTargetDedup.test_two_people_one_second_apart_both_publish) ... ok
+test_crop_must_come_from_the_colour_frame (tests.test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_crop_must_come_from_the_colour_frame) ... ok
+test_prompt_with_a_valid_crop_may_claim_it (tests.test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_with_a_valid_crop_may_claim_it) ... ok
+test_prompt_with_an_invalid_crop_must_fall_back (tests.test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_with_an_invalid_crop_must_fall_back) ... ok
+test_prompt_without_a_crop_must_not_claim_one (tests.test_phase5_1_a2_regressions.TestD4HandCropHonesty.test_prompt_without_a_crop_must_not_claim_one) ... ok
+test_manifest_has_no_duplicate_paths_or_contents (tests.test_phase5_1_a2_regressions.TestD5DatasetIntegrity.test_manifest_has_no_duplicate_paths_or_contents) ... ok
+test_negative_examples_come_from_the_other_classes (tests.test_phase5_1_a2_regressions.TestD6AudioMetrics.test_negative_examples_come_from_the_other_classes) ... ok
+test_prf_uses_the_real_false_positive_count (tests.test_phase5_1_a2_regressions.TestD6AudioMetrics.test_prf_uses_the_real_false_positive_count) ... ok
+test_single_label_prediction_picks_one_class_per_clip (tests.test_phase5_1_a2_regressions.TestD6AudioMetrics.test_single_label_prediction_picks_one_class_per_clip) ... ok
+
+----------------------------------------------------------------------
+Ran 87 tests in 32.450s
+
+OK

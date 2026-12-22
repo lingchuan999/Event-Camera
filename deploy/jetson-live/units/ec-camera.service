@@ -1,0 +1,15 @@
+[Unit]
+Description=EventCamera camera
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=%h/.local/share/eventcamera/live-r3
+ExecStart=/bin/bash start-camera.sh
+RuntimeDirectory=ec-camera
+Environment=TMPDIR=%t/ec-camera EVENT_LOGS=%t/ec-camera
+Restart=always
+RestartSec=8
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

@@ -1,0 +1,135 @@
+........................................................................................../opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk1iaepfk/events.jsonl' mode='a' encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..../opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('127.0.0.1', 43744), raddr=('127.0.0.1', 59579)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....................................................................................................................................................................................[NETTEST] port(s) already in use; refusing to start and NOT killing anything:
+  44833: LISTEN 0      1                                   127.0.0.1:44833      0.0.0.0:*    users:(("python",pid=42351,fd=4))
+Stop the owning process yourself, or pass different ports.
+.[NETTEST] started ours pid=42355 log=ours.log
+[NETTEST] shutting down (signal 2); 1 child(ren) owned by this run
+[NETTEST] stopped ours pid=42355
+.[NETTEST] started c0 pid=42356 log=c0.log
+[NETTEST] started c1 pid=42357 log=c1.log
+[NETTEST] started c2 pid=42358 log=c2.log
+[NETTEST] shutting down (normal); 3 child(ren) owned by this run
+[NETTEST] stopped c2 pid=42358
+[NETTEST] stopped c1 pid=42357
+[NETTEST] stopped c0 pid=42356
+.[NETTEST] started consumer pid=42359 log=consumer.log
+[NETTEST] started producer pid=42360 log=producer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped producer pid=42360
+[NETTEST] stopped consumer pid=42359
+.[NETTEST] started real pid=42362 log=real.log
+[NETTEST] shutting down (normal); 1 child(ren) owned by this run
+[NETTEST] stopped real pid=42362
+.[NETTEST] started producer pid=42363 log=producer.log
+[NETTEST] started consumer pid=42364 log=consumer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped consumer pid=42364
+[NETTEST] stopped producer pid=42363
+.[NETTEST] started first pid=42365 log=first.log
+[NETTEST] started second pid=42366 log=second.log
+[NETTEST] shutting down (failure); 2 child(ren) owned by this run
+[NETTEST] stopped first pid=42365
+..[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+..ss........................./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 40485)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:133: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 40635)>
+  runtime = self._run_worker(failure=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:133: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  runtime = self._run_worker(failure=True)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:129: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 41979)>
+  runtime = self._run_worker(failure=False)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a2_no_evidence.py:129: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  runtime = self._run_worker(failure=False)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................../opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 40047)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 40829)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 37207)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39953)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 44957)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=0, laddr=('127.0.0.1', 34001)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 35689)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 34775)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39621)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('127.0.0.1', 42641)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54160)
+Traceback (most recent call last):
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/http/server.py", line 447, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/http/server.py", line 435, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/home/cuizhekai/Projects/EventCamera/tests/test_phase5_1_a3_integration.py", line 60, in do_POST
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/threading.py:999: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 36707)>
+  del self._target, self._args, self._kwargs
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('127.0.0.1', 39289)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=8, family=2, type=1, proto=0, laddr=('127.0.0.1', 33579)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............{"track_written_monotonic": 7936.953, "alerts_json_updated_monotonic": 7936.994, "page_visible_monotonic": 7938.505, "to_file_ms": 40.89, "to_page_ms": 1551.39, "alert_count": 1}
+[CLIP] /tmp/tmpj68lp3vt/trig_1.mjpg
+[CLIP] /tmp/tmpj68lp3vt/trig_2.mjpg
+..........
+----------------------------------------------------------------------
+Ran 377 tests in 88.213s
+
+OK (skipped=2)

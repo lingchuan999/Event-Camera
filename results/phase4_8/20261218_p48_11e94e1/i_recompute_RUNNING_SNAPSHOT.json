@@ -1,0 +1,1211 @@
+{
+  "tool": "tools/recompute_p48_acceptance.py",
+  "input": "raw per-run evidence only; soak_summary.json is used for cross-check, never as input",
+  "accept_dir": "results/phase4_8/20261218_205639_d7d3dfc",
+  "run_count": 5,
+  "runs": [
+    {
+      "run_id": "long_30m",
+      "run_dir": "results/phase4_8/20261218_205639_d7d3dfc/long_30m",
+      "git_commit": "d7d3dfc7cf380af5c1dab5e29ebf74eeefa5367b",
+      "git_dirty": false,
+      "engine_name": "yolo11n_fp16.engine",
+      "engine_sha256": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+      "engine_input_size": "640x640",
+      "seven_criteria": {
+        "fps_mean_ge_30": true,
+        "complete_second_ge_30_ge_95pct": true,
+        "event_p95_le_5ms": true,
+        "detection_p95_le_20ms": true,
+        "vlm_p95_le_3s": true,
+        "ram_le_5632mib": true,
+        "trigger_partition_valid": false
+      },
+      "criteria_passed": false,
+      "reliability": {
+        "success_rate_ge_99_9pct": false,
+        "json_final_failures_eq_0": true,
+        "program_exit_ok": "N/A",
+        "reliability_criteria_passed": false,
+        "request_success_rate": 95.0,
+        "json_final_parse_failure_count": 0,
+        "program_exit_status": "N/A"
+      },
+      "measurements": {
+        "total_frames": 3131,
+        "steady_frames": 3100,
+        "complete_seconds": 56,
+        "ge30_seconds": 56,
+        "complete_second_ge30_pct": 100.0,
+        "missing_seconds": 0,
+        "fps_fencepost": 54.4324383749358,
+        "fps_window_mean": 54.410714285714285,
+        "event_p95_ms": 3.8943,
+        "detection_p95_ms": 15.1122,
+        "vlm_e2e_p95_s": 2.5665,
+        "vlm_all_terminal_p95_s": 2.5665,
+        "ram_mib_max": 4919.0,
+        "swap_mib_max": 938.0,
+        "power_w_mean": 14.19175806451613,
+        "cpu_temp_max_c": 62.0,
+        "gpu_temp_max_c": 62.812,
+        "cpu_load_mean_pct": 40.9,
+        "gpu_freq_mean_pct": 60.19
+      },
+      "triggers": {
+        "unique_ids": 20,
+        "success": 19,
+        "failed": 0,
+        "overwritten": 0,
+        "incomplete": 0,
+        "partition_valid": false,
+        "duplicate_write": 0,
+        "missing_write": 0,
+        "multi_terminal": 0,
+        "duplicate_stage": 0,
+        "http_request_count": 20,
+        "retry_trigger_count": 0,
+        "retry_recovered_count": 0,
+        "first_attempt_success_count": 19
+      },
+      "yolo": {
+        "full_infer_count": 1601,
+        "roi_infer_count": 0,
+        "hi_infer_count": 0,
+        "call_ratio_pct": 51.13382305972533,
+        "skip_rate_pct": 48.86617694027467,
+        "hi_det_p95_ms": "N/A"
+      },
+      "events": {
+        "raw_total": 288425030.0,
+        "filtered_total": 283693691.0,
+        "pass_rate_pct": 98.35959486595182,
+        "raw_steady": 287237450.0,
+        "filtered_steady": 282537000.0,
+        "pass_rate_steady_pct": 98.36356644998763
+      },
+      "pacing": {
+        "source": "trace.csv(wall_ts_ms)",
+        "samples": 3130,
+        "output_interval_ms": {
+          "n": 3099,
+          "mean": 18.3714,
+          "p50": 17.808,
+          "p95": 29.7056,
+          "p99": 34.225,
+          "max": 53.847,
+          "min": 7.627
+        },
+        "complete_seconds": 56,
+        "ge30_seconds": 56,
+        "pct_ge30": 100.0,
+        "count_eq29": 0,
+        "count_eq30": 0,
+        "count_eq31": 0,
+        "count_lt29": 0,
+        "missing_seconds": 0,
+        "longest_consecutive_below30_seconds": 0
+      },
+      "module_timings": {
+        "event_module_ms": {
+          "n": 3101,
+          "mean": 2.5365,
+          "p50": 2.306,
+          "p95": 3.8943,
+          "p99": 4.277,
+          "max": 8.1579
+        },
+        "detection_total_ms": {
+          "n": 1601,
+          "mean": 10.1991,
+          "p50": 9.2638,
+          "p95": 15.1122,
+          "p99": 18.5154,
+          "max": 29.9861
+        },
+        "detection_pre_ms": {
+          "n": 3101,
+          "mean": 0.5461,
+          "p50": 0.5522,
+          "p95": 1.2809,
+          "p99": 2.6908,
+          "max": 3.7315
+        },
+        "detection_infer_ms": {
+          "n": 3101,
+          "mean": 3.8951,
+          "p50": 4.4382,
+          "p95": 11.7237,
+          "p99": 12.7321,
+          "max": 24.4712
+        },
+        "detection_post_ms": {
+          "n": 3101,
+          "mean": 0.8242,
+          "p50": 1.3765,
+          "p95": 1.8662,
+          "p99": 2.2121,
+          "max": 5.1196
+        },
+        "tracking_ms": {
+          "n": 3100,
+          "mean": 0.4487,
+          "p50": 0.5305,
+          "p95": 0.9837,
+          "p99": 1.1678,
+          "max": 2.0706
+        },
+        "frame_total_ms": {
+          "n": 3100,
+          "mean": 18.3406,
+          "p50": 17.7709,
+          "p95": 29.6754,
+          "p99": 34.1955,
+          "max": 53.8076
+        },
+        "hi_res_path_ms": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "event_raw_steady": 287237450.0,
+        "event_filtered_steady": 282537000.0,
+        "event_pass_rate_pct": 98.3636,
+        "note": "whole-device RAM and GPU utilisation are NOT attributed to any single module"
+      },
+      "five_minute_segments": [
+        {
+          "segment_index": 0,
+          "window_s": [
+            0,
+            300
+          ],
+          "event_p95_ms": 3.8944,
+          "detection_p95_ms": 15.1093,
+          "frame_total_p95_ms": 29.6754
+        }
+      ],
+      "summary_cross_check": {
+        "complete_seconds": {
+          "independent": 56,
+          "summary": null,
+          "agree": null
+        },
+        "fps_fencepost": {
+          "independent": 54.4324383749358,
+          "summary": null,
+          "agree": null
+        },
+        "detection_p95_ms": {
+          "independent": 15.1122,
+          "summary": null,
+          "agree": null
+        },
+        "vlm_e2e_p95_s": {
+          "independent": 2.5665,
+          "summary": null,
+          "agree": null
+        },
+        "ram_mib_max": {
+          "independent": 4919.0,
+          "summary": null,
+          "agree": null
+        }
+      },
+      "notes": "summary.json missing; summary fields N/A; evidence=VERIFIED_RAW; Phase 4.8 J independent recomputation from raw logs"
+    },
+    {
+      "run_id": "short_60s",
+      "run_dir": "results/phase4_8/20261218_205639_d7d3dfc/short_60s",
+      "git_commit": "d7d3dfc7cf380af5c1dab5e29ebf74eeefa5367b",
+      "git_dirty": false,
+      "engine_name": "yolo11n_fp16.engine",
+      "engine_sha256": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+      "engine_input_size": "640x640",
+      "seven_criteria": {
+        "fps_mean_ge_30": true,
+        "complete_second_ge_30_ge_95pct": true,
+        "event_p95_le_5ms": true,
+        "detection_p95_le_20ms": true,
+        "vlm_p95_le_3s": true,
+        "ram_le_5632mib": true,
+        "trigger_partition_valid": true
+      },
+      "criteria_passed": true,
+      "reliability": {
+        "success_rate_ge_99_9pct": true,
+        "json_final_failures_eq_0": true,
+        "program_exit_ok": true,
+        "reliability_criteria_passed": true,
+        "request_success_rate": 100.0,
+        "json_final_parse_failure_count": 0,
+        "program_exit_status": "PASS"
+      },
+      "measurements": {
+        "total_frames": 3284,
+        "steady_frames": 3254,
+        "complete_seconds": 60,
+        "ge30_seconds": 60,
+        "complete_second_ge30_pct": 100.0,
+        "missing_seconds": 0,
+        "fps_fencepost": 54.16595379242851,
+        "fps_window_mean": 54.18333333333333,
+        "event_p95_ms": 3.90724,
+        "detection_p95_ms": 15.103735,
+        "vlm_e2e_p95_s": 2.408,
+        "vlm_all_terminal_p95_s": 2.408,
+        "ram_mib_max": 4834.0,
+        "swap_mib_max": 941.0,
+        "power_w_mean": 14.36841791044776,
+        "cpu_temp_max_c": 58.687,
+        "gpu_temp_max_c": 59.562,
+        "cpu_load_mean_pct": 40.65,
+        "gpu_freq_mean_pct": 65.4
+      },
+      "triggers": {
+        "unique_ids": 21,
+        "success": 21,
+        "failed": 0,
+        "overwritten": 0,
+        "incomplete": 0,
+        "partition_valid": true,
+        "duplicate_write": 0,
+        "missing_write": 0,
+        "multi_terminal": 0,
+        "duplicate_stage": 0,
+        "http_request_count": 21,
+        "retry_trigger_count": 0,
+        "retry_recovered_count": 0,
+        "first_attempt_success_count": 21
+      },
+      "yolo": {
+        "full_infer_count": 1682,
+        "roi_infer_count": 0,
+        "hi_infer_count": 0,
+        "call_ratio_pct": 51.21802679658953,
+        "skip_rate_pct": 48.78197320341047,
+        "hi_det_p95_ms": "N/A"
+      },
+      "events": {
+        "raw_total": 308101576.0,
+        "filtered_total": 303135542.0,
+        "pass_rate_pct": 98.38818286343333,
+        "raw_steady": 306913996.0,
+        "filtered_steady": 301978851.0,
+        "pass_rate_steady_pct": 98.39201044451553
+      },
+      "pacing": {
+        "source": "trace.csv(wall_ts_ms)",
+        "samples": 3284,
+        "output_interval_ms": {
+          "n": 3253,
+          "mean": 18.4618,
+          "p50": 18.33,
+          "p95": 29.6944,
+          "p99": 33.8376,
+          "max": 53.832,
+          "min": 7.929
+        },
+        "complete_seconds": 60,
+        "ge30_seconds": 60,
+        "pct_ge30": 100.0,
+        "count_eq29": 0,
+        "count_eq30": 0,
+        "count_eq31": 0,
+        "count_lt29": 0,
+        "missing_seconds": 0,
+        "longest_consecutive_below30_seconds": 0
+      },
+      "module_timings": {
+        "event_module_ms": {
+          "n": 3254,
+          "mean": 2.571,
+          "p50": 2.3334,
+          "p95": 3.9072,
+          "p99": 4.3627,
+          "max": 8.9459
+        },
+        "detection_total_ms": {
+          "n": 1682,
+          "mean": 10.2248,
+          "p50": 9.759,
+          "p95": 15.1037,
+          "p99": 18.5697,
+          "max": 30.4542
+        },
+        "detection_pre_ms": {
+          "n": 3254,
+          "mean": 0.5409,
+          "p50": 0.5532,
+          "p95": 1.2806,
+          "p99": 2.4855,
+          "max": 3.5737
+        },
+        "detection_infer_ms": {
+          "n": 3254,
+          "mean": 3.9118,
+          "p50": 4.4332,
+          "p95": 11.733,
+          "p99": 12.7571,
+          "max": 24.5667
+        },
+        "detection_post_ms": {
+          "n": 3254,
+          "mean": 0.8324,
+          "p50": 1.419,
+          "p95": 1.8716,
+          "p99": 2.1665,
+          "max": 3.1519
+        },
+        "tracking_ms": {
+          "n": 3254,
+          "mean": 0.4528,
+          "p50": 0.5387,
+          "p95": 0.9988,
+          "p99": 1.1944,
+          "max": 1.7909
+        },
+        "frame_total_ms": {
+          "n": 3254,
+          "mean": 18.4303,
+          "p50": 18.3024,
+          "p95": 29.6651,
+          "p99": 33.807,
+          "max": 53.7908
+        },
+        "hi_res_path_ms": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "event_raw_steady": 306913996.0,
+        "event_filtered_steady": 301978851.0,
+        "event_pass_rate_pct": 98.392,
+        "note": "whole-device RAM and GPU utilisation are NOT attributed to any single module"
+      },
+      "five_minute_segments": [
+        {
+          "segment_index": 0,
+          "window_s": [
+            0,
+            300
+          ],
+          "event_p95_ms": 3.9072,
+          "detection_p95_ms": 15.1037,
+          "frame_total_p95_ms": 29.6651
+        }
+      ],
+      "summary_cross_check": {
+        "complete_seconds": {
+          "independent": 60.0,
+          "summary": 57.0,
+          "agree": false,
+          "abs_diff": 3.0,
+          "tolerance": 0.57
+        },
+        "fps_fencepost": {
+          "independent": 54.16595379242851,
+          "summary": 54.14,
+          "agree": true,
+          "abs_diff": 0.025954,
+          "tolerance": 0.5414
+        },
+        "detection_p95_ms": {
+          "independent": 15.103735,
+          "summary": 15.29,
+          "agree": false,
+          "abs_diff": 0.186265,
+          "tolerance": 0.1529
+        },
+        "vlm_e2e_p95_s": {
+          "independent": 2.408,
+          "summary": 2.408,
+          "agree": true,
+          "abs_diff": 0.0,
+          "tolerance": 0.02408
+        },
+        "ram_mib_max": {
+          "independent": 4834.0,
+          "summary": null,
+          "agree": null
+        }
+      },
+      "notes": "evidence=VERIFIED_RAW; summary_criteria_passed=True (not used for independent decision); Phase 4.8 J independent recomputation from raw logs"
+    },
+    {
+      "run_id": "source_rep1",
+      "run_dir": "results/phase4_8/20261218_205639_d7d3dfc/source_rep1",
+      "git_commit": "d7d3dfc7cf380af5c1dab5e29ebf74eeefa5367b",
+      "git_dirty": false,
+      "engine_name": "yolo11n_fp16.engine",
+      "engine_sha256": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+      "engine_input_size": "640x640",
+      "seven_criteria": {
+        "fps_mean_ge_30": true,
+        "complete_second_ge_30_ge_95pct": false,
+        "event_p95_le_5ms": true,
+        "detection_p95_le_20ms": true,
+        "vlm_p95_le_3s": true,
+        "ram_le_5632mib": true,
+        "trigger_partition_valid": true
+      },
+      "criteria_passed": false,
+      "reliability": {
+        "success_rate_ge_99_9pct": true,
+        "json_final_failures_eq_0": true,
+        "program_exit_ok": true,
+        "reliability_criteria_passed": true,
+        "request_success_rate": 100.0,
+        "json_final_parse_failure_count": 0,
+        "program_exit_status": "PASS"
+      },
+      "measurements": {
+        "total_frames": 9010,
+        "steady_frames": 8980,
+        "complete_seconds": 299,
+        "ge30_seconds": 220,
+        "complete_second_ge30_pct": 73.57859531772576,
+        "missing_seconds": 0,
+        "fps_fencepost": 30.002208415147326,
+        "fps_window_mean": 30.00334448160535,
+        "event_p95_ms": 4.389274999999999,
+        "detection_p95_ms": 18.22185,
+        "vlm_e2e_p95_s": 2.293,
+        "vlm_all_terminal_p95_s": 2.293,
+        "ram_mib_max": 4861.0,
+        "swap_mib_max": 941.0,
+        "power_w_mean": 13.05295394736842,
+        "cpu_temp_max_c": 60.906,
+        "gpu_temp_max_c": 61.968,
+        "cpu_load_mean_pct": 32.86,
+        "gpu_freq_mean_pct": 58.25
+      },
+      "triggers": {
+        "unique_ids": 99,
+        "success": 99,
+        "failed": 0,
+        "overwritten": 0,
+        "incomplete": 0,
+        "partition_valid": true,
+        "duplicate_write": 0,
+        "missing_write": 0,
+        "multi_terminal": 0,
+        "duplicate_stage": 0,
+        "http_request_count": 99,
+        "retry_trigger_count": 0,
+        "retry_recovered_count": 0,
+        "first_attempt_success_count": 99
+      },
+      "yolo": {
+        "full_infer_count": 4640,
+        "roi_infer_count": 0,
+        "hi_infer_count": 0,
+        "call_ratio_pct": 51.49833518312985,
+        "skip_rate_pct": 48.50166481687015,
+        "hi_det_p95_ms": "N/A"
+      },
+      "events": {
+        "raw_total": 842727138.0,
+        "filtered_total": 829099873.0,
+        "pass_rate_pct": 98.38295642972399,
+        "raw_steady": 841539558.0,
+        "filtered_steady": 827943182.0,
+        "pass_rate_steady_pct": 98.38434499356
+      },
+      "pacing": {
+        "source": "pace_trace.csv",
+        "samples": 9010,
+        "missing_frame_count": 0,
+        "duplicate_frame_idx": 0,
+        "non_monotonic_frame_idx": 0,
+        "loop_boundary_count": 30,
+        "lateness_vs_deadline_ms": {
+          "n": 9010,
+          "mean": 1.8481,
+          "p50": 0.0785,
+          "p95": 8.7026,
+          "p99": 29.4543,
+          "max": 131.2509,
+          "min": 0.0016
+        },
+        "deadline_miss_gt_1ms": 2137,
+        "deadline_miss_gt_5ms": 973,
+        "deadline_miss_gt_10ms": 379,
+        "cumulative_wake_lag_drift_ms": -0.0681,
+        "output_interval_ms": {
+          "n": 9009,
+          "mean": 33.3165,
+          "p50": 32.8224,
+          "p95": 53.21,
+          "p99": 56.8788,
+          "max": 67.789,
+          "min": 5.3743
+        },
+        "wake_interval_ms": {
+          "n": 9009,
+          "mean": 33.3333,
+          "p50": 33.3335,
+          "p95": 39.8577,
+          "p99": 46.4879,
+          "max": 164.4384,
+          "min": 5.3725
+        },
+        "frame_latency_ms": {
+          "n": 9010,
+          "mean": 25.5042,
+          "p50": 23.3459,
+          "p95": 39.7893,
+          "p99": 46.393,
+          "max": 164.4046,
+          "min": 5.3467
+        },
+        "complete_seconds": 299,
+        "ge30_seconds": 220,
+        "pct_ge30": 73.5786,
+        "count_eq29": 78,
+        "count_eq30": 140,
+        "count_eq31": 79,
+        "count_lt29": 1,
+        "missing_seconds": 0,
+        "longest_consecutive_below30_seconds": 1
+      },
+      "module_timings": {
+        "event_module_ms": {
+          "n": 8980,
+          "mean": 2.932,
+          "p50": 2.7038,
+          "p95": 4.3893,
+          "p99": 5.379,
+          "max": 11.3028
+        },
+        "detection_total_ms": {
+          "n": 4640,
+          "mean": 12.6276,
+          "p50": 12.4565,
+          "p95": 18.2218,
+          "p99": 25.4503,
+          "max": 40.8369
+        },
+        "detection_pre_ms": {
+          "n": 8980,
+          "mean": 0.6833,
+          "p50": 0.6002,
+          "p95": 2.8075,
+          "p99": 2.9897,
+          "max": 4.3982
+        },
+        "detection_infer_ms": {
+          "n": 8980,
+          "mean": 4.5379,
+          "p50": 4.5042,
+          "p95": 12.7692,
+          "p99": 14.06,
+          "max": 35.333
+        },
+        "detection_post_ms": {
+          "n": 8980,
+          "mean": 1.3033,
+          "p50": 1.7419,
+          "p95": 2.9521,
+          "p99": 3.0535,
+          "max": 5.458
+        },
+        "tracking_ms": {
+          "n": 8980,
+          "mean": 0.6783,
+          "p50": 0.6951,
+          "p95": 1.5238,
+          "p99": 1.7027,
+          "max": 2.0889
+        },
+        "frame_total_ms": {
+          "n": 8980,
+          "mean": 25.4961,
+          "p50": 23.3458,
+          "p95": 39.7813,
+          "p99": 46.3742,
+          "max": 67.7271
+        },
+        "hi_res_path_ms": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "event_raw_steady": 841539558.0,
+        "event_filtered_steady": 827943182.0,
+        "event_pass_rate_pct": 98.3843,
+        "note": "whole-device RAM and GPU utilisation are NOT attributed to any single module"
+      },
+      "five_minute_segments": [
+        {
+          "segment_index": 0,
+          "window_s": [
+            0,
+            300
+          ],
+          "event_p95_ms": 4.3893,
+          "detection_p95_ms": 18.2218,
+          "frame_total_p95_ms": 39.7813
+        }
+      ],
+      "summary_cross_check": {
+        "complete_seconds": {
+          "independent": 299.0,
+          "summary": 297.0,
+          "agree": true,
+          "abs_diff": 2.0,
+          "tolerance": 2.97
+        },
+        "fps_fencepost": {
+          "independent": 30.002208415147326,
+          "summary": 30.02,
+          "agree": true,
+          "abs_diff": 0.017792,
+          "tolerance": 0.3002
+        },
+        "detection_p95_ms": {
+          "independent": 18.22185,
+          "summary": 18.24,
+          "agree": true,
+          "abs_diff": 0.01815,
+          "tolerance": 0.1824
+        },
+        "vlm_e2e_p95_s": {
+          "independent": 2.293,
+          "summary": 2.293,
+          "agree": true,
+          "abs_diff": 0.0,
+          "tolerance": 0.02293
+        },
+        "ram_mib_max": {
+          "independent": 4861.0,
+          "summary": null,
+          "agree": null
+        }
+      },
+      "notes": "evidence=VERIFIED_RAW; summary_criteria_passed=False (not used for independent decision); Phase 4.8 J independent recomputation from raw logs"
+    },
+    {
+      "run_id": "source_rep2",
+      "run_dir": "results/phase4_8/20261218_205639_d7d3dfc/source_rep2",
+      "git_commit": "d7d3dfc7cf380af5c1dab5e29ebf74eeefa5367b",
+      "git_dirty": false,
+      "engine_name": "yolo11n_fp16.engine",
+      "engine_sha256": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+      "engine_input_size": "640x640",
+      "seven_criteria": {
+        "fps_mean_ge_30": true,
+        "complete_second_ge_30_ge_95pct": false,
+        "event_p95_le_5ms": true,
+        "detection_p95_le_20ms": true,
+        "vlm_p95_le_3s": true,
+        "ram_le_5632mib": true,
+        "trigger_partition_valid": true
+      },
+      "criteria_passed": false,
+      "reliability": {
+        "success_rate_ge_99_9pct": true,
+        "json_final_failures_eq_0": true,
+        "program_exit_ok": true,
+        "reliability_criteria_passed": true,
+        "request_success_rate": 100.0,
+        "json_final_parse_failure_count": 0,
+        "program_exit_status": "PASS"
+      },
+      "measurements": {
+        "total_frames": 9010,
+        "steady_frames": 8980,
+        "complete_seconds": 299,
+        "ge30_seconds": 254,
+        "complete_second_ge30_pct": 84.94983277591973,
+        "missing_seconds": 0,
+        "fps_fencepost": 30.002745556959766,
+        "fps_window_mean": 30.00334448160535,
+        "event_p95_ms": 4.3775200000000005,
+        "detection_p95_ms": 18.37614,
+        "vlm_e2e_p95_s": 2.2716,
+        "vlm_all_terminal_p95_s": 2.2716,
+        "ram_mib_max": 4853.0,
+        "swap_mib_max": 940.0,
+        "power_w_mean": 12.679766025641026,
+        "cpu_temp_max_c": 60.875,
+        "gpu_temp_max_c": 61.812,
+        "cpu_load_mean_pct": 31.72,
+        "gpu_freq_mean_pct": 53.54
+      },
+      "triggers": {
+        "unique_ids": 99,
+        "success": 99,
+        "failed": 0,
+        "overwritten": 0,
+        "incomplete": 0,
+        "partition_valid": true,
+        "duplicate_write": 0,
+        "missing_write": 0,
+        "multi_terminal": 0,
+        "duplicate_stage": 0,
+        "http_request_count": 99,
+        "retry_trigger_count": 0,
+        "retry_recovered_count": 0,
+        "first_attempt_success_count": 99
+      },
+      "yolo": {
+        "full_infer_count": 4640,
+        "roi_infer_count": 0,
+        "hi_infer_count": 0,
+        "call_ratio_pct": 51.49833518312985,
+        "skip_rate_pct": 48.50166481687015,
+        "hi_det_p95_ms": "N/A"
+      },
+      "events": {
+        "raw_total": 842727138.0,
+        "filtered_total": 829099873.0,
+        "pass_rate_pct": 98.38295642972399,
+        "raw_steady": 841539558.0,
+        "filtered_steady": 827943182.0,
+        "pass_rate_steady_pct": 98.38434499356
+      },
+      "pacing": {
+        "source": "pace_trace.csv",
+        "samples": 9010,
+        "missing_frame_count": 0,
+        "duplicate_frame_idx": 0,
+        "non_monotonic_frame_idx": 0,
+        "loop_boundary_count": 30,
+        "lateness_vs_deadline_ms": {
+          "n": 9010,
+          "mean": 1.8637,
+          "p50": 0.0766,
+          "p95": 8.7934,
+          "p99": 29.4396,
+          "max": 105.951,
+          "min": 0.0025
+        },
+        "deadline_miss_gt_1ms": 2153,
+        "deadline_miss_gt_5ms": 968,
+        "deadline_miss_gt_10ms": 387,
+        "cumulative_wake_lag_drift_ms": -0.0623,
+        "output_interval_ms": {
+          "n": 9009,
+          "mean": 33.3192,
+          "p50": 32.9991,
+          "p95": 53.1862,
+          "p99": 57.3155,
+          "max": 80.2355,
+          "min": 5.0719
+        },
+        "wake_interval_ms": {
+          "n": 9009,
+          "mean": 33.3333,
+          "p50": 33.3339,
+          "p95": 39.9368,
+          "p99": 46.8863,
+          "max": 139.1504,
+          "min": 5.0731
+        },
+        "frame_latency_ms": {
+          "n": 9010,
+          "mean": 25.4977,
+          "p50": 23.2338,
+          "p95": 39.8582,
+          "p99": 46.8266,
+          "max": 139.12,
+          "min": 5.0475
+        },
+        "complete_seconds": 299,
+        "ge30_seconds": 254,
+        "pct_ge30": 84.9498,
+        "count_eq29": 45,
+        "count_eq30": 208,
+        "count_eq31": 46,
+        "count_lt29": 0,
+        "missing_seconds": 0,
+        "longest_consecutive_below30_seconds": 1
+      },
+      "module_timings": {
+        "event_module_ms": {
+          "n": 8980,
+          "mean": 2.9478,
+          "p50": 2.7355,
+          "p95": 4.3775,
+          "p99": 5.3998,
+          "max": 10.8429
+        },
+        "detection_total_ms": {
+          "n": 4640,
+          "mean": 12.698,
+          "p50": 12.4609,
+          "p95": 18.3761,
+          "p99": 27.0887,
+          "max": 40.9008
+        },
+        "detection_pre_ms": {
+          "n": 8980,
+          "mean": 0.6922,
+          "p50": 0.6066,
+          "p95": 2.8184,
+          "p99": 2.9967,
+          "max": 4.0409
+        },
+        "detection_infer_ms": {
+          "n": 8980,
+          "mean": 4.5692,
+          "p50": 4.502,
+          "p95": 12.9636,
+          "p99": 14.1641,
+          "max": 35.2283
+        },
+        "detection_post_ms": {
+          "n": 8980,
+          "mean": 1.2995,
+          "p50": 1.7532,
+          "p95": 2.9605,
+          "p99": 3.0655,
+          "max": 3.359
+        },
+        "tracking_ms": {
+          "n": 8980,
+          "mean": 0.6816,
+          "p50": 0.7012,
+          "p95": 1.5141,
+          "p99": 1.6955,
+          "max": 2.1806
+        },
+        "frame_total_ms": {
+          "n": 8980,
+          "mean": 25.4888,
+          "p50": 23.2339,
+          "p95": 39.8298,
+          "p99": 46.6659,
+          "max": 76.2322
+        },
+        "hi_res_path_ms": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "event_raw_steady": 841539558.0,
+        "event_filtered_steady": 827943182.0,
+        "event_pass_rate_pct": 98.3843,
+        "note": "whole-device RAM and GPU utilisation are NOT attributed to any single module"
+      },
+      "five_minute_segments": [
+        {
+          "segment_index": 0,
+          "window_s": [
+            0,
+            300
+          ],
+          "event_p95_ms": 4.3775,
+          "detection_p95_ms": 18.3761,
+          "frame_total_p95_ms": 39.8298
+        }
+      ],
+      "summary_cross_check": {
+        "complete_seconds": {
+          "independent": 299.0,
+          "summary": 297.0,
+          "agree": true,
+          "abs_diff": 2.0,
+          "tolerance": 2.97
+        },
+        "fps_fencepost": {
+          "independent": 30.002745556959766,
+          "summary": 30.02,
+          "agree": true,
+          "abs_diff": 0.017254,
+          "tolerance": 0.3002
+        },
+        "detection_p95_ms": {
+          "independent": 18.37614,
+          "summary": 18.4,
+          "agree": true,
+          "abs_diff": 0.02386,
+          "tolerance": 0.184
+        },
+        "vlm_e2e_p95_s": {
+          "independent": 2.2716,
+          "summary": 2.271,
+          "agree": true,
+          "abs_diff": 0.0006,
+          "tolerance": 0.02271
+        },
+        "ram_mib_max": {
+          "independent": 4853.0,
+          "summary": null,
+          "agree": null
+        }
+      },
+      "notes": "evidence=VERIFIED_RAW; summary_criteria_passed=True (not used for independent decision); Phase 4.8 J independent recomputation from raw logs"
+    },
+    {
+      "run_id": "source_rep3",
+      "run_dir": "results/phase4_8/20261218_205639_d7d3dfc/source_rep3",
+      "git_commit": "d7d3dfc7cf380af5c1dab5e29ebf74eeefa5367b",
+      "git_dirty": false,
+      "engine_name": "yolo11n_fp16.engine",
+      "engine_sha256": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+      "engine_input_size": "640x640",
+      "seven_criteria": {
+        "fps_mean_ge_30": true,
+        "complete_second_ge_30_ge_95pct": false,
+        "event_p95_le_5ms": true,
+        "detection_p95_le_20ms": true,
+        "vlm_p95_le_3s": true,
+        "ram_le_5632mib": true,
+        "trigger_partition_valid": true
+      },
+      "criteria_passed": false,
+      "reliability": {
+        "success_rate_ge_99_9pct": true,
+        "json_final_failures_eq_0": true,
+        "program_exit_ok": true,
+        "reliability_criteria_passed": true,
+        "request_success_rate": 100.0,
+        "json_final_parse_failure_count": 0,
+        "program_exit_status": "PASS"
+      },
+      "measurements": {
+        "total_frames": 9010,
+        "steady_frames": 8980,
+        "complete_seconds": 299,
+        "ge30_seconds": 241,
+        "complete_second_ge30_pct": 80.60200668896321,
+        "missing_seconds": 0,
+        "fps_fencepost": 30.00191258433715,
+        "fps_window_mean": 30.00334448160535,
+        "event_p95_ms": 4.371734999999999,
+        "detection_p95_ms": 18.312595,
+        "vlm_e2e_p95_s": 2.2907,
+        "vlm_all_terminal_p95_s": 2.2907,
+        "ram_mib_max": 4886.0,
+        "swap_mib_max": 938.0,
+        "power_w_mean": 12.849059210526315,
+        "cpu_temp_max_c": 61.187,
+        "gpu_temp_max_c": 62.25,
+        "cpu_load_mean_pct": 32.17,
+        "gpu_freq_mean_pct": 56.02
+      },
+      "triggers": {
+        "unique_ids": 99,
+        "success": 99,
+        "failed": 0,
+        "overwritten": 0,
+        "incomplete": 0,
+        "partition_valid": true,
+        "duplicate_write": 0,
+        "missing_write": 0,
+        "multi_terminal": 0,
+        "duplicate_stage": 0,
+        "http_request_count": 99,
+        "retry_trigger_count": 0,
+        "retry_recovered_count": 0,
+        "first_attempt_success_count": 99
+      },
+      "yolo": {
+        "full_infer_count": 4640,
+        "roi_infer_count": 0,
+        "hi_infer_count": 0,
+        "call_ratio_pct": 51.49833518312985,
+        "skip_rate_pct": 48.50166481687015,
+        "hi_det_p95_ms": "N/A"
+      },
+      "events": {
+        "raw_total": 842727138.0,
+        "filtered_total": 829099873.0,
+        "pass_rate_pct": 98.38295642972399,
+        "raw_steady": 841539558.0,
+        "filtered_steady": 827943182.0,
+        "pass_rate_steady_pct": 98.38434499356
+      },
+      "pacing": {
+        "source": "pace_trace.csv",
+        "samples": 9010,
+        "missing_frame_count": 0,
+        "duplicate_frame_idx": 0,
+        "non_monotonic_frame_idx": 0,
+        "loop_boundary_count": 30,
+        "lateness_vs_deadline_ms": {
+          "n": 9010,
+          "mean": 1.8594,
+          "p50": 0.0758,
+          "p95": 9.5847,
+          "p99": 26.4047,
+          "max": 109.6672,
+          "min": 0.0038
+        },
+        "deadline_miss_gt_1ms": 2197,
+        "deadline_miss_gt_5ms": 1022,
+        "deadline_miss_gt_10ms": 431,
+        "cumulative_wake_lag_drift_ms": 4.6124,
+        "output_interval_ms": {
+          "n": 9009,
+          "mean": 33.3196,
+          "p50": 32.9754,
+          "p95": 53.0288,
+          "p99": 57.0327,
+          "max": 78.252,
+          "min": 10.3619
+        },
+        "wake_interval_ms": {
+          "n": 9009,
+          "mean": 33.3338,
+          "p50": 33.3337,
+          "p95": 40.0848,
+          "p99": 46.771,
+          "max": 142.8525,
+          "min": 10.7052
+        },
+        "frame_latency_ms": {
+          "n": 9010,
+          "mean": 25.6246,
+          "p50": 23.3904,
+          "p95": 40.019,
+          "p99": 46.7094,
+          "max": 142.8019,
+          "min": 9.1097
+        },
+        "complete_seconds": 299,
+        "ge30_seconds": 241,
+        "pct_ge30": 80.602,
+        "count_eq29": 58,
+        "count_eq30": 182,
+        "count_eq31": 59,
+        "count_lt29": 0,
+        "missing_seconds": 0,
+        "longest_consecutive_below30_seconds": 1
+      },
+      "module_timings": {
+        "event_module_ms": {
+          "n": 8980,
+          "mean": 2.9261,
+          "p50": 2.7111,
+          "p95": 4.3717,
+          "p99": 5.231,
+          "max": 10.6
+        },
+        "detection_total_ms": {
+          "n": 4640,
+          "mean": 12.6309,
+          "p50": 12.3041,
+          "p95": 18.3126,
+          "p99": 26.5224,
+          "max": 40.7275
+        },
+        "detection_pre_ms": {
+          "n": 8980,
+          "mean": 0.6806,
+          "p50": 0.6205,
+          "p95": 2.8071,
+          "p99": 2.9876,
+          "max": 3.8522
+        },
+        "detection_infer_ms": {
+          "n": 8980,
+          "mean": 4.5447,
+          "p50": 4.5019,
+          "p95": 12.9485,
+          "p99": 14.0816,
+          "max": 35.3649
+        },
+        "detection_post_ms": {
+          "n": 8980,
+          "mean": 1.3008,
+          "p50": 1.7744,
+          "p95": 2.9373,
+          "p99": 3.0437,
+          "max": 3.7314
+        },
+        "tracking_ms": {
+          "n": 8980,
+          "mean": 0.6806,
+          "p50": 0.691,
+          "p95": 1.5327,
+          "p99": 1.6953,
+          "max": 2.0286
+        },
+        "frame_total_ms": {
+          "n": 8980,
+          "mean": 25.621,
+          "p50": 23.4032,
+          "p95": 40.0169,
+          "p99": 46.6952,
+          "max": 69.3533
+        },
+        "hi_res_path_ms": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "event_raw_steady": 841539558.0,
+        "event_filtered_steady": 827943182.0,
+        "event_pass_rate_pct": 98.3843,
+        "note": "whole-device RAM and GPU utilisation are NOT attributed to any single module"
+      },
+      "five_minute_segments": [
+        {
+          "segment_index": 0,
+          "window_s": [
+            0,
+            300
+          ],
+          "event_p95_ms": 4.3717,
+          "detection_p95_ms": 18.3126,
+          "frame_total_p95_ms": 40.0169
+        }
+      ],
+      "summary_cross_check": {
+        "complete_seconds": {
+          "independent": 299.0,
+          "summary": 297.0,
+          "agree": true,
+          "abs_diff": 2.0,
+          "tolerance": 2.97
+        },
+        "fps_fencepost": {
+          "independent": 30.00191258433715,
+          "summary": 30.02,
+          "agree": true,
+          "abs_diff": 0.018087,
+          "tolerance": 0.3002
+        },
+        "detection_p95_ms": {
+          "independent": 18.312595,
+          "summary": 18.35,
+          "agree": true,
+          "abs_diff": 0.037405,
+          "tolerance": 0.1835
+        },
+        "vlm_e2e_p95_s": {
+          "independent": 2.2907,
+          "summary": 2.289,
+          "agree": true,
+          "abs_diff": 0.0017,
+          "tolerance": 0.02289
+        },
+        "ram_mib_max": {
+          "independent": 4886.0,
+          "summary": null,
+          "agree": null
+        }
+      },
+      "notes": "evidence=VERIFIED_RAW; summary_criteria_passed=True (not used for independent decision); Phase 4.8 J independent recomputation from raw logs"
+    }
+  ],
+  "_WARNING": "RUNNING SNAPSHOT taken while scripts/accept_p48.sh was still executing. The long_30m entry here covers only 56 complete seconds and MUST NOT be read as a final result. long_30m is INTERRUPTED (1251.54 s of 1800 s target); long_2h is NOT_RUN. Final per-round figures are in docs/phase4-8-report.md."
+}

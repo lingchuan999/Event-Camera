@@ -1,0 +1,93 @@
+{
+  "toy_example": {
+    "ours": {
+      "ap50": 0.8333,
+      "ap50_95": 0.8333,
+      "recall": 0.8333,
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1
+    },
+    "pycocotools": {
+      "ap50_95": 0.8317,
+      "ap50": 0.8317
+    },
+    "motmetrics": {
+      "mota": 0.5,
+      "idf1": 0.6667,
+      "id_switch": 1,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1
+    },
+    "delta_pp": {
+      "ap50_pp": 0.16,
+      "ap50_95_pp": 0.16,
+      "mota_pp": 0.0,
+      "idf1_pp": 0.0,
+      "id_switch_diff": 0
+    }
+  },
+  "sequences": {
+    "MOT17-04-FRCNN": {
+      "sequence": "MOT17-04-FRCNN",
+      "frames": 300,
+      "ours": {
+        "ap50": 0.4751,
+        "ap50_95": 0.2939,
+        "recall": 0.4928,
+        "mota": 0.4391,
+        "idf1": 0.6024,
+        "id_switch": 20
+      },
+      "pycocotools": {
+        "ap50_95": 0.2962,
+        "ap50": 0.4773
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.4317,
+        "idf1": 0.606,
+        "id_switch": 13,
+        "tp": 5902,
+        "fp": 720,
+        "fn": 6088
+      },
+      "delta_pp": {
+        "ap50_pp": 0.22,
+        "ap50_95_pp": 0.227,
+        "id_switch_diff": 7
+      },
+      "rule_note": "ours filters FP overlapping MOT17/KITTI ignore regions per MOTChallenge spec; motmetrics raw accumulator does not strip ignore regions, so MOTA/IDF1 are reported in separate columns."
+    },
+    "KITTI-0000": {
+      "sequence": "KITTI-0000",
+      "frames": 154,
+      "ours": {
+        "ap50": 0.7922,
+        "ap50_95": 0.4195,
+        "recall": 0.828,
+        "mota": 0.5757,
+        "idf1": 0.618,
+        "id_switch": 16
+      },
+      "pycocotools": {
+        "ap50_95": 0.4185,
+        "ap50": 0.787
+      },
+      "motmetrics_no_ignore_filter": {
+        "mota": 0.1421,
+        "idf1": 0.5102,
+        "id_switch": 16,
+        "tp": 427,
+        "fp": 351,
+        "fn": 92
+      },
+      "delta_pp": {
+        "ap50_pp": 0.52,
+        "ap50_95_pp": 0.099,
+        "id_switch_diff": 0
+      },
+      "rule_note": "ours filters FP overlapping MOT17/KITTI ignore regions per MOTChallenge spec; motmetrics raw accumulator does not strip ignore regions, so MOTA/IDF1 are reported in separate columns."
+    }
+  }
+}

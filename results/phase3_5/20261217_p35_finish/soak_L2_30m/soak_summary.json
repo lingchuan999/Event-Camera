@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "failure_reason": "",
+  "meta": {
+    "input_type": "img_dir_playback",
+    "source": "/home/jetson/datasets/derived/real_person_720p/img1",
+    "source_fps": 30.0,
+    "pace": "unlimited",
+    "loop": true,
+    "loop_reset_state": 1,
+    "web_clients": 1,
+    "vlm_enabled": true,
+    "width": 1280,
+    "height": 720,
+    "engine": "models/yolov8n_fp16.engine",
+    "target_seconds": 1800,
+    "start_utc": "2026-12-17T02:32:57Z",
+    "soak_pid": 9858
+  },
+  "actual_elapsed_s": 1800.85,
+  "total_frames": 68968,
+  "overall_fps": 38.29,
+  "steady_window_fps": {
+    "complete_seconds": 1797,
+    "fps_window_mean": 38.3,
+    "fps_window_p5": 35.0,
+    "fps_window_min": 33.0,
+    "worst_3s_fps": 35.33,
+    "pct_seconds_below_30fps": 0.0,
+    "total_unique_frames": 68858,
+    "diag_inv_latency_fps_mean": 40.24,
+    "latency_ms": {
+      "p50": 25.487,
+      "p95": 34.566,
+      "p99": 36.868
+    }
+  },
+  "loop_stats": {
+    "completed_wraps": 229,
+    "max_loop_idx": 229,
+    "timestamp_regressions": 0,
+    "boundary_false_triggers": 0
+  },
+  "yolo_det_p95_ms": 11.94,
+  "preview_and_drops": {
+    "device_seq_gap_pct": "N/A",
+    "decode_fails": 0,
+    "preview_published": 68961,
+    "preview_overwrites": 0,
+    "client_rx_frames": [
+      68960
+    ]
+  },
+  "trigger_accounting": {
+    "stage_counts": {
+      "written": 919,
+      "claimed": 907,
+      "http_sent": 907,
+      "vlm_returned": 907,
+      "parsed_ok": 907,
+      "evidence_done": 907,
+      "overwritten_prev": 12
+    },
+    "trigger_overwrites": 12,
+    "pending_left_at_exit": false,
+    "vlm_completed_alerts": 907,
+    "vlm_e2e_p50_s": 2.665,
+    "vlm_e2e_p95_s": 3.538,
+    "vlm_e2e_p99_s": 3.836
+  },
+  "hardware": {
+    "ram_mib_max": 5204,
+    "ram_mib_first_10pct_mean": 5130.3,
+    "ram_mib_last_10pct_mean": 5181.2,
+    "swap_mib_max": 140,
+    "power_w_mean": 16.87,
+    "cpu_temp_max_c": 66.375,
+    "gpu_temp_max_c": 67.187
+  }
+}

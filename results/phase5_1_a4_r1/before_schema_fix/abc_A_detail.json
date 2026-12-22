@@ -1,0 +1,35 @@
+{
+  "condition": "A",
+  "records": [
+    {
+      "image_id": "usb-5cc15722ff23",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 91087,
+      "image_sha256": "d36345019aac368e35e8227df42e7a3152a78028ef1c011c2115d3d3bcc15ec3",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n检测器候选标签（可能错误，不是正确答案）：手机。\n请依据可见外形、接口、颜色与尺度判断，只输出JSON。\n只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "elapsed_s": 6.612,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "usb-28d92e02d2ba",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 30992,
+      "image_sha256": "7d90328f861d2517886d9f24a9028a4bed5cbd1042e80f1414ba17565ce45df5",
+      "prompt": "任务：复核一条连续轨迹中的手持物类别（普通物品，不是危险告警）。\n检测器候选标签（可能错误，不是正确答案）：手机。\n请依据可见外形、接口、颜色与尺度判断，只输出JSON。\n只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "elapsed_s": 6.253,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    }
+  ]
+}

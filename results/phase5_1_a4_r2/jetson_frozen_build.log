@@ -1,0 +1,27 @@
+100801914eb721b337eab086044f7471aa94e7915a68533f11e9d7d7bd585f4d  src/object_review.py
+c0e069c54121a94caa7757ff9d2092c0eae70745c09e76724999b54e7ae32962  src/object_evidence.py
+e7a5914462a0066bd2a6f3d9a388f1c3aa616c59098135c65e24a0d1a432e798  src/object_tracking.py
+9b9ceefa117813955d90b70ea2077a5aa3773ef3a6e0f0bbc3c0725c0c234a12  src/vlm_worker.py
+e305c1a15702c37e17eb4352a0fdbb2a19612d988f036d71bc81de043124ae20  src/event_sim.cpp
+9100a1b9e0bd863d09367f5aa1d5db80a6fc534e090cde8b76f2ee966928f937  scripts/run_jetson.py
+327629a1d4a868b8359c261d1fb3cf96f595d4a11ec7a864ef0b93bf622ff8fb  netcam/web/watch.html
+66751ddf70d6aa4619047b30d02428aaa759ea16ea8c627060c1742ce17aba99  netcam/gateway.py
+c2715e81af99d6289e879bcfec5cbb95ea6b5aa5ba8275a924bffec5029bafb9  tests/test_phase5_1_a4_r2.py
+a25bd8cb1651cba807055c8f6351d5dc112861fbca0c68fd23f2e7c7c79ad842  tools/phase5_1_a4_r2_eval.py
+FULL_BUILD=0
+/usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_87 -c src/event_cuda.cu -o build/event_cuda.o
+/usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_87 -c src/yolo_preprocess.cu -o build/yolo_preprocess.o
+g++ -O3 -std=c++17 -Wall -Wextra -pthread -I/usr/include/opencv4 -I/usr/local/include/opencv4 -DUSE_CUDA -I/usr/local/cuda/include -DUSE_TRT -c src/trt_detector.cpp -o build/trt_detector.o
+g++ -O3 -std=c++17 -Wall -Wextra -pthread -I/usr/include/opencv4 -I/usr/local/include/opencv4 -DUSE_CUDA -I/usr/local/cuda/include -DUSE_TRT -Ibuild -o build/event_sim src/event_sim.cpp build/event_cuda.o build/yolo_preprocess.o build/trt_detector.o -pthread -L/usr/local/lib -lopencv_gapi -lopencv_highgui -lopencv_ml -lopencv_objdetect -lopencv_photo -lopencv_stitching -lopencv_video -lopencv_calib3d -lopencv_features2d -lopencv_dnn -lopencv_flann -lopencv_videoio -lopencv_imgcodecs -lopencv_imgproc -lopencv_core -L/usr/local/cuda/lib64 -lcudart -lnvinfer
+TEST_BUILD=0
+==test_object_ipc==
+test_object_ipc OK (sent=4, dropped=4, slow=1)
+exit=0
+==test_gate==
+exit=0
+==test_tracker==
+Tracker OK
+exit=0
+==test_frame_seq==
+frame_seq tests: PASS
+exit=0

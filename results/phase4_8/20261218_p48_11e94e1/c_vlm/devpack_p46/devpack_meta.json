@@ -1,0 +1,150 @@
+{
+  "pack_dir": "/home/jetson/datasets/EventCamera/heldout_blind_pack",
+  "image_key": "A",
+  "pack_manifest_sha256": "2e80b481362fd0781a04ba39b2939ab35834df391b242a2fe5b7b57ec3500f20",
+  "gt_sha256": "5c1cd158daaf4994ef987ada05195beb4fe8268176114e9e9078fdf7f29cd031",
+  "system_prompt_variant": "p46",
+  "system_prompt_sha256": "c3fabebe390aa6432ec7a54cb3c95e11bb2c399dec97759f6aa1a0cec7e2b6a4",
+  "base_schema_sha256": "2e7077630dc6ba37e05d82db1c81141aa8b42db9467f26d65199bc73d861c9b4",
+  "maxlen_schema_sha256": "a3b1822527edf22cc7d33a03e761d2dbb6d90c070ee47911d8f76b60b2799628",
+  "candidates": {
+    "baseline_160": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warn",
+              "alert"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "action",
+          "description",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "max_tokens": 160
+    },
+    "maxlen_160": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warn",
+              "alert"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "action",
+          "description",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "max_tokens": 160
+    },
+    "repeat_160": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warn",
+              "alert"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "action",
+          "description",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "max_tokens": 160,
+      "repeat_penalty": 1.15
+    },
+    "maxlen_repeat_160": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "warn",
+              "alert"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "action",
+          "description",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "max_tokens": 160,
+      "repeat_penalty": 1.15
+    }
+  },
+  "vlm_url": "http://127.0.0.1:18096",
+  "note": "development pack only; not an independent blind set"
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=EventCamera private access
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=%h/.local/share/eventcamera/remote
+ExecStart=%h/.local/share/eventcamera/remote/tailscaled --tun=userspace-networking --socket=%t/ec-private.sock --state=%h/.local/share/eventcamera/remote/state --statedir=%h/.local/share/eventcamera/remote
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

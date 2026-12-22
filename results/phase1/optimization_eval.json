@@ -1,0 +1,622 @@
+{
+  "runs": [
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "dataset": "public_mot17",
+      "resolution": "1920x1080",
+      "schedule": "always",
+      "total_frames": 300,
+      "yolo_infer_count": 300,
+      "motion_infer_count": 0,
+      "cruise_infer_count": 0,
+      "always_infer_count": 300,
+      "cache_reuse_count": 0,
+      "skipped_infer_count": 0,
+      "yolo_call_rate": 1.0,
+      "saved_infer_ratio": 0.0,
+      "preprocess_ms": {
+        "mean": 3.0849,
+        "min": 2.0381,
+        "max": 3.388,
+        "p50": 3.0994,
+        "p95": 3.3212,
+        "p99": 3.3623
+      },
+      "trt_infer_ms": {
+        "mean": 12.8917,
+        "min": 12.8526,
+        "max": 13.4208,
+        "p50": 12.8843,
+        "p95": 12.925,
+        "p99": 13.0665
+      },
+      "nms_postprocess_ms": {
+        "mean": 2.0632,
+        "min": 1.5272,
+        "max": 2.6172,
+        "p50": 2.0233,
+        "p95": 2.3311,
+        "p99": 2.3677
+      },
+      "detect_total_ms": {
+        "mean": 18.0398,
+        "min": 16.7691,
+        "max": 18.7495,
+        "p50": 18.0425,
+        "p95": 18.4068,
+        "p99": 18.5298
+      },
+      "track_ms": {
+        "mean": 1.9944,
+        "min": 1.421,
+        "max": 2.9068,
+        "p50": 1.99,
+        "p95": 2.304,
+        "p99": 2.4543
+      },
+      "frame_total_ms": {
+        "mean": 46.4002,
+        "min": 42.4005,
+        "max": 56.5684,
+        "p50": 46.5369,
+        "p95": 48.113,
+        "p99": 48.5212
+      },
+      "actual_infer_fps": 21.55,
+      "loop_throughput_fps": 21.55,
+      "accuracy_all_frames": {
+        "per_class": {
+          "person": {
+            "ap": 0.4751,
+            "tp": 5915,
+            "fp": 624,
+            "fn": 6088,
+            "total_gt": 12003,
+            "precision": 0.9046,
+            "recall": 0.4928,
+            "f1": 0.638,
+            "miss_rate": 0.5072,
+            "false_positive_rate": 0.0954,
+            "ap50": 0.4751,
+            "ap50_95": 0.2939
+          }
+        },
+        "mAP_50": 0.4751,
+        "mAP_50_95": 0.2939,
+        "precision": 0.9046,
+        "recall": 0.4928,
+        "f1": 0.638,
+        "miss_rate": 0.5072,
+        "false_positive_rate": 0.0954,
+        "tp": 5915,
+        "fp": 624,
+        "fn": 6088
+      },
+      "accuracy_new_infer_only": {
+        "per_class": {
+          "person": {
+            "ap": 0.4751,
+            "tp": 5915,
+            "fp": 624,
+            "fn": 6088,
+            "total_gt": 12003,
+            "precision": 0.9046,
+            "recall": 0.4928,
+            "f1": 0.638,
+            "miss_rate": 0.5072,
+            "false_positive_rate": 0.0954,
+            "ap50": 0.4751,
+            "ap50_95": 0.2939
+          }
+        },
+        "mAP_50": 0.4751,
+        "mAP_50_95": 0.2939,
+        "precision": 0.9046,
+        "recall": 0.4928,
+        "f1": 0.638,
+        "miss_rate": 0.5072,
+        "false_positive_rate": 0.0954,
+        "tp": 5915,
+        "fp": 624,
+        "fn": 6088
+      }
+    },
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "dataset": "public_mot17",
+      "resolution": "1920x1080",
+      "schedule": "event",
+      "total_frames": 300,
+      "yolo_infer_count": 300,
+      "motion_infer_count": 299,
+      "cruise_infer_count": 1,
+      "always_infer_count": 0,
+      "cache_reuse_count": 0,
+      "skipped_infer_count": 0,
+      "yolo_call_rate": 1.0,
+      "saved_infer_ratio": 0.0,
+      "preprocess_ms": {
+        "mean": 3.0701,
+        "min": 2.0365,
+        "max": 3.5895,
+        "p50": 3.0617,
+        "p95": 3.1428,
+        "p99": 3.3755
+      },
+      "trt_infer_ms": {
+        "mean": 12.9091,
+        "min": 12.8549,
+        "max": 13.1842,
+        "p50": 12.897,
+        "p95": 12.9759,
+        "p99": 13.1561
+      },
+      "nms_postprocess_ms": {
+        "mean": 1.9484,
+        "min": 1.6765,
+        "max": 2.2163,
+        "p50": 1.9179,
+        "p95": 2.17,
+        "p99": 2.1961
+      },
+      "detect_total_ms": {
+        "mean": 17.9275,
+        "min": 17.0227,
+        "max": 18.6089,
+        "p50": 17.8941,
+        "p95": 18.1664,
+        "p99": 18.352
+      },
+      "track_ms": {
+        "mean": 1.9675,
+        "min": 1.375,
+        "max": 2.5781,
+        "p50": 1.9568,
+        "p95": 2.3317,
+        "p99": 2.3809
+      },
+      "frame_total_ms": {
+        "mean": 45.0951,
+        "min": 42.1749,
+        "max": 55.4152,
+        "p50": 45.1028,
+        "p95": 46.0283,
+        "p99": 47.2951
+      },
+      "actual_infer_fps": 22.18,
+      "loop_throughput_fps": 22.18,
+      "accuracy_all_frames": {
+        "per_class": {
+          "person": {
+            "ap": 0.4751,
+            "tp": 5915,
+            "fp": 624,
+            "fn": 6088,
+            "total_gt": 12003,
+            "precision": 0.9046,
+            "recall": 0.4928,
+            "f1": 0.638,
+            "miss_rate": 0.5072,
+            "false_positive_rate": 0.0954,
+            "ap50": 0.4751,
+            "ap50_95": 0.2939
+          }
+        },
+        "mAP_50": 0.4751,
+        "mAP_50_95": 0.2939,
+        "precision": 0.9046,
+        "recall": 0.4928,
+        "f1": 0.638,
+        "miss_rate": 0.5072,
+        "false_positive_rate": 0.0954,
+        "tp": 5915,
+        "fp": 624,
+        "fn": 6088
+      },
+      "accuracy_new_infer_only": {
+        "per_class": {
+          "person": {
+            "ap": 0.4751,
+            "tp": 5915,
+            "fp": 624,
+            "fn": 6088,
+            "total_gt": 12003,
+            "precision": 0.9046,
+            "recall": 0.4928,
+            "f1": 0.638,
+            "miss_rate": 0.5072,
+            "false_positive_rate": 0.0954,
+            "ap50": 0.4751,
+            "ap50_95": 0.2939
+          }
+        },
+        "mAP_50": 0.4751,
+        "mAP_50_95": 0.2939,
+        "precision": 0.9046,
+        "recall": 0.4928,
+        "f1": 0.638,
+        "miss_rate": 0.5072,
+        "false_positive_rate": 0.0954,
+        "tp": 5915,
+        "fp": 624,
+        "fn": 6088
+      }
+    },
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "dataset": "public_mot17",
+      "resolution": "1920x1080",
+      "schedule": "always",
+      "total_frames": 300,
+      "yolo_infer_count": 300,
+      "motion_infer_count": 0,
+      "cruise_infer_count": 0,
+      "always_infer_count": 300,
+      "cache_reuse_count": 0,
+      "skipped_infer_count": 0,
+      "yolo_call_rate": 1.0,
+      "saved_infer_ratio": 0.0,
+      "preprocess_ms": {
+        "mean": 3.0939,
+        "min": 2.2679,
+        "max": 3.4387,
+        "p50": 3.0854,
+        "p95": 3.3606,
+        "p99": 3.4179
+      },
+      "trt_infer_ms": {
+        "mean": 12.8795,
+        "min": 12.8309,
+        "max": 12.9934,
+        "p50": 12.8768,
+        "p95": 12.917,
+        "p99": 12.9494
+      },
+      "nms_postprocess_ms": {
+        "mean": 2.0111,
+        "min": 1.6323,
+        "max": 2.3741,
+        "p50": 1.939,
+        "p95": 2.31,
+        "p99": 2.3636
+      },
+      "detect_total_ms": {
+        "mean": 17.9846,
+        "min": 17.0365,
+        "max": 18.6146,
+        "p50": 17.9174,
+        "p95": 18.378,
+        "p99": 18.5482
+      },
+      "track_ms": {
+        "mean": 1.0636,
+        "min": 0.6064,
+        "max": 1.818,
+        "p50": 1.0254,
+        "p95": 1.5108,
+        "p99": 1.6778
+      },
+      "frame_total_ms": {
+        "mean": 45.2037,
+        "min": 39.8521,
+        "max": 55.0131,
+        "p50": 45.2013,
+        "p95": 46.9342,
+        "p99": 48.2231
+      },
+      "actual_infer_fps": 22.12,
+      "loop_throughput_fps": 22.12,
+      "accuracy_all_frames": {
+        "per_class": {
+          "person": {
+            "ap": 0.3324,
+            "tp": 1922,
+            "fp": 271,
+            "fn": 3722,
+            "total_gt": 5644,
+            "precision": 0.8764,
+            "recall": 0.3405,
+            "f1": 0.4905,
+            "miss_rate": 0.6595,
+            "false_positive_rate": 0.1236,
+            "ap50": 0.3324,
+            "ap50_95": 0.1985
+          }
+        },
+        "mAP_50": 0.3324,
+        "mAP_50_95": 0.1985,
+        "precision": 0.8764,
+        "recall": 0.3405,
+        "f1": 0.4905,
+        "miss_rate": 0.6595,
+        "false_positive_rate": 0.1236,
+        "tp": 1922,
+        "fp": 271,
+        "fn": 3722
+      },
+      "accuracy_new_infer_only": {
+        "per_class": {
+          "person": {
+            "ap": 0.3324,
+            "tp": 1922,
+            "fp": 271,
+            "fn": 3722,
+            "total_gt": 5644,
+            "precision": 0.8764,
+            "recall": 0.3405,
+            "f1": 0.4905,
+            "miss_rate": 0.6595,
+            "false_positive_rate": 0.1236,
+            "ap50": 0.3324,
+            "ap50_95": 0.1985
+          }
+        },
+        "mAP_50": 0.3324,
+        "mAP_50_95": 0.1985,
+        "precision": 0.8764,
+        "recall": 0.3405,
+        "f1": 0.4905,
+        "miss_rate": 0.6595,
+        "false_positive_rate": 0.1236,
+        "tp": 1922,
+        "fp": 271,
+        "fn": 3722
+      }
+    },
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "dataset": "public_mot17",
+      "resolution": "1920x1080",
+      "schedule": "event",
+      "total_frames": 300,
+      "yolo_infer_count": 300,
+      "motion_infer_count": 299,
+      "cruise_infer_count": 1,
+      "always_infer_count": 0,
+      "cache_reuse_count": 0,
+      "skipped_infer_count": 0,
+      "yolo_call_rate": 1.0,
+      "saved_infer_ratio": 0.0,
+      "preprocess_ms": {
+        "mean": 3.1291,
+        "min": 2.5089,
+        "max": 3.7379,
+        "p50": 3.0984,
+        "p95": 3.3457,
+        "p99": 3.4298
+      },
+      "trt_infer_ms": {
+        "mean": 12.8833,
+        "min": 12.8297,
+        "max": 13.1632,
+        "p50": 12.872,
+        "p95": 12.9269,
+        "p99": 13.1276
+      },
+      "nms_postprocess_ms": {
+        "mean": 2.2278,
+        "min": 1.88,
+        "max": 2.5822,
+        "p50": 2.162,
+        "p95": 2.5165,
+        "p99": 2.5536
+      },
+      "detect_total_ms": {
+        "mean": 18.2403,
+        "min": 17.4528,
+        "max": 19.0118,
+        "p50": 18.2043,
+        "p95": 18.5655,
+        "p99": 18.8489
+      },
+      "track_ms": {
+        "mean": 1.0487,
+        "min": 0.5498,
+        "max": 1.7925,
+        "p50": 1.0118,
+        "p95": 1.4278,
+        "p99": 1.6032
+      },
+      "frame_total_ms": {
+        "mean": 45.5817,
+        "min": 42.483,
+        "max": 54.5599,
+        "p50": 45.5583,
+        "p95": 47.1633,
+        "p99": 47.8783
+      },
+      "actual_infer_fps": 21.94,
+      "loop_throughput_fps": 21.94,
+      "accuracy_all_frames": {
+        "per_class": {
+          "person": {
+            "ap": 0.3324,
+            "tp": 1922,
+            "fp": 271,
+            "fn": 3722,
+            "total_gt": 5644,
+            "precision": 0.8764,
+            "recall": 0.3405,
+            "f1": 0.4905,
+            "miss_rate": 0.6595,
+            "false_positive_rate": 0.1236,
+            "ap50": 0.3324,
+            "ap50_95": 0.1985
+          }
+        },
+        "mAP_50": 0.3324,
+        "mAP_50_95": 0.1985,
+        "precision": 0.8764,
+        "recall": 0.3405,
+        "f1": 0.4905,
+        "miss_rate": 0.6595,
+        "false_positive_rate": 0.1236,
+        "tp": 1922,
+        "fp": 271,
+        "fn": 3722
+      },
+      "accuracy_new_infer_only": {
+        "per_class": {
+          "person": {
+            "ap": 0.3324,
+            "tp": 1922,
+            "fp": 271,
+            "fn": 3722,
+            "total_gt": 5644,
+            "precision": 0.8764,
+            "recall": 0.3405,
+            "f1": 0.4905,
+            "miss_rate": 0.6595,
+            "false_positive_rate": 0.1236,
+            "ap50": 0.3324,
+            "ap50_95": 0.1985
+          }
+        },
+        "mAP_50": 0.3324,
+        "mAP_50_95": 0.1985,
+        "precision": 0.8764,
+        "recall": 0.3405,
+        "f1": 0.4905,
+        "miss_rate": 0.6595,
+        "false_positive_rate": 0.1236,
+        "tp": 1922,
+        "fp": 271,
+        "fn": 3722
+      }
+    },
+    {
+      "sequence": "synth_720p60",
+      "dataset": "synthetic_controlled",
+      "resolution": "1280x720",
+      "schedule": "always",
+      "total_frames": 300,
+      "yolo_infer_count": 300,
+      "motion_infer_count": 0,
+      "cruise_infer_count": 0,
+      "always_infer_count": 300,
+      "cache_reuse_count": 0,
+      "skipped_infer_count": 0,
+      "yolo_call_rate": 1.0,
+      "saved_infer_ratio": 0.0,
+      "preprocess_ms": {
+        "mean": 2.0301,
+        "min": 1.7642,
+        "max": 2.4828,
+        "p50": 2.0164,
+        "p95": 2.2253,
+        "p99": 2.2645
+      },
+      "trt_infer_ms": {
+        "mean": 12.8842,
+        "min": 12.8298,
+        "max": 13.1344,
+        "p50": 12.8685,
+        "p95": 13.0655,
+        "p99": 13.1112
+      },
+      "nms_postprocess_ms": {
+        "mean": 2.5,
+        "min": 2.0157,
+        "max": 2.6524,
+        "p50": 2.4998,
+        "p95": 2.5836,
+        "p99": 2.6225
+      },
+      "detect_total_ms": {
+        "mean": 17.4142,
+        "min": 16.8614,
+        "max": 17.8238,
+        "p50": 17.3948,
+        "p95": 17.6302,
+        "p99": 17.7192
+      },
+      "track_ms": {
+        "mean": 0.1289,
+        "min": 0.0352,
+        "max": 0.2489,
+        "p50": 0.1293,
+        "p95": 0.1396,
+        "p99": 0.1832
+      },
+      "frame_total_ms": {
+        "mean": 31.9171,
+        "min": 29.5043,
+        "max": 38.0893,
+        "p50": 31.8734,
+        "p95": 32.1745,
+        "p99": 33.2091
+      },
+      "actual_infer_fps": 31.33,
+      "loop_throughput_fps": 31.33,
+      "accuracy_all_frames": {},
+      "accuracy_new_infer_only": {}
+    },
+    {
+      "sequence": "synth_720p60",
+      "dataset": "synthetic_controlled",
+      "resolution": "1280x720",
+      "schedule": "event",
+      "total_frames": 300,
+      "yolo_infer_count": 34,
+      "motion_infer_count": 4,
+      "cruise_infer_count": 30,
+      "always_infer_count": 0,
+      "cache_reuse_count": 266,
+      "skipped_infer_count": 266,
+      "yolo_call_rate": 0.1133,
+      "saved_infer_ratio": 0.8867,
+      "preprocess_ms": {
+        "mean": 1.346,
+        "min": 1.0382,
+        "max": 2.6918,
+        "p50": 1.2815,
+        "p95": 1.699,
+        "p99": 2.4242
+      },
+      "trt_infer_ms": {
+        "mean": 12.7085,
+        "min": 12.5945,
+        "max": 12.9392,
+        "p50": 12.626,
+        "p95": 12.8981,
+        "p99": 12.9267
+      },
+      "nms_postprocess_ms": {
+        "mean": 1.6271,
+        "min": 1.4457,
+        "max": 2.213,
+        "p50": 1.571,
+        "p95": 2.0345,
+        "p99": 2.2071
+      },
+      "detect_total_ms": {
+        "mean": 15.6817,
+        "min": 15.2874,
+        "max": 17.8262,
+        "p50": 15.4787,
+        "p95": 16.6239,
+        "p99": 17.552
+      },
+      "track_ms": {
+        "mean": 0.1016,
+        "min": 0.03,
+        "max": 0.1769,
+        "p50": 0.0978,
+        "p95": 0.1357,
+        "p99": 0.1688
+      },
+      "frame_total_ms": {
+        "mean": 9.8105,
+        "min": 6.9768,
+        "max": 40.0742,
+        "p50": 7.6741,
+        "p95": 22.912,
+        "p99": 25.7639
+      },
+      "actual_infer_fps": 11.55,
+      "loop_throughput_fps": 101.93,
+      "accuracy_all_frames": {},
+      "accuracy_new_infer_only": {}
+    }
+  ]
+}

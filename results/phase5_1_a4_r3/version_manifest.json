@@ -1,0 +1,46 @@
+{
+  "phase": "5.1-A4-R3",
+  "baseline_commit": "66676c746d3e86ae1a2cf90438fc60979665b08b",
+  "r2_local_commit": "9be5281",
+  "version_note": "r3_working_tree hashes are computed from the local working tree before the R3 commit and copied to Jetson /tmp/ec_r3_build. production_snapshot files are unchanged by R3 and are listed for traceability.",
+  "r3_working_tree": {
+    "src/event_sim.cpp": "59c855831a1f984a72a308838b67b26b9d8fc4d88cf0f14ca94c223f0f721b6b",
+    "src/object_evidence.py": "e96772c2f4a71ed4136a3cd1b757d5938038d9f2f3e1f9d940581eb7bbbbd8df",
+    "src/object_review.py": "f2c5da19ede7789642089835670f56c1d7f1ac7c5bef32b98c6a5bf0493255a7",
+    "scripts/run_jetson.py": "279a36042b099c74371735971b766308b30d0a0e4d6b2e61ebef39210d8f65f1",
+    "tests/test_phase5_1_a4_objects.py": "f57aedfa510a5e10d469e8c4414cf64f4258e4c4213ca0f384f808b5837cda1b",
+    "tests/test_phase5_1_a4_worker.py": "677b612948d50ec2477bc706d52fe67a92a74681dc06bfbe60989b306d7a9755",
+    "tests/test_phase5_1_a4_r3.py": "c684a50fae605f18b76a6f0533935d934e1d6ae42ab443afef059b4e60a874d9",
+    "tests/test_phase5_1_a4_r3_tools.py": "6e0b8ab076fa479a524c2c9e99aeac166b5129bb623d1aef9bbf16b1cb151dd7",
+    "tools/phase5_1_a4_r3_eval.py": "c60051f11a805bcbf164ebde783a3e7f4171053e568cdcab2a32e6cdd92f6068",
+    "tools/phase5_1_a4_r3_context_compare.py": "aed5b302801db27465eb579686463a074bb2db90df3d2f5a87ae0b805561d930",
+    "tools/phase5_1_a4_r3_audio_signal_check.py": "8a58b0850647415e49b01072dee0b21536f5c54d1df0cbce51fb124b4d9ca4d9",
+    "tools/phase5_1_a4_r3_av_joint_check.py": "41851abb2eeafec431b0152395c2472b11e097ca8e41b65234494423a14eea3d",
+    "tools/phase5_1_a4_r3_object_acceptance.py": "4d50f198deb84f07894dfa78c90c3706c63e5d7af149ab0b485dfea9aecfcef6",
+    "tools/phase5_1_a4_r3_object_config.json": "2df826d06079eede83c406e7a7f7958e04c0a4735eb57b0364a62974badd0f0b",
+    "tools/phase5_1_a4_r3_verify_hashes.py": "d37356129693ec2ecd425d66ac0bcef526c34dad6f5f4c07205c62bc5877c39f",
+    "tools/phase5_1_a4_r3_repro.sh": "1a73a5dafaa391f8d0daee55a9f10f9975929e40e80ac8e8cce45c1afe0feef0",
+    "docs/phase5-1-a4-r3-operator-guide.md": "7c1f5dbbf968bad174e096132469f12912540c469c77f50a9628b947ae0ead11"
+  },
+  "production_snapshot": {
+    "src/object_tracking.py": "e7a5914462a0066bd2a6f3d9a388f1c3aa616c59098135c65e24a0d1a432e798"
+  },
+  "r2_original_preserved": {
+    "source": "results/phase5_1_a4_r2/qwen_audit/qwen_static_eval.json",
+    "records": 60,
+    "model_requests": 36,
+    "quality_rejected": 24,
+    "selection_mode": "user_selected=True (static probes, listed separately from R3 automatic review)"
+  },
+  "prompt_version": "r3-production-build-review-prompt",
+  "vlm_runtime": "llama-server 1.1.1-dev commit 08c00f2, --reasoning off --reasoning-budget 0, Jetson loopback + SSH forward",
+  "model_sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+  "projector_sha256": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7",
+  "raw_evidence_sha256": {
+    "results/phase5_1_a4_r3/auto_review/qwen_r3_eval.json": "6b4e570cf9af854864e341725afa5f459777c50e322b1cf847e2d2941ebd1057",
+    "results/phase5_1_a4_r3/auto_review/erratum_r2_audit.json": "07085a644079dfcc6696af7267bc90ceb2dba346cb94efc6252dd2a202824c8f",
+    "results/phase5_1_a4_r3/static_user_selected/qwen_static_eval.json": "b64313eec671ae43fb161a6b8e182e4ebaf04ed0bef1d575026da23f29136f8c",
+    "results/phase5_1_a4_r3/context_compare/context_probe_ctx4096.json": "b33d57bedce625fde24b6c501b36fa4654a07b4660a261ac5ff1d347406ba285",
+    "results/phase5_1_a4_r3/context_compare/context_probe_ctx1024.json": "ba4c465529af2817a5755a664f83a7a1afd2d1cb0da15e479f6129504a28f72a"
+  }
+}

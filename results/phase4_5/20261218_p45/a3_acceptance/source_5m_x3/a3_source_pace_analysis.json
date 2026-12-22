@@ -1,0 +1,269 @@
+{
+  "aggregate": {
+    "n_reps": 3,
+    "following_fps_mean": 30.001,
+    "processing_capacity_fps_mean": 34.1,
+    "raw_pct_ge_30_mean": 79.38,
+    "shifted_pct_ge_30_mean": 90.52,
+    "vlm_e2e_p95_s_mean": 2.428
+  },
+  "reps": [
+    {
+      "rep": "rep1",
+      "total_frames": 9008,
+      "steady_frames": 8978,
+      "insufficient_samples": false,
+      "overall_following_fps": 30.0039,
+      "processing_capacity_fps_mean": 33.98,
+      "frame_proc_ms": {
+        "mean": 29.429,
+        "p50": 28.237,
+        "p95": 41.093,
+        "p99": 47.04,
+        "max": 71.542
+      },
+      "inter_frame_interval_ms": {
+        "mean": 33.329,
+        "p50": 31.896,
+        "p95": 48.899,
+        "p99": 51.943,
+        "max": 71.58
+      },
+      "cumulative_lag_ms": {
+        "min": -65.111,
+        "p50": -50.592,
+        "p95": -20.988,
+        "p99": 30.146,
+        "max": 93.423
+      },
+      "window_1s_raw": {
+        "complete_seconds": 299,
+        "mean_fps": 30.007,
+        "pct_ge_30": 92.31,
+        "pct_lt_30": 7.69,
+        "count_eq_29": 17,
+        "count_eq_31": 17,
+        "count_lt_29": 6,
+        "histogram": {
+          "26": 2,
+          "28": 4,
+          "29": 17,
+          "30": 252,
+          "31": 17,
+          "32": 5,
+          "34": 2
+        }
+      },
+      "window_1s_half_frame_shifted": {
+        "complete_seconds": 299,
+        "pct_ge_30": 81.94,
+        "pct_lt_30": 18.06,
+        "count_lt_29": 14
+      },
+      "window_1s_phase_sensitivity": {
+        "0ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 92.31,
+          "pct_lt_30": 7.69,
+          "count_lt_29": 6
+        },
+        "8.33ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 89.63,
+          "pct_lt_30": 10.37,
+          "count_lt_29": 12
+        },
+        "16.67ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 81.94,
+          "pct_lt_30": 18.06,
+          "count_lt_29": 14
+        },
+        "25.0ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 70.23,
+          "pct_lt_30": 29.77,
+          "count_lt_29": 17
+        }
+      },
+      "device_seq_gap_pct": "N/A",
+      "device_seq_note": "Offline playback trace timestamps are not hardware device frame sequence numbers; device drop rate is strictly N/A.",
+      "vlm_e2e_p95_s": 2.463,
+      "trigger_partition_valid": true,
+      "ram_mib_max": 5159,
+      "power_w_mean": 13.05
+    },
+    {
+      "rep": "rep2",
+      "total_frames": 9022,
+      "steady_frames": 8992,
+      "insufficient_samples": false,
+      "overall_following_fps": 29.9988,
+      "processing_capacity_fps_mean": 34.14,
+      "frame_proc_ms": {
+        "mean": 29.295,
+        "p50": 28.412,
+        "p95": 41.155,
+        "p99": 47.25,
+        "max": 71.413
+      },
+      "inter_frame_interval_ms": {
+        "mean": 33.335,
+        "p50": 32.376,
+        "p95": 47.916,
+        "p99": 51.715,
+        "max": 71.449
+      },
+      "cumulative_lag_ms": {
+        "min": -21.768,
+        "p50": -6.849,
+        "p95": 26.099,
+        "p99": 80.683,
+        "max": 150.46
+      },
+      "window_1s_raw": {
+        "complete_seconds": 299,
+        "mean_fps": 30.003,
+        "pct_ge_30": 72.58,
+        "pct_lt_30": 27.42,
+        "count_eq_29": 75,
+        "count_eq_31": 74,
+        "count_lt_29": 7,
+        "histogram": {
+          "25": 1,
+          "27": 4,
+          "28": 2,
+          "29": 75,
+          "30": 135,
+          "31": 74,
+          "32": 3,
+          "33": 4,
+          "35": 1
+        }
+      },
+      "window_1s_half_frame_shifted": {
+        "complete_seconds": 299,
+        "pct_ge_30": 94.98,
+        "pct_lt_30": 5.02,
+        "count_lt_29": 8
+      },
+      "window_1s_phase_sensitivity": {
+        "0ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 72.58,
+          "pct_lt_30": 27.42,
+          "count_lt_29": 7
+        },
+        "8.33ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 92.64,
+          "pct_lt_30": 7.36,
+          "count_lt_29": 6
+        },
+        "16.67ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 94.98,
+          "pct_lt_30": 5.02,
+          "count_lt_29": 8
+        },
+        "25.0ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 90.64,
+          "pct_lt_30": 9.36,
+          "count_lt_29": 8
+        }
+      },
+      "device_seq_gap_pct": "N/A",
+      "device_seq_note": "Offline playback trace timestamps are not hardware device frame sequence numbers; device drop rate is strictly N/A.",
+      "vlm_e2e_p95_s": 2.386,
+      "trigger_partition_valid": true,
+      "ram_mib_max": 5098,
+      "power_w_mean": 12.94
+    },
+    {
+      "rep": "rep3",
+      "total_frames": 9008,
+      "steady_frames": 8978,
+      "insufficient_samples": false,
+      "overall_following_fps": 30.0009,
+      "processing_capacity_fps_mean": 34.17,
+      "frame_proc_ms": {
+        "mean": 29.268,
+        "p50": 28.434,
+        "p95": 41.027,
+        "p99": 47.614,
+        "max": 74.894
+      },
+      "inter_frame_interval_ms": {
+        "mean": 33.332,
+        "p50": 32.302,
+        "p95": 48.169,
+        "p99": 51.805,
+        "max": 74.931
+      },
+      "cumulative_lag_ms": {
+        "min": -19.466,
+        "p50": -5.271,
+        "p95": 24.551,
+        "p99": 70.595,
+        "max": 142.595
+      },
+      "window_1s_raw": {
+        "complete_seconds": 299,
+        "mean_fps": 30.003,
+        "pct_ge_30": 73.24,
+        "pct_lt_30": 26.76,
+        "count_eq_29": 73,
+        "count_eq_31": 78,
+        "count_lt_29": 7,
+        "histogram": {
+          "27": 4,
+          "28": 3,
+          "29": 73,
+          "30": 135,
+          "31": 78,
+          "32": 4,
+          "33": 2
+        }
+      },
+      "window_1s_half_frame_shifted": {
+        "complete_seconds": 299,
+        "pct_ge_30": 94.65,
+        "pct_lt_30": 5.35,
+        "count_lt_29": 5
+      },
+      "window_1s_phase_sensitivity": {
+        "0ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 73.24,
+          "pct_lt_30": 26.76,
+          "count_lt_29": 7
+        },
+        "8.33ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 94.98,
+          "pct_lt_30": 5.02,
+          "count_lt_29": 4
+        },
+        "16.67ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 94.65,
+          "pct_lt_30": 5.35,
+          "count_lt_29": 5
+        },
+        "25.0ms": {
+          "complete_seconds": 299,
+          "pct_ge_30": 91.3,
+          "pct_lt_30": 8.7,
+          "count_lt_29": 6
+        }
+      },
+      "device_seq_gap_pct": "N/A",
+      "device_seq_note": "Offline playback trace timestamps are not hardware device frame sequence numbers; device drop rate is strictly N/A.",
+      "vlm_e2e_p95_s": 2.434,
+      "trigger_partition_valid": true,
+      "ram_mib_max": 5084,
+      "power_w_mean": 13.11
+    }
+  ]
+}

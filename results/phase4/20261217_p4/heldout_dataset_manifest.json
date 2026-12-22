@@ -1,0 +1,409 @@
+{
+  "count": 40,
+  "alert_count": 15,
+  "normal_hard_neg_count": 25,
+  "warn_count": 0,
+  "anti_leakage_verified": true,
+  "source_manifest": [
+    {
+      "sample_id": "ho_001",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-25",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 68,
+      "total_clip_frames": 85
+    },
+    {
+      "sample_id": "ho_002",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-30",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 173,
+      "total_clip_frames": 400
+    },
+    {
+      "sample_id": "ho_003",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-20",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 133,
+      "total_clip_frames": 270
+    },
+    {
+      "sample_id": "ho_004",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-22",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 27,
+      "total_clip_frames": 56
+    },
+    {
+      "sample_id": "ho_005",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-29",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 73,
+      "total_clip_frames": 99
+    },
+    {
+      "sample_id": "ho_006",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-30",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 51,
+      "total_clip_frames": 70
+    },
+    {
+      "sample_id": "ho_007",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-24",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 56,
+      "total_clip_frames": 70
+    },
+    {
+      "sample_id": "ho_008",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-31",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 77,
+      "total_clip_frames": 250
+    },
+    {
+      "sample_id": "ho_009",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-40",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 183,
+      "total_clip_frames": 330
+    },
+    {
+      "sample_id": "ho_010",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-27",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 25,
+      "total_clip_frames": 100
+    },
+    {
+      "sample_id": "ho_011",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-34",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 47,
+      "total_clip_frames": 191
+    },
+    {
+      "sample_id": "ho_012",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-35",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 70,
+      "total_clip_frames": 280
+    },
+    {
+      "sample_id": "ho_013",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-20",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 40,
+      "total_clip_frames": 110
+    },
+    {
+      "sample_id": "ho_014",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-16",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 40,
+      "total_clip_frames": 55
+    },
+    {
+      "sample_id": "ho_015",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-21",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 138,
+      "total_clip_frames": 280
+    },
+    {
+      "sample_id": "ho_016",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-23",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 95,
+      "total_clip_frames": 220
+    },
+    {
+      "sample_id": "ho_017",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-36",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 147,
+      "total_clip_frames": 340
+    },
+    {
+      "sample_id": "ho_018",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-23",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 50,
+      "total_clip_frames": 75
+    },
+    {
+      "sample_id": "ho_019",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-38",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 149,
+      "total_clip_frames": 345
+    },
+    {
+      "sample_id": "ho_020",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-24",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 29,
+      "total_clip_frames": 60
+    },
+    {
+      "sample_id": "ho_021",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-18",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 147,
+      "total_clip_frames": 265
+    },
+    {
+      "sample_id": "ho_022",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-17",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 155,
+      "total_clip_frames": 230
+    },
+    {
+      "sample_id": "ho_023",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-28",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 48,
+      "total_clip_frames": 66
+    },
+    {
+      "sample_id": "ho_024",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-16",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 148,
+      "total_clip_frames": 240
+    },
+    {
+      "sample_id": "ho_025",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-33",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 98,
+      "total_clip_frames": 200
+    },
+    {
+      "sample_id": "ho_026",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-32",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 74,
+      "total_clip_frames": 200
+    },
+    {
+      "sample_id": "ho_027",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-28",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 26,
+      "total_clip_frames": 85
+    },
+    {
+      "sample_id": "ho_028",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-39",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 150,
+      "total_clip_frames": 270
+    },
+    {
+      "sample_id": "ho_029",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-17",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 76,
+      "total_clip_frames": 95
+    },
+    {
+      "sample_id": "ho_030",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-26",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 33,
+      "total_clip_frames": 61
+    },
+    {
+      "sample_id": "ho_031",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-29",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 46,
+      "total_clip_frames": 125
+    },
+    {
+      "sample_id": "ho_032",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-18",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 40,
+      "total_clip_frames": 65
+    },
+    {
+      "sample_id": "ho_033",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-27",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 73,
+      "total_clip_frames": 92
+    },
+    {
+      "sample_id": "ho_034",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-25",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 27,
+      "total_clip_frames": 110
+    },
+    {
+      "sample_id": "ho_035",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-19",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 138,
+      "total_clip_frames": 250
+    },
+    {
+      "sample_id": "ho_036",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-19",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 49,
+      "total_clip_frames": 100
+    },
+    {
+      "sample_id": "ho_037",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-26",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 29,
+      "total_clip_frames": 95
+    },
+    {
+      "sample_id": "ho_038",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-22",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 104,
+      "total_clip_frames": 240
+    },
+    {
+      "sample_id": "ho_039",
+      "gt_level": "normal",
+      "subcategory": "real_hard_negative_adl",
+      "source_video": "adl-37",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 151,
+      "total_clip_frames": 350
+    },
+    {
+      "sample_id": "ho_040",
+      "gt_level": "alert",
+      "subcategory": "real_fall",
+      "source_video": "fall-21",
+      "source_dataset": "UR Fall Detection Dataset (University of Rzeszow, academic research)",
+      "split": "heldout_test_unseen",
+      "selected_frame_idx": 44,
+      "total_clip_frames": 55
+    }
+  ]
+}

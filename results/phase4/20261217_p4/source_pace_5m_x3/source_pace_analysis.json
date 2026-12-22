@@ -1,0 +1,182 @@
+{
+  "aggregate": {
+    "n_reps": 3,
+    "following_fps_mean": 30.004,
+    "processing_capacity_fps_mean": 34.16,
+    "raw_pct_ge_30_mean": 78.6,
+    "shifted_pct_ge_30_mean": 91.64,
+    "vlm_e2e_p95_s_mean": 2.422
+  },
+  "reps": [
+    {
+      "rep": "rep1",
+      "total_frames": 9016,
+      "steady_frames": 8986,
+      "overall_following_fps": 30.005,
+      "processing_capacity_fps_mean": 34.19,
+      "frame_proc_ms": {
+        "mean": 29.247,
+        "p50": 28.43,
+        "p95": 41.014,
+        "p99": 47.167
+      },
+      "inter_frame_interval_ms": {
+        "mean": 33.331,
+        "p50": 32.774,
+        "p95": 48.003,
+        "p99": 51.661
+      },
+      "cumulative_lag_ms": {
+        "min": -52.836,
+        "p50": -39.747,
+        "p95": -9.518,
+        "p99": 39.353,
+        "max": 111.892
+      },
+      "window_1s_raw": {
+        "complete_seconds": 299,
+        "mean_fps": 30.007,
+        "pct_ge_30": 87.96,
+        "pct_lt_30": 12.04,
+        "count_eq_29": 26,
+        "count_eq_31": 24,
+        "count_lt_29": 10,
+        "histogram": {
+          "25": 1,
+          "27": 2,
+          "28": 7,
+          "29": 26,
+          "30": 227,
+          "31": 24,
+          "32": 9,
+          "33": 2,
+          "35": 1
+        }
+      },
+      "window_1s_half_frame_shifted": {
+        "complete_seconds": 299,
+        "pct_ge_30": 86.29,
+        "pct_lt_30": 13.71,
+        "count_lt_29": 7
+      },
+      "device_seq_gap_pct": "N/A",
+      "vlm_e2e_p95_s": 2.457,
+      "trigger_partition_valid": true,
+      "ram_mib_max": 4839,
+      "power_w_mean": 12.86
+    },
+    {
+      "rep": "rep2",
+      "total_frames": 9008,
+      "steady_frames": 8978,
+      "overall_following_fps": 30.003,
+      "processing_capacity_fps_mean": 34.17,
+      "frame_proc_ms": {
+        "mean": 29.264,
+        "p50": 28.392,
+        "p95": 41.081,
+        "p99": 47.012
+      },
+      "inter_frame_interval_ms": {
+        "mean": 33.333,
+        "p50": 32.481,
+        "p95": 47.724,
+        "p99": 51.943
+      },
+      "cumulative_lag_ms": {
+        "min": -18.106,
+        "p50": -5.356,
+        "p95": 24.129,
+        "p99": 69.001,
+        "max": 147.732
+      },
+      "window_1s_raw": {
+        "complete_seconds": 299,
+        "mean_fps": 30.003,
+        "pct_ge_30": 72.24,
+        "pct_lt_30": 27.76,
+        "count_eq_29": 76,
+        "count_eq_31": 84,
+        "count_lt_29": 7,
+        "histogram": {
+          "26": 2,
+          "27": 1,
+          "28": 4,
+          "29": 76,
+          "30": 127,
+          "31": 84,
+          "32": 3,
+          "33": 2
+        }
+      },
+      "window_1s_half_frame_shifted": {
+        "complete_seconds": 299,
+        "pct_ge_30": 93.98,
+        "pct_lt_30": 6.02,
+        "count_lt_29": 4
+      },
+      "device_seq_gap_pct": "N/A",
+      "vlm_e2e_p95_s": 2.436,
+      "trigger_partition_valid": true,
+      "ram_mib_max": 4873,
+      "power_w_mean": 12.23
+    },
+    {
+      "rep": "rep3",
+      "total_frames": 9008,
+      "steady_frames": 8978,
+      "overall_following_fps": 30.004,
+      "processing_capacity_fps_mean": 34.13,
+      "frame_proc_ms": {
+        "mean": 29.297,
+        "p50": 28.39,
+        "p95": 41.107,
+        "p99": 47.154
+      },
+      "inter_frame_interval_ms": {
+        "mean": 33.333,
+        "p50": 32.394,
+        "p95": 47.982,
+        "p99": 51.824
+      },
+      "cumulative_lag_ms": {
+        "min": -22.079,
+        "p50": -7.554,
+        "p95": 25.76,
+        "p99": 64.244,
+        "max": 133.076
+      },
+      "window_1s_raw": {
+        "complete_seconds": 299,
+        "mean_fps": 30.003,
+        "pct_ge_30": 75.59,
+        "pct_lt_30": 24.41,
+        "count_eq_29": 65,
+        "count_eq_31": 71,
+        "count_lt_29": 8,
+        "histogram": {
+          "26": 1,
+          "27": 2,
+          "28": 5,
+          "29": 65,
+          "30": 150,
+          "31": 71,
+          "32": 2,
+          "33": 1,
+          "34": 2
+        }
+      },
+      "window_1s_half_frame_shifted": {
+        "complete_seconds": 299,
+        "pct_ge_30": 94.65,
+        "pct_lt_30": 5.35,
+        "count_lt_29": 5
+      },
+      "device_seq_gap_pct": "N/A",
+      "vlm_e2e_p95_s": 2.372,
+      "trigger_partition_valid": true,
+      "ram_mib_max": 4904,
+      "power_w_mean": 13.06
+    }
+  ]
+}

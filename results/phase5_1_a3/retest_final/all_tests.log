@@ -1,0 +1,55 @@
+..........................................................................................Exception ignored in: <_io.FileIO name='/tmp/tmpg068ap6g/events.jsonl' mode='ab' closefd=True>
+Traceback (most recent call last):
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py", line 606, in _callTestMethod
+    if method() is not None:
+ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpg068ap6g/events.jsonl' mode='a' encoding='utf-8'>
+....Exception ignored in: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('127.0.0.1', 50578), raddr=('127.0.0.1', 56851)>
+Traceback (most recent call last):
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py", line 606, in _callTestMethod
+    if method() is not None:
+ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('127.0.0.1', 50578), raddr=('127.0.0.1', 56851)>
+....................................................................................................................................................................................[NETTEST] port(s) already in use; refusing to start and NOT killing anything:
+  43527: LISTEN 0      1                                   127.0.0.1:43527      0.0.0.0:*    users:(("python",pid=179,fd=4))
+Stop the owning process yourself, or pass different ports.
+.[NETTEST] started ours pid=182 log=ours.log
+[NETTEST] shutting down (signal 2); 1 child(ren) owned by this run
+[NETTEST] stopped ours pid=182
+.[NETTEST] started c0 pid=183 log=c0.log
+[NETTEST] started c1 pid=184 log=c1.log
+[NETTEST] started c2 pid=185 log=c2.log
+[NETTEST] shutting down (normal); 3 child(ren) owned by this run
+[NETTEST] stopped c2 pid=185
+[NETTEST] stopped c1 pid=184
+[NETTEST] stopped c0 pid=183
+.[NETTEST] started consumer pid=186 log=consumer.log
+[NETTEST] started producer pid=187 log=producer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped producer pid=187
+[NETTEST] stopped consumer pid=186
+.[NETTEST] started real pid=189 log=real.log
+[NETTEST] shutting down (normal); 1 child(ren) owned by this run
+[NETTEST] stopped real pid=189
+.[NETTEST] started producer pid=190 log=producer.log
+[NETTEST] started consumer pid=191 log=consumer.log
+[NETTEST] shutting down (normal); 2 child(ren) owned by this run
+[NETTEST] stopped consumer pid=191
+[NETTEST] stopped producer pid=190
+.[NETTEST] started first pid=192 log=first.log
+[NETTEST] started second pid=193 log=second.log
+[NETTEST] shutting down (failure); 2 child(ren) owned by this run
+[NETTEST] stopped first pid=192
+..[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+..ss.........................Exception ignored in: <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39609)>
+Traceback (most recent call last):
+  File "/opt/WorkBuddy/resources/runtime/python/lib/python3.13/unittest/case.py", line 606, in _callTestMethod
+    if method() is not None:
+ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 39609)>
+............................................................{"page": "netcam/web/watch.html", "track_written_monotonic": 10515.645, "alerts_json_updated_monotonic": 10515.667, "page_visible_monotonic": 10516.641, "to_file_ms": 21.68, "to_page_ms": 995.65, "alert_count": 1, "visible_row": "时间等级目标描述2026/12/20 17:01:57告警人检测到人员倒地（连续轨迹时序判定，非VLM文本）"}
+[CLIP] /tmp/tmptd26yhre/trig_1.mjpg
+[CLIP] /tmp/tmptd26yhre/trig_2.mjpg
+..........
+----------------------------------------------------------------------
+Ran 381 tests in 94.884s
+
+OK (skipped=2)

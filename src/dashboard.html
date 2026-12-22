@@ -108,7 +108,8 @@ h1{font-size:18px}header{gap:4px}small,label{font-size:11px}.logo{width:25px}.su
   <input class="search" type="search" id="query" aria-label="搜索历史记录" placeholder="搜索目标、日期或 ID">
   <select id="level" aria-label="筛选等级"><option value="">所有等级</option><option value="normal">正常</option><option value="warn">注意</option><option value="alert">告警</option><option value="error">失败</option></select>
  </div>
- <div id="feed"></div>
+ <p class="dim" id="expNotice" style="padding:0 16px;font-size:12px">说明：跌倒时序告警为实验功能，离线代理评测尚未达标，不能作为可靠安全告警单独依赖。</p>
+<div id="feed"></div>
  <nav><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></nav>
 </aside>
 </div>
@@ -168,9 +169,17 @@ async function get(url){
   if(!r.ok)throw Error('请求失败');
   return r.json();
 }
+async function postConfig(body){
+  const headers={'Content-Type':'application/x-www-form-urlencoded'};
+  const tok=sessionStorage.getItem('event_api_token')||'';
+  if(tok)headers['Authorization']='Bearer '+tok;
+  const r=await fetch('/api/config',{method:'POST',headers,body,cache:'no-store',signal:AbortSignal.timeout(4000)});
+  if(!r.ok)throw Error('请求失败');
+  return r.json();
+}
 function set(key,value){
   changed=performance.now()+600;
-  get('/api/config?'+key+'='+encodeURIComponent(value)).catch(offline);
+  postConfig(key+'='+encodeURIComponent(value)).catch(offline);
 }
 $('reset').onclick=()=>set('reset_zone',1);
 function offline(){$('state').className='off';$('state').textContent='● 连接中断'}
@@ -208,6 +217,10 @@ function render(){
     const line=add(item,'div','row');
     const copy=add(line,'div','');
     add(copy,'p','',a.description||a.text);
+    if (a.audio) {
+      const labels = (a.audio.candidates || []).slice(0,3).map(x => x.label).join('、');
+      add(copy,'p','', '声音候选 · ' + (a.audio.status === 'ok' ? labels || '未确定' : '不可用'));
+    }
     add(copy,'small','',a.dets);
     if(a.image){
       const b=add(line,'button','thumb');
@@ -221,7 +234,7 @@ function render(){
       b.onclick=()=>{
         if(!confirm('在本次首个触发目标位置，将局部运动阈值从 1% 提至 5%，持续 60 秒。期间细微运动可能漏报。是否继续？'))return;
         const [x,y]=a.center;
-        get('/api/config?zone_x='+Number(x)+'&zone_y='+Number(y)).then(apply).catch(offline);
+        postConfig('zone_x='+Number(x)+'&zone_y='+Number(y)).then(apply).catch(offline);
       };
     }
     if(a.clip)add(item,'button','play','回放前后 5 秒').onclick=()=>play(a);

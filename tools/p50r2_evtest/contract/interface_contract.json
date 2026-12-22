@@ -1,0 +1,593 @@
+{
+  "contract_version": "1.2.0-r2",
+  "contract_status": "CONFIRMED",
+  "source_document": "../INTERFACE.md",
+  "interface_version": 1,
+  "aligned_date": "2026-12-18",
+  "_note": [
+    "本文件已与 MiniMax 发布的 INTERFACE.md (interface_version=1) 逐项对齐。",
+    "字段名全部集中在此文件，代码不硬编码字段名。",
+    "破坏性变更必须递增 interface_version 并在 flash/ 放 INTERFACE-CHANGE.md。"
+  ],
+  "time": {
+    "unit": "s",
+    "clock": "monotonic",
+    "frame_ts_field": "ts_mono",
+    "_note": [
+      "INTERFACE §0.1：_unix=墙钟秒(可能倒退)；_mono=单调秒(永不倒退)；",
+      "_ms=单调派生毫秒 int；_ns=单调派生纳秒 int。",
+      "时长/间隔/延迟/可用率必须由 _mono 计算，不得用 _unix 相减。",
+      "本工具内部统一换算为毫秒再计算，换算系数见 to_ms。"
+    ],
+    "to_ms": 1000.0,
+    "unix_suffix": "_unix",
+    "mono_suffix": "_mono"
+  },
+  "device_id_field": "device_id",
+  "device_id_pattern": "^dev_[0-9a-f]{16}$",
+  "roles": [
+    "anonymous",
+    "viewer",
+    "admin"
+  ],
+  "frame_record": {
+    "_note": "实时流帧头（INTERFACE §3.3）。逐帧携带，X-Frame-Seq 必须单调递增不重复。",
+    "fields": {
+      "ts": "X-Frame-Mono",
+      "seq": "X-Frame-Seq",
+      "unix": "X-Frame-Unix",
+      "source_state": "X-Source-State",
+      "ai_state": "X-AI-State",
+      "client_latency_ms": "X-Client-Latency-Ms"
+    },
+    "required": [
+      "ts",
+      "seq"
+    ],
+    "source_states": [
+      "online",
+      "reconnecting",
+      "offline",
+      "starting"
+    ],
+    "ai_states": [
+      "online",
+      "offline",
+      "disabled"
+    ],
+    "optional_observed_fields": {
+      "X-Frame-Fresh": "网关中继的新鲜度标记",
+      "X-Event": "事件叠加标记",
+      "X-Shape": "画面形状标记",
+      "X-Preview-Seq": "预览序号",
+      "_note": "INTERFACE.md v1 未列出，由 netcam/gateway.py RELAYED_FRAME_HEADERS 中继；工具不依赖它们"
+    }
+  },
+  "event_record": {
+    "_note": "logs/stream_events.jsonl（INTERFACE §4.2）。可用率与恢复时间的唯一依据。",
+    "fields": {
+      "ts": "ts_mono",
+      "unix": "ts_unix",
+      "kind": "event",
+      "device": "device_id",
+      "detail": "reason",
+      "seq": "frame_seq"
+    },
+    "kinds": {
+      "connect": [
+        "stream_online"
+      ],
+      "disconnect": [
+        "stream_offline"
+      ],
+      "reconnect": [
+        "reconnect_attempt"
+      ],
+      "recovered": [
+        "reconnect_success"
+      ],
+      "reconnect_failed": [
+        "reconnect_failed"
+      ],
+      "reconnect_gave_up": [
+        "reconnect_gave_up"
+      ],
+      "ai_online": [
+        "ai_online"
+      ],
+      "ai_offline": [
+        "ai_offline"
+      ],
+      "recording_started": [
+        "recording_started"
+      ],
+      "recording_stopped": [
+        "recording_stopped"
+      ],
+      "low_space": [
+        "low_space"
+      ],
+      "space_recovered": [
+        "space_recovered"
+      ],
+      "service_start": [
+        "service_start"
+      ],
+      "service_stop": [
+        "service_stop"
+      ]
+    },
+    "known_events": [
+      "stream_online",
+      "stream_offline",
+      "stream_starting",
+      "stream_stopped",
+      "reconnect_attempt",
+      "reconnect_success",
+      "reconnect_failed",
+      "reconnect_gave_up",
+      "ai_online",
+      "ai_offline",
+      "gateway_stream_state",
+      "recording_started",
+      "recording_stopped",
+      "low_space",
+      "space_recovered",
+      "service_start",
+      "service_stop"
+    ],
+    "observed_but_undocumented": {
+      "events": [
+        "gateway_stream_state",
+        "stream_starting",
+        "stream_stopped"
+      ],
+      "note": "INTERFACE.md section 4.2 did not list these; emitted by netcam/gateway.py and src/rtsp_source.h. Added to known_events to avoid false 'unknown event'."
+    }
+  },
+  "client_session_record": {
+    "_note": "logs/client_sessions.jsonl（INTERFACE §4.3）。",
+    "fields": {
+      "ts": "ts_unix",
+      "session": "session_id",
+      "device": "device_id",
+      "kind": "event",
+      "client_kind": "client_kind",
+      "transport": "transport",
+      "connect_mono": "connect_mono",
+      "first_frame_mono": "first_frame_mono",
+      "first_frame_latency": "first_frame_latency_mono",
+      "latency": "latency_mono",
+      "sample_index": "sample_index",
+      "seq": "frame_seq",
+      "duration": "duration_mono",
+      "frames_received": "frames_received",
+      "stall_count": "stall_count"
+    },
+    "events": [
+      "first_frame",
+      "latency_sample",
+      "session_end",
+      "stream_cut"
+    ],
+    "client_kinds": [
+      "desktop",
+      "mobile",
+      "unknown"
+    ],
+    "transports": [
+      "lan",
+      "wifi",
+      "cellular",
+      "unknown"
+    ],
+    "observed_but_undocumented": {
+      "events": [
+        "stream_cut"
+      ],
+      "note": "Gateway emits stream_cut on revoke/cut; INTERFACE section 4.3 did not list it."
+    },
+    "documented_but_missing_in_impl": {
+      "events": [
+        "latency_sample"
+      ],
+      "note": "INTERFACE section 4.3 requires per-sample latency; as of 2026-12-18 22:40 no emitter exists in netcam/ or src/. A2 latency sampling will read 0 until implemented."
+    }
+  },
+  "health_record": {
+    "_note": "logs/health.jsonl（INTERFACE §6.4），≤10 秒一条。",
+    "fields": {
+      "ts": "ts_mono",
+      "unix": "ts_unix",
+      "stream_state": "stream_state",
+      "ai_state": "ai_state",
+      "seq": "frame_seq",
+      "web_fps": "web_fps",
+      "process_fps": "process_fps",
+      "source_fps": "source_fps",
+      "active_clients": "active_clients",
+      "free_bytes": "free_bytes",
+      "used_bytes": "used_bytes",
+      "ram_used_mib": "ram_used_mib",
+      "load_1m": "load_1m"
+    },
+    "probe_interval_max_s": 10.0,
+    "availability_rule": "online 采样必须同时满足 stream_state=='online' 且 frame_seq 相对上一条严格递增"
+  },
+  "endpoints": {
+    "_note": "INTERFACE §3。全部前缀 /api/v1，除 /health 与 /auth/login 外均需会话。",
+    "base": "/api/v1",
+    "health": "/api/v1/health",
+    "status": "/api/v1/status",
+    "login": "/api/v1/auth/login",
+    "logout": "/api/v1/auth/logout",
+    "stream_live": "/api/v1/stream/live",
+    "stream_raw": "/api/v1/stream/raw",
+    "stream_det": "/api/v1/stream/det",
+    "stream_alert": "/api/v1/stream/alert",
+    "alerts": "/api/v1/alerts",
+    "snapshots": "/api/v1/snapshots/",
+    "recordings": "/api/v1/recordings",
+    "admin_devices": "/api/v1/admin/devices",
+    "admin_revoke": "/api/v1/admin/devices/{device_id}/revoke",
+    "admin_users": "/api/v1/admin/users",
+    "admin_config": "/api/v1/admin/config",
+    "admin_recording": "/api/v1/admin/recording"
+  },
+  "auth": {
+    "_note": "INTERFACE §2。未登录 401，越权 403，不存在 404。",
+    "roles": [
+      "anonymous",
+      "viewer",
+      "admin"
+    ],
+    "public_paths": [
+      "/api/v1/health",
+      "/api/v1/auth/login"
+    ],
+    "protected_paths": [
+      "/api/v1/status",
+      "/api/v1/stream/live",
+      "/api/v1/stream/raw",
+      "/api/v1/stream/det",
+      "/api/v1/stream/alert",
+      "/api/v1/alerts",
+      "/api/v1/snapshots/",
+      "/api/v1/recordings"
+    ],
+    "admin_only_paths": [
+      "/api/v1/admin/devices",
+      "/api/v1/admin/users",
+      "/api/v1/admin/config",
+      "/api/v1/admin/recording"
+    ],
+    "viewer_forbidden_methods": [
+      "POST",
+      "PUT",
+      "DELETE",
+      "PATCH"
+    ],
+    "session_cookie": "ec_session",
+    "bearer_equivalent": true,
+    "url_token_forbidden": true,
+    "revoke_stop_within_s": 60,
+    "idle_timeout_hours": 12,
+    "absolute_timeout_days": 7
+  },
+  "forbidden_public_ports": [
+    554,
+    8080,
+    8081,
+    8443,
+    8554
+  ],
+  "gates": {
+    "_note": "数值来自 START-HERE 上线门槛表与 INTERFACE §5.2。不得为通过而调低。",
+    "min_source_fps": 25.0,
+    "min_resolution_height": 720,
+    "multi_device_minutes": 30,
+    "devices": [
+      "pc_a",
+      "pc_b",
+      "phone"
+    ],
+    "phone_transport_required": "cellular",
+    "latency_samples_per_device": 20,
+    "latency_p95_lan_s": 2.0,
+    "latency_p95_cellular_s": 5.0,
+    "first_frame_s": 8.0,
+    "always_on_minutes": 30,
+    "restart_recover_s": 120,
+    "disconnect_injections": 3,
+    "offline_mark_within_s": 5.0,
+    "recover_within_s": 30.0,
+    "revoke_stop_within_s": 60.0,
+    "soak_pre_hours": 2,
+    "soak_hours": 24,
+    "availability_pct": 99.5,
+    "max_single_outage_s": 60.0,
+    "probe_interval_max_s": 10.0,
+    "frozen_30fps_criteria": {
+      "fps_mean_ge": 30.0,
+      "complete_second_ge30_pct_ge": 95.0,
+      "event_p95_ms_le": 5.0,
+      "detection_p95_ms_le": 20.0,
+      "vlm_p95_s_le": 3.0,
+      "ram_mib_le": 5632.0
+    },
+    "max_heartbeat_gap_s": 3.0,
+    "p50r1_heartbeat_gap_note": "本轮连续证据允许的心跳间隔上限（测试设计值，不修改原性能门槛）",
+    "overlap_s": 1800.0
+  },
+  "acceptance_output": {
+    "_note": "INTERFACE §5.1。status 只允许五个取值。",
+    "allowed_statuses": [
+      "PASS",
+      "FAIL",
+      "NOT_RUN",
+      "BLOCKED",
+      "INTERRUPTED"
+    ],
+    "required_check_ids": [
+      "A1_real_input",
+      "A2_multi_client",
+      "A3_standalone",
+      "A4_recovery",
+      "A5_permission",
+      "A6_sustained",
+      "A7_ai_recording"
+    ],
+    "path_template": "flash/results/<run_id>/acceptance.json",
+    "status_mapping": {
+      "PASS": "PASS",
+      "FAIL": "FAIL",
+      "INTERRUPTED": "INTERRUPTED",
+      "NOT_RUN": "NOT_RUN",
+      "BLOCKED": "BLOCKED",
+      "NOT_EVALUABLE": "NOT_RUN",
+      "INVALID": "FAIL"
+    },
+    "invalid_note": "内部 INVALID 映射为对外 FAIL，并在 raw_status 与 notes 保留原始判定与原因"
+  },
+  "negative_cases": {
+    "_note": "INTERFACE §5.3。Flash 在模拟环境执行。",
+    "N1_anonymous_stream": {
+      "path": "/api/v1/stream/live",
+      "expect": 401
+    },
+    "N2_anonymous_snapshot": {
+      "path": "/api/v1/snapshots/{id}",
+      "expect": 401
+    },
+    "N3_anonymous_recording": {
+      "path": "/api/v1/recordings/{id}",
+      "expect": 401
+    },
+    "N4_viewer_write_config": {
+      "path": "/api/v1/admin/config",
+      "method": "POST",
+      "expect": 403
+    },
+    "N5_viewer_revoke": {
+      "path": "/api/v1/admin/devices/{id}/revoke",
+      "method": "POST",
+      "expect": 403
+    },
+    "N6_revoked_still_reads": {
+      "expect": "连接被断开，新请求 401，无新帧"
+    },
+    "N7_direct_backend": {
+      "expect": "非回环直连 8080 被拒绝"
+    },
+    "N8_url_token": {
+      "expect": "401，且日志中无凭据"
+    },
+    "N9_credential_leak": {
+      "expect": "无口令、无 token、无 userinfo"
+    },
+    "N10_public_port": {
+      "expect": "无 554/8080/8081/8443 裸开"
+    }
+  },
+  "log_files": {
+    "stream_events": "logs/stream_events.jsonl",
+    "client_sessions": "logs/client_sessions.jsonl",
+    "access": "logs/access.jsonl",
+    "auth": "logs/auth.jsonl",
+    "recording": "logs/recording.jsonl",
+    "health": "logs/health.jsonl",
+    "registry": "logs/test_registry.jsonl",
+    "network_evidence": "logs/test_network_evidence.jsonl",
+    "e2e_import": "logs/test_e2e_import.jsonl",
+    "rejects": "logs/test_rejects.jsonl",
+    "run_manifest": "run_manifest.json"
+  },
+  "redaction": {
+    "_note": "INTERFACE §6.3。",
+    "marker": "***",
+    "forbidden_in_logs": [
+      "camera password",
+      "api token",
+      "session cookie",
+      "Authorization header",
+      "RTSP userinfo"
+    ]
+  },
+  "interface_r1": {
+    "schema_revision": "p50r1",
+    "source_document": "../p50r1-m4/INTERFACE-R1.md",
+    "sha256": "0afff03f2c487a1dc7cb79ba71cbdcdc511a7c3c317b6554f4dd17c6d2c782ef",
+    "frozen_at": "2026-12-18T23:20:00+08:00",
+    "aligned_date": "2026-12-18"
+  },
+  "p50r1": {
+    "schema_revision": "p50r1",
+    "client_session_fields": {
+      "event": "event",
+      "schema_revision": "schema_revision",
+      "run_id": "run_id",
+      "candidate_sha": "candidate_sha",
+      "scenario": "scenario",
+      "gateway_clock_id": "gateway_clock_id",
+      "terminal_id": "terminal_id",
+      "connection_id": "connection_id",
+      "ts_mono": "ts_mono",
+      "ts_unix": "ts_unix",
+      "client_seq": "client_seq",
+      "client_mono_ms": "client_mono_ms",
+      "first_display_latency_ms": "first_display_latency_ms",
+      "source_frame_seq": "source_frame_seq",
+      "visible": "visible",
+      "frame_fresh": "frame_fresh",
+      "displayed_frames": "displayed_frames",
+      "stall_count": "stall_count",
+      "stall_ms": "stall_ms",
+      "network_kind": "network_kind",
+      "e2e_latency_ms": "e2e_latency_ms",
+      "e2e_basis": "e2e_basis",
+      "e2e_error_ms": "e2e_error_ms"
+    },
+    "record_events": [
+      "proxy_first_frame",
+      "client_first_display",
+      "playback_heartbeat",
+      "latency_sample",
+      "client_event",
+      "session_end"
+    ],
+    "client_event_kinds": [
+      "manual_refresh",
+      "stream_disconnect",
+      "stream_reconnect",
+      "network_change",
+      "visibility_change",
+      "decode_error",
+      "clock_resync"
+    ],
+    "comparable_e2e_basis": [
+      "calibrated_clock",
+      "same_screen_import"
+    ],
+    "valid_network_methods": [
+      "operator_photo",
+      "gateway_ip_observation"
+    ],
+    "session_end_reasons": [
+      "client_closed",
+      "page_unload",
+      "logout",
+      "revoked",
+      "error"
+    ],
+    "registry_events": [
+      "terminal_registered",
+      "terminal_enrolled"
+    ],
+    "network_evidence_events": [
+      "network_evidence"
+    ]
+  },
+  "interface_r2": {
+    "schema_revision": "p50r2",
+    "source_document": "../p50r2-m4/INTERFACE-R2.md",
+    "sha256": "ab02cbe2d6b5c475a630f22f3fd7f1aae4fbcb71b113a4977665a3f189e7a0c3",
+    "frozen_at": "2026-12-19T09:40:00+08:00",
+    "baseline_commit": "2e70fd9dd15edf838a6d3f020509da5d1ae48ebd",
+    "samples_sha256": {
+      "r2_success_import.jsonl": "03f9762d7014f6ee157698b5cd449177b4827c84ed3b79adc020b24a35554983",
+      "r2_client_sessions.jsonl": "355bd391f2810886818b61dcc2845d607ca064172577a9611371e09fb83cb807",
+      "r2_registry.jsonl": "ca15ceb0e68c0b44b6a31c52f973c2e6e7ac61e58181378e802f14923721914f",
+      "r2_rejects.jsonl": "93317f9a8d71e04f7b6f1a4ddb6a150124727fdb1bddbf9018fcb89600a4f68a"
+    }
+  },
+  "p50r2": {
+    "schema_revision": "p50r2",
+    "record_events": [
+      "proxy_first_frame",
+      "client_first_display",
+      "playback_heartbeat",
+      "latency_sample",
+      "client_event",
+      "session_end"
+    ],
+    "client_event_kinds": [
+      "manual_refresh",
+      "stream_disconnect",
+      "stream_reconnect",
+      "network_change",
+      "visibility_change",
+      "decode_error",
+      "clock_resync"
+    ],
+    "client_seq_events": [
+      "client_first_display",
+      "playback_heartbeat",
+      "latency_sample",
+      "client_event"
+    ],
+    "latency_paths": [
+      "calibrated_clock",
+      "same_screen_import"
+    ],
+    "comparable_e2e_basis": [
+      "calibrated_clock",
+      "same_screen_import"
+    ],
+    "valid_network_methods": [
+      "operator_photo",
+      "gateway_ip_observation"
+    ],
+    "registry_events": [
+      "terminal_registered",
+      "terminal_enrolled"
+    ],
+    "import_sample_events": [
+      "e2e_import_sample"
+    ],
+    "import_batch_events": [
+      "e2e_import_batch"
+    ],
+    "import_methods": [
+      "same_screen_video",
+      "same_screen_import",
+      "same_screen",
+      "calibrated_clock"
+    ],
+    "import_fields": {
+      "batch_id": [
+        "batch_id",
+        "import_batch_id"
+      ],
+      "batch_size": [
+        "batch_size",
+        "batch_total"
+      ],
+      "batch_digest": [
+        "batch_digest"
+      ],
+      "method": [
+        "method",
+        "batch_method"
+      ],
+      "e2e_basis": [
+        "e2e_basis"
+      ],
+      "evidence_ref": [
+        "evidence_ref"
+      ],
+      "frame_ref": [
+        "frame_ref"
+      ],
+      "source_frame_seq": [
+        "source_frame_seq"
+      ],
+      "e2e_latency_ms": [
+        "e2e_latency_ms"
+      ],
+      "e2e_error_ms": [
+        "e2e_error_ms"
+      ]
+    },
+    "error_bound_p95": "P95(max(0,v-e)), P95(v), P95(v+e); upper<=limit -> PASS; lower>limit -> FAIL; else BLOCKED"
+  }
+}

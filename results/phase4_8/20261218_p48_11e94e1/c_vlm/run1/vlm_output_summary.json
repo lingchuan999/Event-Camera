@@ -1,0 +1,280 @@
+{
+  "meta": {
+    "vlm_url": "http://127.0.0.1:18096",
+    "reps": 10,
+    "candidates": [
+      "current_160",
+      "jsonschema_160",
+      "jsonschema_224",
+      "jsonschema_256",
+      "grammar_160",
+      "grammar_256"
+    ],
+    "system_prompt_variant": "worker",
+    "cases": [
+      {
+        "case_id": "rep2_id41",
+        "image": "/home/jetson/EventCamera/results/phase4_7/20261218_p47_takeover/a3_source_5m_x3/rep2/logs/snapshots/trig_1797580142787750495_41.jpg",
+        "dets": "#632 person dx=0 dy=7 px/s; #625 person dx=361 dy=-56 px/s; #626 person dx=-41 dy=-14 px/s; #630 person dx=6 dy=9 px/s; #636 person dx=30 dy=165 px/s; #633 person dx=3 dy=-8 px/s; #628 person dx=20 dy=7 px/s; ",
+        "past_frames": 2,
+        "run_id": "rep2",
+        "trigger_id": 41,
+        "end_to_end_s": 7.241,
+        "http_roundtrip_ms": 7191.55,
+        "payload_bytes": 62903,
+        "activity_pct": 5.42,
+        "snapshot_local": "rep2_id41.jpg"
+      },
+      {
+        "case_id": "long2h_id355",
+        "image": "/home/jetson/EventCamera/results/phase4_7/20261218_p47_takeover/a3_long_2h/logs/snapshots/trig_1797582563780084667_355.jpg",
+        "dets": "#9784 person dx=0 dy=7 px/s; #9777 person dx=361 dy=-56 px/s; #9778 person dx=-41 dy=-14 px/s; #9782 person dx=6 dy=9 px/s; #9788 person dx=30 dy=165 px/s; #9785 person dx=3 dy=-8 px/s; #9780 person dx=20 dy=7 px/s; ",
+        "past_frames": 2,
+        "run_id": "long2h",
+        "trigger_id": 355,
+        "end_to_end_s": 7.053,
+        "http_roundtrip_ms": 7023.45,
+        "payload_bytes": 62903,
+        "activity_pct": 5.42,
+        "snapshot_local": "long2h_id355.jpg"
+      }
+    ],
+    "props": {
+      "n_ctx": 1024,
+      "model_path": "models/vlm/Qwen3.5-2B-Q4_K_M.gguf",
+      "total_slots": 1,
+      "default_generation_settings_keys": [
+        "n_ctx",
+        "params"
+      ]
+    },
+    "probe": {
+      "http_status": 200,
+      "finish_reason": "length",
+      "completion_tokens": 200,
+      "raw_content_head": "{\"target\":\"目标\",\"action\":\"移动\",\"description\":\"商场内人员走动、奔跑、跳跃、倒地、碰撞、火情、运动器材、速度变化、轨迹变化、运动器材、人员倒地、碰撞、火情、运动器材、速度变化、轨迹变化、运动器材、人员倒地、碰撞、火情、运动器材、速度变化、轨迹变化、运动器材、人员倒地、碰撞、火情、运动器材、速度变化、轨迹变化、运动器材、人员倒地、碰撞、火情、运动器材、速度变化",
+      "probe_field": null,
+      "schema_enforced": false
+    },
+    "grammar_sha256": "013dcee76f81332b87ec5180dca15614c5e2e17210f4c8bc697225522f217341",
+    "alert_schema_sha256": "2e7077630dc6ba37e05d82db1c81141aa8b42db9467f26d65199bc73d861c9b4"
+  },
+  "summary": {
+    "rep2_id41|current_160": {
+      "case_id": "rep2_id41",
+      "candidate": "current_160",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 160,
+      "completion_tokens_max": 160,
+      "latency_p50_ms": 6083.68,
+      "latency_p95_ms": 6117.24,
+      "levels": {
+        "error": 10
+      }
+    },
+    "rep2_id41|jsonschema_160": {
+      "case_id": "rep2_id41",
+      "candidate": "jsonschema_160",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 160,
+      "completion_tokens_max": 160,
+      "latency_p50_ms": 6080.43,
+      "latency_p95_ms": 6143.94,
+      "levels": {
+        "error": 10
+      }
+    },
+    "rep2_id41|jsonschema_224": {
+      "case_id": "rep2_id41",
+      "candidate": "jsonschema_224",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 224,
+      "completion_tokens_max": 224,
+      "latency_p50_ms": 7630.25,
+      "latency_p95_ms": 7677.72,
+      "levels": {
+        "error": 10
+      }
+    },
+    "rep2_id41|jsonschema_256": {
+      "case_id": "rep2_id41",
+      "candidate": "jsonschema_256",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 256,
+      "completion_tokens_max": 256,
+      "latency_p50_ms": 8385.37,
+      "latency_p95_ms": 8415.0,
+      "levels": {
+        "error": 10
+      }
+    },
+    "rep2_id41|grammar_160": {
+      "case_id": "rep2_id41",
+      "candidate": "grammar_160",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "": 10
+      },
+      "completion_tokens_min": 0,
+      "completion_tokens_max": 0,
+      "latency_p50_ms": 157.83,
+      "latency_p95_ms": 185.76,
+      "levels": {
+        "error": 10
+      }
+    },
+    "rep2_id41|grammar_256": {
+      "case_id": "rep2_id41",
+      "candidate": "grammar_256",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "": 10
+      },
+      "completion_tokens_min": 0,
+      "completion_tokens_max": 0,
+      "latency_p50_ms": 187.73,
+      "latency_p95_ms": 190.04,
+      "levels": {
+        "error": 10
+      }
+    },
+    "long2h_id355|current_160": {
+      "case_id": "long2h_id355",
+      "candidate": "current_160",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 160,
+      "completion_tokens_max": 160,
+      "latency_p50_ms": 5952.17,
+      "latency_p95_ms": 6749.0,
+      "levels": {
+        "error": 10
+      }
+    },
+    "long2h_id355|jsonschema_160": {
+      "case_id": "long2h_id355",
+      "candidate": "jsonschema_160",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 160,
+      "completion_tokens_max": 160,
+      "latency_p50_ms": 5929.09,
+      "latency_p95_ms": 5981.81,
+      "levels": {
+        "error": 10
+      }
+    },
+    "long2h_id355|jsonschema_224": {
+      "case_id": "long2h_id355",
+      "candidate": "jsonschema_224",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 224,
+      "completion_tokens_max": 224,
+      "latency_p50_ms": 7473.68,
+      "latency_p95_ms": 7524.2,
+      "levels": {
+        "error": 10
+      }
+    },
+    "long2h_id355|jsonschema_256": {
+      "case_id": "long2h_id355",
+      "candidate": "jsonschema_256",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "length": 10
+      },
+      "completion_tokens_min": 256,
+      "completion_tokens_max": 256,
+      "latency_p50_ms": 8234.53,
+      "latency_p95_ms": 8322.03,
+      "levels": {
+        "error": 10
+      }
+    },
+    "long2h_id355|grammar_160": {
+      "case_id": "long2h_id355",
+      "candidate": "grammar_160",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "": 10
+      },
+      "completion_tokens_min": 0,
+      "completion_tokens_max": 0,
+      "latency_p50_ms": 158.61,
+      "latency_p95_ms": 185.56,
+      "levels": {
+        "error": 10
+      }
+    },
+    "long2h_id355|grammar_256": {
+      "case_id": "long2h_id355",
+      "candidate": "grammar_256",
+      "n": 10,
+      "valid_count": 0,
+      "valid_rate": 0.0,
+      "invalid_count": 10,
+      "finish_reasons": {
+        "": 10
+      },
+      "completion_tokens_min": 0,
+      "completion_tokens_max": 0,
+      "latency_p50_ms": 189.83,
+      "latency_p95_ms": 192.59,
+      "levels": {
+        "error": 10
+      }
+    }
+  }
+}

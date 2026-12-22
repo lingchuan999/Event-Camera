@@ -33,13 +33,15 @@ struct Track {
     int id;
     Detection det;
     double seen;
+    double last_det_time;
     int hits = 0;
+    int predicted_streak = 0;
     cv::Point2f velocity{};
     std::deque<cv::Point> trail{};
     cv::KalmanFilter filter{8,4};
     static cv::Point center(cv::Rect r) { return (r.tl()+r.br()) * 0.5; }
 
-    Track(int key, const Detection& d, double now): id(key), det(d), seen(now) {
+    Track(int key, const Detection& d, double now): id(key), det(d), seen(now), last_det_time(now) {
         cv::setIdentity(filter.measurementMatrix);
         cv::setIdentity(filter.measurementNoiseCov, cv::Scalar(6));
         cv::setIdentity(filter.errorCovPost, cv::Scalar(12));
@@ -69,10 +71,31 @@ struct Track {
             velocity={p[4],p[5]};
         }
         det=d;
+        det.is_predicted=false;
         seen=now;
+        last_det_time=now;
+        predicted_streak=0;
         auto point=center(d.box);
         if (trail.empty() || trail.back()!=point) trail.push_back(point);
         if (trail.size()>32) trail.pop_front();
+    }
+    // Advance state by Kalman prediction only (when YOLO is skipped).
+    // Does NOT increment hits and explicitly marks detection as predicted.
+    Detection advance_predicted(float dt, cv::Size bounds) {
+        cv::Rect pred = predict(dt);
+        filter.statePre.copyTo(filter.statePost);
+        filter.errorCovPre.copyTo(filter.errorCovPost);
+        if (bounds.width > 0 && bounds.height > 0) {
+            pred &= cv::Rect(0, 0, bounds.width, bounds.height);
+        }
+        if (pred.width < 2 || pred.height < 2) pred = det.box;
+        det.box = pred;
+        det.is_predicted = true;
+        ++predicted_streak;
+        auto point = center(det.box);
+        if (trail.empty() || trail.back() != point) trail.push_back(point);
+        if (trail.size() > 32) trail.pop_front();
+        return det;
     }
 };
 
@@ -120,9 +143,90 @@ class Tracker {
     int next_=1;
     double last_=0;
     std::map<int,Track> tracks_;
+    bool lost_flag_=false;
 public:
     const Track& get(int id) const { return tracks_.at(id); }
-    void clear() { tracks_.clear(); }
+    bool has(int id) const { return tracks_.count(id) > 0; }
+    size_t size() const { return tracks_.size(); }
+    void clear() { tracks_.clear(); lost_flag_=false; last_=0; }
+    bool consume_lost_flag() { bool v = lost_flag_; lost_flag_ = false; return v; }
+
+    double max_speed() const {
+        double ms = 0.0;
+        for (const auto& [id, t] : tracks_) {
+            if (t.hits >= 3) {
+                ms = std::max(ms, static_cast<double>(cv::norm(t.velocity)));
+            }
+        }
+        return ms;
+    }
+
+    float min_confidence() const {
+        float sum = 0.0f;
+        int cnt = 0;
+        for (const auto& [id, t] : tracks_) {
+            if (t.hits >= 3) {
+                sum += t.det.confidence;
+                ++cnt;
+            }
+        }
+        return (cnt > 0) ? (sum / static_cast<float>(cnt)) : 1.0f;
+    }
+
+    int confirmed_count() const {
+        int c = 0;
+        for (const auto& [id, t] : tracks_) {
+            if (t.hits >= 3) ++c;
+        }
+        return c;
+    }
+
+    double stability_ratio() const {
+        if (tracks_.empty()) return 1.0;
+        int stable = 0;
+        for (const auto& [id, t] : tracks_) {
+            if (t.hits >= 3) ++stable;
+        }
+        return static_cast<double>(stable) / static_cast<double>(tracks_.size());
+    }
+
+    bool has_crossing() const {
+        std::vector<cv::Rect> rects;
+        rects.reserve(tracks_.size());
+        for (const auto& [id, t] : tracks_) {
+            if (t.hits >= 2) rects.push_back(t.det.box);
+        }
+        for (size_t i = 0; i < rects.size(); ++i) {
+            for (size_t j = i + 1; j < rects.size(); ++j) {
+                double inter = (rects[i] & rects[j]).area();
+                double uni = rects[i].area() + rects[j].area() - inter;
+                if (uni > 0.0 && inter / uni > 0.45) return true;
+            }
+        }
+        return false;
+    }
+
+    // Per-frame Kalman prediction step when YOLO inference is skipped.
+    // Expires stale tracks beyond max_pred_age_s and signals lost_flag_.
+    std::vector<Detection> predict_only(double now, cv::Size bounds, double max_pred_age_s = 0.35) {
+        std::vector<Detection> result;
+        float dt = static_cast<float>(std::clamp(now - last_, 0.001, 0.5));
+        last_ = now;
+        for (auto it = tracks_.begin(); it != tracks_.end();) {
+            auto& t = it->second;
+            if (now - t.last_det_time > max_pred_age_s) {
+                if (t.hits >= 3) lost_flag_ = true;
+                it = tracks_.erase(it);
+                continue;
+            }
+            if (t.hits >= 1) {
+                result.push_back(t.advance_predicted(dt, bounds));
+            }
+            ++it;
+        }
+        return result;
+    }
+
     std::vector<Detection> update(double now, std::vector<Detection> boxes, float high,
                                   const cv::Mat& image = {}) {
         std::vector<Appearance> colors;
@@ -130,8 +234,10 @@ public:
         std::map<int,cv::Rect> predicted;
         for (auto it=tracks_.begin();it!=tracks_.end();) {
             auto& t=it->second;
-            if (now-t.seen>(t.hits<2?.25:.8)) it=tracks_.erase(it);
-            else {
+            if (now-t.seen>(t.hits<2?.25:.8)) {
+                if (t.hits>=3) lost_flag_=true;
+                it=tracks_.erase(it);
+            } else {
                 predicted[t.id]=t.predict(std::clamp(now-last_,.001,.5));
                 ++it;
             }

@@ -1,0 +1,283 @@
+{
+  "scenes": {
+    "real_person_720p": {
+      "resolution": "1280x720",
+      "baseline_opt0": {
+        "frames": 199,
+        "mean_raw_events": 91409.7,
+        "mean_filtered_events": 89922.9,
+        "h2d_ms": {
+          "mean": 0.9202,
+          "p50": 0.9171,
+          "p95": 0.9392,
+          "p99": 0.9758
+        },
+        "cand_ms": {
+          "mean": 0.4954,
+          "p50": 0.479,
+          "p95": 0.5839,
+          "p99": 0.6169
+        },
+        "baf_render_ms": {
+          "mean": 1.7876,
+          "p50": 1.6403,
+          "p95": 2.6224,
+          "p99": 2.8948
+        },
+        "d2h_ms": {
+          "mean": 1.0784,
+          "p50": 1.062,
+          "p95": 1.1183,
+          "p99": 1.5068
+        },
+        "sync_ms": {
+          "mean": 3.3103,
+          "p50": 3.1491,
+          "p95": 4.2453,
+          "p99": 4.5892
+        },
+        "total_ms": {
+          "mean": 4.3366,
+          "p50": 4.1548,
+          "p95": 5.3534,
+          "p99": 5.5992
+        },
+        "polarity_sha256": "030aa4c4c5eed3b2c7ceaea440662b87ebd836250c8f077dfdbbec5347507cda"
+      },
+      "phase3_opt1_pinned_copy": {
+        "frames": 199,
+        "mean_raw_events": 91409.7,
+        "mean_filtered_events": 89922.9,
+        "h2d_ms": {
+          "mean": 0.2567,
+          "p50": 0.2574,
+          "p95": 0.2653,
+          "p99": 0.2809
+        },
+        "cand_ms": {
+          "mean": 1.0103,
+          "p50": 1.0026,
+          "p95": 1.0856,
+          "p99": 1.1058
+        },
+        "baf_render_ms": {
+          "mean": 1.8818,
+          "p50": 1.7503,
+          "p95": 2.7339,
+          "p99": 2.9822
+        },
+        "d2h_ms": {
+          "mean": 0.456,
+          "p50": 0.4555,
+          "p95": 0.4608,
+          "p99": 0.4612
+        },
+        "sync_ms": {
+          "mean": 3.4003,
+          "p50": 3.2675,
+          "p95": 4.3384,
+          "p99": 4.6047
+        },
+        "total_ms": {
+          "mean": 4.2702,
+          "p50": 4.132,
+          "p95": 5.1751,
+          "p99": 5.4551
+        },
+        "polarity_sha256": "030aa4c4c5eed3b2c7ceaea440662b87ebd836250c8f077dfdbbec5347507cda"
+      },
+      "phase3_5_opt2_zero_host_copy": {
+        "frames": 199,
+        "mean_raw_events": 91409.7,
+        "mean_filtered_events": 89922.9,
+        "h2d_ms": {
+          "mean": 0.2534,
+          "p50": 0.2525,
+          "p95": 0.2689,
+          "p99": 0.2809
+        },
+        "cand_ms": {
+          "mean": 1.0185,
+          "p50": 1.0099,
+          "p95": 1.0939,
+          "p99": 1.1227
+        },
+        "baf_render_ms": {
+          "mean": 1.8823,
+          "p50": 1.7507,
+          "p95": 2.7233,
+          "p99": 2.9914
+        },
+        "d2h_ms": {
+          "mean": 1.0569,
+          "p50": 1.0406,
+          "p95": 1.1164,
+          "p99": 1.3939
+        },
+        "sync_ms": {
+          "mean": 0.0081,
+          "p50": 0.0078,
+          "p95": 0.0087,
+          "p99": 0.0092
+        },
+        "total_ms": {
+          "mean": 4.2622,
+          "p50": 4.1204,
+          "p95": 5.2244,
+          "p99": 5.4526
+        },
+        "polarity_sha256": "030aa4c4c5eed3b2c7ceaea440662b87ebd836250c8f077dfdbbec5347507cda"
+      },
+      "speedup_ratio": 1.017,
+      "opt0_opt1_opt2_bit_exact": true,
+      "cpu_vs_cuda_opt2_bit_exact": true
+    },
+    "MOT17-04-FRCNN": {
+      "resolution": "1920x1080",
+      "baseline_opt0": {
+        "frames": 199,
+        "mean_raw_events": 21344.3,
+        "mean_filtered_events": 20033.7,
+        "h2d_ms": {
+          "mean": 1.1438,
+          "p50": 1.1131,
+          "p95": 1.1663,
+          "p99": 1.9211
+        },
+        "cand_ms": {
+          "mean": 0.8148,
+          "p50": 0.808,
+          "p95": 0.8332,
+          "p99": 0.8491
+        },
+        "baf_render_ms": {
+          "mean": 1.9801,
+          "p50": 1.9794,
+          "p95": 2.0297,
+          "p99": 2.0664
+        },
+        "d2h_ms": {
+          "mean": 1.9996,
+          "p50": 1.97,
+          "p95": 2.3018,
+          "p99": 2.4769
+        },
+        "sync_ms": {
+          "mean": 4.748,
+          "p50": 4.7154,
+          "p95": 5.1856,
+          "p99": 5.4601
+        },
+        "total_ms": {
+          "mean": 6.0258,
+          "p50": 5.9651,
+          "p95": 6.4802,
+          "p99": 7.1284
+        },
+        "polarity_sha256": "2710c71b448f0d47ecbbd78c8c9fa0d12870057a3763c45e8ea982e3750dd5f1"
+      },
+      "phase3_opt1_pinned_copy": {
+        "frames": 199,
+        "mean_raw_events": 21344.3,
+        "mean_filtered_events": 20033.7,
+        "h2d_ms": {
+          "mean": 0.5256,
+          "p50": 0.5218,
+          "p95": 0.5711,
+          "p99": 0.5915
+        },
+        "cand_ms": {
+          "mean": 1.2707,
+          "p50": 1.2638,
+          "p95": 1.3116,
+          "p99": 1.3453
+        },
+        "baf_render_ms": {
+          "mean": 2.0693,
+          "p50": 2.066,
+          "p95": 2.1385,
+          "p99": 2.2157
+        },
+        "d2h_ms": {
+          "mean": 0.9841,
+          "p50": 0.9838,
+          "p95": 0.9891,
+          "p99": 0.99
+        },
+        "sync_ms": {
+          "mean": 4.5093,
+          "p50": 4.4829,
+          "p95": 4.7164,
+          "p99": 4.7875
+        },
+        "total_ms": {
+          "mean": 6.277,
+          "p50": 6.2315,
+          "p95": 6.4729,
+          "p99": 6.7287
+        },
+        "polarity_sha256": "2710c71b448f0d47ecbbd78c8c9fa0d12870057a3763c45e8ea982e3750dd5f1"
+      },
+      "phase3_5_opt2_zero_host_copy": {
+        "frames": 199,
+        "mean_raw_events": 21344.3,
+        "mean_filtered_events": 20033.7,
+        "h2d_ms": {
+          "mean": 0.4311,
+          "p50": 0.4292,
+          "p95": 0.4635,
+          "p99": 0.4765
+        },
+        "cand_ms": {
+          "mean": 1.3949,
+          "p50": 1.3913,
+          "p95": 1.4421,
+          "p99": 1.4876
+        },
+        "baf_render_ms": {
+          "mean": 2.0739,
+          "p50": 2.0726,
+          "p95": 2.1339,
+          "p99": 2.2262
+        },
+        "d2h_ms": {
+          "mean": 1.9611,
+          "p50": 1.9424,
+          "p95": 1.9909,
+          "p99": 2.3481
+        },
+        "sync_ms": {
+          "mean": 0.0089,
+          "p50": 0.0088,
+          "p95": 0.0097,
+          "p99": 0.0102
+        },
+        "total_ms": {
+          "mean": 5.9444,
+          "p50": 5.9277,
+          "p95": 6.1305,
+          "p99": 6.3208
+        },
+        "polarity_sha256": "2710c71b448f0d47ecbbd78c8c9fa0d12870057a3763c45e8ea982e3750dd5f1"
+      },
+      "speedup_ratio": 1.014,
+      "opt0_opt1_opt2_bit_exact": true,
+      "cpu_vs_cuda_opt2_bit_exact": true
+    }
+  },
+  "determinism_5x": {
+    "sequence": "real_person_720p",
+    "opt_level": 2,
+    "frames": 100,
+    "hashes": [
+      "01a08511121cd228eadc5efc05a92633b8414c7449671ec5008f33e43a2317a6",
+      "01a08511121cd228eadc5efc05a92633b8414c7449671ec5008f33e43a2317a6",
+      "01a08511121cd228eadc5efc05a92633b8414c7449671ec5008f33e43a2317a6",
+      "01a08511121cd228eadc5efc05a92633b8414c7449671ec5008f33e43a2317a6",
+      "01a08511121cd228eadc5efc05a92633b8414c7449671ec5008f33e43a2317a6"
+    ],
+    "all_identical": true
+  },
+  "cpu_cuda_consistency": {},
+  "nsys_summary": " Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)   Max (ns)    StdDev (ns)       Name     \n --------  ---------------  ---------  -----------  -----------  --------  -----------  -----------  --------------\n Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)   Max (ns)   StdDev (ns)             Name           \n --------  ---------------  ---------  -----------  ---------  --------  ----------  ------------  -------------------------\n     82.9      470,700,608        596    789,766.1  157,648.0    13,600   3,873,088   1,133,516.5  cudaMemcpyAsync          \n Time (%)  Total Time (ns)  Instances   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)                                                  Name                                                \n --------  ---------------  ---------  -----------  -----------  ---------  ---------  -----------  ----------------------------------------------------------------------------------------------------\n     76.4      189,190,848        119  1,589,839.1  1,545,504.0  1,212,032  2,209,088    198,138.1  <unnamed>::dvs_stage2_filter_render_opt_kernel(const unsigned char *, const unsigned char *, const …\n     23.2       57,430,272        119    482,607.3    478,432.0    448,992    534,080     17,804.6  <unnamed>::dvs_stage1_candidate_opt_kernel(const unsigned char *, float *, const double *, signed c…\n      0.3          776,608          1    776,608.0    776,608.0    776,608    776,608          0.0  <unnamed>::init_state_kernel(double *, double *, double *, signed char *, int)                      \n      0.1          324,672          1    324,672.0    324,672.0    324,672    324,672          0.0  <unnamed>::init_ref_kernel(const unsigned char *, float *, int)                                     \n Time (%)  Total Time (ns)  Count  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)           Operation          \n --------  ---------------  -----  ---------  ---------  --------  --------  -----------  ----------------------------\n ----------  -----  --------  --------  --------  --------  -----------  ----------------------------"
+}

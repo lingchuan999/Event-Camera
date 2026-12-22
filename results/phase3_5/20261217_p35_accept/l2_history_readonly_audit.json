@@ -1,0 +1,36 @@
+{
+  "source_log": "/home/jetson/EventCamera/results/phase3_5/20261217_p35_finish/soak_L2_30m/run/trigger_accounting.jsonl",
+  "readonly_audit": true,
+  "written_count": 919,
+  "claimed_count": 907,
+  "evidence_done_count": 907,
+  "overwritten_logged_ids_BUG_new_id": [
+    13,
+    21,
+    45,
+    61,
+    169,
+    357,
+    545,
+    557,
+    569,
+    733,
+    861,
+    873
+  ],
+  "actually_unclaimed_old_ids_inferred": [
+    12,
+    20,
+    44,
+    60,
+    168,
+    356,
+    544,
+    556,
+    568,
+    732,
+    860,
+    872
+  ],
+  "bug_confirmed": true
+}

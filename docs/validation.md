@@ -24,7 +24,7 @@
 
 - **运行命令**：`python3 scripts/soak.py --seconds 1800`
 - **原始汇总数据**：[soak-30m.json](soak-30m.json)
-- **被测配置**：640×400 合成场景（目标 60 FPS，活跃度阈值 0.4%），CUDA 12.6 事件前端 + TensorRT 10 FP16 `yolov8n_fp16.engine` + `llama-server` 本地运行 `Qwen3.5-2B-Q4_K_M.gguf`（配合 `mmproj-Qwen3.5-2B-F16.gguf`，`-ngl 99 -c 1024 --parallel 1 --cache-ram 0`）。
+- **被测配置**：640×400 合成场景（目标 60 FPS，活跃度阈值 0.4%），CUDA 12.6 事件生成与过滤模块 + TensorRT 10 FP16 `yolov8n_fp16.engine` 视觉检测模块 + `llama-server` 本地运行 `Qwen3.5-2B-Q4_K_M.gguf` 多模态语义研判模块（配合 `mmproj-Qwen3.5-2B-F16.gguf`，`-ngl 99 -c 1024 --parallel 1 --cache-ram 0`）。
 
 | 指标 | 实测结果 | 阶段目标 | 结论 |
 |---|---|---|---|

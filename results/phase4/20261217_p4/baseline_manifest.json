@@ -1,0 +1,18 @@
+{
+  "created_utc": "2026-12-17T14:32:34Z",
+  "branch": "feat/phase4-camera-validation",
+  "base_commit": "17191b95ddae3e03a9222e7194fc855bb853aa22",
+  "run_id": "20261217_p4",
+  "jetson_camera_connected": false,
+  "local_hashes": {
+    "scripts/run_jetson.py": "ec2d7403b223c3b5f6081b0d802bfac8a2d2e38b106dc59a70598931cf67b6c7",
+    "scripts/soak.py": "e1a285c9811a28b2576fe4659f0dee90171aff328bbf592b43a83a8b957319c0",
+    "src/event_sim.cpp": "0c39cec5311fba4cf8e909d6ec1e332be02a0b37b1153eb27380f73bf7abe10d",
+    "src/vlm_worker.py": "8755d6d6e38a766ea00124207dd94c3c32ba1ad7252d4d9ecac10e6e455fe653",
+    "src/trigger_gate.h": "d964d95116a3441e2918581992196c360e58a57ee0d45504a77c1913ab45662b"
+  },
+  "jetson_engine_hashes": {
+    "models/yolo11n_fp16.engine": "4504df09d426929da1c8395df8b89f35507b4be0727a1335f68c53195641773b",
+    "models/yolov8n_fp16.engine": "74d6c93889d14a3c82f262346512300e222296d8e952e4de2aadeaea79d09f79a"
+  }
+}

@@ -1,0 +1,4 @@
+stage_name,elapsed_s,written,overwritten_prev,claimed,http_sent,vlm_returned,parsed_ok,evidence_done,pending_left_at_exit,unexplained_missing,vlm_e2e_p50_s,vlm_e2e_p95_s,vlm_e2e_p99_s
+L0_120s_no_vlm,120.45,0,0,0,0,0,0,0,False,0,,,
+L1_5m_full,300.98,155,3,152,152,152,152,152,False,0,2.658,3.564,3.83
+L2_30m_full,1800.85,919,12,907,907,907,907,907,False,0,2.665,3.538,3.836

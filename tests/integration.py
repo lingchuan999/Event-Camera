@@ -21,9 +21,24 @@ import numpy as np
 class Stub(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-        assert body['response_format']['type'] == 'json_schema'
+        rf = body['response_format']
+        # Phase 4.8 C changed the default structured-output mode from the OpenAI wrapper
+        # ({"type": "json_schema", "json_schema": {...}}) to the llama.cpp native form
+        # ({"type": "json_object", "schema": {...}}) with per-field maxLength.
+        # Accept either shape, and require the bounded schema when maxLength is present.
+        if rf['type'] == 'json_schema':
+            schema = rf['json_schema']['schema']
+        elif rf['type'] == 'json_object':
+            schema = rf['schema']
+        else:
+            raise AssertionError(f"unexpected response_format type: {rf['type']}")
+        assert set(schema['required']) == {'target', 'action', 'description', 'level'}
+        assert schema['properties']['level']['enum'] == ['normal', 'warn', 'alert']
+        assert schema['additionalProperties'] is False
         result = {'target': '测试球', 'action': '移动', 'description': '模拟告警，仅供测试', 'level': 'alert'}
-        data = json.dumps({'choices': [{'message': {'content': json.dumps(result)}}]}).encode()
+        data = json.dumps({'choices': [{'message': {'content': json.dumps(result)},
+                                       'finish_reason': 'stop'}],
+                           'usage': {'completion_tokens': 20}}).encode()
         self.send_response(200)
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()

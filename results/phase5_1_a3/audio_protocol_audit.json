@@ -1,0 +1,79 @@
+{
+  "heldout_clips": 128,
+  "dev_clips": 32,
+  "heldout_windows": 1152,
+  "p95_window_n": 1152,
+  "p95_ms": 2.559,
+  "mix_pairs": 96,
+  "mix_both_clip": {
+    "dog_at_-5dB": 17,
+    "dog_at_+0dB": 19,
+    "dog_at_+5dB": 16
+  },
+  "mix_same_window": {
+    "dog_at_-5dB": 0,
+    "dog_at_+0dB": 0,
+    "dog_at_+5dB": 0
+  },
+  "protocol": {
+    "decision_rule": "per-clip single label: the target class with the highest aggregated score over the clip's windows; 'unknown' when the best score is below the threshold",
+    "negatives": "every class is evaluated against the clips of the other three classes (cross-class negatives)",
+    "background_sound": "ESC-50 clips are real recordings and may contain background sound; a cross-class false positive therefore means 'this clip was judged as the target class', not 'the target sound is present'",
+    "latency_scope": "the invoke latency summary aggregates every window of the split over all four classes",
+    "mix_note": "the dog/rain mixes are reported separately; they measure a mixed recording, not a source-separation capability"
+  },
+  "hit_convention": {
+    "dog": [
+      32,
+      10,
+      0
+    ],
+    "rain": [
+      29,
+      0,
+      3
+    ],
+    "rooster": [
+      32,
+      0,
+      0
+    ],
+    "clock_tick": [
+      21,
+      0,
+      11
+    ]
+  },
+  "single_label_convention": {
+    "dog": [
+      32,
+      0,
+      0
+    ],
+    "rain": [
+      29,
+      0,
+      3
+    ],
+    "rooster": [
+      32,
+      0,
+      0
+    ],
+    "clock_tick": [
+      23,
+      0,
+      9
+    ]
+  },
+  "macro_f1_hit": 0.9021,
+  "macro_f1_single_label": 0.9468,
+  "silence_control": {
+    "windows": 9,
+    "labels": [
+      "Silence"
+    ],
+    "target_hits": []
+  },
+  "ok": true
+}

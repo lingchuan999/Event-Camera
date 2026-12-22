@@ -1,0 +1,3239 @@
+{
+  "config_hash": "90dcc344c4070a68",
+  "records": {
+    "synth_720p60__web0_vlm0__r1": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm0",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.053,
+      "wall_avg_fps": 33.14,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 8,
+          "fps_window_mean": 35.12,
+          "fps_window_p5": 33.0,
+          "fps_window_min": 33.0,
+          "worst_3s_fps": 34.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 38.53,
+          "latency_ms": {
+            "p50": 32.18,
+            "p95": 32.67,
+            "p99": 33.786
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 48.89,
+          "p95": 75,
+          "max": 83
+        },
+        "ram_mib": {
+          "mean": 4301.4,
+          "p95": 4307,
+          "max": 4308
+        },
+        "power_w": {
+          "mean": 6.11,
+          "p95": 6.25,
+          "max": 6.3
+        },
+        "cpu_temp_c": {
+          "mean": 54.96,
+          "p95": 55.25,
+          "max": 55.78
+        },
+        "gpu_temp_c": {
+          "mean": 54.73,
+          "p95": 55.0,
+          "max": 55.22
+        }
+      }
+    },
+    "synth_720p60__web0_vlm0__r2": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm0",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.846,
+      "wall_avg_fps": 33.91,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 8,
+          "fps_window_mean": 35.88,
+          "fps_window_p5": 35.0,
+          "fps_window_min": 35.0,
+          "worst_3s_fps": 35.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 39.53,
+          "latency_ms": {
+            "p50": 31.773,
+            "p95": 32.315,
+            "p99": 33.235
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 41.47,
+          "p95": 81,
+          "max": 81
+        },
+        "ram_mib": {
+          "mean": 4295.85,
+          "p95": 4296,
+          "max": 4303
+        },
+        "power_w": {
+          "mean": 6.15,
+          "p95": 6.29,
+          "max": 6.33
+        },
+        "cpu_temp_c": {
+          "mean": 54.56,
+          "p95": 54.84,
+          "max": 55.06
+        },
+        "gpu_temp_c": {
+          "mean": 54.31,
+          "p95": 54.66,
+          "max": 54.88
+        }
+      }
+    },
+    "synth_720p60__web0_vlm0__r3": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm0",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.83,
+      "wall_avg_fps": 33.98,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 8,
+          "fps_window_mean": 36.0,
+          "fps_window_p5": 35.0,
+          "fps_window_min": 35.0,
+          "worst_3s_fps": 35.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 39.5,
+          "latency_ms": {
+            "p50": 31.702,
+            "p95": 32.558,
+            "p99": 33.253
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 47.85,
+          "p95": 78,
+          "max": 82
+        },
+        "ram_mib": {
+          "mean": 4300.56,
+          "p95": 4302,
+          "max": 4302
+        },
+        "power_w": {
+          "mean": 6.13,
+          "p95": 6.21,
+          "max": 6.25
+        },
+        "cpu_temp_c": {
+          "mean": 54.12,
+          "p95": 54.34,
+          "max": 54.53
+        },
+        "gpu_temp_c": {
+          "mean": 53.85,
+          "p95": 54.12,
+          "max": 54.28
+        }
+      }
+    },
+    "synth_720p60__web1_vlm0__r1": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm0",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.671,
+      "wall_avg_fps": 31.02,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            32.51
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 32.67,
+          "fps_window_p5": 31.0,
+          "fps_window_min": 31.0,
+          "worst_3s_fps": 31.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 35.28,
+          "latency_ms": {
+            "p50": 34.337,
+            "p95": 35.844,
+            "p99": 36.509
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 39.22,
+          "p95": 83,
+          "max": 85
+        },
+        "ram_mib": {
+          "mean": 4311.97,
+          "p95": 4313,
+          "max": 4313
+        },
+        "power_w": {
+          "mean": 6.26,
+          "p95": 6.41,
+          "max": 6.41
+        },
+        "cpu_temp_c": {
+          "mean": 53.72,
+          "p95": 54.09,
+          "max": 54.59
+        },
+        "gpu_temp_c": {
+          "mean": 53.44,
+          "p95": 53.72,
+          "max": 53.91
+        }
+      }
+    },
+    "synth_720p60__web1_vlm0__r2": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm0",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.674,
+      "wall_avg_fps": 31.01,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            32.48
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 32.56,
+          "fps_window_p5": 29.0,
+          "fps_window_min": 29.0,
+          "worst_3s_fps": 30.67,
+          "pct_seconds_below_30fps": 11.11,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 35.15,
+          "latency_ms": {
+            "p50": 33.818,
+            "p95": 36.223,
+            "p99": 37.157
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 36.95,
+          "p95": 76,
+          "max": 86
+        },
+        "ram_mib": {
+          "mean": 4325.97,
+          "p95": 4327,
+          "max": 4327
+        },
+        "power_w": {
+          "mean": 6.27,
+          "p95": 6.37,
+          "max": 6.41
+        },
+        "cpu_temp_c": {
+          "mean": 53.31,
+          "p95": 53.59,
+          "max": 53.69
+        },
+        "gpu_temp_c": {
+          "mean": 53.08,
+          "p95": 53.44,
+          "max": 53.44
+        }
+      }
+    },
+    "synth_720p60__web1_vlm0__r3": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm0",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.583,
+      "wall_avg_fps": 31.31,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            32.78
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 32.89,
+          "fps_window_p5": 31.0,
+          "fps_window_min": 31.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 35.69,
+          "latency_ms": {
+            "p50": 33.865,
+            "p95": 36.169,
+            "p99": 37.407
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 39.38,
+          "p95": 83,
+          "max": 86
+        },
+        "ram_mib": {
+          "mean": 4334.14,
+          "p95": 4336,
+          "max": 4336
+        },
+        "power_w": {
+          "mean": 6.32,
+          "p95": 6.41,
+          "max": 6.45
+        },
+        "cpu_temp_c": {
+          "mean": 53.11,
+          "p95": 53.38,
+          "max": 53.97
+        },
+        "gpu_temp_c": {
+          "mean": 52.75,
+          "p95": 53.12,
+          "max": 53.19
+        }
+      }
+    },
+    "synth_720p60__web3_vlm0__r1": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm0",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.661,
+      "wall_avg_fps": 31.05,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            32.53,
+            32.53,
+            32.53
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 32.67,
+          "fps_window_p5": 31.0,
+          "fps_window_min": 31.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 35.28,
+          "latency_ms": {
+            "p50": 34.305,
+            "p95": 35.958,
+            "p99": 36.165
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 38.89,
+          "p95": 81,
+          "max": 86
+        },
+        "ram_mib": {
+          "mean": 4353.35,
+          "p95": 4355,
+          "max": 4355
+        },
+        "power_w": {
+          "mean": 6.33,
+          "p95": 6.45,
+          "max": 6.49
+        },
+        "cpu_temp_c": {
+          "mean": 52.83,
+          "p95": 53.03,
+          "max": 53.38
+        },
+        "gpu_temp_c": {
+          "mean": 52.57,
+          "p95": 52.84,
+          "max": 53.0
+        }
+      }
+    },
+    "synth_720p60__web3_vlm0__r2": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm0",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.644,
+      "wall_avg_fps": 31.11,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            32.59,
+            32.59,
+            32.59
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 32.67,
+          "fps_window_p5": 31.0,
+          "fps_window_min": 31.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 35.28,
+          "latency_ms": {
+            "p50": 33.983,
+            "p95": 35.411,
+            "p99": 36.42
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 37.62,
+          "p95": 70,
+          "max": 82
+        },
+        "ram_mib": {
+          "mean": 4355.89,
+          "p95": 4357,
+          "max": 4357
+        },
+        "power_w": {
+          "mean": 6.34,
+          "p95": 6.45,
+          "max": 6.49
+        },
+        "cpu_temp_c": {
+          "mean": 52.64,
+          "p95": 52.91,
+          "max": 53.25
+        },
+        "gpu_temp_c": {
+          "mean": 52.38,
+          "p95": 52.66,
+          "max": 52.75
+        }
+      }
+    },
+    "synth_720p60__web3_vlm0__r3": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm0",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.603,
+      "wall_avg_fps": 31.24,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            32.7,
+            32.7,
+            32.7
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 32.78,
+          "fps_window_p5": 31.0,
+          "fps_window_min": 31.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 35.44,
+          "latency_ms": {
+            "p50": 34.383,
+            "p95": 34.975,
+            "p99": 36.069
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 45.84,
+          "p95": 81,
+          "max": 82
+        },
+        "ram_mib": {
+          "mean": 4364.81,
+          "p95": 4366,
+          "max": 4367
+        },
+        "power_w": {
+          "mean": 6.34,
+          "p95": 6.41,
+          "max": 6.49
+        },
+        "cpu_temp_c": {
+          "mean": 52.44,
+          "p95": 52.72,
+          "max": 52.72
+        },
+        "gpu_temp_c": {
+          "mean": 52.23,
+          "p95": 52.53,
+          "max": 52.62
+        }
+      }
+    },
+    "synth_720p60__web0_vlm1__r1": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm1",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 7.829,
+      "wall_avg_fps": 38.32,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 41.29,
+          "fps_window_p5": 31.0,
+          "fps_window_min": 31.0,
+          "worst_3s_fps": 34.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 47.27,
+          "latency_ms": {
+            "p50": 25.774,
+            "p95": 35.639,
+            "p99": 39.837
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 38.3,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4437.4,
+          "p95": 4492,
+          "max": 4493
+        },
+        "power_w": {
+          "mean": 8.72,
+          "p95": 17.58,
+          "max": 18.33
+        },
+        "cpu_temp_c": {
+          "mean": 53.13,
+          "p95": 54.22,
+          "max": 54.44
+        },
+        "gpu_temp_c": {
+          "mean": 53.18,
+          "p95": 55.62,
+          "max": 55.69
+        }
+      }
+    },
+    "synth_720p60__web0_vlm1__r2": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm1",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.31,
+      "wall_avg_fps": 36.1,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 38.86,
+          "fps_window_p5": 30.0,
+          "fps_window_min": 30.0,
+          "worst_3s_fps": 31.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 43.72,
+          "latency_ms": {
+            "p50": 27.702,
+            "p95": 36.357,
+            "p99": 39.102
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 40.12,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4460.45,
+          "p95": 4499,
+          "max": 4499
+        },
+        "power_w": {
+          "mean": 8.01,
+          "p95": 16.23,
+          "max": 17.89
+        },
+        "cpu_temp_c": {
+          "mean": 53.1,
+          "p95": 54.31,
+          "max": 54.34
+        },
+        "gpu_temp_c": {
+          "mean": 53.06,
+          "p95": 55.34,
+          "max": 55.59
+        }
+      }
+    },
+    "synth_720p60__web0_vlm1__r3": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm1",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.035,
+      "wall_avg_fps": 37.34,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 40.29,
+          "fps_window_p5": 30.0,
+          "fps_window_min": 30.0,
+          "worst_3s_fps": 32.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 45.87,
+          "latency_ms": {
+            "p50": 25.386,
+            "p95": 35.779,
+            "p99": 42.956
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 38.27,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4468.78,
+          "p95": 4514,
+          "max": 4516
+        },
+        "power_w": {
+          "mean": 8.06,
+          "p95": 16.83,
+          "max": 17.77
+        },
+        "cpu_temp_c": {
+          "mean": 53.06,
+          "p95": 54.12,
+          "max": 54.34
+        },
+        "gpu_temp_c": {
+          "mean": 53.07,
+          "p95": 55.22,
+          "max": 55.44
+        }
+      }
+    },
+    "synth_720p60__web1_vlm1__r1": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm1",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.253,
+      "wall_avg_fps": 36.35,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            38.48
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.14,
+          "fps_window_p5": 29.0,
+          "fps_window_min": 29.0,
+          "worst_3s_fps": 31.33,
+          "pct_seconds_below_30fps": 14.29,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 44.05,
+          "latency_ms": {
+            "p50": 26.851,
+            "p95": 36.495,
+            "p99": 39.803
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 34.9,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4489.76,
+          "p95": 4533,
+          "max": 4534
+        },
+        "power_w": {
+          "mean": 8.09,
+          "p95": 16.43,
+          "max": 17.73
+        },
+        "cpu_temp_c": {
+          "mean": 53.15,
+          "p95": 54.31,
+          "max": 54.38
+        },
+        "gpu_temp_c": {
+          "mean": 53.14,
+          "p95": 55.34,
+          "max": 55.66
+        }
+      }
+    },
+    "synth_720p60__web1_vlm1__r2": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm1",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.345,
+      "wall_avg_fps": 35.95,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            38.05
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 38.86,
+          "fps_window_p5": 30.0,
+          "fps_window_min": 30.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 43.95,
+          "latency_ms": {
+            "p50": 26.545,
+            "p95": 38.115,
+            "p99": 46.63
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 36.93,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4502.45,
+          "p95": 4546,
+          "max": 4547
+        },
+        "power_w": {
+          "mean": 7.98,
+          "p95": 16.47,
+          "max": 17.58
+        },
+        "cpu_temp_c": {
+          "mean": 53.11,
+          "p95": 54.25,
+          "max": 54.31
+        },
+        "gpu_temp_c": {
+          "mean": 53.07,
+          "p95": 55.09,
+          "max": 55.53
+        }
+      }
+    },
+    "synth_720p60__web1_vlm1__r3": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm1",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.216,
+      "wall_avg_fps": 36.52,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            38.68
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.29,
+          "fps_window_p5": 28.0,
+          "fps_window_min": 28.0,
+          "worst_3s_fps": 31.33,
+          "pct_seconds_below_30fps": 14.29,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 44.85,
+          "latency_ms": {
+            "p50": 26.84,
+            "p95": 36.907,
+            "p99": 40.544
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 35,
+          "p95": 95,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4507.73,
+          "p95": 4552,
+          "max": 4554
+        },
+        "power_w": {
+          "mean": 8.09,
+          "p95": 16.32,
+          "max": 17.73
+        },
+        "cpu_temp_c": {
+          "mean": 53.17,
+          "p95": 54.25,
+          "max": 54.38
+        },
+        "gpu_temp_c": {
+          "mean": 53.13,
+          "p95": 55.09,
+          "max": 55.5
+        }
+      }
+    },
+    "synth_720p60__web3_vlm1__r1": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm1",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.247,
+      "wall_avg_fps": 36.38,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            38.52,
+            38.52,
+            38.52
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.14,
+          "fps_window_p5": 29.0,
+          "fps_window_min": 29.0,
+          "worst_3s_fps": 32.0,
+          "pct_seconds_below_30fps": 14.29,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 44.11,
+          "latency_ms": {
+            "p50": 26.736,
+            "p95": 36.516,
+            "p99": 39.171
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 34.71,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4514.8,
+          "p95": 4560,
+          "max": 4561
+        },
+        "power_w": {
+          "mean": 8.1,
+          "p95": 16.63,
+          "max": 17.7
+        },
+        "cpu_temp_c": {
+          "mean": 53.22,
+          "p95": 54.34,
+          "max": 54.62
+        },
+        "gpu_temp_c": {
+          "mean": 53.14,
+          "p95": 54.94,
+          "max": 55.94
+        }
+      }
+    },
+    "synth_720p60__web3_vlm1__r2": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm1",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 7.95,
+      "wall_avg_fps": 37.74,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            39.94,
+            39.94,
+            39.94
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 40.71,
+          "fps_window_p5": 32.0,
+          "fps_window_min": 32.0,
+          "worst_3s_fps": 33.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 46.5,
+          "latency_ms": {
+            "p50": 25.511,
+            "p95": 37.396,
+            "p99": 43.42
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 34.95,
+          "p95": 96,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4523.75,
+          "p95": 4566,
+          "max": 4567
+        },
+        "power_w": {
+          "mean": 8.2,
+          "p95": 16.43,
+          "max": 17.62
+        },
+        "cpu_temp_c": {
+          "mean": 53.27,
+          "p95": 54.38,
+          "max": 54.66
+        },
+        "gpu_temp_c": {
+          "mean": 53.16,
+          "p95": 54.84,
+          "max": 55.72
+        }
+      }
+    },
+    "synth_720p60__web3_vlm1__r3": {
+      "sequence": "synth_720p60",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm1",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": true,
+      "vlm_completed": 1,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.206,
+      "wall_avg_fps": 36.56,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 245,
+          "yolo_skipped_frames": 55,
+          "yolo_skip_ratio_pct": 18.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            38.71,
+            38.71,
+            38.71
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.29,
+          "fps_window_p5": 29.0,
+          "fps_window_min": 29.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 14.29,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 44.09,
+          "latency_ms": {
+            "p50": 26.594,
+            "p95": 36.17,
+            "p99": 42.491
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 40.63,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4530.17,
+          "p95": 4571,
+          "max": 4572
+        },
+        "power_w": {
+          "mean": 8.1,
+          "p95": 16.31,
+          "max": 17.77
+        },
+        "cpu_temp_c": {
+          "mean": 53.24,
+          "p95": 54.34,
+          "max": 54.56
+        },
+        "gpu_temp_c": {
+          "mean": 53.15,
+          "p95": 55.12,
+          "max": 55.53
+        }
+      }
+    },
+    "real_person_720p__web0_vlm0__r1": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm0",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.078,
+      "wall_avg_fps": 33.05,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 8,
+          "fps_window_mean": 34.88,
+          "fps_window_p5": 29.0,
+          "fps_window_min": 29.0,
+          "worst_3s_fps": 31.0,
+          "pct_seconds_below_30fps": 12.5,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 38.79,
+          "latency_ms": {
+            "p50": 33.191,
+            "p95": 40.702,
+            "p99": 42.954
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 33.43,
+          "p95": 81,
+          "max": 88
+        },
+        "ram_mib": {
+          "mean": 4514.71,
+          "p95": 4547,
+          "max": 4547
+        },
+        "power_w": {
+          "mean": 5.91,
+          "p95": 6.01,
+          "max": 6.02
+        },
+        "cpu_temp_c": {
+          "mean": 52.42,
+          "p95": 52.72,
+          "max": 52.75
+        },
+        "gpu_temp_c": {
+          "mean": 52.15,
+          "p95": 52.5,
+          "max": 52.69
+        }
+      }
+    },
+    "real_person_720p__web0_vlm0__r2": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm0",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.813,
+      "wall_avg_fps": 34.04,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 8,
+          "fps_window_mean": 35.62,
+          "fps_window_p5": 29.0,
+          "fps_window_min": 29.0,
+          "worst_3s_fps": 32.33,
+          "pct_seconds_below_30fps": 12.5,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 40.01,
+          "latency_ms": {
+            "p50": 32.757,
+            "p95": 39.774,
+            "p99": 40.823
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 38.5,
+          "p95": 86,
+          "max": 88
+        },
+        "ram_mib": {
+          "mean": 4503.62,
+          "p95": 4524,
+          "max": 4524
+        },
+        "power_w": {
+          "mean": 5.98,
+          "p95": 6.14,
+          "max": 6.22
+        },
+        "cpu_temp_c": {
+          "mean": 52.16,
+          "p95": 52.53,
+          "max": 52.91
+        },
+        "gpu_temp_c": {
+          "mean": 51.88,
+          "p95": 52.19,
+          "max": 52.34
+        }
+      }
+    },
+    "real_person_720p__web0_vlm0__r3": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm0",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.034,
+      "wall_avg_fps": 33.21,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 8,
+          "fps_window_mean": 34.88,
+          "fps_window_p5": 28.0,
+          "fps_window_min": 28.0,
+          "worst_3s_fps": 31.67,
+          "pct_seconds_below_30fps": 12.5,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 38.89,
+          "latency_ms": {
+            "p50": 34.31,
+            "p95": 40.1,
+            "p99": 41.556
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 29.03,
+          "p95": 74,
+          "max": 86
+        },
+        "ram_mib": {
+          "mean": 4512.09,
+          "p95": 4517,
+          "max": 4517
+        },
+        "power_w": {
+          "mean": 5.94,
+          "p95": 6.1,
+          "max": 6.22
+        },
+        "cpu_temp_c": {
+          "mean": 51.84,
+          "p95": 52.03,
+          "max": 52.25
+        },
+        "gpu_temp_c": {
+          "mean": 51.63,
+          "p95": 51.97,
+          "max": 52.03
+        }
+      }
+    },
+    "real_person_720p__web1_vlm0__r1": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm0",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 10.039,
+      "wall_avg_fps": 29.88,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            31.27
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 31.22,
+          "fps_window_p5": 26.0,
+          "fps_window_min": 26.0,
+          "worst_3s_fps": 28.33,
+          "pct_seconds_below_30fps": 22.22,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 33.56,
+          "latency_ms": {
+            "p50": 36.378,
+            "p95": 43.163,
+            "p99": 45.684
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 25.38,
+          "p95": 75,
+          "max": 89
+        },
+        "ram_mib": {
+          "mean": 4542.62,
+          "p95": 4554,
+          "max": 4554
+        },
+        "power_w": {
+          "mean": 6.38,
+          "p95": 6.54,
+          "max": 6.54
+        },
+        "cpu_temp_c": {
+          "mean": 51.94,
+          "p95": 52.22,
+          "max": 52.34
+        },
+        "gpu_temp_c": {
+          "mean": 51.55,
+          "p95": 51.78,
+          "max": 51.88
+        }
+      }
+    },
+    "real_person_720p__web1_vlm0__r2": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm0",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 9.928,
+      "wall_avg_fps": 30.22,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            31.53
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 31.56,
+          "fps_window_p5": 26.0,
+          "fps_window_min": 26.0,
+          "worst_3s_fps": 28.67,
+          "pct_seconds_below_30fps": 22.22,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 33.85,
+          "latency_ms": {
+            "p50": 36.322,
+            "p95": 41.981,
+            "p99": 45.247
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 34.42,
+          "p95": 84,
+          "max": 86
+        },
+        "ram_mib": {
+          "mean": 4557.74,
+          "p95": 4560,
+          "max": 4561
+        },
+        "power_w": {
+          "mean": 6.43,
+          "p95": 6.54,
+          "max": 6.58
+        },
+        "cpu_temp_c": {
+          "mean": 51.96,
+          "p95": 52.19,
+          "max": 52.28
+        },
+        "gpu_temp_c": {
+          "mean": 51.49,
+          "p95": 51.84,
+          "max": 51.88
+        }
+      }
+    },
+    "real_person_720p__web1_vlm0__r3": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm0",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 10.073,
+      "wall_avg_fps": 29.78,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            31.17
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 31.22,
+          "fps_window_p5": 26.0,
+          "fps_window_min": 26.0,
+          "worst_3s_fps": 28.0,
+          "pct_seconds_below_30fps": 22.22,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 33.47,
+          "latency_ms": {
+            "p50": 36.348,
+            "p95": 43.113,
+            "p99": 46.26
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 27.18,
+          "p95": 75,
+          "max": 76
+        },
+        "ram_mib": {
+          "mean": 4554.69,
+          "p95": 4562,
+          "max": 4562
+        },
+        "power_w": {
+          "mean": 6.41,
+          "p95": 6.58,
+          "max": 6.58
+        },
+        "cpu_temp_c": {
+          "mean": 51.79,
+          "p95": 52.12,
+          "max": 52.59
+        },
+        "gpu_temp_c": {
+          "mean": 51.33,
+          "p95": 51.59,
+          "max": 51.78
+        }
+      }
+    },
+    "real_person_720p__web3_vlm0__r1": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm0",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 10.047,
+      "wall_avg_fps": 29.86,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            31.23,
+            31.23,
+            31.23
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 31.22,
+          "fps_window_p5": 26.0,
+          "fps_window_min": 26.0,
+          "worst_3s_fps": 28.0,
+          "pct_seconds_below_30fps": 22.22,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 33.58,
+          "latency_ms": {
+            "p50": 36.289,
+            "p95": 43.117,
+            "p99": 46.402
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 28.82,
+          "p95": 77,
+          "max": 86
+        },
+        "ram_mib": {
+          "mean": 4558.9,
+          "p95": 4566,
+          "max": 4566
+        },
+        "power_w": {
+          "mean": 6.48,
+          "p95": 6.66,
+          "max": 6.66
+        },
+        "cpu_temp_c": {
+          "mean": 51.7,
+          "p95": 51.91,
+          "max": 52.19
+        },
+        "gpu_temp_c": {
+          "mean": 51.25,
+          "p95": 51.59,
+          "max": 51.69
+        }
+      }
+    },
+    "real_person_720p__web3_vlm0__r2": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm0",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 10.093,
+      "wall_avg_fps": 29.72,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            31.07,
+            31.07,
+            31.07
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 31.0,
+          "fps_window_p5": 26.0,
+          "fps_window_min": 26.0,
+          "worst_3s_fps": 28.0,
+          "pct_seconds_below_30fps": 22.22,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 33.35,
+          "latency_ms": {
+            "p50": 36.282,
+            "p95": 43.085,
+            "p99": 45.667
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 24.15,
+          "p95": 71,
+          "max": 75
+        },
+        "ram_mib": {
+          "mean": 4535.74,
+          "p95": 4548,
+          "max": 4549
+        },
+        "power_w": {
+          "mean": 6.45,
+          "p95": 6.58,
+          "max": 6.66
+        },
+        "cpu_temp_c": {
+          "mean": 51.61,
+          "p95": 51.84,
+          "max": 51.94
+        },
+        "gpu_temp_c": {
+          "mean": 51.22,
+          "p95": 51.53,
+          "max": 51.56
+        }
+      }
+    },
+    "real_person_720p__web3_vlm0__r3": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm0",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": false,
+      "vlm_completed": 0,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 10.02,
+      "wall_avg_fps": 29.94,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            31.38,
+            31.38,
+            31.38
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 9,
+          "fps_window_mean": 31.44,
+          "fps_window_p5": 27.0,
+          "fps_window_min": 27.0,
+          "worst_3s_fps": 28.33,
+          "pct_seconds_below_30fps": 22.22,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 33.74,
+          "latency_ms": {
+            "p50": 35.779,
+            "p95": 43.219,
+            "p99": 45.726
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 28.9,
+          "p95": 76,
+          "max": 88
+        },
+        "ram_mib": {
+          "mean": 4533.15,
+          "p95": 4547,
+          "max": 4547
+        },
+        "power_w": {
+          "mean": 6.47,
+          "p95": 6.66,
+          "max": 6.66
+        },
+        "cpu_temp_c": {
+          "mean": 51.58,
+          "p95": 51.91,
+          "max": 52.25
+        },
+        "gpu_temp_c": {
+          "mean": 51.13,
+          "p95": 51.47,
+          "max": 51.56
+        }
+      }
+    },
+    "real_person_720p__web0_vlm1__r1": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm1",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.286,
+      "wall_avg_fps": 36.21,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 38.29,
+          "fps_window_p5": 34.0,
+          "fps_window_min": 34.0,
+          "worst_3s_fps": 37.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 40.51,
+          "latency_ms": {
+            "p50": 25.59,
+            "p95": 36.553,
+            "p99": 40.915
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 61.95,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4555.52,
+          "p95": 4600,
+          "max": 4609
+        },
+        "power_w": {
+          "mean": 14.41,
+          "p95": 19.07,
+          "max": 19.22
+        },
+        "cpu_temp_c": {
+          "mean": 53.61,
+          "p95": 54.53,
+          "max": 54.72
+        },
+        "gpu_temp_c": {
+          "mean": 54.28,
+          "p95": 55.84,
+          "max": 55.94
+        }
+      }
+    },
+    "real_person_720p__web0_vlm1__r2": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm1",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.039,
+      "wall_avg_fps": 37.32,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.57,
+          "fps_window_p5": 36.0,
+          "fps_window_min": 36.0,
+          "worst_3s_fps": 38.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 41.85,
+          "latency_ms": {
+            "p50": 25.231,
+            "p95": 34.721,
+            "p99": 39.326
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 66.05,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4558.39,
+          "p95": 4607,
+          "max": 4611
+        },
+        "power_w": {
+          "mean": 14.64,
+          "p95": 18.91,
+          "max": 19.03
+        },
+        "cpu_temp_c": {
+          "mean": 54.98,
+          "p95": 55.75,
+          "max": 56.16
+        },
+        "gpu_temp_c": {
+          "mean": 55.76,
+          "p95": 57.06,
+          "max": 57.44
+        }
+      }
+    },
+    "real_person_720p__web0_vlm1__r3": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web0_vlm1",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 0,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.09,
+      "wall_avg_fps": 37.08,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 0,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [],
+          "client_rx_fps": [],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.29,
+          "fps_window_p5": 37.0,
+          "fps_window_min": 37.0,
+          "worst_3s_fps": 38.33,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 41.27,
+          "latency_ms": {
+            "p50": 24.617,
+            "p95": 35.05,
+            "p99": 39.196
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 67.07,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4563.98,
+          "p95": 4618,
+          "max": 4619
+        },
+        "power_w": {
+          "mean": 14.71,
+          "p95": 19.14,
+          "max": 19.46
+        },
+        "cpu_temp_c": {
+          "mean": 56.14,
+          "p95": 56.88,
+          "max": 57.0
+        },
+        "gpu_temp_c": {
+          "mean": 56.95,
+          "p95": 58.41,
+          "max": 58.5
+        }
+      }
+    },
+    "real_person_720p__web1_vlm1__r1": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm1",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.099,
+      "wall_avg_fps": 37.04,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            38.97
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.14,
+          "fps_window_p5": 36.0,
+          "fps_window_min": 36.0,
+          "worst_3s_fps": 38.0,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 41.19,
+          "latency_ms": {
+            "p50": 24.917,
+            "p95": 34.715,
+            "p99": 39.587
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 64.9,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4571.83,
+          "p95": 4621,
+          "max": 4622
+        },
+        "power_w": {
+          "mean": 14.75,
+          "p95": 18.99,
+          "max": 19.11
+        },
+        "cpu_temp_c": {
+          "mean": 57.03,
+          "p95": 57.75,
+          "max": 57.97
+        },
+        "gpu_temp_c": {
+          "mean": 57.78,
+          "p95": 59.0,
+          "max": 59.25
+        }
+      }
+    },
+    "real_person_720p__web1_vlm1__r2": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm1",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.234,
+      "wall_avg_fps": 36.43,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            38.47
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 38.43,
+          "fps_window_p5": 35.0,
+          "fps_window_min": 35.0,
+          "worst_3s_fps": 37.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 40.66,
+          "latency_ms": {
+            "p50": 25.494,
+            "p95": 36.108,
+            "p99": 40.337
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 70.2,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4574.93,
+          "p95": 4623,
+          "max": 4625
+        },
+        "power_w": {
+          "mean": 14.69,
+          "p95": 19.22,
+          "max": 19.46
+        },
+        "cpu_temp_c": {
+          "mean": 57.76,
+          "p95": 58.56,
+          "max": 58.78
+        },
+        "gpu_temp_c": {
+          "mean": 58.52,
+          "p95": 59.81,
+          "max": 59.88
+        }
+      }
+    },
+    "real_person_720p__web1_vlm1__r3": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web1_vlm1",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 1,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.131,
+      "wall_avg_fps": 36.89,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299
+          ],
+          "client_rx_fps": [
+            38.93
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.14,
+          "fps_window_p5": 37.0,
+          "fps_window_min": 37.0,
+          "worst_3s_fps": 37.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 41.05,
+          "latency_ms": {
+            "p50": 25.139,
+            "p95": 35.063,
+            "p99": 38.939
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 62.29,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4580.93,
+          "p95": 4630,
+          "max": 4633
+        },
+        "power_w": {
+          "mean": 14.8,
+          "p95": 19.14,
+          "max": 19.46
+        },
+        "cpu_temp_c": {
+          "mean": 58.4,
+          "p95": 59.09,
+          "max": 59.34
+        },
+        "gpu_temp_c": {
+          "mean": 59.18,
+          "p95": 60.44,
+          "max": 60.72
+        }
+      }
+    },
+    "real_person_720p__web3_vlm1__r1": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm1",
+      "repeat": 1,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.16,
+      "wall_avg_fps": 36.76,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            38.8,
+            38.8,
+            38.8
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 39.0,
+          "fps_window_p5": 36.0,
+          "fps_window_min": 36.0,
+          "worst_3s_fps": 38.0,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 40.98,
+          "latency_ms": {
+            "p50": 25.024,
+            "p95": 34.577,
+            "p99": 39.034
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 63.66,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4581.98,
+          "p95": 4639,
+          "max": 4640
+        },
+        "power_w": {
+          "mean": 14.87,
+          "p95": 19.03,
+          "max": 19.35
+        },
+        "cpu_temp_c": {
+          "mean": 59.01,
+          "p95": 59.72,
+          "max": 60.06
+        },
+        "gpu_temp_c": {
+          "mean": 59.72,
+          "p95": 60.81,
+          "max": 60.91
+        }
+      }
+    },
+    "real_person_720p__web3_vlm1__r2": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm1",
+      "repeat": 2,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.217,
+      "wall_avg_fps": 36.51,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            38.46,
+            38.46,
+            38.46
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 38.43,
+          "fps_window_p5": 34.0,
+          "fps_window_min": 34.0,
+          "worst_3s_fps": 37.67,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 40.7,
+          "latency_ms": {
+            "p50": 24.979,
+            "p95": 36.76,
+            "p99": 40.535
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 66.32,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4585.1,
+          "p95": 4641,
+          "max": 4643
+        },
+        "power_w": {
+          "mean": 14.8,
+          "p95": 19.19,
+          "max": 19.46
+        },
+        "cpu_temp_c": {
+          "mean": 59.41,
+          "p95": 60.28,
+          "max": 60.44
+        },
+        "gpu_temp_c": {
+          "mean": 60.14,
+          "p95": 61.38,
+          "max": 61.62
+        }
+      }
+    },
+    "real_person_720p__web3_vlm1__r3": {
+      "sequence": "real_person_720p",
+      "resolution": "1280x720",
+      "pace": "unlimited",
+      "case": "web3_vlm1",
+      "repeat": 3,
+      "exit_code": 0,
+      "web_clients": 3,
+      "vlm_enabled": true,
+      "vlm_completed": 4,
+      "vlm_pending_left_at_exit": false,
+      "elapsed_s": 8.164,
+      "wall_avg_fps": 36.74,
+      "accounting": {
+        "input_accounting": {
+          "device_seq_available": false,
+          "expected_frames": null,
+          "unique_frames": 0,
+          "seq_gap_count": null,
+          "device_seq_gap_pct": "N/A",
+          "duplicate_frames": 0,
+          "out_of_order_frames": 0,
+          "decode_fail_count": 0,
+          "decode_fail_pct": 0.0
+        },
+        "processing_accounting": {
+          "processed_frames": 300,
+          "queue_overwrite_count": 0,
+          "yolo_infer_frames": 158,
+          "yolo_skipped_frames": 142,
+          "yolo_skip_ratio_pct": 47.33,
+          "note_yolo_skip": "Intentional event-driven YOLO skips are NOT frame drops."
+        },
+        "preview_and_evidence_accounting": {
+          "preview_published_frames": 300,
+          "preview_rate_limit_drops": 0,
+          "client_rx_frames": [
+            299,
+            299,
+            299
+          ],
+          "client_rx_fps": [
+            38.76,
+            38.76,
+            38.76
+          ],
+          "browser_render_fps": "N/A (headless HTTP client measures RX FPS only)",
+          "evidence_written_frames": 0
+        },
+        "steady_window_fps": {
+          "complete_seconds": 7,
+          "fps_window_mean": 38.86,
+          "fps_window_p5": 36.0,
+          "fps_window_min": 36.0,
+          "worst_3s_fps": 38.0,
+          "pct_seconds_below_30fps": 0.0,
+          "total_unique_frames": 300,
+          "diag_inv_latency_fps_mean": 40.98,
+          "latency_ms": {
+            "p50": 25.136,
+            "p95": 35.262,
+            "p99": 39.526
+          }
+        }
+      },
+      "hardware": {
+        "gpu_pct": {
+          "mean": 64.29,
+          "p95": 99,
+          "max": 99
+        },
+        "ram_mib": {
+          "mean": 4595.49,
+          "p95": 4646,
+          "max": 4651
+        },
+        "power_w": {
+          "mean": 14.82,
+          "p95": 19.19,
+          "max": 19.31
+        },
+        "cpu_temp_c": {
+          "mean": 59.82,
+          "p95": 60.38,
+          "max": 60.59
+        },
+        "gpu_temp_c": {
+          "mean": 60.54,
+          "p95": 61.62,
+          "max": 61.94
+        }
+      }
+    }
+  },
+  "provenance": {
+    "timestamp_utc": "2026-12-16T15:42:51.236493+00:00",
+    "host": "jetson-desktop",
+    "arch": "aarch64",
+    "git_commit": "N/A",
+    "git_branch": "N/A",
+    "command": "benchmarks/evaluate_720p_stability.py --manifest /home/jetson/datasets/manifest.json --pace unlimited --repeats 3 --out-json results/phase3_5/20261216_p35/stability_720p_v3.json",
+    "config": {
+      "engine": "models/yolov8n_fp16.engine",
+      "pace": "unlimited",
+      "repeats": 3,
+      "vlm_alive": true
+    },
+    "config_hash": "90dcc344c4070a68",
+    "jetpack": "# R36 (release), REVISION: 4.4, GCID: 41062509, BOARD: generic, EABI: aarch64, DATE: Mon Jun 16 16:07:13 UTC 2025",
+    "cuda": "N/A",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "power_mode": "NV Power Mode: MAXN_SUPER",
+    "source_sha256": {
+      "src/event_sim.cpp": "29d325d1255ff6277ebdbcec2838fd1b14ab93bee0a48f269493d7143e8d3825",
+      "src/event_cuda.cu": "c9746415db37de576f1356a021cd3ee075acb4d3ae81fc78f5ffef82b1260ebe",
+      "src/event_cuda.h": "1642f9eb9669ff2151cd6bbbfff9f90df58d4de14c5112a3378cce5db8060438",
+      "src/scheduler.h": "3f7bd91482f1829e814cbf9adde1dd8a9c43d2b429010a92a6e26ab4faa149e0",
+      "src/tracker.h": "2086bded9b04b3923c82a1963dd5441cca6c377fd73020d72225ca2cd275d3c7",
+      "src/trt_detector.cpp": "e97305bdf9ff5a679180dea1794a825fdd11453d64ed3848ed7af1e918932081"
+    },
+    "model_sha256": {
+      "models/yolov8n_fp16.engine": "74d6c93889d1a3c82f262346512300e222296d8e952e4de2aadeaea79d09f79a"
+    }
+  }
+}

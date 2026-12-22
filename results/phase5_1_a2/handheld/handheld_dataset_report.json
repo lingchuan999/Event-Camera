@@ -1,0 +1,6750 @@
+{
+  "manifest": "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-work/handheld/manifest.json",
+  "original_manifest_sha256": "9b88713bdc6181142cd2387541c802ea48cba7ec47fc513730f490b839bd6398",
+  "repaired": false,
+  "verify": {
+    "problems": [],
+    "duplicate_ids": [],
+    "duplicate_paths": [],
+    "duplicate_contents": {},
+    "counts": {
+      "rows": 180,
+      "unique_ids": 180,
+      "unique_paths": 180,
+      "unique_contents": 180,
+      "files_present": 180
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "id": "usb_000",
+      "path": "handheld/usb/usb_000.jpg",
+      "class": "usb",
+      "sha256": "4b721a48560405239f29806cf792d14235165f57ef3a4ade21166e4f4da82c05",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 1,
+      "id": "usb_001",
+      "path": "handheld/usb/usb_001.jpg",
+      "class": "usb",
+      "sha256": "be5f50eb4192363552613be3dff433486092afa9d10ec3fbb8f61b8b51c1f5be",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 2,
+      "id": "usb_002",
+      "path": "handheld/usb/usb_002.jpg",
+      "class": "usb",
+      "sha256": "fce0f598f581e38433033dd837d55acae2dfa97d2327343003abdaf3369a999c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 3,
+      "id": "usb_003",
+      "path": "handheld/usb/usb_003.jpg",
+      "class": "usb",
+      "sha256": "e9990b0ec586396a8bb5861131b8aff67be239e7323ca7258dd2111128fec4bd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 4,
+      "id": "usb_004",
+      "path": "handheld/usb/usb_004.jpg",
+      "class": "usb",
+      "sha256": "950868f7203958985ddb6a7061418d2f44257e01d680a5afb1f79bb0890d4cac",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 5,
+      "id": "usb_005",
+      "path": "handheld/usb/usb_005.jpg",
+      "class": "usb",
+      "sha256": "92262f0067f0f924e1a6769627f5d8dc091c9cd1e07c7e4f9b7567f2c4029a66",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 6,
+      "id": "usb_006",
+      "path": "handheld/usb/usb_006.jpg",
+      "class": "usb",
+      "sha256": "9ada55a847a34c270105edaf7a8bd98533166472e9294ce07c071519b9bbe770",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 7,
+      "id": "usb_007",
+      "path": "handheld/usb/usb_007.jpg",
+      "class": "usb",
+      "sha256": "4cae621c87c12ef252fa767d5ee04cfb0f7375fc68cf54130d402958aee2ed1b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 8,
+      "id": "usb_008",
+      "path": "handheld/usb/usb_008.jpg",
+      "class": "usb",
+      "sha256": "8b5b3c48d579c0882c1cca7333cde73a13b935a32b6c1341689ade1ea95db328",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 9,
+      "id": "usb_009",
+      "path": "handheld/usb/usb_009.jpg",
+      "class": "usb",
+      "sha256": "5dc102f94d57781491e53559cbce394f36fc52b98cfe558b8583020d1fcda906",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 10,
+      "id": "usb_010",
+      "path": "handheld/usb/usb_010.jpg",
+      "class": "usb",
+      "sha256": "19d8174a7a8a87f09b0f2c250fec2e5e94c744039cb90659b192e83ee1b947cd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 11,
+      "id": "usb_011",
+      "path": "handheld/usb/usb_011.jpg",
+      "class": "usb",
+      "sha256": "c8b30586385eee75d6cd66dc5bcd68ebf5def74b561581242a97694cc3d9b18a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 12,
+      "id": "usb_012",
+      "path": "handheld/usb/usb_012.jpg",
+      "class": "usb",
+      "sha256": "750843de20ec96f3a075b7ec3c6a86233d36279e487ec93f39f8ac08d1399386",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 13,
+      "id": "usb_013",
+      "path": "handheld/usb/usb_013.jpg",
+      "class": "usb",
+      "sha256": "8592137e09dbe6ee436f9aac24896a8ea87263aae8ba25ea537774ce5ea65534",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 14,
+      "id": "usb_014",
+      "path": "handheld/usb/usb_014.jpg",
+      "class": "usb",
+      "sha256": "22a5f0617fdb65bd8aa62551ad7efa4fb1416779cc2318c9ad49e228ac852c15",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 15,
+      "id": "usb_015",
+      "path": "handheld/usb/usb_015.jpg",
+      "class": "usb",
+      "sha256": "b93093c8c8b4ca616e963e5e33a0d9b5097956ab705a0de1a8258b963d6aa7b6",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 16,
+      "id": "usb_016",
+      "path": "handheld/usb/usb_016.jpg",
+      "class": "usb",
+      "sha256": "8adf2bda3b60f00f34b4d5036fa59531b56acbd7974947b29a1ce823820af556",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 17,
+      "id": "usb_017",
+      "path": "handheld/usb/usb_017.jpg",
+      "class": "usb",
+      "sha256": "809b5d46f528bae626bad085dda3dbfe77b534dca7bde17250ca53fd0f220760",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 18,
+      "id": "usb_018",
+      "path": "handheld/usb/usb_018.jpg",
+      "class": "usb",
+      "sha256": "ae8820b7b35f62332489f03de682ed322a474e2b2011e861e92918bdc45b53ae",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 19,
+      "id": "usb_019",
+      "path": "handheld/usb/usb_019.jpg",
+      "class": "usb",
+      "sha256": "c8557b836d115b6ea09675c7f4dad42684450f597dbc66ebbd23579d6e7352fa",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 20,
+      "id": "usb_020",
+      "path": "handheld/usb/usb_020.jpg",
+      "class": "usb",
+      "sha256": "84bddb6198f69016bbb5c8d4f9d97fa3f9dc419f00c22912d301bc8bb2c403fa",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 21,
+      "id": "usb_021",
+      "path": "handheld/usb/usb_021.jpg",
+      "class": "usb",
+      "sha256": "a62442a0fe3b14bca1cd761b42b8a9c69d85753f7ce849b36050805fa4377588",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 22,
+      "id": "usb_022",
+      "path": "handheld/usb/usb_022.jpg",
+      "class": "usb",
+      "sha256": "2eeb30ae24367cc914b18e1e86e180da073217256276d4fe9889c2b028bd9354",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 23,
+      "id": "usb_023",
+      "path": "handheld/usb/usb_023.jpg",
+      "class": "usb",
+      "sha256": "5f6385fe515a9be50b377acb85cba284300f02d3829357b1934992ceba47bfe9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 24,
+      "id": "usb_024",
+      "path": "handheld/usb/usb_024.jpg",
+      "class": "usb",
+      "sha256": "4a284ee59c6ab0b7fd3379eaad5ff3fc56861eff4860db606baf2644f61314a7",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 25,
+      "id": "usb_025",
+      "path": "handheld/usb/usb_025.jpg",
+      "class": "usb",
+      "sha256": "bbb2019e526c00a7ae879e2902c91b14affec1efcf419578fd760fc07d86a54b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 26,
+      "id": "usb_026",
+      "path": "handheld/usb/usb_026.jpg",
+      "class": "usb",
+      "sha256": "a90f354f91bec19a5e01398d00485ebae351c8395ce13969b36c9cc4a3d3c834",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 27,
+      "id": "usb_027",
+      "path": "handheld/usb/usb_027.jpg",
+      "class": "usb",
+      "sha256": "27baa50aa15bf18e93675eb3e46b9e54ec6dcd2422f8c8a2e363285019928a07",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 28,
+      "id": "usb_028",
+      "path": "handheld/usb/usb_028.jpg",
+      "class": "usb",
+      "sha256": "6e399e1f6b03b6e474831c9d8cb6f195c709f692707fbfa23bb128fe2277643b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 29,
+      "id": "usb_029",
+      "path": "handheld/usb/usb_029.jpg",
+      "class": "usb",
+      "sha256": "9309075ed92db439e5c7b30ed8f69d3db1159147bff4f3aab63f149dea9fa0bf",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 30,
+      "id": "phone_000",
+      "path": "handheld/phone/phone_000.jpg",
+      "class": "phone",
+      "sha256": "8b187cb3460ae6305f7eb2808f974c063dc6ccb7f82932d5079ef652c231f364",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 31,
+      "id": "phone_001",
+      "path": "handheld/phone/phone_001.jpg",
+      "class": "phone",
+      "sha256": "0548929bf4a03c6264901b3fdebd1205cf0e06c130460a435cf9a70f673f5679",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 32,
+      "id": "phone_002",
+      "path": "handheld/phone/phone_002.jpg",
+      "class": "phone",
+      "sha256": "f80a55d380d761278ca5925da2a29fd5ef42e42879161903df20806e223005a9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 33,
+      "id": "phone_003",
+      "path": "handheld/phone/phone_003.jpg",
+      "class": "phone",
+      "sha256": "18bd48efad207c1041ea3ae7ac57075ec44922b265af32d1772fa7eb40c5288b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 34,
+      "id": "phone_004",
+      "path": "handheld/phone/phone_004.jpg",
+      "class": "phone",
+      "sha256": "89a451af7250e020b04fff05e6a31bf0e5ce502484734e505399935f3388fbcf",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 35,
+      "id": "phone_005",
+      "path": "handheld/phone/phone_005.jpg",
+      "class": "phone",
+      "sha256": "eb38eb63f7b95532489920809248e02b4d13d20b7bf6fc5a5f59f3584c449a7b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 36,
+      "id": "phone_006",
+      "path": "handheld/phone/phone_006.jpg",
+      "class": "phone",
+      "sha256": "30e75abc2e95ba6373fdffe3da2fe990369ca2e2f8b9f510ff08f0e9c3813b93",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 37,
+      "id": "phone_007",
+      "path": "handheld/phone/phone_007.jpg",
+      "class": "phone",
+      "sha256": "4e74eddea6e1b2ea4437bee07d72f291a25d9bb583a8e3ea47376f79d7ca5002",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 38,
+      "id": "phone_008",
+      "path": "handheld/phone/phone_008.jpg",
+      "class": "phone",
+      "sha256": "a7a78097bdf30bb2df117d538a4cd38aba8f3503e7fcc5655337fadb47abb0e0",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 39,
+      "id": "phone_009",
+      "path": "handheld/phone/phone_009.jpg",
+      "class": "phone",
+      "sha256": "aad36d2ede3657212e2684e2aa6bb6f552f2ae8058a9019b409de9135f2f5dd7",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 40,
+      "id": "phone_010",
+      "path": "handheld/phone/phone_010.jpg",
+      "class": "phone",
+      "sha256": "84e8db48ce777458dbf4cea0efa50519cbd801b5546549b133fb25a6d57cf39c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 41,
+      "id": "phone_011",
+      "path": "handheld/phone/phone_011.jpg",
+      "class": "phone",
+      "sha256": "eb8231359766d70af84ad65f93bd653a4014c4b5c3ae76ce1177387f351b4848",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 42,
+      "id": "phone_012",
+      "path": "handheld/phone/phone_012.jpg",
+      "class": "phone",
+      "sha256": "d480515ed6c9b65ecfff6d03e4548790a98080fa42d6ca3365b4aee4bf8a0c31",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 43,
+      "id": "phone_013",
+      "path": "handheld/phone/phone_013.jpg",
+      "class": "phone",
+      "sha256": "a710e2501de7854fd953cd26dc070b9c51d1fd82bf26fda6e6e709eb554f9e49",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 44,
+      "id": "phone_014",
+      "path": "handheld/phone/phone_014.jpg",
+      "class": "phone",
+      "sha256": "61fd4a586d74cdcea68ff13ede0361a5f83230aeeb5862a86dc85d1a340599fd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 45,
+      "id": "phone_015",
+      "path": "handheld/phone/phone_015.jpg",
+      "class": "phone",
+      "sha256": "36a1ce5fff55fec897543e25aa330279922743ec063b9e0513103e09638ac314",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 46,
+      "id": "phone_016",
+      "path": "handheld/phone/phone_016.jpg",
+      "class": "phone",
+      "sha256": "9c926bac9a6e79ef025d936c99c4ed0b3cd47f162eeffcda453b6d4acd36c856",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 47,
+      "id": "phone_017",
+      "path": "handheld/phone/phone_017.jpg",
+      "class": "phone",
+      "sha256": "6a74b24e2dafd25a5f1f97130a12858f60e2da9a769a73878efe17e97113c1b3",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 48,
+      "id": "phone_018",
+      "path": "handheld/phone/phone_018.jpg",
+      "class": "phone",
+      "sha256": "59b7066ba208c8cbd7c28b17a2ebdd83698419e6638ad3d6b5c3795a7c200a00",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 49,
+      "id": "phone_019",
+      "path": "handheld/phone/phone_019.jpg",
+      "class": "phone",
+      "sha256": "87439d4991dc679a5bb4024257a39278d5e37cb3245293668f3b7e0c88d18992",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 50,
+      "id": "phone_020",
+      "path": "handheld/phone/phone_020.jpg",
+      "class": "phone",
+      "sha256": "8797c7afcfd91d3e814c1fcdc721144f53c36319f33b95bca375643511d88db3",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 51,
+      "id": "phone_021",
+      "path": "handheld/phone/phone_021.jpg",
+      "class": "phone",
+      "sha256": "210daa32277056015088e617a72aa2f91de561d70be04750eadb569064962ca3",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 52,
+      "id": "phone_022",
+      "path": "handheld/phone/phone_022.jpg",
+      "class": "phone",
+      "sha256": "fd75c50a7655eaf990a373e583579800255d43275124c734489f0c1fe10ab0d9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 53,
+      "id": "phone_023",
+      "path": "handheld/phone/phone_023.jpg",
+      "class": "phone",
+      "sha256": "f13ec7efb5b602bb15fb1a43bdfdc4aad54c77704c2f4f012f27de7abbd43056",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 54,
+      "id": "phone_024",
+      "path": "handheld/phone/phone_024.jpg",
+      "class": "phone",
+      "sha256": "5e4b9cf3ed8f2e824122f2525ae2f24027e6eb451188d2279cb01dde09f4b814",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 55,
+      "id": "phone_025",
+      "path": "handheld/phone/phone_025.jpg",
+      "class": "phone",
+      "sha256": "d22eaf314a221ef6fedb831252202eae343992367a59b04bf121353f9f866d3b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 56,
+      "id": "phone_026",
+      "path": "handheld/phone/phone_026.jpg",
+      "class": "phone",
+      "sha256": "7cc3da08e7fbd8239ece19085d2ba8ed0f4a7d8435bfbcf0c8d3ce407d38dc4c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 57,
+      "id": "phone_027",
+      "path": "handheld/phone/phone_027.jpg",
+      "class": "phone",
+      "sha256": "e613998829f26a0f07e391f3bb453d3062ee37916b2bdf0b6d21dba2c3feea5d",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 58,
+      "id": "phone_028",
+      "path": "handheld/phone/phone_028.jpg",
+      "class": "phone",
+      "sha256": "d6c0f13e29a07fe69fd9bfd654807cbf4b88e5793f4edededd49d66514c218fb",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 59,
+      "id": "phone_029",
+      "path": "handheld/phone/phone_029.jpg",
+      "class": "phone",
+      "sha256": "165b40563e1b3b1e86023a4ebffa50c84e282d8edbc7508c675fdf8075a52530",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 60,
+      "id": "key_000",
+      "path": "handheld/key/key_000.jpg",
+      "class": "key",
+      "sha256": "aa8267d5df9b9db18261dfbe89a225cc0c3918dc73ccafb84b2d0782e236f425",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 61,
+      "id": "key_001",
+      "path": "handheld/key/key_001.jpg",
+      "class": "key",
+      "sha256": "b797b5bb3d0e69d576bd3d7ff0417252e715d5f512d024f32ba3223d27b9259d",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 62,
+      "id": "key_002",
+      "path": "handheld/key/key_002.jpg",
+      "class": "key",
+      "sha256": "f989eb7fa8c602136c355aa818c7c47f50f62aa876fa9a6e180d06a9dd0f60b9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 63,
+      "id": "key_003",
+      "path": "handheld/key/key_003.jpg",
+      "class": "key",
+      "sha256": "e2c1b50bcb2d1d7d8a3301b526e11776b6f0c00749d9d742d24a9eaac86bfccf",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 64,
+      "id": "key_004",
+      "path": "handheld/key/key_004.jpg",
+      "class": "key",
+      "sha256": "912f8f8fda30673c754b5b478c722c7007e54011b636c67f8192ec9f4f55b693",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 65,
+      "id": "key_005",
+      "path": "handheld/key/key_005.jpg",
+      "class": "key",
+      "sha256": "c741504cd278486879f72512ec342e52ae903e55a32c60068bb62b7a0a957572",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 66,
+      "id": "key_006",
+      "path": "handheld/key/key_006.jpg",
+      "class": "key",
+      "sha256": "f4ae749f82276ee3c3778da1242f1ca39ae77cc1be9a12e071e4475bf20aa8b1",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 67,
+      "id": "key_007",
+      "path": "handheld/key/key_007.jpg",
+      "class": "key",
+      "sha256": "4a3f2f7f23cb66af43ed6ccfcbbc45c3bf7c18640b7ea7d140fa2eaa04d26a3f",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 68,
+      "id": "key_008",
+      "path": "handheld/key/key_008.jpg",
+      "class": "key",
+      "sha256": "7fc2a41c70b6373619b7463bc2f4227115b484fa51e78458e2090f29daad1dfd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 69,
+      "id": "key_009",
+      "path": "handheld/key/key_009.jpg",
+      "class": "key",
+      "sha256": "f40656f610ad27617c644fe26ffa9cf8c29167d2762cd172c37ff2f960dc71fb",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 70,
+      "id": "key_010",
+      "path": "handheld/key/key_010.jpg",
+      "class": "key",
+      "sha256": "2c0b0d43f07f9f4e6464cc5b0b81fbd3dd3a4725058bf7258eb72f176be1f31e",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 71,
+      "id": "key_011",
+      "path": "handheld/key/key_011.jpg",
+      "class": "key",
+      "sha256": "c2ad24f67387628f0d8a31265507e78059a470b2200be7408983524d9c14bde8",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 72,
+      "id": "key_012",
+      "path": "handheld/key/key_012.jpg",
+      "class": "key",
+      "sha256": "9bed2d16f6e4f7765aad7ffc679f30a83a89256107ea3362278911b83a7d22fc",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 73,
+      "id": "key_013",
+      "path": "handheld/key/key_013.jpg",
+      "class": "key",
+      "sha256": "ae438508b8c91a1ea0d4b6808e934037a089755f3f6948e6cd5227c6b81a11f6",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 74,
+      "id": "key_014",
+      "path": "handheld/key/key_014.jpg",
+      "class": "key",
+      "sha256": "2b25dede20415f65634ab04df159ce5358486aa611ecce8f1473ba6642119c85",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 75,
+      "id": "key_015",
+      "path": "handheld/key/key_015.jpg",
+      "class": "key",
+      "sha256": "37ab5653c31237b3179dcb9d358d8f71b4cdbd5cf66f41a27ebe899382f5f240",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 76,
+      "id": "key_016",
+      "path": "handheld/key/key_016.jpg",
+      "class": "key",
+      "sha256": "8ae92cb1008311b4b1971c15621f38c2b2c482853b8d4eb87302e3eee4dc60df",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 77,
+      "id": "key_017",
+      "path": "handheld/key/key_017.jpg",
+      "class": "key",
+      "sha256": "7b1352f28bc5afc9f0b3b461d841f2b41a773ff8aac14aad5209d2c639309447",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 78,
+      "id": "key_018",
+      "path": "handheld/key/key_018.jpg",
+      "class": "key",
+      "sha256": "c98f599d12e41252c2541993f1d8c49a06f27e1b1f404ef7c731ab3d8b176b52",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 79,
+      "id": "key_019",
+      "path": "handheld/key/key_019.jpg",
+      "class": "key",
+      "sha256": "42beeaea6f4a5c6626c1c91a2d5bd16fce81aa8ed88f41607bedcb0d3b59ffde",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 80,
+      "id": "key_020",
+      "path": "handheld/key/key_020.jpg",
+      "class": "key",
+      "sha256": "c4b6fdd20a7eaf07bb2d4d9080f2aa0da397f4b2db970272e1b012a1ff553fd9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 81,
+      "id": "key_021",
+      "path": "handheld/key/key_021.jpg",
+      "class": "key",
+      "sha256": "3481f6477c2b34b5e871e892e3255ed98cfe47562656393133a4b49a6d5b15c4",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 82,
+      "id": "key_022",
+      "path": "handheld/key/key_022.jpg",
+      "class": "key",
+      "sha256": "4399e14c14aa36e11af67164a370e28edb4594f35ffdd8ac3ae636e1b133e8e5",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 83,
+      "id": "key_023",
+      "path": "handheld/key/key_023.jpg",
+      "class": "key",
+      "sha256": "9296b02b74c0a9dd9090cb5c76c61237de8fe54d5c947aec012a9a6e439f56b9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 84,
+      "id": "key_025",
+      "path": "handheld/key/key_025.jpg",
+      "class": "key",
+      "sha256": "ee3e4485ef521f2758dcc28c7448ec2579e865b3b710ea915e6d2960456b1d3d",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 85,
+      "id": "key_026",
+      "path": "handheld/key/key_026.jpg",
+      "class": "key",
+      "sha256": "f334b861bcd288ad2d9ab6e77b5f9c6ef9743a53bb0846356204cacdec4a0a62",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 86,
+      "id": "key_027",
+      "path": "handheld/key/key_027.jpg",
+      "class": "key",
+      "sha256": "b998035aeb50e1b2e73a03e38bae51faeeb0471e0924daf6b184ee5ba1e694fd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 87,
+      "id": "key_028",
+      "path": "handheld/key/key_028.jpg",
+      "class": "key",
+      "sha256": "28b3b84fd398d53e817b7578afa4318b92f5cf103c4c34b871c376294d015d1b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 88,
+      "id": "earbuds_000",
+      "path": "handheld/earbuds/earbuds_000.jpg",
+      "class": "earbuds",
+      "sha256": "6bd2f556b978078d1dbe7e251c65d8acc3f8db3ec1f424d83f0d3ea8a6e6dcc0",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 89,
+      "id": "earbuds_001",
+      "path": "handheld/earbuds/earbuds_001.jpg",
+      "class": "earbuds",
+      "sha256": "308003e5e4a308b3081549c08fb290c9ae1d254380bea2d381f3536f43372445",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 90,
+      "id": "earbuds_002",
+      "path": "handheld/earbuds/earbuds_002.jpg",
+      "class": "earbuds",
+      "sha256": "49078adf304fef781e1b7a751a396aa627cd14492cb3f72d8db3e6a01809ee4a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 91,
+      "id": "earbuds_003",
+      "path": "handheld/earbuds/earbuds_003.jpg",
+      "class": "earbuds",
+      "sha256": "c441dd111e803cbc0bc1a942ceeeeb4754363e7bf4a95cc0819a9ea73b261172",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 92,
+      "id": "earbuds_004",
+      "path": "handheld/earbuds/earbuds_004.jpg",
+      "class": "earbuds",
+      "sha256": "79e88717361d89558be4533397a2dcf6b30f03ca894f2e5527b061e2c558ce65",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 93,
+      "id": "earbuds_005",
+      "path": "handheld/earbuds/earbuds_005.jpg",
+      "class": "earbuds",
+      "sha256": "c0c59a81d632576495eedb2b9ea5d1a1aee02306e2fba4019233aaf2ab4962b2",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 94,
+      "id": "earbuds_006",
+      "path": "handheld/earbuds/earbuds_006.jpg",
+      "class": "earbuds",
+      "sha256": "f994e8ac663d73671bc635f190665754491624dcd9d66cb661c34047aa909976",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 95,
+      "id": "earbuds_007",
+      "path": "handheld/earbuds/earbuds_007.jpg",
+      "class": "earbuds",
+      "sha256": "9bd77eb3d9c1b52bc586f7f9f540d3de2bf2d889338569942a458d63421803e5",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 96,
+      "id": "earbuds_008",
+      "path": "handheld/earbuds/earbuds_008.jpg",
+      "class": "earbuds",
+      "sha256": "9d8fbee99af528840c2251916e55edce5a1ef90e1855c7ca304a935fe654f938",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 97,
+      "id": "earbuds_009",
+      "path": "handheld/earbuds/earbuds_009.jpg",
+      "class": "earbuds",
+      "sha256": "e7411f5657c382bea055e3e51a90a1b9f8ca6e4259425ddc58f3c4a67ecbab01",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 98,
+      "id": "earbuds_010",
+      "path": "handheld/earbuds/earbuds_010.jpg",
+      "class": "earbuds",
+      "sha256": "f1b6c5c6e23e20761236f2ffa695a49a40cd0cdbd3258a146fbc987ac12244cd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 99,
+      "id": "earbuds_011",
+      "path": "handheld/earbuds/earbuds_011.jpg",
+      "class": "earbuds",
+      "sha256": "510b79432bc146761474a2ed0f448d3e3196e2e97ed9c62737546243a3a58c50",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 100,
+      "id": "earbuds_012",
+      "path": "handheld/earbuds/earbuds_012.jpg",
+      "class": "earbuds",
+      "sha256": "9d6c1c3ac511614d515def68d091e1295e3b8de3533774ad592ec774844878e9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 101,
+      "id": "earbuds_013",
+      "path": "handheld/earbuds/earbuds_013.jpg",
+      "class": "earbuds",
+      "sha256": "39817c1d1f5819ec45e2722f70d93cf88952827a51c1c5de38b67f3618bcc388",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 102,
+      "id": "earbuds_014",
+      "path": "handheld/earbuds/earbuds_014.jpg",
+      "class": "earbuds",
+      "sha256": "96e7212ef17dd2f54e6601ba802a3b00b13d306a17289969258acedba952b36f",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 103,
+      "id": "earbuds_015",
+      "path": "handheld/earbuds/earbuds_015.jpg",
+      "class": "earbuds",
+      "sha256": "2cf9851e103aba26ecc27e408de320e5030c27b3ee01c4fc05444e774cfd19d8",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 104,
+      "id": "earbuds_016",
+      "path": "handheld/earbuds/earbuds_016.jpg",
+      "class": "earbuds",
+      "sha256": "f5193bdfd315a9a60b490c41dd634c6cb593748eba5452eee71fd2682b24d1fe",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 105,
+      "id": "earbuds_017",
+      "path": "handheld/earbuds/earbuds_017.jpg",
+      "class": "earbuds",
+      "sha256": "d996ca8fc7294860b3d39778455e0c152375f6770043a334489d0dd92a8e9fc1",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 106,
+      "id": "earbuds_018",
+      "path": "handheld/earbuds/earbuds_018.jpg",
+      "class": "earbuds",
+      "sha256": "910091558ebc48d79e46551f0760184a7c0fc879c57226a8a84aa4f84d0ad714",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 107,
+      "id": "earbuds_019",
+      "path": "handheld/earbuds/earbuds_019.jpg",
+      "class": "earbuds",
+      "sha256": "b6fd6f2a7bce52b5affa08a05a5bc37005391dd8c140e07652a67fb4632ffbe9",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 108,
+      "id": "earbuds_020",
+      "path": "handheld/earbuds/earbuds_020.jpg",
+      "class": "earbuds",
+      "sha256": "b10863adaf5f392321fe436f93c003aa7d5a6db9d5904f2803bfdabbbdc3a7ba",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 109,
+      "id": "earbuds_021",
+      "path": "handheld/earbuds/earbuds_021.jpg",
+      "class": "earbuds",
+      "sha256": "48c66184695c3a581f0b90f0ac2182f328a1d61f142a6c11b3f45fba796c84fd",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 110,
+      "id": "earbuds_022",
+      "path": "handheld/earbuds/earbuds_022.jpg",
+      "class": "earbuds",
+      "sha256": "b29bd55b451d0a5ceed1dfa9fe07e0d5990cbcaba97ea94a2c9ad8b893e5efa0",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 111,
+      "id": "earbuds_023",
+      "path": "handheld/earbuds/earbuds_023.jpg",
+      "class": "earbuds",
+      "sha256": "ba62e382b6905fc9e74a8b1b0aa60e3ae71fc923cc07412778632225bada80c7",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 112,
+      "id": "earbuds_024",
+      "path": "handheld/earbuds/earbuds_024.jpg",
+      "class": "earbuds",
+      "sha256": "f1f2a52f96843299bd98b2c6f073246db70e915a766e184817f8d56c184eb389",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 113,
+      "id": "earbuds_025",
+      "path": "handheld/earbuds/earbuds_025.jpg",
+      "class": "earbuds",
+      "sha256": "02c541ff245629cd9318d5c1b415271656ad5c98fcb4e5e686d1eee055c9a21a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 114,
+      "id": "earbuds_026",
+      "path": "handheld/earbuds/earbuds_026.jpg",
+      "class": "earbuds",
+      "sha256": "3c0e548dc8deaa6d6038dd8214c7f64a37f4e21dc57b903b0e69a36960e4ff57",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 115,
+      "id": "earbuds_027",
+      "path": "handheld/earbuds/earbuds_027.jpg",
+      "class": "earbuds",
+      "sha256": "937447485527b8d5af18bdf13faff8f57ab4b9101f0a695127d61713cd795f2a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 116,
+      "id": "earbuds_028",
+      "path": "handheld/earbuds/earbuds_028.jpg",
+      "class": "earbuds",
+      "sha256": "6be99ac8d186eb98f353a26abe80f9ce6f5c279add61aa48023e6c53679e6821",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 117,
+      "id": "earbuds_029",
+      "path": "handheld/earbuds/earbuds_029.jpg",
+      "class": "earbuds",
+      "sha256": "af07b70ba8e2a021f1888b8f5bd1f3ce9ce4cea73e9fbd8dd5349e7d7e480988",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 118,
+      "id": "empty_hand_000",
+      "path": "handheld/empty_hand/empty_hand_000.jpg",
+      "class": "empty_hand",
+      "sha256": "dedea8e7123402ebf2d749b3e585fb25b3241176c1a4db7d1157b83124b18d5f",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 119,
+      "id": "empty_hand_001",
+      "path": "handheld/empty_hand/empty_hand_001.jpg",
+      "class": "empty_hand",
+      "sha256": "81b0394fa58cb455c4c002cc38304d2f6797a659005e3596655154c6e89e3dc8",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 120,
+      "id": "empty_hand_002",
+      "path": "handheld/empty_hand/empty_hand_002.jpg",
+      "class": "empty_hand",
+      "sha256": "6e48321ea1ef4e5ac55a5bb5e08cc0c413e25d2c35d93d8d82c3a822ff6282ab",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 121,
+      "id": "empty_hand_003",
+      "path": "handheld/empty_hand/empty_hand_003.jpg",
+      "class": "empty_hand",
+      "sha256": "9ae591b5bf62d4e3a2a42e14df111ba56758dad1ea36806eeda0fdeda3f9827f",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 122,
+      "id": "empty_hand_004",
+      "path": "handheld/empty_hand/empty_hand_004.jpg",
+      "class": "empty_hand",
+      "sha256": "11df6e55dec279244a8f7c672869253c984a802a19d48f0139dac54456a4cfd0",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 123,
+      "id": "empty_hand_005",
+      "path": "handheld/empty_hand/empty_hand_005.jpg",
+      "class": "empty_hand",
+      "sha256": "5d966e92124b478680f5fff8a8c598fe9a5b58bef7f7fa747b61974b2c7bfe85",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 124,
+      "id": "empty_hand_006",
+      "path": "handheld/empty_hand/empty_hand_006.jpg",
+      "class": "empty_hand",
+      "sha256": "6ba78bac58bdc0c963b623d1007705d6af032bf741e5434c21feaa7696430403",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 125,
+      "id": "empty_hand_007",
+      "path": "handheld/empty_hand/empty_hand_007.jpg",
+      "class": "empty_hand",
+      "sha256": "32d4eecad041e6e2aa4b37c87a544f7a7c2f74be116049c32517bdb379a7b1fc",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 126,
+      "id": "empty_hand_008",
+      "path": "handheld/empty_hand/empty_hand_008.jpg",
+      "class": "empty_hand",
+      "sha256": "f691d0310e27d45eb898bf029067aadec5dd0391001f6467fda67c31fc601527",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 127,
+      "id": "empty_hand_009",
+      "path": "handheld/empty_hand/empty_hand_009.jpg",
+      "class": "empty_hand",
+      "sha256": "bdd16ccec8d7d3d2585d8f5ed4b9f59b7f1f0a7a8cf0d65cbc445eee192b9bbb",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 128,
+      "id": "empty_hand_010",
+      "path": "handheld/empty_hand/empty_hand_010.jpg",
+      "class": "empty_hand",
+      "sha256": "85c45c7a30cf1ddeb79dbb1106ad262e5f5457c51844009439a9e2ef99f07d61",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 129,
+      "id": "empty_hand_011",
+      "path": "handheld/empty_hand/empty_hand_011.jpg",
+      "class": "empty_hand",
+      "sha256": "f2f2f677b6c090c57ea40ada031ddc8dcbaef656f5e0f5736e3e63f9ae2d00b1",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 130,
+      "id": "empty_hand_012",
+      "path": "handheld/empty_hand/empty_hand_012.jpg",
+      "class": "empty_hand",
+      "sha256": "0b8077effa813e6c48e5f434d793eca672032546710ba3541814365366663d2a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 131,
+      "id": "empty_hand_013",
+      "path": "handheld/empty_hand/empty_hand_013.jpg",
+      "class": "empty_hand",
+      "sha256": "6cbd0b5a2d972eef2cd6a3ea5e5e99faaebd5941822bfb4e2aa91ce921db9258",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 132,
+      "id": "empty_hand_014",
+      "path": "handheld/empty_hand/empty_hand_014.jpg",
+      "class": "empty_hand",
+      "sha256": "c574cf1df31446f28f28618ecab9ccfb314bf11e1cd38b663824a086652a055c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 133,
+      "id": "empty_hand_015",
+      "path": "handheld/empty_hand/empty_hand_015.jpg",
+      "class": "empty_hand",
+      "sha256": "0dba7bf7b5e7e258569f3f77aae88564acce46f2249fb018f3d3d5b4e43cce8e",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 134,
+      "id": "empty_hand_016",
+      "path": "handheld/empty_hand/empty_hand_016.jpg",
+      "class": "empty_hand",
+      "sha256": "ee05be7ac952b330a4d45427cd6bd6fbd3e6624938f8583598282f884294089c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 135,
+      "id": "empty_hand_017",
+      "path": "handheld/empty_hand/empty_hand_017.jpg",
+      "class": "empty_hand",
+      "sha256": "9658947225043d1032bb66baaaa5ec95b3dec7c1d8529c544ed5b2d7565c775c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 136,
+      "id": "empty_hand_018",
+      "path": "handheld/empty_hand/empty_hand_018.jpg",
+      "class": "empty_hand",
+      "sha256": "bba8fb57327da342e38b5b8b55398b422e3a8b482305fb342d03ec53d9a10137",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 137,
+      "id": "empty_hand_019",
+      "path": "handheld/empty_hand/empty_hand_019.jpg",
+      "class": "empty_hand",
+      "sha256": "f9c2e938eef4c7e5f6260f9c4f5bb2b864cd1bb011bc1cdb90a7f6bbb91dead3",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 138,
+      "id": "empty_hand_020",
+      "path": "handheld/empty_hand/empty_hand_020.jpg",
+      "class": "empty_hand",
+      "sha256": "078ecb9701e6a478dd5ef3eaa87e7770690c7a4bb9049bfada7299b7c9080f25",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 139,
+      "id": "empty_hand_021",
+      "path": "handheld/empty_hand/empty_hand_021.jpg",
+      "class": "empty_hand",
+      "sha256": "cf7385bb954e4d08aa097fdc03e05bd04c131940dc3ae616791109fb2a94ba90",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 140,
+      "id": "empty_hand_022",
+      "path": "handheld/empty_hand/empty_hand_022.jpg",
+      "class": "empty_hand",
+      "sha256": "b5175f391f45c5e106f585c7e6f620c5cde29488db4e599a9cb457b2274decbe",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 141,
+      "id": "empty_hand_023",
+      "path": "handheld/empty_hand/empty_hand_023.jpg",
+      "class": "empty_hand",
+      "sha256": "a8758e561b7710e9900a9ce13f598a469456f97e06cc95706fb6ad27c7a3c432",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 142,
+      "id": "empty_hand_024",
+      "path": "handheld/empty_hand/empty_hand_024.jpg",
+      "class": "empty_hand",
+      "sha256": "baeb6a337bb21a7bb1696f914b934d477761edaa14c76a4780fcd71c177da649",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 143,
+      "id": "empty_hand_025",
+      "path": "handheld/empty_hand/empty_hand_025.jpg",
+      "class": "empty_hand",
+      "sha256": "843be8d98962db02f54faeebb608a3552935d0e394ee1aded96fdc444217097c",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 144,
+      "id": "empty_hand_026",
+      "path": "handheld/empty_hand/empty_hand_026.jpg",
+      "class": "empty_hand",
+      "sha256": "cbf0040494f5d77721bfee779eb9d6ea27fa0ac3bc6c2cfd5cc63edba30a7ebc",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 145,
+      "id": "empty_hand_027",
+      "path": "handheld/empty_hand/empty_hand_027.jpg",
+      "class": "empty_hand",
+      "sha256": "4a3fe89ad001a982a45c2c4a131f485fdf41dccd93cae00476564843af99cbc1",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 146,
+      "id": "empty_hand_028",
+      "path": "handheld/empty_hand/empty_hand_028.jpg",
+      "class": "empty_hand",
+      "sha256": "7ecfa2957444448dbb30a35b2aea0b5382a2928216e2a1800f19a78405b61dd2",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 147,
+      "id": "empty_hand_029",
+      "path": "handheld/empty_hand/empty_hand_029.jpg",
+      "class": "empty_hand",
+      "sha256": "ffa15993b4c2fc308b2e7299f5c3d7c1a8b88fda0a3c01ffab6b25a9ee55904e",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 148,
+      "id": "remote_000",
+      "path": "handheld/remote/remote_000.jpg",
+      "class": "remote",
+      "sha256": "ea66b7517af05deb52972e9c36012e72b87ad66c642e40224839824f663d5b60",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 149,
+      "id": "remote_001",
+      "path": "handheld/remote/remote_001.jpg",
+      "class": "remote",
+      "sha256": "5a2f3b5056d9f45f681850e0e74e58a24d06ee8e22cd4595b3209ca2d3e4bc09",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 150,
+      "id": "remote_002",
+      "path": "handheld/remote/remote_002.jpg",
+      "class": "remote",
+      "sha256": "d5c7c5a605735cff98282642732df109b9d93a7300fd0de8b2c2a6e8ba3ffa4b",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 151,
+      "id": "remote_003",
+      "path": "handheld/remote/remote_003.jpg",
+      "class": "remote",
+      "sha256": "e524dd0f3f26ff44009ab07bf468d2231d2141532d870410599586e1f783d142",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 152,
+      "id": "remote_004",
+      "path": "handheld/remote/remote_004.jpg",
+      "class": "remote",
+      "sha256": "4c7cdafd992f267f47d5ae27b8dd1b7a1af85a0c9d2d23ad04177bbc2a9e068e",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 153,
+      "id": "remote_005",
+      "path": "handheld/remote/remote_005.jpg",
+      "class": "remote",
+      "sha256": "dba953ba9b36c1737a4f9bc1f47c2b1365da1a3dcc6fd11e97dfb073ca4f3878",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 154,
+      "id": "remote_006",
+      "path": "handheld/remote/remote_006.jpg",
+      "class": "remote",
+      "sha256": "61990a9e3c8606e23ead9899c966008d8c5313de6e4af1586e6838029eb21869",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 155,
+      "id": "remote_007",
+      "path": "handheld/remote/remote_007.jpg",
+      "class": "remote",
+      "sha256": "577dff82df930f610bc3e74872296f5a7e48e275d07dad2c52f37dfcc2dd1d4f",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 156,
+      "id": "remote_008",
+      "path": "handheld/remote/remote_008.jpg",
+      "class": "remote",
+      "sha256": "0be3f2b9635efe2ad8c962273cc4f32ff96bc1d2e14739d108b5dea78013c53e",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 157,
+      "id": "remote_009",
+      "path": "handheld/remote/remote_009.jpg",
+      "class": "remote",
+      "sha256": "b4b9f15ee5049cb664856d58dffb4c56be0435efee70247e4a2add759020a775",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 158,
+      "id": "remote_010",
+      "path": "handheld/remote/remote_010.jpg",
+      "class": "remote",
+      "sha256": "938a356d2ff647f9bf19cef7f7dba68e1aeb41a467f3ea940317c22d4b585c15",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 159,
+      "id": "remote_011",
+      "path": "handheld/remote/remote_011.jpg",
+      "class": "remote",
+      "sha256": "1ab42df94e2ac126396d9a5cb877454bd53412bd3cc31df7cf6e86cf746daed6",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 160,
+      "id": "remote_012",
+      "path": "handheld/remote/remote_012.jpg",
+      "class": "remote",
+      "sha256": "7726e5e8ebf2dc95aa836a80d2b24e32774c901989227a401eac104749b9bd90",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 161,
+      "id": "remote_013",
+      "path": "handheld/remote/remote_013.jpg",
+      "class": "remote",
+      "sha256": "c18a11fdbb0496dfb60ebdafb3f5fb2aea3fd838b0149e71dfae9b04f4625c3d",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 162,
+      "id": "remote_014",
+      "path": "handheld/remote/remote_014.jpg",
+      "class": "remote",
+      "sha256": "1782c8366497edb79a537ce32b2b2b47997a92e4eb6b615a2cdbd5e75259edae",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 163,
+      "id": "remote_015",
+      "path": "handheld/remote/remote_015.jpg",
+      "class": "remote",
+      "sha256": "c2003da2f8fefe6930cb1e0899c7ce4ab4a8972272847e13540be6b5cc91440f",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 164,
+      "id": "remote_016",
+      "path": "handheld/remote/remote_016.jpg",
+      "class": "remote",
+      "sha256": "f2fbd559754a7866a6f0cadb1bd113bda105bbb96f5cbe9a490b86f39dfef261",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 165,
+      "id": "remote_017",
+      "path": "handheld/remote/remote_017.jpg",
+      "class": "remote",
+      "sha256": "02a13a03930794cde3c5ef531057e1790f9e11d34485179fe062fbfa0feb4419",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 166,
+      "id": "remote_018",
+      "path": "handheld/remote/remote_018.jpg",
+      "class": "remote",
+      "sha256": "e04bc16182b29c1dcf12de42da7c142c78582241978b31b714b3bf4309dc8312",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 167,
+      "id": "remote_019",
+      "path": "handheld/remote/remote_019.jpg",
+      "class": "remote",
+      "sha256": "56584768ec5e965337d4ba6b8a43f4e14c6956b392410e7e9181a77318bd47f2",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 168,
+      "id": "remote_020",
+      "path": "handheld/remote/remote_020.jpg",
+      "class": "remote",
+      "sha256": "075db68effc16947c94cfd9ca1e8843df38e1e3059017da3c0c8c100695f1e7d",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 169,
+      "id": "remote_021",
+      "path": "handheld/remote/remote_021.jpg",
+      "class": "remote",
+      "sha256": "70af7fba62150a664cbe5a7f277cd0d387f7d3f8ec03b7ae626f669a2584076a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 170,
+      "id": "remote_022",
+      "path": "handheld/remote/remote_022.jpg",
+      "class": "remote",
+      "sha256": "89f598bfcd86d300fd839b6cd8a4840a5d095ef88eb018df543e62dbdc60b4ee",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 171,
+      "id": "remote_023",
+      "path": "handheld/remote/remote_023.jpg",
+      "class": "remote",
+      "sha256": "a97ab37240bfd70d0067fe3f774f7aaed3655f37e8f57c45925902bacd46ff56",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 172,
+      "id": "remote_024",
+      "path": "handheld/remote/remote_024.jpg",
+      "class": "remote",
+      "sha256": "2bf13e0db2cc3f476086ecdd40e958adcee357a51e3adb49d5d46306d40aea04",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 173,
+      "id": "remote_025",
+      "path": "handheld/remote/remote_025.jpg",
+      "class": "remote",
+      "sha256": "f4508535751532e85645ae86bb1e5f9e3205ceaa387367a57ed717189e4cb25a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 174,
+      "id": "remote_026",
+      "path": "handheld/remote/remote_026.jpg",
+      "class": "remote",
+      "sha256": "6daf6aa3d24a641ec820d88643ccfcc9b1edbe44426e90110801781011344ecc",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 175,
+      "id": "remote_027",
+      "path": "handheld/remote/remote_027.jpg",
+      "class": "remote",
+      "sha256": "7341e0c1f1c9316237e6ca25aa07adb1215a5be5825f5dd61786852f1e1c358a",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 176,
+      "id": "remote_028",
+      "path": "handheld/remote/remote_028.jpg",
+      "class": "remote",
+      "sha256": "88e94f608a1827e0dcde442fb6b1b463c402498b4cb4061f537e69574a738236",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 177,
+      "id": "remote_029",
+      "path": "handheld/remote/remote_029.jpg",
+      "class": "remote",
+      "sha256": "173c0e62ba955dfe3fc8b9305e23ab4bc8ce8135d69ccc9e204128b8f2ea3173",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 178,
+      "id": "key_024",
+      "path": "handheld/key/key_024.jpg",
+      "class": "key",
+      "sha256": "1778952fcd5e8ed6718af486038d008001fcc3aec228e6b73e0671bf1d6ba584",
+      "exists": true,
+      "issues": []
+    },
+    {
+      "index": 179,
+      "id": "key_029",
+      "path": "handheld/key/key_029.jpg",
+      "class": "key",
+      "sha256": "5cb4d2ee54c4d813483699abcb0544d8496d2d5cdf23d3ebc3cb6b1539c3f2a4",
+      "exists": true,
+      "issues": []
+    }
+  ],
+  "per_class_unique": {
+    "earbuds": 30,
+    "empty_hand": 30,
+    "key": 30,
+    "phone": 30,
+    "remote": 30,
+    "usb": 30
+  },
+  "repair": {
+    "dropped": []
+  },
+  "splits": {
+    "splits": {
+      "usb_000": "dev",
+      "usb_001": "heldout",
+      "usb_002": "dev",
+      "usb_003": "heldout",
+      "usb_004": "dev",
+      "usb_005": "heldout",
+      "usb_006": "dev",
+      "usb_007": "heldout",
+      "usb_008": "dev",
+      "usb_009": "heldout",
+      "usb_010": "dev",
+      "usb_011": "heldout",
+      "usb_012": "dev",
+      "usb_013": "heldout",
+      "usb_014": "dev",
+      "usb_015": "heldout",
+      "usb_016": "dev",
+      "usb_017": "heldout",
+      "usb_018": "dev",
+      "usb_019": "heldout",
+      "usb_020": "dev",
+      "usb_021": "heldout",
+      "usb_022": "dev",
+      "usb_023": "heldout",
+      "usb_024": "dev",
+      "usb_025": "heldout",
+      "usb_026": "dev",
+      "usb_027": "heldout",
+      "usb_028": "dev",
+      "usb_029": "heldout",
+      "phone_000": "dev",
+      "phone_001": "heldout",
+      "phone_002": "dev",
+      "phone_003": "heldout",
+      "phone_004": "dev",
+      "phone_005": "heldout",
+      "phone_006": "dev",
+      "phone_007": "heldout",
+      "phone_008": "dev",
+      "phone_009": "heldout",
+      "phone_010": "dev",
+      "phone_011": "heldout",
+      "phone_012": "dev",
+      "phone_013": "heldout",
+      "phone_014": "dev",
+      "phone_015": "heldout",
+      "phone_016": "dev",
+      "phone_017": "heldout",
+      "phone_018": "dev",
+      "phone_019": "heldout",
+      "phone_020": "dev",
+      "phone_021": "heldout",
+      "phone_022": "dev",
+      "phone_023": "heldout",
+      "phone_024": "dev",
+      "phone_025": "heldout",
+      "phone_026": "dev",
+      "phone_027": "heldout",
+      "phone_028": "dev",
+      "phone_029": "heldout",
+      "key_000": "dev",
+      "key_001": "heldout",
+      "key_002": "dev",
+      "key_003": "heldout",
+      "key_004": "dev",
+      "key_005": "heldout",
+      "key_006": "dev",
+      "key_007": "heldout",
+      "key_008": "dev",
+      "key_009": "heldout",
+      "key_010": "dev",
+      "key_011": "heldout",
+      "key_012": "dev",
+      "key_013": "heldout",
+      "key_014": "dev",
+      "key_015": "heldout",
+      "key_016": "dev",
+      "key_017": "heldout",
+      "key_018": "dev",
+      "key_019": "heldout",
+      "key_020": "dev",
+      "key_021": "heldout",
+      "key_022": "dev",
+      "key_023": "heldout",
+      "key_025": "dev",
+      "key_026": "heldout",
+      "key_027": "dev",
+      "key_028": "heldout",
+      "earbuds_000": "dev",
+      "earbuds_001": "heldout",
+      "earbuds_002": "dev",
+      "earbuds_003": "heldout",
+      "earbuds_004": "dev",
+      "earbuds_005": "heldout",
+      "earbuds_006": "dev",
+      "earbuds_007": "heldout",
+      "earbuds_008": "dev",
+      "earbuds_009": "heldout",
+      "earbuds_010": "dev",
+      "earbuds_011": "heldout",
+      "earbuds_012": "dev",
+      "earbuds_013": "heldout",
+      "earbuds_014": "dev",
+      "earbuds_015": "heldout",
+      "earbuds_016": "dev",
+      "earbuds_017": "heldout",
+      "earbuds_018": "dev",
+      "earbuds_019": "heldout",
+      "earbuds_020": "dev",
+      "earbuds_021": "heldout",
+      "earbuds_022": "dev",
+      "earbuds_023": "heldout",
+      "earbuds_024": "dev",
+      "earbuds_025": "heldout",
+      "earbuds_026": "dev",
+      "earbuds_027": "heldout",
+      "earbuds_028": "dev",
+      "earbuds_029": "heldout",
+      "empty_hand_000": "dev",
+      "empty_hand_001": "heldout",
+      "empty_hand_002": "dev",
+      "empty_hand_003": "heldout",
+      "empty_hand_004": "dev",
+      "empty_hand_005": "heldout",
+      "empty_hand_006": "dev",
+      "empty_hand_007": "heldout",
+      "empty_hand_008": "dev",
+      "empty_hand_009": "heldout",
+      "empty_hand_010": "dev",
+      "empty_hand_011": "heldout",
+      "empty_hand_012": "dev",
+      "empty_hand_013": "heldout",
+      "empty_hand_014": "dev",
+      "empty_hand_015": "heldout",
+      "empty_hand_016": "dev",
+      "empty_hand_017": "heldout",
+      "empty_hand_018": "dev",
+      "empty_hand_019": "heldout",
+      "empty_hand_020": "dev",
+      "empty_hand_021": "heldout",
+      "empty_hand_022": "dev",
+      "empty_hand_023": "heldout",
+      "empty_hand_024": "dev",
+      "empty_hand_025": "heldout",
+      "empty_hand_026": "dev",
+      "empty_hand_027": "heldout",
+      "empty_hand_028": "dev",
+      "empty_hand_029": "heldout",
+      "remote_000": "dev",
+      "remote_001": "heldout",
+      "remote_002": "dev",
+      "remote_003": "heldout",
+      "remote_004": "dev",
+      "remote_005": "heldout",
+      "remote_006": "dev",
+      "remote_007": "heldout",
+      "remote_008": "dev",
+      "remote_009": "heldout",
+      "remote_010": "dev",
+      "remote_011": "heldout",
+      "remote_012": "dev",
+      "remote_013": "heldout",
+      "remote_014": "dev",
+      "remote_015": "heldout",
+      "remote_016": "dev",
+      "remote_017": "heldout",
+      "remote_018": "dev",
+      "remote_019": "heldout",
+      "remote_020": "dev",
+      "remote_021": "heldout",
+      "remote_022": "dev",
+      "remote_023": "heldout",
+      "remote_024": "dev",
+      "remote_025": "heldout",
+      "remote_026": "dev",
+      "remote_027": "heldout",
+      "remote_028": "dev",
+      "remote_029": "heldout",
+      "key_024": "dev",
+      "key_029": "heldout"
+    },
+    "content_crossing_splits": {},
+    "derived_crossing_splits": {},
+    "ok": true
+  },
+  "visibility": {
+    "status": "checked",
+    "model": "/tmp/mp_ssd.tflite",
+    "model_kind": "public offline proxy detector (not the product's TensorRT detector)",
+    "samples": [
+      {
+        "id": "usb_000",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "umbrella",
+            "score": 0.6096
+          },
+          {
+            "label": "umbrella",
+            "score": 0.6055
+          },
+          {
+            "label": "umbrella",
+            "score": 0.5119
+          },
+          {
+            "label": "umbrella",
+            "score": 0.5043
+          },
+          {
+            "label": "umbrella",
+            "score": 0.501
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_001",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          297
+        ],
+        "detections": [
+          {
+            "label": "remote",
+            "score": 0.4947
+          },
+          {
+            "label": "remote",
+            "score": 0.4766
+          },
+          {
+            "label": "remote",
+            "score": 0.4526
+          },
+          {
+            "label": "remote",
+            "score": 0.4498
+          },
+          {
+            "label": "remote",
+            "score": 0.4343
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_002",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          192
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.3502
+          },
+          {
+            "label": "cell phone",
+            "score": 0.335
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3304
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3189
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_003",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          440
+        ],
+        "detections": [
+          {
+            "label": "stop sign",
+            "score": 0.3267
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_004",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.3977
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3827
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3746
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3716
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3687
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_005",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          440
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_006",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          209
+        ],
+        "detections": [
+          {
+            "label": "stop sign",
+            "score": 0.3616
+          },
+          {
+            "label": "stop sign",
+            "score": 0.3422
+          },
+          {
+            "label": "stop sign",
+            "score": 0.3418
+          },
+          {
+            "label": "stop sign",
+            "score": 0.3345
+          },
+          {
+            "label": "refrigerator",
+            "score": 0.3237
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_007",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          327
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.3087
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_008",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "vase",
+            "score": 0.336
+          },
+          {
+            "label": "tv",
+            "score": 0.302
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_009",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          524
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_010",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          235
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_011",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_012",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          263
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_013",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.3909
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3527
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3516
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3473
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3438
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_014",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_015",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "book",
+            "score": 0.4361
+          },
+          {
+            "label": "book",
+            "score": 0.3797
+          },
+          {
+            "label": "book",
+            "score": 0.3735
+          },
+          {
+            "label": "bottle",
+            "score": 0.3725
+          },
+          {
+            "label": "cup",
+            "score": 0.3691
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_016",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_017",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_018",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "bird",
+            "score": 0.6234
+          },
+          {
+            "label": "bird",
+            "score": 0.546
+          },
+          {
+            "label": "bird",
+            "score": 0.5202
+          },
+          {
+            "label": "bird",
+            "score": 0.5083
+          },
+          {
+            "label": "bird",
+            "score": 0.4935
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_019",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          254
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_020",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          248
+        ],
+        "detections": [
+          {
+            "label": "remote",
+            "score": 0.579
+          },
+          {
+            "label": "remote",
+            "score": 0.5726
+          },
+          {
+            "label": "remote",
+            "score": 0.5697
+          },
+          {
+            "label": "remote",
+            "score": 0.5637
+          },
+          {
+            "label": "remote",
+            "score": 0.5421
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_021",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.4432
+          },
+          {
+            "label": "cell phone",
+            "score": 0.433
+          },
+          {
+            "label": "cell phone",
+            "score": 0.424
+          },
+          {
+            "label": "cell phone",
+            "score": 0.4239
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3967
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_022",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6037
+          },
+          {
+            "label": "person",
+            "score": 0.5912
+          },
+          {
+            "label": "person",
+            "score": 0.5818
+          },
+          {
+            "label": "person",
+            "score": 0.5575
+          },
+          {
+            "label": "person",
+            "score": 0.5516
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_023",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          128
+        ],
+        "detections": [
+          {
+            "label": "suitcase",
+            "score": 0.3561
+          },
+          {
+            "label": "suitcase",
+            "score": 0.3148
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_024",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "truck",
+            "score": 0.5273
+          },
+          {
+            "label": "truck",
+            "score": 0.4739
+          },
+          {
+            "label": "truck",
+            "score": 0.4701
+          },
+          {
+            "label": "truck",
+            "score": 0.4446
+          },
+          {
+            "label": "truck",
+            "score": 0.3906
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_025",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "truck",
+            "score": 0.4894
+          },
+          {
+            "label": "bus",
+            "score": 0.4577
+          },
+          {
+            "label": "bus",
+            "score": 0.442
+          },
+          {
+            "label": "truck",
+            "score": 0.4258
+          },
+          {
+            "label": "truck",
+            "score": 0.4098
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_026",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "truck",
+            "score": 0.3786
+          },
+          {
+            "label": "truck",
+            "score": 0.3308
+          },
+          {
+            "label": "truck",
+            "score": 0.314
+          },
+          {
+            "label": "truck",
+            "score": 0.3132
+          },
+          {
+            "label": "truck",
+            "score": 0.3034
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_027",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "microwave",
+            "score": 0.3084
+          },
+          {
+            "label": "microwave",
+            "score": 0.3066
+          },
+          {
+            "label": "tv",
+            "score": 0.3001
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_028",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "suitcase",
+            "score": 0.4947
+          },
+          {
+            "label": "suitcase",
+            "score": 0.4824
+          },
+          {
+            "label": "suitcase",
+            "score": 0.4527
+          },
+          {
+            "label": "suitcase",
+            "score": 0.441
+          },
+          {
+            "label": "suitcase",
+            "score": 0.4294
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "usb_029",
+        "class": "usb",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "book",
+            "score": 0.3156
+          },
+          {
+            "label": "book",
+            "score": 0.3103
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "phone_000",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          207
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.4974
+          },
+          {
+            "label": "cell phone",
+            "score": 0.496
+          },
+          {
+            "label": "remote",
+            "score": 0.472
+          },
+          {
+            "label": "cell phone",
+            "score": 0.4427
+          },
+          {
+            "label": "cell phone",
+            "score": 0.4363
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_001",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.4752
+          },
+          {
+            "label": "person",
+            "score": 0.4517
+          },
+          {
+            "label": "person",
+            "score": 0.4213
+          },
+          {
+            "label": "person",
+            "score": 0.4077
+          },
+          {
+            "label": "person",
+            "score": 0.4075
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_002",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.4951
+          },
+          {
+            "label": "person",
+            "score": 0.4414
+          },
+          {
+            "label": "person",
+            "score": 0.3985
+          },
+          {
+            "label": "person",
+            "score": 0.3706
+          },
+          {
+            "label": "person",
+            "score": 0.3552
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_003",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.7215
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7121
+          },
+          {
+            "label": "cell phone",
+            "score": 0.6714
+          },
+          {
+            "label": "cell phone",
+            "score": 0.6313
+          },
+          {
+            "label": "cell phone",
+            "score": 0.625
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_004",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          222
+        ],
+        "detections": [
+          {
+            "label": "cup",
+            "score": 0.3352
+          },
+          {
+            "label": "cup",
+            "score": 0.3288
+          },
+          {
+            "label": "cup",
+            "score": 0.3225
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3212
+          },
+          {
+            "label": "cup",
+            "score": 0.3197
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_005",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.8039
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7995
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7904
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7816
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7693
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_006",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6963
+          },
+          {
+            "label": "person",
+            "score": 0.6213
+          },
+          {
+            "label": "person",
+            "score": 0.568
+          },
+          {
+            "label": "person",
+            "score": 0.5365
+          },
+          {
+            "label": "person",
+            "score": 0.5253
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_007",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          370
+        ],
+        "detections": [
+          {
+            "label": "remote",
+            "score": 0.6271
+          },
+          {
+            "label": "remote",
+            "score": 0.5267
+          },
+          {
+            "label": "remote",
+            "score": 0.5054
+          },
+          {
+            "label": "cell phone",
+            "score": 0.4717
+          },
+          {
+            "label": "remote",
+            "score": 0.4168
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_008",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          371
+        ],
+        "detections": [
+          {
+            "label": "car",
+            "score": 0.668
+          },
+          {
+            "label": "car",
+            "score": 0.6678
+          },
+          {
+            "label": "car",
+            "score": 0.6604
+          },
+          {
+            "label": "car",
+            "score": 0.6231
+          },
+          {
+            "label": "parking meter",
+            "score": 0.5726
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_009",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          50,
+          47
+        ],
+        "detections": [
+          {
+            "label": "parking meter",
+            "score": 0.4097
+          },
+          {
+            "label": "parking meter",
+            "score": 0.3843
+          },
+          {
+            "label": "parking meter",
+            "score": 0.3709
+          },
+          {
+            "label": "parking meter",
+            "score": 0.3704
+          },
+          {
+            "label": "parking meter",
+            "score": 0.3623
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_010",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          48,
+          46
+        ],
+        "detections": [
+          {
+            "label": "parking meter",
+            "score": 0.3196
+          },
+          {
+            "label": "parking meter",
+            "score": 0.3141
+          },
+          {
+            "label": "parking meter",
+            "score": 0.3059
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_011",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          172
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.6229
+          },
+          {
+            "label": "cell phone",
+            "score": 0.5802
+          },
+          {
+            "label": "cell phone",
+            "score": 0.5737
+          },
+          {
+            "label": "cell phone",
+            "score": 0.5372
+          },
+          {
+            "label": "cell phone",
+            "score": 0.537
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_012",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          442
+        ],
+        "detections": [
+          {
+            "label": "laptop",
+            "score": 0.6373
+          },
+          {
+            "label": "laptop",
+            "score": 0.6134
+          },
+          {
+            "label": "laptop",
+            "score": 0.5995
+          },
+          {
+            "label": "laptop",
+            "score": 0.5788
+          },
+          {
+            "label": "laptop",
+            "score": 0.5745
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_013",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          221
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7185
+          },
+          {
+            "label": "person",
+            "score": 0.6156
+          },
+          {
+            "label": "person",
+            "score": 0.5814
+          },
+          {
+            "label": "person",
+            "score": 0.5814
+          },
+          {
+            "label": "person",
+            "score": 0.5716
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_014",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          197
+        ],
+        "detections": [
+          {
+            "label": "laptop",
+            "score": 0.373
+          },
+          {
+            "label": "laptop",
+            "score": 0.3604
+          },
+          {
+            "label": "laptop",
+            "score": 0.3553
+          },
+          {
+            "label": "laptop",
+            "score": 0.3529
+          },
+          {
+            "label": "laptop",
+            "score": 0.3451
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_015",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          111
+        ],
+        "detections": [],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_016",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          82
+        ],
+        "detections": [
+          {
+            "label": "chair",
+            "score": 0.3604
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_017",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          180
+        ],
+        "detections": [
+          {
+            "label": "stop sign",
+            "score": 0.565
+          },
+          {
+            "label": "stop sign",
+            "score": 0.5195
+          },
+          {
+            "label": "stop sign",
+            "score": 0.4887
+          },
+          {
+            "label": "stop sign",
+            "score": 0.471
+          },
+          {
+            "label": "stop sign",
+            "score": 0.4634
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_018",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          262
+        ],
+        "detections": [
+          {
+            "label": "train",
+            "score": 0.3768
+          },
+          {
+            "label": "train",
+            "score": 0.3553
+          },
+          {
+            "label": "train",
+            "score": 0.3278
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_019",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          155
+        ],
+        "detections": [],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_020",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          182
+        ],
+        "detections": [],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_021",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          59
+        ],
+        "detections": [],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_022",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.7963
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7857
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7793
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7654
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7562
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_023",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          494
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7285
+          },
+          {
+            "label": "person",
+            "score": 0.7089
+          },
+          {
+            "label": "person",
+            "score": 0.6805
+          },
+          {
+            "label": "person",
+            "score": 0.6739
+          },
+          {
+            "label": "person",
+            "score": 0.6634
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_024",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          274
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.8786
+          },
+          {
+            "label": "person",
+            "score": 0.8777
+          },
+          {
+            "label": "person",
+            "score": 0.8443
+          },
+          {
+            "label": "person",
+            "score": 0.8044
+          },
+          {
+            "label": "person",
+            "score": 0.8033
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_025",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.7411
+          },
+          {
+            "label": "cell phone",
+            "score": 0.7075
+          },
+          {
+            "label": "cell phone",
+            "score": 0.666
+          },
+          {
+            "label": "cell phone",
+            "score": 0.64
+          },
+          {
+            "label": "cell phone",
+            "score": 0.6326
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_026",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7842
+          },
+          {
+            "label": "person",
+            "score": 0.7579
+          },
+          {
+            "label": "cell phone",
+            "score": 0.6523
+          },
+          {
+            "label": "person",
+            "score": 0.6486
+          },
+          {
+            "label": "person",
+            "score": 0.6481
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "phone_027",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          456
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.3938
+          },
+          {
+            "label": "person",
+            "score": 0.3692
+          },
+          {
+            "label": "person",
+            "score": 0.3629
+          },
+          {
+            "label": "person",
+            "score": 0.3615
+          },
+          {
+            "label": "person",
+            "score": 0.3533
+          }
+        ],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_028",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          459
+        ],
+        "detections": [],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "phone_029",
+        "class": "phone",
+        "status": "checked",
+        "size": [
+          330,
+          77
+        ],
+        "detections": [],
+        "coco_class": "cell phone",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "key_000",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_001",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_002",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_003",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          136
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.4171
+          },
+          {
+            "label": "airplane",
+            "score": 0.3951
+          },
+          {
+            "label": "airplane",
+            "score": 0.374
+          },
+          {
+            "label": "airplane",
+            "score": 0.3422
+          },
+          {
+            "label": "airplane",
+            "score": 0.3417
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_004",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          172
+        ],
+        "detections": [
+          {
+            "label": "elephant",
+            "score": 0.585
+          },
+          {
+            "label": "elephant",
+            "score": 0.5806
+          },
+          {
+            "label": "elephant",
+            "score": 0.5546
+          },
+          {
+            "label": "elephant",
+            "score": 0.5528
+          },
+          {
+            "label": "elephant",
+            "score": 0.5242
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_005",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          440
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_006",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_007",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "toothbrush",
+            "score": 0.3043
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_008",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.8313
+          },
+          {
+            "label": "airplane",
+            "score": 0.7962
+          },
+          {
+            "label": "airplane",
+            "score": 0.7304
+          },
+          {
+            "label": "airplane",
+            "score": 0.6444
+          },
+          {
+            "label": "airplane",
+            "score": 0.6383
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_009",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          186
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.4475
+          },
+          {
+            "label": "person",
+            "score": 0.4098
+          },
+          {
+            "label": "person",
+            "score": 0.3753
+          },
+          {
+            "label": "person",
+            "score": 0.3627
+          },
+          {
+            "label": "person",
+            "score": 0.3567
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_010",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          494
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.8198
+          },
+          {
+            "label": "person",
+            "score": 0.8105
+          },
+          {
+            "label": "person",
+            "score": 0.7259
+          },
+          {
+            "label": "person",
+            "score": 0.6891
+          },
+          {
+            "label": "person",
+            "score": 0.6763
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_011",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "refrigerator",
+            "score": 0.3224
+          },
+          {
+            "label": "refrigerator",
+            "score": 0.3087
+          },
+          {
+            "label": "refrigerator",
+            "score": 0.3031
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_012",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          494
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_013",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.4641
+          },
+          {
+            "label": "airplane",
+            "score": 0.4287
+          },
+          {
+            "label": "airplane",
+            "score": 0.4008
+          },
+          {
+            "label": "airplane",
+            "score": 0.359
+          },
+          {
+            "label": "airplane",
+            "score": 0.3472
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_014",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          524
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_015",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          536
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_016",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          248
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.9021
+          },
+          {
+            "label": "person",
+            "score": 0.8704
+          },
+          {
+            "label": "person",
+            "score": 0.835
+          },
+          {
+            "label": "person",
+            "score": 0.8055
+          },
+          {
+            "label": "person",
+            "score": 0.7718
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_017",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          264
+        ],
+        "detections": [
+          {
+            "label": "book",
+            "score": 0.6341
+          },
+          {
+            "label": "book",
+            "score": 0.5862
+          },
+          {
+            "label": "book",
+            "score": 0.5595
+          },
+          {
+            "label": "book",
+            "score": 0.5524
+          },
+          {
+            "label": "book",
+            "score": 0.5442
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_018",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          495
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_019",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          93,
+          166
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_020",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_021",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          10,
+          20
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_022",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          446
+        ],
+        "detections": [
+          {
+            "label": "scissors",
+            "score": 0.8359
+          },
+          {
+            "label": "scissors",
+            "score": 0.8148
+          },
+          {
+            "label": "scissors",
+            "score": 0.7922
+          },
+          {
+            "label": "scissors",
+            "score": 0.7469
+          },
+          {
+            "label": "scissors",
+            "score": 0.7192
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_023",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_025",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_026",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [
+          {
+            "label": "motorcycle",
+            "score": 0.3755
+          },
+          {
+            "label": "motorcycle",
+            "score": 0.3435
+          },
+          {
+            "label": "motorcycle",
+            "score": 0.3054
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_027",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          122
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_028",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          330,
+          342
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_000",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6044
+          },
+          {
+            "label": "person",
+            "score": 0.5842
+          },
+          {
+            "label": "person",
+            "score": 0.5701
+          },
+          {
+            "label": "person",
+            "score": 0.4884
+          },
+          {
+            "label": "person",
+            "score": 0.4864
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_001",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [
+          {
+            "label": "toothbrush",
+            "score": 0.4457
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.4216
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.334
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.3277
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.3036
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_002",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [
+          {
+            "label": "toilet",
+            "score": 0.752
+          },
+          {
+            "label": "toilet",
+            "score": 0.6118
+          },
+          {
+            "label": "toilet",
+            "score": 0.609
+          },
+          {
+            "label": "mouse",
+            "score": 0.5778
+          },
+          {
+            "label": "toilet",
+            "score": 0.5765
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_003",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          495
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.597
+          },
+          {
+            "label": "person",
+            "score": 0.5883
+          },
+          {
+            "label": "person",
+            "score": 0.535
+          },
+          {
+            "label": "person",
+            "score": 0.5187
+          },
+          {
+            "label": "person",
+            "score": 0.5172
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_004",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          481
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.8571
+          },
+          {
+            "label": "person",
+            "score": 0.8418
+          },
+          {
+            "label": "person",
+            "score": 0.8366
+          },
+          {
+            "label": "person",
+            "score": 0.8339
+          },
+          {
+            "label": "person",
+            "score": 0.8222
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_005",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5527
+          },
+          {
+            "label": "person",
+            "score": 0.5067
+          },
+          {
+            "label": "person",
+            "score": 0.4708
+          },
+          {
+            "label": "person",
+            "score": 0.4526
+          },
+          {
+            "label": "person",
+            "score": 0.4507
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_006",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          455
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.9183
+          },
+          {
+            "label": "person",
+            "score": 0.9173
+          },
+          {
+            "label": "person",
+            "score": 0.9031
+          },
+          {
+            "label": "person",
+            "score": 0.8896
+          },
+          {
+            "label": "person",
+            "score": 0.8689
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_007",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_008",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          587
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_009",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6044
+          },
+          {
+            "label": "person",
+            "score": 0.5506
+          },
+          {
+            "label": "person",
+            "score": 0.5356
+          },
+          {
+            "label": "person",
+            "score": 0.5349
+          },
+          {
+            "label": "person",
+            "score": 0.4995
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_010",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "bottle",
+            "score": 0.3306
+          },
+          {
+            "label": "bottle",
+            "score": 0.3233
+          },
+          {
+            "label": "bottle",
+            "score": 0.3205
+          },
+          {
+            "label": "bottle",
+            "score": 0.3118
+          },
+          {
+            "label": "bottle",
+            "score": 0.3041
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_011",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          439
+        ],
+        "detections": [
+          {
+            "label": "scissors",
+            "score": 0.5318
+          },
+          {
+            "label": "scissors",
+            "score": 0.4785
+          },
+          {
+            "label": "scissors",
+            "score": 0.4733
+          },
+          {
+            "label": "scissors",
+            "score": 0.4137
+          },
+          {
+            "label": "scissors",
+            "score": 0.413
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_012",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_013",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "toilet",
+            "score": 0.3178
+          },
+          {
+            "label": "toilet",
+            "score": 0.3043
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_014",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_015",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [
+          {
+            "label": "toilet",
+            "score": 0.393
+          },
+          {
+            "label": "toilet",
+            "score": 0.371
+          },
+          {
+            "label": "person",
+            "score": 0.3462
+          },
+          {
+            "label": "person",
+            "score": 0.3437
+          },
+          {
+            "label": "toilet",
+            "score": 0.3403
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_016",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.399
+          },
+          {
+            "label": "person",
+            "score": 0.3856
+          },
+          {
+            "label": "person",
+            "score": 0.3315
+          },
+          {
+            "label": "person",
+            "score": 0.323
+          },
+          {
+            "label": "person",
+            "score": 0.305
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_017",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_018",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "toothbrush",
+            "score": 0.5255
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.4983
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.4925
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.4864
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.4604
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_019",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          224
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_020",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_021",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          186
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7077
+          },
+          {
+            "label": "person",
+            "score": 0.6672
+          },
+          {
+            "label": "person",
+            "score": 0.6553
+          },
+          {
+            "label": "person",
+            "score": 0.6131
+          },
+          {
+            "label": "person",
+            "score": 0.6057
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_022",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          186
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6903
+          },
+          {
+            "label": "person",
+            "score": 0.6683
+          },
+          {
+            "label": "person",
+            "score": 0.5571
+          },
+          {
+            "label": "person",
+            "score": 0.5517
+          },
+          {
+            "label": "person",
+            "score": 0.5493
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_023",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [
+          {
+            "label": "scissors",
+            "score": 0.4543
+          },
+          {
+            "label": "scissors",
+            "score": 0.4034
+          },
+          {
+            "label": "scissors",
+            "score": 0.3856
+          },
+          {
+            "label": "scissors",
+            "score": 0.3835
+          },
+          {
+            "label": "scissors",
+            "score": 0.3805
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_024",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.4375
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3896
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3802
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3762
+          },
+          {
+            "label": "cell phone",
+            "score": 0.374
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_025",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "bed",
+            "score": 0.4417
+          },
+          {
+            "label": "bed",
+            "score": 0.4367
+          },
+          {
+            "label": "bed",
+            "score": 0.4244
+          },
+          {
+            "label": "bed",
+            "score": 0.4176
+          },
+          {
+            "label": "bed",
+            "score": 0.4118
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_026",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          251
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7978
+          },
+          {
+            "label": "person",
+            "score": 0.7769
+          },
+          {
+            "label": "person",
+            "score": 0.6881
+          },
+          {
+            "label": "person",
+            "score": 0.6753
+          },
+          {
+            "label": "person",
+            "score": 0.6484
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_027",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          586
+        ],
+        "detections": [
+          {
+            "label": "mouse",
+            "score": 0.4597
+          },
+          {
+            "label": "mouse",
+            "score": 0.4456
+          },
+          {
+            "label": "mouse",
+            "score": 0.4445
+          },
+          {
+            "label": "mouse",
+            "score": 0.4429
+          },
+          {
+            "label": "mouse",
+            "score": 0.4185
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_028",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          502
+        ],
+        "detections": [
+          {
+            "label": "boat",
+            "score": 0.3128
+          },
+          {
+            "label": "boat",
+            "score": 0.3113
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "earbuds_029",
+        "class": "earbuds",
+        "status": "checked",
+        "size": [
+          330,
+          186
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "empty_hand_000",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          237
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.3571
+          },
+          {
+            "label": "person",
+            "score": 0.3084
+          },
+          {
+            "label": "person",
+            "score": 0.3005
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_001",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.7703
+          },
+          {
+            "label": "airplane",
+            "score": 0.7106
+          },
+          {
+            "label": "airplane",
+            "score": 0.6232
+          },
+          {
+            "label": "airplane",
+            "score": 0.6227
+          },
+          {
+            "label": "airplane",
+            "score": 0.5939
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_002",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "bird",
+            "score": 0.4747
+          },
+          {
+            "label": "bird",
+            "score": 0.454
+          },
+          {
+            "label": "bird",
+            "score": 0.4117
+          },
+          {
+            "label": "bird",
+            "score": 0.3886
+          },
+          {
+            "label": "bird",
+            "score": 0.334
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_003",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.4714
+          },
+          {
+            "label": "person",
+            "score": 0.4028
+          },
+          {
+            "label": "person",
+            "score": 0.3856
+          },
+          {
+            "label": "person",
+            "score": 0.3761
+          },
+          {
+            "label": "bowl",
+            "score": 0.3701
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_004",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          495
+        ],
+        "detections": [
+          {
+            "label": "toothbrush",
+            "score": 0.3706
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.3643
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.3299
+          },
+          {
+            "label": "toothbrush",
+            "score": 0.3099
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_005",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_006",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          438
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5532
+          },
+          {
+            "label": "person",
+            "score": 0.5491
+          },
+          {
+            "label": "person",
+            "score": 0.5252
+          },
+          {
+            "label": "person",
+            "score": 0.5042
+          },
+          {
+            "label": "person",
+            "score": 0.4687
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_007",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          440
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5315
+          },
+          {
+            "label": "person",
+            "score": 0.4804
+          },
+          {
+            "label": "person",
+            "score": 0.4602
+          },
+          {
+            "label": "person",
+            "score": 0.3963
+          },
+          {
+            "label": "person",
+            "score": 0.3833
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_008",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          705
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.445
+          },
+          {
+            "label": "airplane",
+            "score": 0.4175
+          },
+          {
+            "label": "airplane",
+            "score": 0.4042
+          },
+          {
+            "label": "airplane",
+            "score": 0.3922
+          },
+          {
+            "label": "airplane",
+            "score": 0.388
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_009",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6454
+          },
+          {
+            "label": "person",
+            "score": 0.6308
+          },
+          {
+            "label": "person",
+            "score": 0.601
+          },
+          {
+            "label": "person",
+            "score": 0.5681
+          },
+          {
+            "label": "person",
+            "score": 0.5653
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_010",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          495
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.5211
+          },
+          {
+            "label": "airplane",
+            "score": 0.4965
+          },
+          {
+            "label": "airplane",
+            "score": 0.4719
+          },
+          {
+            "label": "airplane",
+            "score": 0.4665
+          },
+          {
+            "label": "airplane",
+            "score": 0.4395
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_011",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          461
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7055
+          },
+          {
+            "label": "person",
+            "score": 0.6562
+          },
+          {
+            "label": "person",
+            "score": 0.6126
+          },
+          {
+            "label": "person",
+            "score": 0.6074
+          },
+          {
+            "label": "person",
+            "score": 0.5513
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_012",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5323
+          },
+          {
+            "label": "person",
+            "score": 0.5021
+          },
+          {
+            "label": "person",
+            "score": 0.4955
+          },
+          {
+            "label": "person",
+            "score": 0.4854
+          },
+          {
+            "label": "person",
+            "score": 0.4568
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_013",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          494
+        ],
+        "detections": [
+          {
+            "label": "keyboard",
+            "score": 0.5598
+          },
+          {
+            "label": "keyboard",
+            "score": 0.5394
+          },
+          {
+            "label": "keyboard",
+            "score": 0.4908
+          },
+          {
+            "label": "keyboard",
+            "score": 0.4519
+          },
+          {
+            "label": "keyboard",
+            "score": 0.4449
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_014",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "bed",
+            "score": 0.3776
+          },
+          {
+            "label": "bed",
+            "score": 0.376
+          },
+          {
+            "label": "bed",
+            "score": 0.3637
+          },
+          {
+            "label": "bed",
+            "score": 0.3599
+          },
+          {
+            "label": "bed",
+            "score": 0.3505
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_015",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          733
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.5503
+          },
+          {
+            "label": "airplane",
+            "score": 0.4909
+          },
+          {
+            "label": "airplane",
+            "score": 0.4666
+          },
+          {
+            "label": "airplane",
+            "score": 0.4141
+          },
+          {
+            "label": "airplane",
+            "score": 0.3953
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_016",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          496
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6585
+          },
+          {
+            "label": "person",
+            "score": 0.6258
+          },
+          {
+            "label": "person",
+            "score": 0.6
+          },
+          {
+            "label": "person",
+            "score": 0.5813
+          },
+          {
+            "label": "person",
+            "score": 0.5257
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_017",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "tie",
+            "score": 0.3917
+          },
+          {
+            "label": "person",
+            "score": 0.3862
+          },
+          {
+            "label": "tie",
+            "score": 0.3841
+          },
+          {
+            "label": "person",
+            "score": 0.3833
+          },
+          {
+            "label": "person",
+            "score": 0.3765
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_018",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          586
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5015
+          },
+          {
+            "label": "person",
+            "score": 0.4653
+          },
+          {
+            "label": "person",
+            "score": 0.383
+          },
+          {
+            "label": "person",
+            "score": 0.379
+          },
+          {
+            "label": "person",
+            "score": 0.3457
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_019",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          496
+        ],
+        "detections": [
+          {
+            "label": "bed",
+            "score": 0.4217
+          },
+          {
+            "label": "bed",
+            "score": 0.4116
+          },
+          {
+            "label": "bed",
+            "score": 0.41
+          },
+          {
+            "label": "bed",
+            "score": 0.41
+          },
+          {
+            "label": "bed",
+            "score": 0.3855
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_020",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5214
+          },
+          {
+            "label": "person",
+            "score": 0.4664
+          },
+          {
+            "label": "person",
+            "score": 0.4663
+          },
+          {
+            "label": "person",
+            "score": 0.449
+          },
+          {
+            "label": "person",
+            "score": 0.4478
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_021",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.3364
+          },
+          {
+            "label": "umbrella",
+            "score": 0.3039
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_022",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.4891
+          },
+          {
+            "label": "person",
+            "score": 0.4293
+          },
+          {
+            "label": "person",
+            "score": 0.4243
+          },
+          {
+            "label": "vase",
+            "score": 0.4041
+          },
+          {
+            "label": "person",
+            "score": 0.3649
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_023",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          439
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5654
+          },
+          {
+            "label": "person",
+            "score": 0.54
+          },
+          {
+            "label": "person",
+            "score": 0.5122
+          },
+          {
+            "label": "person",
+            "score": 0.5001
+          },
+          {
+            "label": "person",
+            "score": 0.4904
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_024",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5188
+          },
+          {
+            "label": "person",
+            "score": 0.4959
+          },
+          {
+            "label": "person",
+            "score": 0.4651
+          },
+          {
+            "label": "person",
+            "score": 0.4603
+          },
+          {
+            "label": "person",
+            "score": 0.431
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_025",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6111
+          },
+          {
+            "label": "person",
+            "score": 0.5981
+          },
+          {
+            "label": "person",
+            "score": 0.5436
+          },
+          {
+            "label": "person",
+            "score": 0.5225
+          },
+          {
+            "label": "person",
+            "score": 0.5024
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_026",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.3498
+          },
+          {
+            "label": "person",
+            "score": 0.3198
+          },
+          {
+            "label": "person",
+            "score": 0.3156
+          },
+          {
+            "label": "person",
+            "score": 0.3118
+          },
+          {
+            "label": "person",
+            "score": 0.3023
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_027",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          138,
+          540
+        ],
+        "detections": [
+          {
+            "label": "airplane",
+            "score": 0.4488
+          },
+          {
+            "label": "airplane",
+            "score": 0.4123
+          },
+          {
+            "label": "airplane",
+            "score": 0.3445
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_028",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.72
+          },
+          {
+            "label": "person",
+            "score": 0.7149
+          },
+          {
+            "label": "person",
+            "score": 0.7076
+          },
+          {
+            "label": "person",
+            "score": 0.6567
+          },
+          {
+            "label": "person",
+            "score": 0.6067
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "empty_hand_029",
+        "class": "empty_hand",
+        "status": "checked",
+        "size": [
+          330,
+          245
+        ],
+        "detections": [
+          {
+            "label": "bird",
+            "score": 0.3481
+          },
+          {
+            "label": "bird",
+            "score": 0.3428
+          },
+          {
+            "label": "bird",
+            "score": 0.3307
+          },
+          {
+            "label": "airplane",
+            "score": 0.3114
+          },
+          {
+            "label": "airplane",
+            "score": 0.3101
+          }
+        ],
+        "coco_class": "person",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_000",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7854
+          },
+          {
+            "label": "person",
+            "score": 0.7224
+          },
+          {
+            "label": "person",
+            "score": 0.6494
+          },
+          {
+            "label": "person",
+            "score": 0.6452
+          },
+          {
+            "label": "person",
+            "score": 0.642
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_001",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_002",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          697
+        ],
+        "detections": [
+          {
+            "label": "bed",
+            "score": 0.6519
+          },
+          {
+            "label": "bed",
+            "score": 0.6418
+          },
+          {
+            "label": "bed",
+            "score": 0.6268
+          },
+          {
+            "label": "bed",
+            "score": 0.6065
+          },
+          {
+            "label": "bed",
+            "score": 0.5891
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "remote_003",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.6989
+          },
+          {
+            "label": "person",
+            "score": 0.6821
+          },
+          {
+            "label": "person",
+            "score": 0.6706
+          },
+          {
+            "label": "person",
+            "score": 0.6578
+          },
+          {
+            "label": "person",
+            "score": 0.6467
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_004",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.748
+          },
+          {
+            "label": "person",
+            "score": 0.6927
+          },
+          {
+            "label": "person",
+            "score": 0.6899
+          },
+          {
+            "label": "person",
+            "score": 0.6799
+          },
+          {
+            "label": "person",
+            "score": 0.6449
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_005",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          440
+        ],
+        "detections": [
+          {
+            "label": "remote",
+            "score": 0.7958
+          },
+          {
+            "label": "remote",
+            "score": 0.7853
+          },
+          {
+            "label": "remote",
+            "score": 0.7418
+          },
+          {
+            "label": "remote",
+            "score": 0.7381
+          },
+          {
+            "label": "remote",
+            "score": 0.5402
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "remote_006",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_007",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          275
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.7528
+          },
+          {
+            "label": "person",
+            "score": 0.685
+          },
+          {
+            "label": "umbrella",
+            "score": 0.6689
+          },
+          {
+            "label": "umbrella",
+            "score": 0.6518
+          },
+          {
+            "label": "umbrella",
+            "score": 0.647
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_008",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          190
+        ],
+        "detections": [
+          {
+            "label": "scissors",
+            "score": 0.3519
+          },
+          {
+            "label": "scissors",
+            "score": 0.3268
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_009",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          330
+        ],
+        "detections": [
+          {
+            "label": "tv",
+            "score": 0.6321
+          },
+          {
+            "label": "tv",
+            "score": 0.6051
+          },
+          {
+            "label": "tv",
+            "score": 0.5378
+          },
+          {
+            "label": "tv",
+            "score": 0.5355
+          },
+          {
+            "label": "tv",
+            "score": 0.5286
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_010",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          528
+        ],
+        "detections": [
+          {
+            "label": "cup",
+            "score": 0.3728
+          },
+          {
+            "label": "cup",
+            "score": 0.3642
+          },
+          {
+            "label": "cup",
+            "score": 0.3473
+          },
+          {
+            "label": "cup",
+            "score": 0.3367
+          },
+          {
+            "label": "cup",
+            "score": 0.3095
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_011",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          312
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.3806
+          },
+          {
+            "label": "person",
+            "score": 0.3505
+          },
+          {
+            "label": "person",
+            "score": 0.3122
+          },
+          {
+            "label": "person",
+            "score": 0.306
+          },
+          {
+            "label": "person",
+            "score": 0.3031
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_012",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.4571
+          },
+          {
+            "label": "person",
+            "score": 0.4405
+          },
+          {
+            "label": "person",
+            "score": 0.4059
+          },
+          {
+            "label": "person",
+            "score": 0.3715
+          },
+          {
+            "label": "person",
+            "score": 0.3632
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_013",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          247
+        ],
+        "detections": [],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_014",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.458
+          },
+          {
+            "label": "person",
+            "score": 0.4185
+          },
+          {
+            "label": "person",
+            "score": 0.4171
+          },
+          {
+            "label": "person",
+            "score": 0.4104
+          },
+          {
+            "label": "person",
+            "score": 0.4089
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_015",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "remote",
+            "score": 0.312
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "remote_016",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          219
+        ],
+        "detections": [],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_017",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          445
+        ],
+        "detections": [
+          {
+            "label": "laptop",
+            "score": 0.4486
+          },
+          {
+            "label": "laptop",
+            "score": 0.4316
+          },
+          {
+            "label": "laptop",
+            "score": 0.4259
+          },
+          {
+            "label": "laptop",
+            "score": 0.4158
+          },
+          {
+            "label": "laptop",
+            "score": 0.4066
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_018",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          221
+        ],
+        "detections": [
+          {
+            "label": "keyboard",
+            "score": 0.4364
+          },
+          {
+            "label": "keyboard",
+            "score": 0.4073
+          },
+          {
+            "label": "keyboard",
+            "score": 0.4025
+          },
+          {
+            "label": "keyboard",
+            "score": 0.3944
+          },
+          {
+            "label": "keyboard",
+            "score": 0.3896
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_019",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          221
+        ],
+        "detections": [
+          {
+            "label": "keyboard",
+            "score": 0.3251
+          },
+          {
+            "label": "keyboard",
+            "score": 0.3148
+          },
+          {
+            "label": "remote",
+            "score": 0.3001
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "remote_020",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          221
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.669
+          },
+          {
+            "label": "person",
+            "score": 0.5408
+          },
+          {
+            "label": "person",
+            "score": 0.5242
+          },
+          {
+            "label": "person",
+            "score": 0.4998
+          },
+          {
+            "label": "person",
+            "score": 0.4816
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_021",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          241
+        ],
+        "detections": [
+          {
+            "label": "remote",
+            "score": 0.787
+          },
+          {
+            "label": "remote",
+            "score": 0.7647
+          },
+          {
+            "label": "remote",
+            "score": 0.6938
+          },
+          {
+            "label": "remote",
+            "score": 0.6922
+          },
+          {
+            "label": "remote",
+            "score": 0.6762
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": true,
+        "note": ""
+      },
+      {
+        "id": "remote_022",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          587
+        ],
+        "detections": [
+          {
+            "label": "scissors",
+            "score": 0.3026
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_023",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5839
+          },
+          {
+            "label": "person",
+            "score": 0.5727
+          },
+          {
+            "label": "person",
+            "score": 0.572
+          },
+          {
+            "label": "person",
+            "score": 0.568
+          },
+          {
+            "label": "person",
+            "score": 0.5671
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_024",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          198
+        ],
+        "detections": [],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_025",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          211
+        ],
+        "detections": [
+          {
+            "label": "clock",
+            "score": 0.3647
+          },
+          {
+            "label": "clock",
+            "score": 0.3331
+          },
+          {
+            "label": "clock",
+            "score": 0.3187
+          },
+          {
+            "label": "clock",
+            "score": 0.3127
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_026",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          311
+        ],
+        "detections": [
+          {
+            "label": "truck",
+            "score": 0.4642
+          },
+          {
+            "label": "truck",
+            "score": 0.4172
+          },
+          {
+            "label": "truck",
+            "score": 0.4068
+          },
+          {
+            "label": "truck",
+            "score": 0.4024
+          },
+          {
+            "label": "truck",
+            "score": 0.3882
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_027",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          220
+        ],
+        "detections": [
+          {
+            "label": "person",
+            "score": 0.5097
+          },
+          {
+            "label": "person",
+            "score": 0.4771
+          },
+          {
+            "label": "person",
+            "score": 0.4406
+          },
+          {
+            "label": "person",
+            "score": 0.4348
+          },
+          {
+            "label": "person",
+            "score": 0.4091
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_028",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          138
+        ],
+        "detections": [
+          {
+            "label": "toilet",
+            "score": 0.642
+          },
+          {
+            "label": "toilet",
+            "score": 0.6179
+          },
+          {
+            "label": "toilet",
+            "score": 0.6172
+          },
+          {
+            "label": "toilet",
+            "score": 0.5817
+          },
+          {
+            "label": "toilet",
+            "score": 0.5655
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "remote_029",
+        "class": "remote",
+        "status": "checked",
+        "size": [
+          330,
+          138
+        ],
+        "detections": [
+          {
+            "label": "toilet",
+            "score": 0.7262
+          },
+          {
+            "label": "toilet",
+            "score": 0.6985
+          },
+          {
+            "label": "toilet",
+            "score": 0.6908
+          },
+          {
+            "label": "toilet",
+            "score": 0.6848
+          },
+          {
+            "label": "toilet",
+            "score": 0.6593
+          }
+        ],
+        "coco_class": "remote",
+        "coco_class_detected": false,
+        "note": ""
+      },
+      {
+        "id": "key_024",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          250,
+          188
+        ],
+        "detections": [
+          {
+            "label": "cell phone",
+            "score": 0.3896
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3787
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3696
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3411
+          },
+          {
+            "label": "cell phone",
+            "score": 0.3154
+          }
+        ],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      },
+      {
+        "id": "key_029",
+        "class": "key",
+        "status": "checked",
+        "size": [
+          720,
+          731
+        ],
+        "detections": [],
+        "coco_class": "",
+        "coco_class_detected": false,
+        "note": "no COCO class represents this object; the visibility was NOT verified"
+      }
+    ],
+    "detected": 34,
+    "verifiable": 90
+  },
+  "log": [
+    "[verify] /home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-work/handheld/manifest.json",
+    "[verify] rows=180 unique_ids=180 unique_paths=180 unique_contents=180",
+    "[verify] per class: {'earbuds': 30, 'empty_hand': 30, 'key': 30, 'phone': 30, 'remote': 30, 'usb': 30}"
+  ]
+}

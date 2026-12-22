@@ -1,0 +1,14 @@
+[Unit]
+Description=EventCamera laptop monitoring site
+Wants=ec-edge-link@usb.service ec-edge-link@wifi.service
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=%h/.local/share/eventcamera/site
+ExecStart=/usr/bin/python3 -Bu server.py
+Environment=PYTHONPATH=%h/.local/share/eventcamera/site/lib
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+UMask=0077
+[Install]
+WantedBy=default.target

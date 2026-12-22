@@ -1,0 +1,22 @@
+test_continuous_track_publishes_without_semantic_trigger (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_continuous_track_publishes_without_semantic_trigger) ... ok
+test_default_config_publishes_two_different_people (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_default_config_publishes_two_different_people) ... ok
+test_file_rotation_is_followed (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_file_rotation_is_followed) ... ok
+test_long_growing_stream_does_not_duplicate (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_long_growing_stream_does_not_duplicate) ... ok
+test_old_tracks_are_not_replayed_after_restart (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_old_tracks_are_not_replayed_after_restart) ... ok
+test_restart_hides_suppressed_rows_but_keeps_audit (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_restart_hides_suppressed_rows_but_keeps_audit) ... ok
+test_same_person_same_action_within_ten_seconds_is_once (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_same_person_same_action_within_ten_seconds_is_once) ... ok
+test_session_switch_does_not_carry_over_a_fall (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_session_switch_does_not_carry_over_a_fall) ... ok
+test_track_publishes_while_model_is_blocked (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_track_publishes_while_model_is_blocked) ... ok
+test_upgraded_level_matches_visible_text_in_both_pages (tests.test_phase5_1_a3_integration.TestA3ProcessIntegration.test_upgraded_level_matches_visible_text_in_both_pages) ... ok
+test_fall_is_visible_on_official_watch_page_within_three_seconds (tests.test_phase5_1_a3_page_timing.TestPageVisibilityTiming.test_fall_is_visible_on_official_watch_page_within_three_seconds) ... ok
+test_raw_normal_upgraded_alert_uses_final_wording_on_both_pages (tests.test_phase5_1_a3_page_timing.TestPageVisibilityTiming.test_raw_normal_upgraded_alert_uses_final_wording_on_both_pages)
+Regression: raw VLM normal + temporal upgrade must render as 告警/倒地. ... ok
+test_capture_reads_sequence_under_the_same_lock (tests.test_phase5_1_a3_usb_seq.TestUsbFrameSequence.test_capture_reads_sequence_under_the_same_lock) ... ok
+test_frame_sequence_policy_compiled (tests.test_phase5_1_a3_usb_seq.TestUsbFrameSequence.test_frame_sequence_policy_compiled) ... ok
+test_sim_rejects_repeated_sequence_and_reports_offline (tests.test_phase5_1_a3_usb_seq.TestUsbFrameSequence.test_sim_rejects_repeated_sequence_and_reports_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 29.543s
+
+OK
+{"page": "netcam/web/watch.html", "track_written_monotonic": 10381.779, "alerts_json_updated_monotonic": 10381.822, "page_visible_monotonic": 10382.774, "to_file_ms": 42.48, "to_page_ms": 994.57, "alert_count": 1, "visible_row": "时间等级目标描述2026/12/20 16:59:43告警人检测到人员倒地（连续轨迹时序判定，非VLM文本）"}

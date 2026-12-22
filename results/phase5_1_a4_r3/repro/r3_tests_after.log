@@ -1,0 +1,22 @@
+test_clear_evidence_after_padded_wait_recovers_automatically (tests.test_phase5_1_a4_r3.TestR3PaddedCropRegression.test_clear_evidence_after_padded_wait_recovers_automatically) ... ok
+test_six_padded_usb_samples_never_call_model_or_announce (tests.test_phase5_1_a4_r3.TestR3PaddedCropRegression.test_six_padded_usb_samples_never_call_model_or_announce) ... ok
+test_blurry_target_with_sharp_background_is_rejected (tests.test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_blurry_target_with_sharp_background_is_rejected) ... ok
+test_edge_truncation_too_narrow_is_rejected (tests.test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_edge_truncation_too_narrow_is_rejected) ... ok
+test_edge_truncation_uses_only_visible_target_pixels (tests.test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_edge_truncation_uses_only_visible_target_pixels) ... ok
+test_grey_padding_does_not_inflate_area_or_detail (tests.test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_grey_padding_does_not_inflate_area_or_detail) ... ok
+test_reflective_target_is_rejected_even_when_sharp (tests.test_phase5_1_a4_r3.TestR3TargetOnlyQuality.test_reflective_target_is_rejected_even_when_sharp) ... ok
+test_quality_rank_1000_1300_1040_never_selects_40ms_pair (tests.test_phase5_1_a4_r3.TestR3ViewDistinctness.test_quality_rank_1000_1300_1040_never_selects_40ms_pair) ... ok
+test_rotating_object_selects_spaced_views_without_endless_wait (tests.test_phase5_1_a4_r3.TestR3ViewDistinctness.test_rotating_object_selects_spaced_views_without_endless_wait) ... ok
+test_stationary_object_stays_uncertain_in_auto_but_user_select_works (tests.test_phase5_1_a4_r3.TestR3ViewDistinctness.test_stationary_object_stays_uncertain_in_auto_but_user_select_works) ... ok
+test_translation_mirror_compression_are_not_independent_views (tests.test_phase5_1_a4_r3.TestR3ViewDistinctness.test_translation_mirror_compression_are_not_independent_views) ... ok
+test_clipping_and_missing_frames_are_reported (tests.test_phase5_1_a4_r3_tools.TestAudioSignalTool.test_clipping_and_missing_frames_are_reported) ... ok
+test_consent_gate_refuses_capture_without_flag (tests.test_phase5_1_a4_r3_tools.TestAudioSignalTool.test_consent_gate_refuses_capture_without_flag) ... ok
+test_stereo_sine_passes_and_silence_fails (tests.test_phase5_1_a4_r3_tools.TestAudioSignalTool.test_stereo_sine_passes_and_silence_fails) ... ok
+test_gap_free_capture_passes_and_gap_fails (tests.test_phase5_1_a4_r3_tools.TestAvJointTool.test_gap_free_capture_passes_and_gap_fails) ... ok
+test_offline_selftest_passes (tests.test_phase5_1_a4_r3_tools.TestObjectAcceptanceTool.test_offline_selftest_passes) ... ok
+test_record_requires_consent (tests.test_phase5_1_a4_r3_tools.TestObjectAcceptanceTool.test_record_requires_consent) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.768s
+
+OK

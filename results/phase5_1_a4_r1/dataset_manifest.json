@@ -1,0 +1,153 @@
+{
+  "frozen_before_testing": true,
+  "synthetic": false,
+  "static_images_only": true,
+  "not_independent_video_segments": true,
+  "source": "Wikimedia Commons public images",
+  "segments": [
+    {
+      "segment_id": "usb-5cc15722ff23",
+      "object_class": "usb",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "usb-5cc15722ff23",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/usb_5cc15722ff23.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:USB_flash_drive.JPG",
+      "license": "CC BY-SA 3.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "usb-28d92e02d2ba",
+      "object_class": "usb",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "usb-28d92e02d2ba",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/usb_28d92e02d2ba.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:SanDisk_Cruzer_Titanium_01.jpg",
+      "license": "CC BY-SA 3.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "usb-cc770d75d2e1",
+      "object_class": "usb",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "usb-cc770d75d2e1",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/usb_cc770d75d2e1.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:SanDisk_Cruzer_Force.jpg",
+      "license": "CC BY 4.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "usb-62e6091b66dd",
+      "object_class": "usb",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "usb-62e6091b66dd",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/usb_62e6091b66dd.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Samsung_FIT_Plus_128GB_flash_drive_HS1.jpg",
+      "license": "CC BY 4.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "usb-a12a533f2377",
+      "object_class": "usb",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "usb-a12a533f2377",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/usb_a12a533f2377.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Supertalent_USB-Stick.jpg",
+      "license": "CC BY-SA 3.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "usb-5fe9ec539217",
+      "object_class": "usb",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "usb-5fe9ec539217",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/usb_5fe9ec539217.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:SanDisk_Ultra_Fair_USB_3.0.jpg",
+      "license": "CC BY-SA 4.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "phone-6b4994a46a28",
+      "object_class": "phone",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "phone-6b4994a46a28",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/phone_6b4994a46a28.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_front_screen_in_standby_mode.jpg",
+      "license": "CC BY-SA 4.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "phone-b7e0bac87670",
+      "object_class": "phone",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "phone-b7e0bac87670",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/phone_b7e0bac87670.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:20151029_115836_iPhone_5.jpg",
+      "license": "CC BY-SA 4.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "phone-79ab33f14193",
+      "object_class": "phone",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "phone-79ab33f14193",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/phone_79ab33f14193.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Motorola_Moto_G31_2021_model.jpg",
+      "license": "CC BY-SA 4.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "phone-abcf878ecd7f",
+      "object_class": "phone",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "phone-abcf878ecd7f",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/phone_abcf878ecd7f.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:1001stories_smartphone.jpg",
+      "license": "CC BY-SA 3.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "phone-40c01f581730",
+      "object_class": "phone",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "phone-40c01f581730",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/phone_40c01f581730.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:2016-10-19_mobile_phones.jpg",
+      "license": "CC BY 2.0",
+      "static_image_only": true
+    },
+    {
+      "segment_id": "phone-eb5c29a3c5fa",
+      "object_class": "phone",
+      "batch_id": "public_commons_20261220",
+      "physical_object_id": "phone-eb5c29a3c5fa",
+      "frame_paths": [
+        "results/phase5_1_a4_r1/public_samples/phone_eb5c29a3c5fa.jpg"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Galaxy_S25_Black_%28front%29.png",
+      "license": "CC BY-SA 4.0",
+      "static_image_only": true
+    }
+  ]
+}

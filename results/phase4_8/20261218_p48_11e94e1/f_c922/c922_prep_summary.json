@@ -1,0 +1,75 @@
+{
+  "generated_utc": "2026-12-18T12:39:16.216615Z",
+  "git_commit": "11e94e1c8f5ada5c48195ca125f86c329e788ed7",
+  "git_dirty": true,
+  "stage": "offline_preparation",
+  "dry_run": true,
+  "requested": {
+    "device": "/dev/video0",
+    "width": 1280,
+    "height": 720,
+    "fps": 60,
+    "fourcc": "MJPG"
+  },
+  "offline_scenarios": [
+    {
+      "scenario": "no_device",
+      "expected_status": "BLOCKED_HW:no_device",
+      "actual_status": "BLOCKED_HW:no_device",
+      "as_specified": true,
+      "detail": "injected exists=0 readable=0 busy=0 mjpg720p60=0 read_ok=0"
+    },
+    {
+      "scenario": "device_busy",
+      "expected_status": "BLOCKED_HW:device_busy",
+      "actual_status": "BLOCKED_HW:device_busy",
+      "as_specified": true,
+      "detail": "injected exists=1 readable=1 busy=1 mjpg720p60=1 read_ok=0"
+    },
+    {
+      "scenario": "no_permission",
+      "expected_status": "BLOCKED_HW:no_permission",
+      "actual_status": "BLOCKED_HW:no_permission",
+      "as_specified": true,
+      "detail": "injected exists=1 readable=0 busy=0 mjpg720p60=1 read_ok=0"
+    },
+    {
+      "scenario": "unsupported_fmt",
+      "expected_status": "BLOCKED_HW:unsupported_format",
+      "actual_status": "BLOCKED_HW:unsupported_format",
+      "as_specified": true,
+      "detail": "injected exists=1 readable=1 busy=0 mjpg720p60=0 read_ok=0"
+    },
+    {
+      "scenario": "normal_negotiate",
+      "expected_status": "READY_FOR_HW",
+      "actual_status": "READY_FOR_HW",
+      "as_specified": true,
+      "detail": "injected exists=1 readable=1 busy=0 mjpg720p60=1 read_ok=1"
+    },
+    {
+      "scenario": "capture_error",
+      "expected_status": "BLOCKED_HW:capture_error",
+      "actual_status": "BLOCKED_HW:capture_error",
+      "as_specified": true,
+      "detail": "injected exists=1 readable=1 busy=0 mjpg720p60=1 read_ok=0"
+    }
+  ],
+  "offline_scenarios_total": 6,
+  "offline_scenarios_as_specified": 6,
+  "offline_scenario_failures": 0,
+  "real_device_check": {
+    "status": "BLOCKED_HW:no_device",
+    "detail": "device node /dev/video0 does not exist",
+    "device_identity": "unknown",
+    "advertised_formats": "",
+    "note": "read-only inspection; no stream was opened, no controls changed, no privileges elevated"
+  },
+  "hardware_blocked": true,
+  "synthetic_fallback_used": false,
+  "acceptance_thresholds_for_real_hardware": {
+    "capture_only_60s": "input mean >= 59 FPS",
+    "full_pipeline_5m": "full-chain mean >= 30 FPS, complete seconds >= 30 FPS ratio >= 95%",
+    "note": "real-hardware long tests are a separate exclusive batch and cannot be replaced by playback"
+  }
+}

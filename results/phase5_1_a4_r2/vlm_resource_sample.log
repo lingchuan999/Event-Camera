@@ -1,0 +1,4 @@
+    PID %CPU   RSS     ELAPSED CMD
+   8132 12.0 2105364     01:12 /home/jetson/llama.cpp/build/bin/llama-server -m /home/jetson/EventCamera/models/vlm/Qwen3.5-2B-Q4_K_M.gguf -mm /home/jetson/EventCamera/models/vlm/mmproj-Qwen3.5-2B-F16.gguf --host 127.0.0.1 --port 18099 -c 4096 -ngl 99 --reasoning off --reasoning-budget 0 --no-webui
+               total        used        free      shared  buff/cache   available
+Mem:           7.4Gi       5.1Gi        79Mi       3.0Mi       2.3Gi       2.1Gi

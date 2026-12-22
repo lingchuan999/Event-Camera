@@ -1,0 +1,11 @@
+neutral      phone_001  parse_ok       req=1 label=手机
+packet       phone_001  parse_ok       req=1 label=手机
+mid          phone_001  parse_ok       req=1 label=手机
+small        phone_001  quality_reject req=0 label=-
+small_nohint phone_001  quality_reject req=0 label=-
+neutral      phone_003  parse_ok       req=1 label=手机
+packet       phone_003  parse_ok       req=1 label=手机
+mid          phone_003  parse_ok       req=1 label=手机
+small        phone_003  quality_reject req=0 label=-
+small_nohint phone_003  quality_reject req=0 label=-
+WROTE results/phase5_1_a4_r2/qwen_smoke/qwen_static_eval.json

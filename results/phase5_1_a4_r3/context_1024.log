@@ -1,0 +1,4 @@
+ctx1024 standard_3x96x72: stage=parse_ok req=1 usage=[{'completion_tokens': 35, 'prompt_tokens': 457, 'total_tokens': 492, 'prompt_tokens_details': {'cached_tokens': 0}}] parsed={'track_id': 1, 'label': 'U盘', 'visible_evidence': ['黑色U盘，白色接口'], 'cannot_distinguish': False}
+ctx1024 large_3x480x360: stage=http_error req=0 usage=None parsed=None
+ctx1024 max_3x480x480: stage=http_error req=0 usage=None parsed=None
+WROTE results/phase5_1_a4_r3/context_compare/context_probe_ctx1024.json

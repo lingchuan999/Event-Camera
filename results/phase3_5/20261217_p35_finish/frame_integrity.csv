@@ -1,0 +1,4 @@
+stage_name,elapsed_s,total_frames,wraps,ts_regressions,boundary_false_triggers,overall_fps,win_fps_mean,win_fps_p5,win_fps_min,below_30fps_sec_pct,device_seq_gap_pct,decode_fails,preview_published,preview_overwrites,client_rx_frames,yolo_det_p95_ms,ram_max_mib,gpu_temp_max_c
+L0_120s_no_vlm,120.45,3620,12,0,0,30.0,29.93,26.0,25.0,43.59,N/A,0,3611,0,3610,15.79,2065,49.468
+L1_5m_full,300.98,11627,38,0,0,38.61,38.63,35.0,34.0,0.0,N/A,0,11620,0,11619,12.0,5340,66.0
+L2_30m_full,1800.85,68968,229,0,0,38.29,38.3,35.0,33.0,0.0,N/A,0,68961,0,68960,11.94,5204,67.187

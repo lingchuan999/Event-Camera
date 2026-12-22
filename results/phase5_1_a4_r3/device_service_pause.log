@@ -1,0 +1,59 @@
+timestamp=2026-12-21T03:32:37Z
+ACTION=stop Jetson EventCamera user services (no disable/no unit changes)
+PRE: ec-camera/ec-health/ec-private/ec-serve/ec-web@lan/ec-web@private all active+running+enabled
+--- stop command ---
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled sub=dead
+ec-health            active=inactive enabled=enabled sub=dead
+ec-private           active=inactive enabled=enabled sub=dead
+ec-serve             active=inactive enabled=enabled sub=dead
+ec-web@lan           active=inactive enabled=enabled sub=dead
+ec-web@private       active=inactive enabled=enabled sub=dead
+--- ports ---
+NO_PROJECT_PORTS
+--- camera users ---
+NO_CAMERA_USERS
+--- project procs ---
+NO_PROJECT_PROCS
+
+timestamp=2026-12-21T12:32:55Z
+ACTION=second pause on user request: stop Jetson EventCamera user services (no disable/no unit changes)
+PRE: all six ec-* services active+running+enabled; camera held by event_sim
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled sub=dead
+ec-health            active=inactive enabled=enabled sub=dead
+ec-private           active=inactive enabled=enabled sub=dead
+ec-serve             active=inactive enabled=enabled sub=dead
+ec-web@lan           active=inactive enabled=enabled sub=dead
+ec-web@private       active=inactive enabled=enabled sub=dead
+--- ports ---
+NO_PROJECT_PORTS
+--- camera users ---
+NO_CAMERA_USERS
+--- project procs ---
+NO_PROJECT_PROCS
+
+timestamp=2026-12-22T08:56:21Z
+ACTION=user said 关闭设备; stopped project services; full poweroff NOT performed (sudo requires password, polkit denies remote shutdown)
+PRE: device uptime 11 min after reboot; all six ec-* services active
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled
+ec-health            active=inactive enabled=enabled
+ec-private           active=inactive enabled=enabled
+ec-serve             active=inactive enabled=enabled
+ec-web@lan           active=inactive enabled=enabled
+ec-web@private       active=inactive enabled=enabled
+NO_PROJECT_PORTS
+NO_CAMERA_USERS
+NO_PROJECT_PROCS
+
+timestamp=2026-12-22T11:30:09Z
+ACTION=user said 关闭服务; stopped six ec-* user services (no disable/no unit changes)
+PRE: all six active+running+enabled
+POST: all six inactive/dead, still enabled
+PORTS: none of 18080/18081/18443/18444 listening
+CAMERA/PROCS: no /dev/video* users, no project processes
+
+timestamp=2026-12-22T11:39:20Z
+ACTION=user said 关闭服务; stopped six ec-* user services (no disable/no unit changes)
+POST: all six inactive/dead, still enabled; no project ports/processes/camera users

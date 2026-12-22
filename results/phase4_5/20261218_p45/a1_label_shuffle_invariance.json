@@ -1,0 +1,35 @@
+{
+  "real_40_videos_clean": {
+    "samples_checked": 40,
+    "labels_flipped": 20,
+    "mismatched_samples": [],
+    "byte_level_invariant": true
+  },
+  "real_40_videos_negative_control_leak": {
+    "samples_checked": 40,
+    "labels_flipped": 20,
+    "mismatched_samples": [
+      "ho_003",
+      "ho_004",
+      "ho_005",
+      "ho_006",
+      "ho_010",
+      "ho_012",
+      "ho_013",
+      "ho_014",
+      "ho_016",
+      "ho_020",
+      "ho_023",
+      "ho_024",
+      "ho_026",
+      "ho_027",
+      "ho_032",
+      "ho_033",
+      "ho_034",
+      "ho_035",
+      "ho_036",
+      "ho_039"
+    ],
+    "byte_level_invariant": false
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "baseline_path": "/home/cuizhekai/Projects/EventCamera-DeepSeek-R2/phase5.1-a1-preserve/20261220-baseline/vlm_worker.py",
+  "baseline_sha256": "d09b16721b89105083e95a528e18546076f18b8462dd7bed0c4a1d9b0ebbfc47",
+  "candidate_sha256": "4c092ae15e1cf6f7176fa4b0b8ad4977600963c48483cf00f8b5fcc59640a8b6",
+  "synthetic_notice": "The streams are injected test vectors. Counts verify publication logic only; they are not real fall recall or small-object accuracy.",
+  "prompts": {
+    "A_original": {
+      "text": "有效历史帧2张。目标与速度（右下为正）：#9 cell phone dx=12 dy=-20 px/s; 。",
+      "sha256": "572df96fe0944e538cd5a074811e4913a24de4c00d374902fb2e57dbc8249fe3"
+    },
+    "B_current": {
+      "text": "有效历史帧2张。检测候选与速度（右下为正）：#9 待辨物体 dx=12 dy=-20 px/s; 。候选可能错误。手中物品看不清时写手持物，勿推测品名。",
+      "sha256": "5367203db0ae6bba0f284174a174beb66e6d1c95e11aa83fea1249eb7cae434a"
+    },
+    "C_hand_crop": {
+      "text": "有效历史帧2张。检测候选与速度（右下为正）：#9 手持物（有干净手部高清裁剪） dx=12 dy=-20 px/s; 。图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。候选可能错误。手中物品看不清时写手持物，勿推测品名。",
+      "sha256": "ca8a537cb27f4be5283a1f77d91bd9f2e0b7ed42a4ec81d08d751af21cbb3f27"
+    }
+  },
+  "fall_stream": {
+    "injected_alert_frames": 2,
+    "baseline_feed_entries": 6,
+    "candidate_feed_entries": 3,
+    "baseline": [
+      {
+        "t_ms": 0,
+        "level": "normal",
+        "target": "人",
+        "action": "静止"
+      },
+      {
+        "t_ms": 1000,
+        "level": "normal",
+        "target": "人",
+        "action": "静止"
+      },
+      {
+        "t_ms": 2000,
+        "level": "warn",
+        "target": "人",
+        "action": "倒地疑似"
+      },
+      {
+        "t_ms": 2600,
+        "level": "normal",
+        "target": "人",
+        "action": "静止"
+      },
+      {
+        "t_ms": 3200,
+        "level": "alert",
+        "target": "人",
+        "action": "倒地"
+      },
+      {
+        "t_ms": 3800,
+        "level": "alert",
+        "target": "人",
+        "action": "倒地"
+      }
+    ],
+    "candidate": [
+      {
+        "t_ms": 0,
+        "level": "normal",
+        "target": "人",
+        "action": "静止"
+      },
+      {
+        "t_ms": 2000,
+        "level": "warn",
+        "target": "人",
+        "action": "倒地疑似"
+      },
+      {
+        "t_ms": 2600,
+        "level": "alert",
+        "target": "人",
+        "action": "静止"
+      }
+    ],
+    "audits": [
+      {
+        "t_ms": 0,
+        "raw_level": "normal",
+        "final_level": "normal",
+        "announce": true,
+        "reason": "first_event",
+        "fall_state": "idle"
+      },
+      {
+        "t_ms": 1000,
+        "raw_level": "normal",
+        "final_level": "normal",
+        "announce": false,
+        "reason": "duplicate_within_10s",
+        "fall_state": "idle"
+      },
+      {
+        "t_ms": 2000,
+        "raw_level": "warn",
+        "final_level": "warn",
+        "announce": true,
+        "reason": "first_event",
+        "fall_state": "suspected"
+      },
+      {
+        "t_ms": 2600,
+        "raw_level": "normal",
+        "final_level": "alert",
+        "announce": true,
+        "reason": "first_event",
+        "fall_state": "alert"
+      },
+      {
+        "t_ms": 3200,
+        "raw_level": "alert",
+        "final_level": "alert",
+        "announce": false,
+        "reason": "duplicate_alert_no_escalation",
+        "fall_state": "alert"
+      },
+      {
+        "t_ms": 3800,
+        "raw_level": "alert",
+        "final_level": "alert",
+        "announce": false,
+        "reason": "duplicate_alert_no_escalation",
+        "fall_state": "alert"
+      }
+    ]
+  },
+  "handheld_stream": {
+    "injected_events": 4,
+    "baseline_feed_entries": 4,
+    "candidate_feed_entries": 3,
+    "candidate": [
+      {
+        "t_ms": 1000,
+        "target": "U盘"
+      },
+      {
+        "t_ms": 3000,
+        "target": "手机"
+      },
+      {
+        "t_ms": 12000,
+        "target": "U盘"
+      }
+    ]
+  }
+}

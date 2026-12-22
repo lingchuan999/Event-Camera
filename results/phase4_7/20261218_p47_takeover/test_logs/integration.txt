@@ -1,0 +1,20 @@
+[INFO] Listening for Color JPEG stream on TCP port 34059
+[INFO] Monitoring Console ready at http://<LAN_IP>:47765/
+[INFO] Waiting for TCP camera sender on port 34059...
+[INFO] TCP camera sender connected.
+[VLM-WORKER] Watching /tmp/tmppxc8z74u/run/pending_trigger.json -> http://127.0.0.1:43195
+[INFO] Initialized Dual-Modal Event Frontend for 160x120
+[STATS][CPU] FPS=24.9 | act=2.31% | baf_ev=443 (ON=206, OFF=237)
+[STATS][CPU] FPS=24.7 | act=2.56% | baf_ev=491 (ON=272, OFF=219)
+[STATS][CPU] FPS=24.7 | act=2.65% | baf_ev=508 (ON=234, OFF=274)
+127.0.0.1 - - [18/Dec/2026 15:42:09] "POST /v1/chat/completions HTTP/1.1" 200 -
+[VLM-ALERT #1] (0.00s) [alert] 模拟告警，仅供测试
+[STATS][CPU] FPS=24.6 | act=2.51% | baf_ev=481 (ON=257, OFF=224)
+[STATS][CPU] FPS=24.6 | act=3.56% | baf_ev=683 (ON=349, OFF=334)
+[CLIP] /tmp/tmppxc8z74u/logs/clips/trig_123_1.mjpg
+[STATS][CPU] FPS=24.6 | act=3.75% | baf_ev=720 (ON=368, OFF=352)
+[INFO] TCP camera sender disconnected.
+[INFO] Waiting for TCP camera sender on port 34059...
+[VLM-WORKER] Stopped.
+[SUMMARY][CPU] Frames=320 | Elapsed=13.16s | AvgFPS=24.31 | AvgEvents/s=0.02 MEv/s (raw=0.02 MEv/s)
+Verified simulated alert, snapshot and 245 video + polarity frames

@@ -1,0 +1,42 @@
+=== 1. Terminology Audit ===
+fatal: not a git repository (or any of the parent directories): .git
+[PASS] Zero forbidden terms.
+=== 2. Build & Unit Tests ===
+make: Nothing to be done for 'all'.
+./build/test_gate
+./build/test_tracker
+Tracker OK
+python3 -B -m unittest discover -s tests
+..............................[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+[WARN] --schedule legacy is deprecated; mapping explicitly to 'event'
+....[CLIP] /tmp/tmpvoekv1oo/trig_1.mjpg
+[CLIP] /tmp/tmpvoekv1oo/trig_2.mjpg
+..........
+----------------------------------------------------------------------
+Ran 44 tests in 3.006s
+
+OK
+=== 3. End-to-End Integration Test ===
+[INFO] Listening for Color JPEG stream on TCP port 60219
+[INFO] Monitoring Console ready at http://<LAN_IP>:38331/
+[INFO] Waiting for TCP camera sender on port 60219...
+[VLM-WORKER] Watching /tmp/tmpdve68o53/run/pending_trigger.json -> http://127.0.0.1:43389
+[INFO] TCP camera sender connected.
+[INFO] Initialized Dual-Modal Event Frontend for 160x120
+[STATS][CPU] FPS=24.9 | act=2.31% | baf_ev=443 (ON=206, OFF=237)
+[STATS][CPU] FPS=24.8 | act=2.56% | baf_ev=491 (ON=272, OFF=219)
+[STATS][CPU] FPS=24.7 | act=2.65% | baf_ev=508 (ON=234, OFF=274)
+127.0.0.1 - - [18/Dec/2026 15:42:27] "POST /v1/chat/completions HTTP/1.1" 200 -
+[VLM-ALERT #1] (0.00s) [alert] 模拟告警，仅供测试
+[STATS][CPU] FPS=24.6 | act=2.51% | baf_ev=481 (ON=257, OFF=224)
+[STATS][CPU] FPS=24.6 | act=3.56% | baf_ev=683 (ON=349, OFF=334)
+[CLIP] /tmp/tmpdve68o53/logs/clips/trig_123_1.mjpg
+[STATS][CPU] FPS=24.6 | act=3.75% | baf_ev=720 (ON=368, OFF=352)
+[INFO] TCP camera sender disconnected.
+[INFO] Waiting for TCP camera sender on port 60219...
+[VLM-WORKER] Stopped.
+[SUMMARY][CPU] Frames=319 | Elapsed=13.14s | AvgFPS=24.29 | AvgEvents/s=0.02 MEv/s (raw=0.02 MEv/s)
+Verified simulated alert, snapshot and 245 video + polarity frames
+=== 4. Token Redaction & Health Check ===
+[PASS] Health check, 401/405 auth gates, POST Bearer write, and audit safety verified.
+=== ALL REGRESSION CHECKS PASSED ===

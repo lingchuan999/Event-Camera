@@ -1,0 +1,244 @@
+{
+  "condition": "C",
+  "records": [
+    {
+      "image_id": "usb-5cc15722ff23",
+      "object_class": "usb",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 246364,
+      "image_sha256": "a4ae4fc1c7fb897d207d842798ec25bd8763682548b06b14bd17655d437d6f08",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 11.934,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"银色外壳\", \"三星芯片\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "银色外壳",
+          "三星芯片"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-28d92e02d2ba",
+      "object_class": "usb",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 84239,
+      "image_sha256": "a89e2b392834b28eddafdea4abbbd0e9ee5f9ce87eb3ef04a04254e0b88413fb",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "model_requests": 2,
+      "elapsed_s": 33.232,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "usb-cc770d75d2e1",
+      "object_class": "usb",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 128885,
+      "image_sha256": "9a76cdfcfdddb62c69d8497328e022e5680a91d62873858e3d1d1ce110d52cbf",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "model_requests": 2,
+      "elapsed_s": 34.175,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "usb-62e6091b66dd",
+      "object_class": "usb",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 70856,
+      "image_sha256": "8367b9123b0d4c78af24527cca989b6c82223686fc58f97f5dbd8b24fea9d449",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 12.649,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色U盘\", \"USB 3.0接口\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色U盘",
+          "USB 3.0接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-a12a533f2377",
+      "object_class": "usb",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 89375,
+      "image_sha256": "107a240091054584517fea3efd05ce053e9e406d1281e019010c3f8afd65920b",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "model_requests": 2,
+      "elapsed_s": 34.024,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "usb-5fe9ec539217",
+      "object_class": "usb",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 90712,
+      "image_sha256": "ee50acb94c49d5fdade0e10b3fa266d40c111417f0ea2890f47a2068d0e9c090",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 10.045,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"SanDisk品牌U\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "SanDisk品牌U"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-6b4994a46a28",
+      "object_class": "phone",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 50164,
+      "image_sha256": "4be6f01432d727c5ad1b53a4d25b95de865fccbaca4e2d15feabcdabfe70c455",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "model_requests": 2,
+      "elapsed_s": 33.048,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "phone-b7e0bac87670",
+      "object_class": "phone",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 118302,
+      "image_sha256": "ffb75874b0e3eb9f63253eb2218db5bc1c032dfa3d67d815f068cf79e7eb8dd9",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 14.484,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"手持设备，黄色保护壳\", \"屏幕显示视频\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "手持设备，黄色保护壳",
+          "屏幕显示视频"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-79ab33f14193",
+      "object_class": "phone",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 160915,
+      "image_sha256": "9ae64715c8a0041e6e16a642845e372b10df59814493fcb6cc711066cf8eb242",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "model_requests": 2,
+      "elapsed_s": 35.166,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "phone-abcf878ecd7f",
+      "object_class": "phone",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 144939,
+      "image_sha256": "824025121697036f7302324f310d9e4e3267e9bfc7402385a04cfa1b64e1889f",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 15.658,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"HTC标志，屏幕显示\", \"右侧有物理按键\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "HTC标志，屏幕显示",
+          "右侧有物理按键"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-40c01f581730",
+      "object_class": "phone",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 157659,
+      "image_sha256": "6aadde43647dc1e53a56d78e6bba8c0f2f0f03753f9f43b292f6126003bb7085",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parse_failed",
+      "finish_reason": null,
+      "model_requests": 2,
+      "elapsed_s": 34.911,
+      "raw": "",
+      "parsed": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "image_id": "phone-eb5c29a3c5fa",
+      "object_class": "phone",
+      "condition": "C_track_multiframe",
+      "frames_sent": 3,
+      "image_bytes": 45524,
+      "image_sha256": "7813f3260d0ce0facc44530bde3b1aa6f42900ea4e816d46af4acff77b032928",
+      "prompt": "任务：复核同一轨迹中的手持物类别。证据帧：共3张原生裁剪，上方从左到右是不同时刻/角度。依据可见外形、接口、颜色与尺度判断，证据不足选未知。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 10.819,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色长方形物体\", \"顶部有摄像头\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色长方形物体",
+          "顶部有摄像头"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"scenario": "no_device", "expected_status": "BLOCKED_HW:no_device", "actual_status": "BLOCKED_HW:no_device", "as_specified": true, "detail": "injected exists=0 readable=0 busy=0 mjpg720p60=0 read_ok=0"}
+{"scenario": "device_busy", "expected_status": "BLOCKED_HW:device_busy", "actual_status": "BLOCKED_HW:device_busy", "as_specified": true, "detail": "injected exists=1 readable=1 busy=1 mjpg720p60=1 read_ok=0"}
+{"scenario": "no_permission", "expected_status": "BLOCKED_HW:no_permission", "actual_status": "BLOCKED_HW:no_permission", "as_specified": true, "detail": "injected exists=1 readable=0 busy=0 mjpg720p60=1 read_ok=0"}
+{"scenario": "unsupported_fmt", "expected_status": "BLOCKED_HW:unsupported_format", "actual_status": "BLOCKED_HW:unsupported_format", "as_specified": true, "detail": "injected exists=1 readable=1 busy=0 mjpg720p60=0 read_ok=0"}
+{"scenario": "normal_negotiate", "expected_status": "READY_FOR_HW", "actual_status": "READY_FOR_HW", "as_specified": true, "detail": "injected exists=1 readable=1 busy=0 mjpg720p60=1 read_ok=1"}
+{"scenario": "capture_error", "expected_status": "BLOCKED_HW:capture_error", "actual_status": "BLOCKED_HW:capture_error", "as_specified": true, "detail": "injected exists=1 readable=1 busy=0 mjpg720p60=1 read_ok=0"}

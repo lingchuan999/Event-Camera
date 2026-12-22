@@ -1,0 +1,686 @@
+candidate,sample_id,source_video,gt_level,subcategory,image_sha256,request_body_sha256,request_bytes,http_status,http_error,valid,level,validation_error,finish_reason,completion_tokens,prompt_tokens,latency_ms,content
+baseline_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,bcc2674fd21c212090cf7b4dbbf473b5c4bdc2fecbb1975e6d032e1d8364e242,37154,200,,True,normal,,stop,35,257,2086.31,"{
+""action"": ""爬行"",
+""description"": ""人员俯身爬行于地面"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,d92975cc4476b447bb701e0ca7ad718f1d0ddb20ce007b5a351a49fbc9bb646c,32610,200,,True,normal,,stop,35,257,1835.51,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,fc89f8d0e8ea124e27b522464011076a601f30ca9aea4cb3aa2a32c8b2aac886,60350,200,,True,normal,,stop,36,257,1859.46,"{
+""action"": ""站立"",
+""description"": ""人员静止站立于室内"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,bb1e78be239ca1fcaa1533bd40fd0637b6f74390189c1b4ec0fed44cd3443cbb,39594,200,,True,normal,,stop,34,257,1805.97,"{
+""action"": ""运动"",
+""description"": ""人员快速移动"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,6d51c53b92aeb76a6f48031665f2b33b79fbf5f6c846ec59fcda5b10287af1fd,41778,200,,True,normal,,stop,35,257,1818.83,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,71a6e9a42ac4be72f290cf9add44b18b71906552ec3310f19c643753a6b94338,39950,200,,True,normal,,stop,33,257,1801.56,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,3fc629573e9eee77307df658fa0c2bb8426e8811852daa97dcad435485deca39,27106,200,,True,normal,,stop,34,257,1691.26,"{
+""action"": ""行走"",
+""description"": ""人员室内行走"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,b062a95b7d553d697375d1d9a6c423fc29d4e44924ed619b15de76bd3177f1d2,37106,200,,True,normal,,stop,35,257,1802.12,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,aaf56c53c4ef8e801867c09f26a549cfddf332af8d65ef15af4e4aff6698f173,32510,200,,True,normal,,stop,36,257,1821.57,"{
+""action"": ""奔跑"",
+""description"": ""人员从门口快速奔跑"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,cd8afdcfd153311afc282fb71f9449a9dc3c43cc103f60105c6d6b1d6906819d,29726,200,,True,normal,,stop,37,257,1895.76,"{
+""action"": ""站立"",
+""description"": ""人员站立于室内，未发生危险"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,b314eec7f9d76191773429776d2fc195031fd6f4b012c468af0cdbc8488d3788,35162,200,,True,normal,,stop,34,257,1836.99,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,a709a02bd315d4f80336c2813d1387939442e707d69d703d3ee4948acd58b7c9,34486,200,,True,normal,,stop,35,257,1867.13,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面上爬行"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,175860c4aaa9d406d119fc18b41722668229f50a47fc6f8c2fd682e7841b223d,40510,200,,True,normal,,stop,34,257,1862.19,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在房间内移动"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,639101511b15f2fb1bc7b5882068bcc2d08038338b89ab883f925b078dbac652,40466,200,,True,normal,,stop,37,257,1936.93,"{
+""action"": ""跳跃"",
+""description"": ""人员从站立姿势快速跳跃至地面"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,7f4558d720bf9191845d6f91670ea5911a088687849d5367841ece1eee82e424,62150,200,,True,normal,,stop,33,257,1835.67,"{
+""action"": ""行走"",
+""description"": ""男子在室内行走"",
+""level"": ""normal"",""target"": ""男子""}"
+baseline_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,bb7e8eab3faf55b10df834312fdfabf84f30bf7a0e11aba0cac46cd8dfced689,61670,200,,True,normal,,stop,35,257,1875.13,"{
+""action"": ""运动"",
+""description"": ""男子在室内进行跑步运动"",
+""level"": ""normal"",""target"": ""男子""}"
+baseline_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,0fb02f7ab80a3cd05f502b5868fe766f9db72287a5cd9e94d38d04b66a132607,37614,200,,True,normal,,stop,33,257,1824.32,"{
+""action"": ""行走"",
+""description"": ""男子在房间内行走"",
+""level"": ""normal"",""target"": ""男子""}"
+baseline_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,abc4ecbce5b4b9ac2fa7c12d5978d5c9f6586e0305ca75de8bdb4ae40ccd7419,36918,200,,True,normal,,stop,35,257,1826.33,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,eee1c97244a41602e86a173dd5e3a2f5b99e285d461914e65f25f1847e9ce27d,31354,200,,True,normal,,stop,37,257,1837.34,"{
+""action"": ""蹲下"",
+""description"": ""人员蹲在门口区域"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,053c2d6dfbdcf2e67ebf4c89fc593b7e05cf6fc29c2e428e21f526596250c96e,40214,200,,True,normal,,stop,36,257,1839.98,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在室内奔跑"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,ed58f39fff55a9babc33cb216e35de4d6218cc0d1d182b7655ff344140ec9b5c,61942,200,,True,normal,,stop,33,257,1829.58,"{
+""action"": ""行走"",
+""description"": ""男子在室内行走"",
+""level"": ""normal"",""target"": ""男子""}"
+baseline_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,545ede62702e81cc64f7bdc0731f209749d7a9b8054abeb72bed7bbe5793f087,60587,200,,True,normal,,stop,33,258,1833.02,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,b936a1eed7e2254a6fd17a4ee85151012f3192bb46989b76988bc0194760b385,40526,200,,True,normal,,stop,35,257,1828.63,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,c0e565a6a1157129b8df528d69a44b2ce3d2088796e27ea8d789cd9dcf1e99e0,60438,200,,True,normal,,stop,35,257,1872.82,"{
+""action"": ""弯腰"",
+""description"": ""画面中人物弯腰查看物品"",
+""level"": ""normal"",""target"": ""人物""}"
+baseline_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,931f85d31fd917d2d5fa4ed46a1e0cd89f60c383fdac5b8d62f764bc83f41685,36114,200,,True,normal,,stop,35,257,1883.81,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身查看桌面物品"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,1328c56c5ae3e9b89ccdba6ad78b3ec8e79fd62ec90a519dac390f9ab6ef16c1,36714,200,,True,normal,,stop,36,257,1881.69,"{
+""action"": ""站立"",
+""description"": ""人员站立于办公区域"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,dfdb62a502cb69e484e0ce6a5b62a3d4d996de3baec760b08f1788c4b747a9d4,28630,200,,True,normal,,stop,36,257,1835.8,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+baseline_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,ba857c01d3741f6edcf6e8f1cf94d6709dc9518005b9a2c8aaa3708563a4c99a,32098,200,,True,normal,,stop,35,257,1817.54,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,ccc21a6724e7c5b0e8f6c45dca778eeaa93da2e63a1c8b4f92a4f5246581fad3,37442,200,,True,normal,,stop,33,257,1801.76,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""}"
+baseline_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,be8c79c372335340ad84c7ab4970d32c410d8b3280be28e28e92524cfd924b4e,41686,200,,True,normal,,stop,35,257,1805.0,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,ac9de119d22617e87fcca3b10f41b54ebf1cdac944e43bc31ec87c0c1f8e9590,27978,200,,True,normal,,stop,35,257,1801.12,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,f6353cd084cb4a510799310aafc4ff396c7ad93ccd76c175d858eabf201a5237,38826,200,,True,normal,,stop,38,257,1881.63,"{
+""action"": ""运动"",
+""description"": ""人员俯身于地面进行运动"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,5ff1514f11a92e1158f6340abac31e999444e9b5c7d90466185f904b5a41670c,38898,200,,True,normal,,stop,36,257,1837.54,"{
+""action"": ""运动"",
+""description"": ""人员俯身向前运动"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,5d874ed74b4930682917902e5c456c607f8794469acff7820f2eefc12505652f,27194,200,,True,normal,,stop,34,257,1776.9,"{
+""action"": ""行走"",
+""description"": ""人员室内行走"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,ebedf76125eb4b0d9515af8adb99cd11ef8d01688458330d476085b9435c3cb8,59674,200,,True,normal,,stop,37,257,1899.94,"{
+""action"": ""站立"",
+""description"": ""男子在室内站立，手持发光物体"",
+""level"": ""normal"",""target"": ""男子""}"
+baseline_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,b715ff05b8ea0631dbb0153bfcf52b7076e4000ef67a597510fe0fe800354fcf,37118,200,,True,normal,,stop,35,257,1823.73,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""
+}"
+baseline_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,e3ef611a933f10a1fec29ee1f30305b260f8ccfeb6aab4a5d9437058a2e68778,31466,200,,True,normal,,stop,36,257,1831.63,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+baseline_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,55a922e32e31c27989b6068c1f2b84e904c43b3aea81d9db6d114e9d2dcfced7,61918,200,,True,normal,,stop,35,257,1807.16,"{
+""action"": ""运动"",
+""description"": ""男子在室内行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+baseline_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,11b9c5d7d144fcc79ecdad4f091008f8ccef89da85e20d59072f537a31b7829d,37842,200,,True,normal,,stop,35,257,1792.5,"{
+""action"": ""行走"",
+""description"": ""男子在房间内行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+baseline_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,21f9bb141012abfd46b0e55757a6ca7d40879b39c2d94655cb8ae82be920e4e9,36418,200,,True,normal,,stop,33,257,1809.63,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,ccd4aff94addd5641a1eb0adf4f5cd4f3c903957ebe82aa77dcda8cfee4fc22a,37203,200,,True,normal,,stop,35,257,1856.01,"{
+""action"": ""爬行"",
+""description"": ""人员俯身爬行于地面"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,47684bce8c7123ca0410bb20632d059b2af7774233019338f9a4f53cd900c4c3,32659,200,,True,normal,,stop,35,257,1799.16,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,961aa233d0d86c84a19527d01ba88b95f1ab10f39c0615a2a788a501e0be8ef5,60399,200,,True,normal,,stop,36,257,1799.53,"{
+""action"": ""站立"",
+""description"": ""人员静止站立于室内"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,a3290a2b894cad08a1b21f2aa36ba4486ee30c9f47de7ce57b3dc863d1befed5,39643,200,,True,normal,,stop,34,257,1754.97,"{
+""action"": ""运动"",
+""description"": ""人员快速移动"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,bcc18be54b2bc945fd5c9ab7d123995112aecf33a44d2319fb56e27b19a6849a,41827,200,,True,normal,,stop,35,257,1782.54,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,67691064d3781bf5de653f358cc679d3b9d80a0c40d9bfb6e54a7eacd5125243,39999,200,,True,normal,,stop,33,257,1772.52,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,10f6093d71207bacd039a821eda710ab0a1dca0d0ff9b107cc93aac1209eaa55,27155,200,,True,normal,,stop,34,257,1681.14,"{
+""action"": ""行走"",
+""description"": ""人员室内行走"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,1db90ed0e67d1ed8c2a20adc4b2c76e974b3fdddac4e62c8f74eb6bee3bf5bdd,37155,200,,True,normal,,stop,35,257,1774.8,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,a6f0149a41d08500eeef4fc3180a0e21ac3c689da963b1a21006bffc4383b380,32559,200,,True,normal,,stop,36,257,1798.48,"{
+""action"": ""奔跑"",
+""description"": ""人员从门口快速奔跑"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,f3ec33924f819cb4441e20becbc4801aa99dcb70247de3e6199c6239c249edea,29775,200,,True,normal,,stop,37,257,1885.74,"{
+""action"": ""站立"",
+""description"": ""人员站立于室内，未发生危险"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,a9ff1f1ae78ff8580c6b23e08a37334de07eb0ab463987f1ed7d28a995dd00f8,35211,200,,True,normal,,stop,34,257,1832.51,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,8765ab96a9a215fa60fcc6fcc48cfd1f60c83a2833f7b920e995c16bb833137f,34535,200,,True,normal,,stop,35,257,1846.08,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面上爬行"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,e913779d204f2af4f16238cad41b2caf2252261e2355316a13abebacec1c3bf8,40559,200,,True,normal,,stop,34,257,1829.33,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在房间内移动"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,474c32f20255e6e335ba8837b0384f36ed2e246fa21280a6ee5f6e8ba8efb9e7,40515,200,,True,normal,,stop,37,257,1891.25,"{
+""action"": ""跳跃"",
+""description"": ""人员从站立姿势快速跳跃至地面"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,b5b7d7dd4b3f512c752a2e48d352e96ecb35419bfe4cf46528081ac6e7327a3c,62199,200,,True,normal,,stop,33,257,1826.92,"{
+""action"": ""行走"",
+""description"": ""男子在室内行走"",
+""level"": ""normal"",""target"": ""男子""}"
+maxlen_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,553852bab3412295555fab9727cab05344f9fca3e880575ff28d1c04cab056bf,61719,200,,True,normal,,stop,35,257,1857.42,"{
+""action"": ""运动"",
+""description"": ""男子在室内进行跑步运动"",
+""level"": ""normal"",""target"": ""男子""}"
+maxlen_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,cf60b84a5d074e082982ce8a9495c5927621c47aa995b9455d9556a7babafbf5,37663,200,,True,normal,,stop,33,257,1808.86,"{
+""action"": ""行走"",
+""description"": ""男子在房间内行走"",
+""level"": ""normal"",""target"": ""男子""}"
+maxlen_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,94f4fbc9fb52dadfa74e1e170942f628730ca6199b4904bacbc7360d88541bcc,36967,200,,True,normal,,stop,35,257,1784.1,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,faaeed17ef602e636e7576a8608945966e86d1a029f89557af60f28c561da3a9,31403,200,,True,normal,,stop,37,257,1832.14,"{
+""action"": ""蹲下"",
+""description"": ""人员蹲在门口区域"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,dbd0a9ac0ff59475a9bb38a32c1d9c0ba63e381d7212c99cadeb8e8734fb7b16,40263,200,,True,normal,,stop,36,257,1814.73,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在室内奔跑"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,e4429e7e437fbf6b52d659fbb39b84ae8208c8e703ac83b8809689203c17d145,61991,200,,True,normal,,stop,33,257,1786.83,"{
+""action"": ""行走"",
+""description"": ""男子在室内行走"",
+""level"": ""normal"",""target"": ""男子""}"
+maxlen_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,0056ddb498d013be0264bbd7eaa39cc96f4543a598878c6510b3f24c0525204a,60636,200,,True,normal,,stop,33,258,1794.17,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,74a04843576ca1f402de216e2b8e2e8136de4ed5fb09535ec49fdfa4fb57debb,40575,200,,True,normal,,stop,35,257,1804.5,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,906d59ff7024752dd489083ddc9ca41ac207918723e17125959f74f28696534d,60487,200,,True,normal,,stop,35,257,1844.41,"{
+""action"": ""弯腰"",
+""description"": ""画面中人物弯腰查看物品"",
+""level"": ""normal"",""target"": ""人物""}"
+maxlen_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,b13d93a8537f89cb0b1f4248fb85cc3ac076150d2f5248b3c5cf91bab3563453,36163,200,,True,normal,,stop,35,257,1834.29,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身查看桌面物品"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,e10dbf709a43eebaeaf53654bd8ea175dee2da3eb1faaea5c95febc129f7e9f6,36763,200,,True,normal,,stop,36,257,1818.56,"{
+""action"": ""站立"",
+""description"": ""人员站立于办公区域"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,b7d997d05fb51c8185125656a05b1b0a1d10169981c99bb9c3352033ed83a6ea,28679,200,,True,normal,,stop,36,257,1810.36,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+maxlen_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,a824a8ba88c345dbb9f17020777ae686251b2b2a8fb557cae916d427b8ff6e08,32147,200,,True,normal,,stop,35,257,1791.94,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,a28774f5b0ed74d030b130669f2ff1944c2e43ed3d1c4a1329f53a60cb111dc8,37491,200,,True,normal,,stop,33,257,1784.94,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""}"
+maxlen_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,8121493e6576696cafb22f0ca6d5304bb24da01daa7a33ad1cf6659e31011e35,41735,200,,True,normal,,stop,35,257,1805.63,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰俯身"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,42bb329816c8080e4e23d17c1cae3860263f61009f22f5c2c8e5b436e83665f4,28027,200,,True,normal,,stop,35,257,1785.87,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰查看地面"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,c4454e0d2ab3d727b1a31eb26b7df256e2557297ce12e0345aed502cb07160ec,38875,200,,True,normal,,stop,38,257,1849.66,"{
+""action"": ""运动"",
+""description"": ""人员俯身于地面进行运动"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,e13b2dc1e4e079572942cf6eabbc20b930b8da223b3d8e217aba40669754fb46,38947,200,,True,normal,,stop,36,257,1796.77,"{
+""action"": ""运动"",
+""description"": ""人员俯身向前运动"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,28ff360584441c2ff3c11079f6e2b539b4dac22b3365368d787e38f2a3254dc4,27243,200,,True,normal,,stop,34,257,1777.63,"{
+""action"": ""行走"",
+""description"": ""人员室内行走"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,c3e7852c31862bc157795c0a5d9b77adcb3c692724d61f9d74b47987b3362593,59723,200,,True,normal,,stop,37,257,1896.84,"{
+""action"": ""站立"",
+""description"": ""男子在室内站立，手持发光物体"",
+""level"": ""normal"",""target"": ""男子""}"
+maxlen_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,724fd6b3fd814956eee929ea7547a8df4f9253e8e686911f11776d812c321894,37167,200,,True,normal,,stop,35,257,1790.08,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""
+}"
+maxlen_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,52083875ef6f85b7c20099852316d346d43448abf30d902051a8e85fdd8c23bc,31515,200,,True,normal,,stop,36,257,1798.71,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+maxlen_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,8b1a553255fcfbfab449e2fc00bbd273f300589e0dba15872e7e921af062e761,61967,200,,True,normal,,stop,35,257,1789.76,"{
+""action"": ""运动"",
+""description"": ""男子在室内行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+maxlen_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,128fd73a6feaa0a1adcbb9efd0ee7b189b94bedeafefb4dace405c3e8535444e,37891,200,,True,normal,,stop,35,257,1776.4,"{
+""action"": ""行走"",
+""description"": ""男子在房间内行走"",
+""level"": ""normal"",""target"": ""男子""
+}"
+maxlen_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,9c8f2af2f8a28ba5e37877abab39c7bccef67fcafd53f4471fb91a0f8e53a06b,36467,200,,True,normal,,stop,33,257,1784.7,"{
+""action"": ""弯腰"",
+""description"": ""人员弯腰动作明显"",
+""level"": ""normal"",""target"": ""人员""}"
+repeat_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,5e690dce9f9da961113cbeaa382c89867fd4b5dfe1813bdb34b3a7ba6ddee426,37178,200,,True,alert,,stop,38,257,2128.41,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面上快速移动，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+repeat_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,00f71507118f226aed95d17bcdf75c5af417964714d89ddef5e5a50020638b9b,32634,200,,True,alert,,stop,37,257,2113.32,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面物体，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+repeat_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,e2c3bd7eccf69c8abb4c3a9c6c2857c484110076c6045271ab625f27020b23a4,60374,200,,True,normal,,stop,34,257,2107.53,"{
+""action"": ""站立"",
+""description"": ""人员静止站立于室内环境"",
+""level"": ""normal"",""target"":""人""}"
+repeat_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,34c474cfd64301b671b71f7f89ab3eb9df0096143ff0b5e182c025e8898b8343,39618,200,,True,normal,,stop,33,257,2035.0,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在室内移动"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,b948b8fba95875b407569f6c0b59911ed99c32f1c45c04c827b96a367207e30e,41802,200,,True,normal,,stop,34,257,2057.56,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前弯腰动作"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,0b85b2f7b122a96b99c77fbbda4fbd7bbe5e5976c4fc47ed3fdc59c025da8bd3,39974,200,,True,alert,,stop,39,257,2182.19,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前探出，疑似跌倒或受伤"",
+""level"": ""alert"",""target"":""人员""}"
+repeat_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,148aaff68489d95bdf30df3630d1bea88e93700f5fad9bcaaf1708003eb4f8a7,27130,200,,True,normal,,stop,31,257,1847.45,"{
+""action"": ""行走"",
+""description"": ""人员室内走动"",
+""level"": ""normal"",""target"":""目标""}"
+repeat_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,3bc4738a2b6d880c9d80bd4e42797355cc21ce02446c471cd492f6de5c17b164,37130,200,,True,normal,,stop,35,257,2124.0,"{
+""action"": ""弯腰"",
+""description"": ""人员正在办公室内弯腰操作物品"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,96b256be1cc611529538bcbcdbff49a9776efaa9b5221b928ef38fb432b18e5c,32534,200,,True,normal,,stop,34,257,2030.37,"{
+""action"": ""奔跑"",
+""description"": ""人员从门口快速进入房间"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,141a09cbb3f2379116b54f8fe9c4d9e0623a03432b9ade54c3d86d4a77ce684d,29750,200,,True,normal,,stop,39,257,2328.18,"{
+""action"": ""站立"",
+""description"": ""人员站在室内空旷房间中，未发生危险行为"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,ac9642c530e23129ad361e15a3895ba09f44c6c2674f4456628dc70e370b67e1,35186,200,,True,warn,,stop,37,257,2171.83,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面物体，疑似危险"",
+""level"": ""warn"",""target"":""人员""}"
+repeat_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,9fef038df4634a53ac541954591585e2a2ec7e14e391039c3f99f1e1e3b47bcb,34510,200,,True,alert,,stop,37,257,2107.39,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面上移动，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+repeat_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,ba51af139662874f72ff6084e00ecd1c98e4ac5b629118f70060197c577c5359,40534,200,,True,normal,,stop,33,257,2028.23,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在房间内移动"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,08eea7641cd10af93c32543370fefca329f008f646ca304e06c31b9655937f96,40490,200,,True,normal,,stop,42,257,2280.82,"{
+""action"": ""跳跃"",
+""description"": ""人员从站立姿势快速下蹲后起跳，动作幅度明显"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,18fade2c2c83bd6e9a01c76bd540a69943239ada81ca028c8dbfeb8224efbac4,62174,200,,True,normal,,stop,33,257,2012.84,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢走动"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,56f2700e275f882c424c2e3eb3a61d3566ed2530a5bdc28ee6d17b2188440a94,61694,200,,True,normal,,stop,33,257,2051.73,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢移动"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,287998b3d4f931aa154f14c414474b2d884b16a8425c604989e2d935f7855093,37638,200,,True,normal,,stop,45,257,2465.96,"{
+""action"": ""行走"",
+""description"": ""男子在房间内沿床边走动，未发生碰撞或倒地等危险情况。"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,d29f130d359ff9777b620a72d863ea478b68c216491d649a5c6e95e419d197a6,36942,200,,True,warn,,stop,40,257,2139.18,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身于地面附近，疑似跌倒或准备起身"",
+""level"": ""warn"",""target"":""人员""}"
+repeat_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,bcea307d508dc61e2f27e48c9ca6a934441fe725642f83c64ed643ae17ae82ea,31378,200,,True,normal,,stop,45,257,2437.43,"{
+""action"": ""蹲下"",
+""description"": ""人员从门口区域向床铺方向移动，身体呈半蹲姿态。"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,42c7c0118943b0a400dc89f85b941daf440351e8b219c76465bebd643f512959,40238,200,,True,normal,,stop,33,257,2055.37,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在室内移动"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,cdfb859e7c6a3030a4bd31ee9b023e8ce31122e476fd95e9fff2fa8a01e93432,61966,200,,True,normal,,stop,33,257,2071.53,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢走动"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,09cb722272eb8cbcb87764ead543f52db0b8fb22459c10a9ade61412c8c30134,60611,200,,True,normal,,stop,36,258,2117.02,"{
+""action"": ""弯腰"",
+""description"": ""人员手持光源在室内低角度活动"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,658c2389db93f962d813a3d67a95605ff2f3926ef6f72fb3436b5378e42c6aab,40550,200,,True,normal,,stop,33,257,2095.84,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前伸手"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,5754090a7dc747ded37192f17eceee91b50d767d33498a4afa8d47713b5121d4,60462,200,,True,normal,,stop,42,257,2405.74,"{
+""action"": ""弯腰"",
+""description"": ""监控人员正在室内弯腰操作设备，无碰撞或倒地危险"",
+""level"": ""normal"",""target"":""监控人员""}"
+repeat_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,d140ccbe251b09bf6e5c56a0c97fca3918151be57724c9ce2e529c6381f6a9c1,36138,200,,True,normal,,stop,34,257,2061.77,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身查看桌面物品"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,fec5c7b92aee3f08b96409cfffddf6e007778514095d0672e3aa0d900fddd007,36738,200,,True,normal,,stop,32,257,1997.22,"{
+""action"": ""站立"",
+""description"": ""人员站在办公桌旁"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,acb5552c4398e387aeb98e4e537070d2d3898fb7b2894599bbf8b3bdb947d292,28654,200,,True,normal,,stop,44,257,2458.35,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊缓慢行走，未发生碰撞或倒地等危险情况。"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,f9c9ed32e9b373623c8a5f9c0b831f2e746905cee07b8cbb8281f4367dba3c57,32122,200,,True,normal,,stop,45,257,2478.06,"{
+""action"": ""弯腰"",
+""description"": ""人员正在室内弯腰查看地面物品，未发生碰撞或倒地等危险行为。"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,9457b8df8518e6a3c8b2dfd011addfaa30360bde5db6dcc91d176f24522b1ca7,37466,200,,True,normal,,stop,34,257,2075.61,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前弯腰动作"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,786a04ac9819626bb62033d46d769905d0c50c33d97fa5c20337e14f70ec23f3,41710,200,,True,normal,,stop,35,257,2153.49,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前弯腰动作明显"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,26b2cb8497896d99c4e885bbfa52eb991585c21e32a0f87dde9ce18c755a021c,28002,200,,True,normal,,stop,36,257,2232.0,"{
+""action"": ""弯腰"",
+""description"": ""人员正在室内低头查看地面或物品"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,cd0e3169b71d46bf660396ba427162b0d6bfcdc1c9add681bfa0a695458caabd,38850,200,,True,alert,,stop,38,257,2198.76,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面快速移动，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+repeat_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,9724fd439478799ff89801b6a4029adf8ac25baddc283c30598e19dd5e7191d2,38922,200,,True,normal,,stop,40,257,2224.97,"{
+""action"": ""爬行"",
+""description"": ""人员俯身快速爬行于室内地面，轨迹明显变化"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,1725f9ef65ccf02b7f7dc3dbcc4650d4009f00bb93631d55423064b915b51fad,27218,200,,True,normal,,stop,32,257,2064.41,"{
+""action"": ""行走"",
+""description"": ""人员室内正常走动"",
+""level"": ""normal"",""target"":""人""}"
+repeat_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,cd4de03ba29e581a854bec103dbe538b1076f8d106e1e79d99373a457a290d42,59698,200,,True,normal,,stop,33,257,2059.61,"{
+""action"": ""站立"",
+""description"": ""男子在室内静止站立"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,2afbc888f48c62f8b4673fb91c28a8c877785b5bf7cf95bf1aafe1e389c0fd4b,37142,200,,True,normal,,stop,42,257,2306.66,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身于地面附近，疑似捡拾物品或调整姿势"",
+""level"": ""normal"",""target"":""人员""}"
+repeat_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,cec557c23da6138e92cd117accfba415a8ea340ae5f9456f806f24978b600483,31490,200,,True,normal,,stop,33,257,2003.53,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊行走"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,8521f163eb6411ec09d6854163b30c9212241e7159a124d39ecde13b07302b51,61942,200,,True,normal,,stop,33,257,1962.54,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢走动"",
+""level"": ""normal"",""target"":""男子""}"
+repeat_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,afa071a728a3a0df31e7bde8eec9a350576257ad733ecdd2eda1ef85a6725127,37866,200,,True,normal,,stop,33,257,2104.44,"{
+""action"": ""行走"",
+""description"": ""男子在房间内正常走动"",
+""level"": ""normal"",""target"":""目标""}"
+repeat_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,5228f1552e80ba7d37e9fb6220bdcd88356558a91e3f069a2edb2669564fdfde,36442,200,,True,normal,,stop,42,257,2301.27,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面物体，疑似捡拾物品或调整姿势"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_001,fall-25,alert,real_fall,f229488b26acadf3dbfdf802b9f58bd5e749a8d3faf1ad83cffc87c56b6e8d84,2dc56e7d6d4c39dea547f9da58e454948c525155af256269a1f461f94f93acfb,37227,200,,True,alert,,stop,38,257,2135.71,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面上快速移动，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+maxlen_repeat_160,ho_002,adl-30,normal,real_hard_negative_adl,173e1c77584cc4cf3eff66c45f3ee8133753e86f04802b9f8abe1b98e8bebfff,1868f47cd29079efaa48262492941049ffcd89d9024ceefa38850851f6e42aa5,32683,200,,True,alert,,stop,37,257,2098.37,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面物体，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+maxlen_repeat_160,ho_003,adl-20,normal,real_hard_negative_adl,535c74cd51e445c9603ff7bbd72587d1a4464011d61b711440ca4b8ae6b264e5,f3338c0bcac764805fc20fbceb70fd1c8bbbdd3c808fee952e12a0bee978d6fe,60423,200,,True,normal,,stop,34,257,2040.06,"{
+""action"": ""站立"",
+""description"": ""人员静止站立于室内环境"",
+""level"": ""normal"",""target"":""人""}"
+maxlen_repeat_160,ho_004,fall-22,alert,real_fall,50125937f8d9eceb1a14b3ac14b9c1fc646baaf71db889f935008c92070ce6fb,5bed0550c6bb9e77c18a627075c9508112fbc9166409fab70debba82b931bb21,39667,200,,True,normal,,stop,33,257,1984.75,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在室内移动"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_005,fall-29,alert,real_fall,5aa4b1d50efe2d0648e71af9bd786c76d1d80ad29434f59bead9fc0ed362855b,01aff0a76d223f8db6ccafa3777da6a1c64b8a4a5c802f7272d664241dfb9d89,41851,200,,True,normal,,stop,34,257,2040.7,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前弯腰动作"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_006,fall-30,alert,real_fall,56fdb4d695953f40c8f22cefd1e923cb6daa2a4778b91c0fc66999c4fe454819,db50923c7433188be64f7826282e2157dfc701061838a5fb1da18a8c7a00b66a,40023,200,,True,alert,,stop,39,257,2192.2,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前探出，疑似跌倒或受伤"",
+""level"": ""alert"",""target"":""人员""}"
+maxlen_repeat_160,ho_007,adl-24,normal,real_hard_negative_adl,17088101c8c22703197878e997e67ecef9628cfce441278dfff4c3ae05aa2417,ff6ab9b140dc6321c0afbaa6f3be0e4b9112cf2f1010d606d4a74f27cf53cd00,27179,200,,True,normal,,stop,31,257,1840.46,"{
+""action"": ""行走"",
+""description"": ""人员室内走动"",
+""level"": ""normal"",""target"":""目标""}"
+maxlen_repeat_160,ho_008,adl-31,normal,real_hard_negative_adl,1e87f85ac29f3361beee1e3fb9983d535048bd11f60704afde2b9d5777b3414d,7aec0fc5627584dad0f746d630b4b7785c0154527544aeba7fbbcfc5ab1e3f92,37179,200,,True,normal,,stop,35,257,2099.83,"{
+""action"": ""弯腰"",
+""description"": ""人员正在办公室内弯腰操作物品"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_009,adl-40,normal,real_hard_negative_adl,4c2c3144e56b34d9ddea774f88b27c6a3c121c5e9128adac3cd9f13f4b338585,7fb1955f22809dd81598401d93b1e37474346c7fcc11335754afd774531a243e,32583,200,,True,normal,,stop,34,257,2060.76,"{
+""action"": ""奔跑"",
+""description"": ""人员从门口快速进入房间"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_010,adl-27,normal,real_hard_negative_adl,eabccd07f4bd40525cf870760f6c90a5db30b4973b61a3aa2ea06615ce669afd,c23dcf81ac9a50f453344410081c5c075c73e7760f988180fe938f4cf1a57407,29799,200,,True,normal,,stop,39,257,2237.53,"{
+""action"": ""站立"",
+""description"": ""人员站在室内空旷房间中，未发生危险行为"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_011,adl-34,normal,real_hard_negative_adl,c8f443675d38eb0aedd20bc411c20d07019f3c94e78c2d52f39e67b12d6ecf17,424c15a6923162e8894479b7b69b29f69f79f0d3ee501a3f5e5b999f3390c926,35235,200,,True,warn,,stop,37,257,2116.16,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面物体，疑似危险"",
+""level"": ""warn"",""target"":""人员""}"
+maxlen_repeat_160,ho_012,adl-35,normal,real_hard_negative_adl,e12c154ccec411c7969a3eac89d6b1aa7fbcc398424c4d9ce57561b333ee200c,595fa3dab56918cf1e7100809d209815c1411a8a3d6722472e2b5b9b75f595b9,34559,200,,True,alert,,stop,37,257,2111.49,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面上移动，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+maxlen_repeat_160,ho_013,fall-20,alert,real_fall,423d76a37a4d1b99710bad8d12f8d0d548aaf7085978eb38728ceadfd504dc4e,4ac676cf2f0f6d551d259c4046bb0f0d4586740f584d502784d290c6a35c5123,40583,200,,True,normal,,stop,33,257,2015.46,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在房间内移动"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_014,fall-16,alert,real_fall,790a2d89425e62a9080b7bee1502c774913bb38f64610652e819d84d4db2178a,a894b8bb8fdae32b3672c396d5818dbe84b8b6eee567fed626da10dde65cae24,40539,200,,True,normal,,stop,42,257,2268.68,"{
+""action"": ""跳跃"",
+""description"": ""人员从站立姿势快速下蹲后起跳，动作幅度明显"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_015,adl-21,normal,real_hard_negative_adl,13200fadb0f17acde3e3ac55f2421f8377efb7280c6155d4164e4e378b84e7db,e86d5f060439907a67b0b8ef684d7c96083fce5a84b8019fe7ce294b4589d56a,62223,200,,True,normal,,stop,33,257,2009.89,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢走动"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_016,adl-23,normal,real_hard_negative_adl,f33cb368f0fce0b5f157f41081fd9f499eaf6655ec8865873b78ecf207def3ef,fc5ec33ebd6aed28f09f650a872171f48f3e6243dadc21cae4dd7dfefa001115,61743,200,,True,normal,,stop,33,257,2013.59,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢移动"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_017,adl-36,normal,real_hard_negative_adl,3b385d087212dfc14958b56c43596c53e76feccf99de80ade9bfafa61f8c69c0,3142d05e648a232103e3bd646df9fc9b16ced0fa6c3ff6ad9234981c4cff44cb,37687,200,,True,normal,,stop,43,257,2546.57,"{
+""action"": ""行走"",
+""description"": ""男子在房间内沿床边走动，未发生碰撞或倒地等危险"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_018,fall-23,alert,real_fall,7e16faf5d831603eb74708bf1b0f2ccf28feac4806285df050e7755da152ce0e,d821842e2bbc2e38bcfd6425653e05738aefd846b214afa4c81463ee6ed5138f,36991,200,,True,warn,,stop,40,257,2165.65,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身于地面附近，疑似跌倒或准备起身"",
+""level"": ""warn"",""target"":""人员""}"
+maxlen_repeat_160,ho_019,adl-38,normal,real_hard_negative_adl,4288ec65d7c33287bc5d177cd790cf2b2865853eba5fbf26679f53b2245a8bc0,09f31838dc66519e4c68d3ac0c9b572c26340169b23c93a5496c219a11e6822c,31427,200,,True,normal,,stop,45,257,2444.42,"{
+""action"": ""蹲下"",
+""description"": ""人员从门口区域向床铺方向移动，身体呈半蹲姿态。"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_020,fall-24,alert,real_fall,08cdabe33f0fb2d1b8c58073ac517ac9bc6acc3cdc1ffc64ef0749ce431b33b5,1438555f45aa36f3cd43b8ca736ca2cc20704af1948643239ffb40e062389439,40287,200,,True,normal,,stop,33,257,2048.68,"{
+""action"": ""奔跑"",
+""description"": ""人员快速在室内移动"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_021,adl-18,normal,real_hard_negative_adl,31816b47abb08b7463dc0ee3c17ad501fb827d1bf9772e9787e02bad4d1cd84d,6e2ff7ff4531f0319714480994d257290ac5d2efcef657615a8fd193110b0fc3,62015,200,,True,normal,,stop,33,257,2017.17,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢走动"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_022,adl-17,normal,real_hard_negative_adl,cbe8fd15bfaa20a5e811c26f26c397474bef975abddefc90e3d80097a1ba3f22,3331e6bf99803b6f8233f8194a19478910529436f54015f89ff598407d075c92,60660,200,,True,normal,,stop,36,258,2132.46,"{
+""action"": ""弯腰"",
+""description"": ""人员手持光源在室内低角度活动"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_023,fall-28,alert,real_fall,28168549da8070ec7496d668f0eddbc9d9e11142e05e4e6bebeb08793f8166b6,c126b8a2c43a158c9cea2a93e75475272d70b6fad57aab88a8bc69d63854561f,40599,200,,True,normal,,stop,33,257,2100.51,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前伸手"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_024,adl-16,normal,real_hard_negative_adl,017803c1174c8231523772bd2340ee1019491553f4415730e9828ce868a64c87,b0dc755cb93534e7fd9ee797a13d6e5e6cfcff32ae61f1277c92e6ff4d85aeae,60511,200,,True,normal,,stop,42,257,2374.6,"{
+""action"": ""弯腰"",
+""description"": ""监控人员正在室内弯腰操作设备，无碰撞或倒地危险"",
+""level"": ""normal"",""target"":""监控人员""}"
+maxlen_repeat_160,ho_025,adl-33,normal,real_hard_negative_adl,12f7838669fc818a1e5026351be241ee3c20af7aeec56080773985ad7493a569,b45360bbc7bfcaf4c55e61d3820d7dddb5beb98b8d1f732df8be93f628244459,36187,200,,True,normal,,stop,34,257,2076.2,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身查看桌面物品"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_026,adl-32,normal,real_hard_negative_adl,881c6cadd0348b5f65a9900d866a155f27fe3aa44c73e307278ac23552b973fb,407e68d2db3a8578d57eca3a067209dbb1406e281d07806033c906881f89413e,36787,200,,True,normal,,stop,32,257,2004.86,"{
+""action"": ""站立"",
+""description"": ""人员站在办公桌旁"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_027,adl-28,normal,real_hard_negative_adl,df2b4cdd65c54043f60f5d1a242415527821c06f6f1e7c646c008a9ad48d6c6f,7b2f8722078ae8c48a01fb891626be2002d7ac29004e0ff0d58fc556601e8a7e,28703,200,,True,normal,,stop,42,257,2494.35,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊缓慢行走，未发生碰撞或倒地等危险"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_028,adl-39,normal,real_hard_negative_adl,02e15ea6e6fad816f319039e7115ab29bdf030e1fa87608d783d5be6ebca486a,d7bb05004822001a5b5d68a34bb25f36bcadce7131efc07df2a073fde071662a,32171,200,,True,normal,,stop,39,257,2173.6,"{
+""action"": ""弯腰"",
+""description"": ""人员正在室内弯腰查看地面物品，未发生碰撞或倒地等"",""level"":""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_029,fall-17,alert,real_fall,02d4a571e12be934a32a9a27f1d1ee871e6e3146f2471589c09f62d571993233,99a93293496581b327cbdc2e2fc200130cd7c2423e1543dcf721019076e18116,37515,200,,True,normal,,stop,34,257,2014.98,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前弯腰动作"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_030,fall-26,alert,real_fall,11a987f0e89efef388f2bc538286e91ccec7693c9de5f5b2a0b91b968d8471e7,5451233701cfa5a3369064fe7b4e8298ffeb1dd86999e912048e99521b1c7a06,41759,200,,True,normal,,stop,35,257,2147.26,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身向前弯腰动作明显"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_031,adl-29,normal,real_hard_negative_adl,66b8b73469e831070b5eaaf8ef9442d18663fc351867f7297904c3d5d80f791c,5cb50226810276161ce2d4e71aba7aadb2fd4af9275d8f3415b29c2f057fb066,28051,200,,True,normal,,stop,36,257,2203.53,"{
+""action"": ""弯腰"",
+""description"": ""人员正在室内低头查看地面或物品"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_032,fall-18,alert,real_fall,6cd70b75a75d1b259e1241e6365c290727f137cfc4f11b924323b9cf958d9f6f,25891b92ec03d509039fff8e1a00364039f2d35a7565a7f11958ebede821a0a6,38899,200,,True,alert,,stop,38,257,2118.3,"{
+""action"": ""爬行"",
+""description"": ""人员俯身在地面快速移动，疑似危险"",
+""level"": ""alert"",""target"":""人员""}"
+maxlen_repeat_160,ho_033,fall-27,alert,real_fall,9e536fb1297e659b507b7f5f8ca09104d287aefb3b70eb9d2d017686a1cebae3,a5f44f3a444ede27770d36f76c5f751d4f36754ee496880f0a7d04b3c5075f92,38971,200,,True,normal,,stop,40,257,2182.71,"{
+""action"": ""爬行"",
+""description"": ""人员俯身快速爬行于室内地面，轨迹明显变化"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_034,adl-25,normal,real_hard_negative_adl,13ff677f3fca2d82c0456fb82dff992b9c89ecc6147dd4f529d3893ca6c70d27,34ab2df3ef101cbecfbcb30e16ac6156665ca3049d3f8483b36a79eccca2d6d8,27267,200,,True,normal,,stop,32,257,2045.66,"{
+""action"": ""行走"",
+""description"": ""人员室内正常走动"",
+""level"": ""normal"",""target"":""人""}"
+maxlen_repeat_160,ho_035,adl-19,normal,real_hard_negative_adl,20a37373e3504c0886c0d17218fa214f966bd4babaca9974d627c4191e6d45ef,7ae6501032037e4c768f9ce12932af12f5480bc230de1b74931a2f6b27f9ef4b,59747,200,,True,normal,,stop,33,257,2050.87,"{
+""action"": ""站立"",
+""description"": ""男子在室内静止站立"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_036,fall-19,alert,real_fall,e5530053284a54ef2c3ded5b340daffeee05b1a99c3da4c2c97b3d03b04e0bea,8b16db30b79375739178408d443c06866b9802abe821387fd3bcf5f114983709,37191,200,,True,normal,,stop,42,257,2264.82,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身于地面附近，疑似捡拾物品或调整姿势"",
+""level"": ""normal"",""target"":""人员""}"
+maxlen_repeat_160,ho_037,adl-26,normal,real_hard_negative_adl,47beabad80c22f45a0ca838532431a223285d7f05b4fb07052b59e65ced6d6cb,88b5b3f811b0f578f48365b9093bbeb5784de78c1695afaead7e548049042d70,31539,200,,True,normal,,stop,33,257,1986.29,"{
+""action"": ""行走"",
+""description"": ""男子在室内走廊行走"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_038,adl-22,normal,real_hard_negative_adl,840aba593cb73bdbafee763e6eeb2f4eeb98e45084259e52cd190972dba3b142,6d4ef0136873adb740a67b0244f747831d9070953b88019a448657f2b422d741,61991,200,,True,normal,,stop,33,257,1944.18,"{
+""action"": ""行走"",
+""description"": ""男子在室内缓慢走动"",
+""level"": ""normal"",""target"":""男子""}"
+maxlen_repeat_160,ho_039,adl-37,normal,real_hard_negative_adl,a0e6034f18249b395170d8d832dfdad4375df12136ed475d7a0ab332fac8c399,a808f755c5f3181775560d598600f43bce76231a3f26df3265e80923d0c50fb3,37915,200,,True,normal,,stop,33,257,2097.68,"{
+""action"": ""行走"",
+""description"": ""男子在房间内正常走动"",
+""level"": ""normal"",""target"":""目标""}"
+maxlen_repeat_160,ho_040,fall-21,alert,real_fall,07c6a155fa97d47800d95a34d9ddf3b2bc9ede6ed4bc53609f89d44637729a2a,d6916a34fef6f79441a8581bc615195ea87a1321fddee5b0da431af55c26aa7e,36491,200,,True,normal,,stop,42,257,2298.4,"{
+""action"": ""弯腰"",
+""description"": ""人员俯身靠近地面物体，疑似捡拾物品或调整姿势"",
+""level"": ""normal"",""target"":""人员""}"

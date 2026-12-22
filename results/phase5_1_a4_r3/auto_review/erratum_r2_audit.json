@@ -1,0 +1,37 @@
+{
+  "source": "results/phase5_1_a4_r2/qwen_audit/qwen_static_eval.json",
+  "records": 60,
+  "model_requests": 36,
+  "quality_rejected": 24,
+  "selection_mode": "user_selected=True (static single/multi-view probes)",
+  "conditions": {
+    "neutral": {
+      "n": 12,
+      "requests": 12,
+      "quality_reject": 0
+    },
+    "packet": {
+      "n": 12,
+      "requests": 12,
+      "quality_reject": 0
+    },
+    "mid": {
+      "n": 12,
+      "requests": 12,
+      "quality_reject": 0
+    },
+    "small": {
+      "n": 12,
+      "requests": 0,
+      "quality_reject": 12
+    },
+    "small_nohint": {
+      "n": 12,
+      "requests": 0,
+      "quality_reject": 12
+    }
+  },
+  "abc_records": 36,
+  "abc_requests": 36,
+  "erratum": "R2 audit is 60 records, 36 real HTTP requests and 24 quality-gate rejections; earlier handoff wording '48 条记录仅 12 张图' is corrected here. These static probes used user_selected=True and are listed separately from R3 automatic review."
+}

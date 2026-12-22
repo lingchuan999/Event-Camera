@@ -1,0 +1,293 @@
+{
+  "condition": "A",
+  "records": [
+    {
+      "image_id": "usb-5cc15722ff23",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 91087,
+      "image_sha256": "d36345019aac368e35e8227df42e7a3152a78028ef1c011c2115d3d3bcc15ec3",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 2.099,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"金属外壳\", \"绿色电路板\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "金属外壳",
+          "绿色电路板"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-28d92e02d2ba",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 30992,
+      "image_sha256": "7d90328f861d2517886d9f24a9028a4bed5cbd1042e80f1414ba17565ce45df5",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.533,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"银色金属外壳\", \"8GB容量标识\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "银色金属外壳",
+          "8GB容量标识"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-cc770d75d2e1",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 48323,
+      "image_sha256": "1bc38dbea4866ceaf89e638e4d34a9f7a0be4b47f67b35c7005fd04c1b55d49a",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.761,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"SanDisk品牌U\", \"金属外壳\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "SanDisk品牌U",
+          "金属外壳"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-62e6091b66dd",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 24464,
+      "image_sha256": "eed87968870d85517e66234e0009fcd1944a02c925cbabc1b409d6131fe2df8a",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.619,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"黑色三星U盘\", \"USB接口\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "黑色三星U盘",
+          "USB接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-a12a533f2377",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 31861,
+      "image_sha256": "da9996ef772a516ad215832c4bf39b01e5a02035c36b8bb9d25f46cd5bc983e1",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 2.039,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"银色金属外壳\", \"USB接口\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "银色金属外壳",
+          "USB接口"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "usb-5fe9ec539217",
+      "object_class": "usb",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 33684,
+      "image_sha256": "c7f8cd634a2cd4a8f03dbc162b535384e7617f26d6f679d69ea7c5b0a52a5cc9",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.713,
+      "raw": "{\"track_id\": 1, \"label\": \"U盘\", \"visible_evidence\": [\"银色金属外壳\", \"SanDisk品牌\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "U盘",
+        "visible_evidence": [
+          "银色金属外壳",
+          "SanDisk品牌"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-6b4994a46a28",
+      "object_class": "phone",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 21194,
+      "image_sha256": "23d30b14510b8c0544499ee6c7ae2690e11cb8cd7a2efe7aecb4a7e45df2a597",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.519,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色手机正面\", \"顶部前置摄像头\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色手机正面",
+          "顶部前置摄像头"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-b7e0bac87670",
+      "object_class": "phone",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 45052,
+      "image_sha256": "0aea4c9748d00c6752d66e10e2ce0d860dc36b1a0e7bf16cc0a55904c5b4aff5",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.518,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黄色保护壳\", \"屏幕显示视频\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黄色保护壳",
+          "屏幕显示视频"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-79ab33f14193",
+      "object_class": "phone",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 62643,
+      "image_sha256": "934b2e99d5678bf5f7c78294b159441f59712e51d970dc3b2c55aa4add9d040f",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.86,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"粉色手机\", \"黑色屏幕\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "粉色手机",
+          "黑色屏幕"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-abcf878ecd7f",
+      "object_class": "phone",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 53473,
+      "image_sha256": "6f28c606d0afd48527ee3e9db6b8e17ec10ee99b85e32a992cb477d0cfa24cf6",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.409,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色手机\", \"屏幕显示照片\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色手机",
+          "屏幕显示照片"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-40c01f581730",
+      "object_class": "phone",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 59573,
+      "image_sha256": "07a0fdb94357adb426699f3e0bc76b464d334c356df85721247c22c17e6eaab2",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.85,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"屏幕显示手机图像\", \"手持设备外形\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "屏幕显示手机图像",
+          "手持设备外形"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    },
+    {
+      "image_id": "phone-eb5c29a3c5fa",
+      "object_class": "phone",
+      "condition": "A_original_prompt",
+      "frames_sent": 1,
+      "image_bytes": 16388,
+      "image_sha256": "3ef5b175f301e9c2dd17f3bfb6231cd4626c083d41f03b91cc52c44dd7689988",
+      "prompt": "任务：复核手持物类别。检测器候选标签（可能错误，不是正确答案）：手机。依据可见外形、接口、颜色与尺度判断。只输出JSON：{\"track_id\": 1, \"label\": \"手机|U盘|钥匙|遥控器|耳机盒|其他|未知\", \"visible_evidence\": [\"依据1\", \"依据2\"], \"cannot_distinguish\": false}",
+      "stage": "parsed",
+      "finish_reason": null,
+      "model_requests": 1,
+      "elapsed_s": 1.712,
+      "raw": "{\"track_id\": 1, \"label\": \"手机\", \"visible_evidence\": [\"黑色长方形物体\", \"顶部有圆形开孔\"], \"cannot_distinguish\": false}",
+      "parsed": {
+        "track_id": 1,
+        "label": "手机",
+        "visible_evidence": [
+          "黑色长方形物体",
+          "顶部有圆形开孔"
+        ],
+        "cannot_distinguish": false
+      },
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,1722 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-16T15:29:38.248318+00:00",
+    "host": "jetson-desktop",
+    "arch": "aarch64",
+    "git_commit": "N/A",
+    "git_branch": "N/A",
+    "command": "benchmarks/evaluate_vlm_v3.py infer --blind-dir results/phase3_5/20261216_p35/vlm_v3_blind --vlm-port 18098 --modes A,B,C,D,text_only,image_only,shuffled_pair --preds-path results/phase3_5/20261216_p35/vlm_v3_preds.json",
+    "config": {
+      "modes": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "text_only",
+        "image_only",
+        "shuffled_pair"
+      ],
+      "count": 80,
+      "seed": 2026,
+      "max_tokens": 160
+    },
+    "config_hash": "1892eb8364c5abfc",
+    "jetpack": "# R36 (release), REVISION: 4.4, GCID: 41062509, BOARD: generic, EABI: aarch64, DATE: Mon Jun 16 16:07:13 UTC 2025",
+    "cuda": "N/A",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "power_mode": "NV Power Mode: MAXN_SUPER",
+    "source_sha256": {
+      "src/event_sim.cpp": "29d325d1255ff6277ebdbcec2838fd1b14ab93bee0a48f269493d7143e8d3825",
+      "src/event_cuda.cu": "c9746415db37de576f1356a021cd3ee075acb4d3ae81fc78f5ffef82b1260ebe",
+      "src/event_cuda.h": "1642f9eb9669ff2151cd6bbbfff9f90df58d4de14c5112a3378cce5db8060438",
+      "src/scheduler.h": "3f7bd91482f1829e814cbf9adde1dd8a9c43d2b429010a92a6e26ab4faa149e0",
+      "src/tracker.h": "2086bded9b04b3923c82a1963dd5441cca6c377fd73020d72225ca2cd275d3c7",
+      "src/trt_detector.cpp": "e97305bdf9ff5a679180dea1794a825fdd11453d64ed3848ed7af1e918932081"
+    },
+    "model_sha256": {
+      "models/vlm/Qwen3.5-2B-Q4_K_M.gguf": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+      "models/vlm/mmproj-Qwen3.5-2B-F16.gguf": "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
+    }
+  },
+  "real_dataset_gap_notice": {
+    "real_normal_available": 40,
+    "real_warn_public_available": 0,
+    "real_alert_public_available": 0,
+    "note": "No authorized real-world warn/alert incident clips exist in ~/datasets; synthetic visual-only clips are strictly isolated in partition='synthetic_regression'."
+  },
+  "modes": {
+    "A": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9124,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.483,
+          "p95": 1.623,
+          "p99": 1.647
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.476,
+          "p95": 1.533,
+          "p99": 1.971
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 19,
+            "warn": 0,
+            "alert": 1,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 39,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 1,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.393,
+          0.607
+        ],
+        "macro_f1": 0.2241,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.478,
+          "p95": 1.605,
+          "p99": 1.647
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 19,
+            "warn": 0,
+            "alert": 1,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 39,
+            "fn": 0,
+            "precision": 0.5063,
+            "recall": 1.0,
+            "f1": 0.6723,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 1,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    },
+    "B": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9124,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.482,
+          "p95": 1.534,
+          "p99": 1.593
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.47,
+          "p95": 1.508,
+          "p99": 1.524
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.393,
+          0.607
+        ],
+        "macro_f1": 0.2222,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.479,
+          "p95": 1.53,
+          "p99": 1.592
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    },
+    "C": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9124,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.471,
+          "p95": 1.551,
+          "p99": 1.58
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.456,
+          "p95": 1.564,
+          "p99": 1.718
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.393,
+          0.607
+        ],
+        "macro_f1": 0.2222,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.457,
+          "p95": 1.564,
+          "p99": 1.648
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    },
+    "D": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9124,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.462,
+          "p95": 1.58,
+          "p99": 1.677
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.477,
+          "p95": 1.528,
+          "p99": 1.599
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.393,
+          0.607
+        ],
+        "macro_f1": 0.2222,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.477,
+          "p95": 1.578,
+          "p99": 1.631
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    },
+    "text_only": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 1.0,
+        "latency_s": {
+          "p50": 0.398,
+          "p95": 0.404,
+          "p99": 0.407
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 40
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 0,
+            "fp": 0,
+            "fn": 40,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0876
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 1.0,
+        "latency_s": {
+          "p50": 0.398,
+          "p95": 0.402,
+          "p99": 0.403
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 20
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 20
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0458
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 1.0,
+        "latency_s": {
+          "p50": 0.398,
+          "p95": 0.403,
+          "p99": 0.405
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 40
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 20
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 20
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 0,
+            "fp": 0,
+            "fn": 40,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0876
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    },
+    "image_only": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9124,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.369,
+          "p95": 1.491,
+          "p99": 1.579
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.365,
+          "p95": 1.393,
+          "p99": 1.452
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.393,
+          0.607
+        ],
+        "macro_f1": 0.2222,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.367,
+          "p95": 1.488,
+          "p99": 1.55
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    },
+    "shuffled_pair": {
+      "real_normal_only": {
+        "samples": 40,
+        "accuracy": 1.0,
+        "accuracy_ci95": [
+          0.9124,
+          1.0
+        ],
+        "macro_f1": 1.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 0,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.483,
+          "p95": 1.535,
+          "p99": 1.672
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "alert": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "synthetic_regression_only": {
+        "samples": 40,
+        "accuracy": 0.0,
+        "accuracy_ci95": [
+          0.0,
+          0.0876
+        ],
+        "macro_f1": 0.0,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.479,
+          "p95": 1.533,
+          "p99": 1.645
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 0,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 0,
+            "tp": 0,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      },
+      "combined_diagnostic_only": {
+        "samples": 80,
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.393,
+          0.607
+        ],
+        "macro_f1": 0.2222,
+        "alert_downgraded_to_warn": 0,
+        "alert_missed_to_normal": 20,
+        "request_fail_rate": 0.0,
+        "latency_s": {
+          "p50": 1.481,
+          "p95": 1.535,
+          "p99": 1.645
+        },
+        "confusion_matrix": {
+          "normal": {
+            "normal": 40,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "warn": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          },
+          "alert": {
+            "normal": 20,
+            "warn": 0,
+            "alert": 0,
+            "error": 0
+          }
+        },
+        "per_class": {
+          "normal": {
+            "support": 40,
+            "tp": 40,
+            "fp": 40,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6667,
+            "recall_ci95": [
+              0.9124,
+              1.0
+            ]
+          },
+          "warn": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "alert": {
+            "support": 20,
+            "tp": 0,
+            "fp": 0,
+            "fn": 20,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recall_ci95": [
+              0.0,
+              0.1611
+            ]
+          }
+        },
+        "fp_per_hour_extrapolation": "PROHIBITED (balanced set; use continuous recording only)"
+      }
+    }
+  }
+}
