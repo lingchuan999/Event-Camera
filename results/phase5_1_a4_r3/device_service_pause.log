@@ -32,3 +32,17 @@ NO_PROJECT_PORTS
 NO_CAMERA_USERS
 --- project procs ---
 NO_PROJECT_PROCS
+
+timestamp=2026-12-22T08:56:21Z
+ACTION=user said 关闭设备; stopped project services; full poweroff NOT performed (sudo requires password, polkit denies remote shutdown)
+PRE: device uptime 11 min after reboot; all six ec-* services active
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled
+ec-health            active=inactive enabled=enabled
+ec-private           active=inactive enabled=enabled
+ec-serve             active=inactive enabled=enabled
+ec-web@lan           active=inactive enabled=enabled
+ec-web@private       active=inactive enabled=enabled
+NO_PROJECT_PORTS
+NO_CAMERA_USERS
+NO_PROJECT_PROCS
