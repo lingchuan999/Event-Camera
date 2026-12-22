@@ -83,3 +83,10 @@ results/phase5_1_a2/handheld/inputs/
 results/phase5_1_a2/handheld/crops/
 results/phase5_1_a2/fall_stream_unit/
 results/phase5_1_a2/no_evidence_unit/
+
+# Local archives, agent scratch, and regenerable/raw test work artifacts
+archive/
+.workbuddy/
+results/phase3_5/**/samples.jsonl
+results/phase5_1_a3/work/
+

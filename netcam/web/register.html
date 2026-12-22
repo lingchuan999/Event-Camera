@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>注册 · EventCamera 监控</title>
+<style>
+  :root { color-scheme: light dark; }
+  a { color: #2563d8; font-weight: 600; text-underline-offset: 3px; }
+  footer { text-align:center; font-size:14px; margin-top:14px; }
+  main { min-width:0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: grid; place-items: center;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #1b1f24; padding: 24px;
+  }
+  main { width: min(380px, 100%); background: #fff; border: 1px solid #e2e5ea;
+         border-radius: 12px; padding: 28px 24px; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  p.sub { margin: 0 0 20px; color: #5b6470; font-size: 14px; }
+  label { display: block; margin-bottom: 14px; font-size: 14px; color: #3a424d; }
+  input {
+    width: 100%; margin-top: 6px; padding: 11px 12px; font-size: 16px;
+    border: 1px solid #cfd5dd; border-radius: 8px; background: #fff; color: inherit;
+  }
+  input:focus-visible { outline: 2px solid #2f6fed; outline-offset: 1px; }
+  button {
+    width: 100%; padding: 12px; font-size: 16px; font-weight: 600; border: 0;
+    border-radius: 8px; background: #2f6fed; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: progress; }
+  p.msg { margin: 14px 0 0; font-size: 14px; min-height: 1.5em; color: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    a { color:#94baff; }
+    body { background: #14171c; color: #e8eaed; }
+    main { background: #1c2026; border-color: #2c323a; }
+    p.sub, label { color: #a9b1bb; }
+    input { background: #14171c; border-color: #3a424d; color: #e8eaed; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>注册监控账号</h1>
+  <p class="sub">每个邀请码可注册一个观看账号，24 小时内有效。注册后可在电脑和手机上使用同一账号。</p>
+  <form id="form">
+    <label>邀请码
+      <input id="invite" name="invite" autocomplete="off" placeholder="粘贴管理员提供的一次性邀请码" required autocapitalize="none" spellcheck="false">
+    </label>
+    <label>用户名或邮箱
+      <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="64" placeholder="3–64 个字符" autocapitalize="none" spellcheck="false">
+    </label>
+    <label>设置密码
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="至少 12 个字符">
+    </label>
+    <label>确认密码
+      <input id="confirm" type="password" autocomplete="new-password" required placeholder="再次输入密码">
+    </label>
+    <button id="submit" type="submit">注册账号</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+  <footer>已有账号？ <a href="/login.html">返回登录</a></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const username = $('username').value.trim(), password = $('password').value;
+  if (password !== $('confirm').value) {
+    $('msg').textContent = '两次输入的密码不一致。';
+    $('confirm').focus();
+    return;
+  }
+  $('msg').textContent = '';
+  $('submit').disabled = true;
+  try {
+    const res = await fetch('/api/v1/auth/register', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username, password, invite: $('invite').value.trim()})
+    });
+    if (res.status === 201) {
+      try { sessionStorage.setItem('ec_signup_name', username); } catch {}
+      location.replace('/login.html#registered');
+      return;
+    }
+    $('msg').textContent = (await res.json()).message || '注册失败。';
+  } catch {
+    $('msg').textContent = '连接中断，请先尝试使用新账号登录。';
+  } finally {
+    $('submit').disabled = false;
+  }
+});
+</script>
+</body>
+</html>

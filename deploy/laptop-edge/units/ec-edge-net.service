@@ -1,0 +1,12 @@
+[Unit]
+Description=EventCamera dedicated public HTTPS transport
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=%h/.local/share/eventcamera/edge
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --socket=%t/ec-edge.sock --state=%h/.local/share/eventcamera/edge/node.state --statedir=%h/.local/share/eventcamera/edge
+Restart=always
+RestartSec=8
+UMask=0077
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

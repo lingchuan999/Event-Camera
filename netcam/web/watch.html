@@ -143,6 +143,14 @@
     button { background: #1c2026; border-color: #3a424d; }
     .empty, .msg, .card small { color: #a9b1bb; }
   }
+  #overlayToggle[aria-pressed="true"] { color: #fff; background: #176750; border-color: #176750; }
+  #overlayHint { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+  .stage #fsExit { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .stage.expanded #fsExit { display: inline-flex; align-items: center; }
+  .stage.expanded { position: fixed; inset: 0; z-index: 30; margin: 0; width: 100%;
+    height: 100vh; height: 100dvh; max-height: none; max-width: none;
+    border-radius: 0; aspect-ratio: auto; }
+  html.video-expanded, html.video-expanded body { overflow: hidden; overscroll-behavior: none; }
 </style>
 </head>
 <body>
@@ -163,11 +171,12 @@
       <button type="button" class="tier" id="tier-live" data-tier="live" aria-pressed="false">检测与事件</button>
     </div>
     <span class="spacer"></span>
-    <button type="button" id="overlayToggle" aria-pressed="true">物品叠加</button>
+    <button type="button" id="overlayToggle" aria-pressed="true" aria-describedby="overlayHint">物品框</button>
     <button type="button" id="fullscreen" aria-pressed="false">全屏</button>
     <button type="button" id="retry">重试</button>
   </div>
 
+  <p id="overlayHint" role="status"></p>
   <div class="stage-wrap" id="stageWrap">
     <div class="stage" id="stageBox">
       <canvas id="stage" width="1280" height="720" aria-label="实时监控画面"></canvas>
@@ -834,22 +843,44 @@ $('retry').onclick = () => {
   startPlayback(currentTier, 'retry');
 };
 
-$('fullscreen').onclick = async () => {
-  try {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else if (stageBox.requestFullscreen) {
-      await stageBox.requestFullscreen();
-    }
-  } catch (_) {}
-};
-$('fsExit').onclick = async () => {
-  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-};
-document.addEventListener('fullscreenchange', () => {
-  const on = !!document.fullscreenElement;
+// Canvas cannot use a video element's native full-screen-only APIs.
+function nativeStage() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+function setExpanded(on) {
+  stageBox.classList.toggle('expanded', on);
+  document.documentElement.classList.toggle('video-expanded', on);
   $('fullscreen').setAttribute('aria-pressed', String(on));
   $('fullscreen').textContent = on ? '退出全屏' : '全屏';
+  requestAnimationFrame(() => {
+    lastTrackGeometryKey = '';
+    renderObjectTracks();
+    $(on ? 'fsExit' : 'fullscreen').focus({preventScroll:true});
+  });
+}
+async function exitStage() {
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (nativeStage() && exit) {
+    try { await exit.call(document); } catch (_) { showToast('请用浏览器的退出全屏按钮'); }
+  }
+  if (!nativeStage()) setExpanded(false);
+}
+$('fullscreen').onclick = async () => {
+  if (stageBox.classList.contains('expanded')) return exitStage();
+  // Keep the viewport-sized fallback even if native fullscreen is unavailable,
+  // rejected, or silently ignored by an embedded browser.
+  setExpanded(true);
+  const enter = stageBox.requestFullscreen || stageBox.webkitRequestFullscreen;
+  if (enter && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+    try { await enter.call(stageBox); } catch (_) { /* viewport fallback active */ }
+  }
+};
+$('fsExit').onclick = exitStage;
+for (const name of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(name, () => setExpanded(nativeStage() === stageBox));
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageBox.classList.contains('expanded')) exitStage();
 });
 
 $('logout').onclick = async () => {
@@ -953,12 +984,20 @@ function overlayActive() {
 function updateOverlayToggle() {
   const on = overlayActive();
   overlayToggle.setAttribute('aria-pressed', String(on));
-  overlayToggle.textContent = on ? '物品叠加：开' : '物品叠加：关';
+  const label = on ? '物品框：开' : '物品框：关';
+  if (overlayToggle.textContent !== label) overlayToggle.textContent = label;
+  const count = objectFeedStale() ? 0 : objectTracks.length;
+  const hint = !on ? '已隐藏物品框，后台识别仍在运行。'
+    : count ? '已显示 ' + count + ' 个物品框，可点按方框重新识别。'
+    : '物品框已开启，暂无可标注的物品。识别到手持 U 盘或手机时会显示。';
+  const text = hint + (currentTier === 'live' ? ' 检测画面自带的框不受此开关控制。' : '');
+  if ($('overlayHint').textContent !== text) $('overlayHint').textContent = text;
 }
 overlayToggle.onclick = () => {
   overlayPref = !overlayActive();
   updateOverlayToggle();
   renderObjectTracks();
+  showToast($('overlayHint').textContent);
 };
 
 function sourceAreaForFrame() {

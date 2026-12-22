@@ -98,6 +98,8 @@
       this.controller = controller;
       try {
         const resp = await fetch(this.url, {
+          // Preserve the multipart envelope for our own frame parser on WebKit.
+          headers: { Accept: 'application/octet-stream' },
           credentials: 'same-origin',
           cache: 'no-store',
           signal: controller.signal,

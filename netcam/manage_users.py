@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from netcam.registration import invite, locked, save
 from netcam.auth import ROLE_ADMIN, ROLE_VIEWER, hash_password  # noqa: E402
 
 
@@ -28,14 +29,6 @@ def load(path: Path) -> dict:
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
     return {"users": []}
-
-
-def save(path: Path, data: dict):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
-    os.chmod(path, 0o600)
 
 
 def read_password() -> str:
@@ -56,6 +49,7 @@ def main():
     p.add_argument("--config", required=True)
     sub = p.add_subparsers(dest="action", required=True)
 
+    sub.add_parser("invite", help="issue a one-use viewer code valid for 24 hours")
     add = sub.add_parser("add", help="add or update a user")
     add.add_argument("username")
     add.add_argument("--role", choices=[ROLE_VIEWER, ROLE_ADMIN], default=ROLE_VIEWER)
@@ -67,6 +61,14 @@ def main():
 
     args = p.parse_args()
     path = Path(args.config)
+    if args.action == "invite":
+        print(invite(path))
+        return
+    with locked(path):
+        manage(path, args)
+
+
+def manage(path, args):
     data = load(path)
     users = {u["username"]: u for u in data.get("users", [])}
 

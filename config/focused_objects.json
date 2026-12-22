@@ -1,0 +1,13 @@
+{
+  "evidence": {
+    "min_frame_gap_ms": 150.0,
+    "min_crop_side": 32,
+    "min_effective_pixels": 2048,
+    "min_detail_score": 0.02,
+    "max_frames": 3,
+    "min_frames_strong": 2
+  },
+  "tracker": {
+    "focused_objects": true
+  }
+}

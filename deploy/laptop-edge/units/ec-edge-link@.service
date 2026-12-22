@@ -1,0 +1,11 @@
+[Unit]
+Description=EventCamera encrypted %i upstream
+StartLimitIntervalSec=0
+[Service]
+EnvironmentFile=%h/.local/share/eventcamera/site/%i.env
+ExecStart=/usr/bin/ssh -NT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ServerAliveCountMax=2 -o ConnectTimeout=5 -L 127.0.0.1:${PORT}:127.0.0.1:18444 ${TARGET}
+Restart=always
+RestartSec=4
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

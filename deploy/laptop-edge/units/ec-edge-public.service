@@ -1,0 +1,16 @@
+[Unit]
+Description=EventCamera HTTPS publishing
+Wants=ec-edge-net.service ec-edge-web.service
+After=ec-edge-net.service ec-edge-web.service
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=%h/.local/share/eventcamera/site
+ExecStart=/bin/bash publish.sh
+Restart=always
+RestartSec=20
+StandardOutput=truncate:%t/ec-edge-public.log
+StandardError=inherit
+UMask=0077
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

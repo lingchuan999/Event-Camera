@@ -332,6 +332,7 @@ class ObjectTrack:
 
 @dataclass
 class TrackerConfig:
+    focused_objects: bool = False
     occlusion_recover_s: float = 1.0      # short occlusion keeps the same track
     retire_after_s: float = 1.0
     rebuild_link_s: float = 5.0           # re-appearance after timeout linked for generation
@@ -398,6 +399,11 @@ class ObjectTrackManager:
             if now < tr.last_source_ms:
                 # Out-of-order frame: ignore for tracking.
                 continue
+            # Background colour alone must not keep motion fragments alive.
+            if self.cfg.focused_objects and not (
+                    (tr.user_selected or tr.review.confirmed_label in ("U盘", "手机"))
+                    and now - tr.last_source_ms <= 800):
+                present.discard(key)
             if key in present:
                 # Seen by the presence re-check (context still matches): keep
                 # the same identity/label, do not treat as occluded/lost.
@@ -429,6 +435,13 @@ class ObjectTrackManager:
             if not isinstance(raw, dict):
                 self._note_drop("malformed")
                 continue
+            if self.cfg.focused_objects:
+                source = raw.get("source")
+                if source != "user_roi" and not (persons and (
+                        source == "hand_motion" or
+                        (source == "detector" and raw.get("label_hint") == "cell phone"))):
+                    self._note_drop("outside_focus")
+                    continue
             cand = dict(raw)
             cand.setdefault("frame_w", frame_w)
             cand.setdefault("frame_h", frame_h)
@@ -476,6 +489,17 @@ class ObjectTrackManager:
                 tr = self.tracks[key]
                 self._update_track(tr, cand, cb, persons, now, frame_w, frame_h)
             else:
+                if self.cfg.focused_objects and len(self.tracks) >= 3:
+                    if cand.get("source") != "user_roi":
+                        self._note_drop("focus_limit")
+                        continue
+                    victims = [t for t in self.tracks.values()
+                               if not t.user_selected and t.key not in used_tracks]
+                    if not victims:
+                        self._note_drop("focus_limit")
+                        continue
+                    self._retire(min(victims, key=lambda t: (t.review.confirmed, t.last_seen_ms)),
+                                 now, "manual_priority")
                 tr = self._create_track(camera_id, session_id, cand, cb, persons, now,
                                         frame_w, frame_h,
                                         user_selected=cand.get("source") == "user_roi")
@@ -759,6 +783,10 @@ class ObjectTrackManager:
             tr = self.tracks.get(key)
             if tr is None:
                 continue
+            if self.cfg.focused_objects and not tr.user_selected:
+                if (tr.occluded or tr.state != "confirmed" or not tr.review.confirmed
+                        or tr.review.confirmed_label not in ("U盘", "手机")):
+                    continue
             aged_s = round(tr.age_s, 3)
             tracks.append({
                 "track_key": key,
@@ -794,6 +822,10 @@ class ObjectTrackManager:
                 "notified_label": tr.review.notified_label,
                 "uncertainty_reason": tr.review.uncertainty_reason,
             })
+        if self.cfg.focused_objects:
+            tracks.sort(key=lambda item: (not self.tracks[item["track_key"]].user_selected,
+                                          -item["last_seen_ms"], -item["age_s"]))
+            tracks = tracks[:2]
         payload = {
             "updated_mono_ms": round(float(now_ms), 2),
             "camera_id": self._active_scope[0] if self._active_scope else "",

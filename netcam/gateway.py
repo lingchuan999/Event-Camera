@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from netcam.registration import register
 from netcam.auth import (  # noqa: E402
     ROLE_ADMIN,
     ROLE_VIEWER,
@@ -421,10 +422,11 @@ def make_handler(state: GatewayState):
             return "req_" + secrets.token_hex(6)
 
         def _send_json(self, status: int, payload: dict, extra_headers: dict | None = None):
-            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            body = b"" if status == 204 else json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
+            if status != 204:
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
@@ -458,7 +460,7 @@ def make_handler(state: GatewayState):
                     return value
             return ""
 
-        def _authenticate(self):
+        def _authenticate(self, *, page=False):
             """Return the session, or None after sending a 401.
 
             Only the HttpOnly cookie and an explicit Authorization header are accepted;
@@ -469,6 +471,13 @@ def make_handler(state: GatewayState):
                 auth_header = self.headers.get("Authorization", "")
                 if auth_header.lower().startswith("bearer "):
                     token = auth_header[7:].strip()
+            if page and (not token or not state.sessions.resolve(token)):
+                self.send_response(303)
+                self.send_header("Location", "/login.html")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
             if not token:
                 self._error(401, "unauthorized", "authentication required")
                 return None
@@ -530,6 +539,12 @@ def make_handler(state: GatewayState):
                 if path == "/api/v1/health" and method == "GET":
                     self._send_json(200, state.health())
                     self._audit(None, 200, started)
+                    return
+                if path == "/register.html" and method == "GET":
+                    self._serve_page("register.html", started, require_auth=False)
+                    return
+                if path == "/api/v1/auth/register" and method == "POST":
+                    self._register_viewer(started)
                     return
                 if path == "/api/v1/auth/login" and method == "POST":
                     self._handle_login(started)
@@ -623,6 +638,30 @@ def make_handler(state: GatewayState):
                 self._audit(session, 500, started)
 
         # -- handlers ------------------------------------------------------
+        def _register_viewer(self, started):
+            self.close_connection = True
+            if (self.headers.get_content_type() != "application/json"
+                    or self.headers.get("Sec-Fetch-Site") == "cross-site"
+                    or self.headers.get("Transfer-Encoding")):
+                self._error(403, "forbidden", "请从监控注册页提交。")
+                return
+            try:
+                if not 0 < int(self.headers.get("Content-Length", 0)) <= 4096:
+                    raise ValueError
+                body = json.loads(self._read_body())
+            except (ValueError, RecursionError):
+                self._error(400, "bad_request", "注册请求格式错误。")
+                return
+            try:
+                register(state.users.path, body)
+            except (ValueError, UnicodeError) as error:
+                self._error(400, "registration_failed", str(error) if type(error) is ValueError
+                            else "注册信息格式错误。")
+                self._audit(None, 400, started)
+                return
+            self._send_json(201, {"registered": True})
+            self._audit(None, 201, started)
+
         def _handle_login(self, started: float):
             try:
                 body = json.loads(self._read_body() or b"{}")
@@ -633,6 +672,7 @@ def make_handler(state: GatewayState):
             username = str(body.get("username", ""))
             password = str(body.get("password", ""))
             device_name = str(body.get("device_name", ""))[:64] or "unnamed-device"
+            state.users.reload()  # The LAN and private gateways share an atomic user file.
             session = state.sessions.login(username, password, device_name,
                                            client_ip=self.client_address[0])
             if session is None:
@@ -1077,7 +1117,12 @@ def make_handler(state: GatewayState):
                 path=redact_query(self.path), connect_mono=round(connect_mono, 6),
             )
             self.send_response(200)
-            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            # WebKit may consume multipart responses before fetch() can read
+            # the frame headers. The JS player parses the same wire bytes itself.
+            raw_bytes = self.headers.get("Accept", "").strip() == "application/octet-stream"
+            self.send_header("Vary", "Accept")
+            self.send_header("Content-Type", "application/octet-stream" if raw_bytes
+                             else "multipart/x-mixed-replace; boundary=frame")
             self.send_header("Cache-Control", "no-cache, no-store")
             self.send_header("Pragma", "no-cache")
             self.send_header("Connection", "close")
@@ -1236,9 +1281,10 @@ def make_handler(state: GatewayState):
         def _serve_page(self, name: str, started: float, require_auth: bool):
             session = None
             if require_auth:
-                session = self._authenticate()
+                redirect = name == "watch.html" and "text/html" in self.headers.get("Accept", "")
+                session = self._authenticate(page=redirect)
                 if session is None:
-                    self._audit(None, 401, started)
+                    self._audit(None, 303 if redirect else 401, started)
                     return
             path = Path(state.args.web_root) / name
             if not path.is_file():

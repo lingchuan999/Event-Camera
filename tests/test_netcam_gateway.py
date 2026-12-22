@@ -383,6 +383,19 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(self.h.request("/api/v1/status", token=token)[0], 401)
 
     # -- stream headers -----------------------------------------------------
+    def test_webkit_fetch_receives_unmodified_frame_envelope(self):
+        token, _ = self.h.login("viewer1", "viewer-password-1")
+        req = urllib.request.Request(self.h.url("/api/v1/stream/live"))
+        req.add_header("Authorization", f"Bearer {token}")
+        req.add_header("Accept", "application/octet-stream")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            self.assertEqual(resp.headers.get_content_type(), "application/octet-stream")
+            self.assertEqual(resp.headers.get("Vary"), "Accept")
+            self.assertEqual(resp.readline().strip(), b"--frame")
+            headers = b"".join(resp.readline() for _ in range(8))
+            self.assertIn(b"Content-Length:", headers)
+            self.assertIn(b"X-Frame-Seq:", headers)
+
     def test_stream_relays_frame_headers(self):
         token, _ = self.h.login("viewer1", "viewer-password-1")
         req = urllib.request.Request(self.h.url("/api/v1/stream/live"))
