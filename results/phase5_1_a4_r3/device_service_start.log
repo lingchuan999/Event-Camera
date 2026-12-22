@@ -7,3 +7,12 @@ PORTS: 18080 backend, 18081 isolated VLM, 18443 LAN gateway, 18444 loopback priv
 HEALTH: status=ok backend_reachable=true stream_state=online ai_state=online
 LOCAL_HTTP_CHECK: health=200 login_page=200 (self-signed TLS, browser warning expected)
 NOTE: no credentials or device addresses stored in this log; no code/config changed
+
+timestamp=2026-12-22T11:36:17Z
+ACTION=user said 开服服务，上线; started six ec-* user services
+PRE: all six inactive; no project ports/camera users
+POST: all six active=running enabled=enabled
+HEALTH: status=ok backend_reachable=true stream_state=online ai_state=online
+LOCAL_HTTP_CHECK: health=200 login_page=200 (self-signed TLS)
+PORTS: 18080/18081/18443/18444 listening; /dev/video0 held by event_sim
+NOTE: no code/config changes; no credentials/addresses stored
