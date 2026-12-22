@@ -35,11 +35,14 @@ datasets/
 # Generated at deploy time
 deploy_manifest.json
 
-# Phase 5.0 credentials: the camera URL/password and the gateway user database must never
-# be committed. Only the .example template is tracked.
+# Phase 5.0 credentials: the camera URL/password, TLS keys, and user databases must never
+# be committed. Only .example templates are tracked.
 config/camera.env
 config/users.json
+**/users.json
 *.env
+*.pem
+*.key
 !config/camera.env.example
 !deploy/laptop-edge/*.env.example
 

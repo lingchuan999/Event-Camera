@@ -1,5 +1,5 @@
 {
-  "vlm_url": "http://192.168.1.83:18099",
+  "vlm_url": "http://<REDACTED_VLM_HOST>:18099",
   "models": {
     "models": [
       {

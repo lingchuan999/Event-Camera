@@ -31,7 +31,7 @@
     ]
   },
   "vlm_probe": {
-    "url": "http://192.168.1.83:18099",
+    "url": "http://<REDACTED_VLM_HOST>:18099",
     "available": true,
     "detail": "HTTP 200"
   },

@@ -8,10 +8,10 @@
 
 | 模块 | 最终选型 | 关键参数与选型依据 |
 |---|---|---|
-| **边缘计算平台** | **NVIDIA Jetson Orin Nano Developer Kit Super** | `MAXN_SUPER` 模式（最高 67 TOPS INT8）、6 核 ARMv8.2 CPU、**7.4 GiB 统一内存**（空闲 ~5.7 GiB）、467 GB NVMe SSD（可用 437 GB） |
-| **底层软件栈** | **JetPack 6.2.1 (L4T R36.4.4)** | Ubuntu 22.04.5 LTS、CUDA 12.6、cuDNN 9.3、TensorRT 10.3.0、OpenCV 4.5.4 (C++/Python) |
-| **摄像头硬件** | **罗技 C922 Pro Stream USB 免驱摄像头（720p @ 60fps）** | 即插即用 UVC 免驱，720p/60fps MJPG 色彩与清晰度高，显著利于端侧 2B VLM 语义理解；需通过 `v4l2-ctl` 关闭自动对焦与低光动态降帧并固定曝光，减少假事件（脚本同时保留对 OV9782 120fps 的兼容） |
-| **过渡调试源** | **笔记本 `/dev/video0`（MJPG 推流）+ 合成场景** | 通过 USB 虚拟网卡（0.33 ms 延迟）直连 Jetson，摄像头到货前即可完成全部软件与模型联调 |
+| **边缘计算平台** | **NVIDIA Jetson Orin Nano Developer Kit Super** | `MAXN_SUPER` 模式（最高 67 TOPS INT8）、6 核 ARMv8.2 CPU、**7.4 GiB 统一内存**（空闲 ~5.1 GiB）、467 GiB NVMe SSD（可用 415 GiB） |
+| **底层软件栈** | **JetPack 6.2.1 (L4T R36.4.4)** | Ubuntu 22.04.5 LTS、CUDA 12.6.68、cuDNN 9.3、TensorRT 10.3.0、OpenCV 4.8.0 (C++) / 4.5.4 (Python) |
+| **摄像头硬件** | **罗技 C922 Pro Stream USB 免驱摄像头（720p @ 60fps）** | 已接入实机（`USB 046d:085c`，`/dev/video0` + ALSA `card 0`），即插即用 UVC 免驱；需通过 `v4l2-ctl` 关闭自动对焦与低光动态降帧并固定曝光，减少假事件（脚本同时保留对 OV9782 120fps 的兼容） |
+| **过渡调试源** | **笔记本 `/dev/video0`（MJPG 推流）+ 合成场景** | 通过 USB 虚拟网卡（0.33 ms 延迟）直连 Jetson，用于无实物或离线回归联调 |
 
 ---
 

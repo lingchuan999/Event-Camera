@@ -30,10 +30,10 @@ EventCamera/
 | 组件 | 实机规格 / 版本 | 说明 |
 |---|---|---|
 | 计算平台 | Jetson Orin Nano Super（7.4 GiB 统一内存 + 3.7 GiB Swap） | L4T R36.4.4（`5.15.148-tegra`, `aarch64`），467 GiB NVMe |
-| 加速与视觉栈 | CUDA 12.6.68 · TensorRT 10.3.0 · OpenCV 4.5.4 | USB 连接默认网段 `192.168.55.1`（`ssh jetson`） |
+| 加速与视觉栈 | CUDA 12.6.68 · TensorRT 10.3.0 · OpenCV 4.8.0（C++）/ 4.5.4（Python） | USB 连接默认网段 `192.168.55.1`（`ssh jetson`） |
 | 摄像头与麦克风 | Logitech C922 Pro Stream Webcam（USB `046d:085c`） | 已接入 `/dev/video0` 与 ALSA `card 0`（USB Audio） |
-| 推理模型 | `yolo11n_fp16.engine`（8.3 MiB）· `Qwen3.5-2B-Q4_K_M.gguf`（1.2 GiB）+ `mmproj-F16`（638 MiB）· `yamnet.tflite`（16 MiB） | 本地 `llama.cpp`（`08c00f2`），详见 [models/README.md](models/README.md) |
-| 线上服务拓扑 | 6 个用户级 systemd 单元（`ec-camera` / `ec-web@lan` / `ec-web@private` / `ec-private` / `ec-serve` / `ec-health`） | 运行于 `~/.local/share/eventcamera/live-r3`，模板见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md) |
+| 推理模型 | `yolo11n_fp16.engine`（8.23 MiB）· `Qwen3.5-2B-Q4_K_M.gguf`（1.19 GiB）+ `mmproj-F16`（637.28 MiB）· `yamnet.tflite`（15.32 MiB） | 本地 `llama.cpp`（`08c00f2`），完整清单见 [models/README.md](models/README.md) |
+| 线上服务拓扑 | 6 个用户级 systemd 单元（`ec-camera` / `ec-web@lan` / `ec-web@private` / `ec-private` / `ec-serve` / `ec-health`） | 运行于 `~/.local/share/eventcamera/live-r3`（按需启停），模板见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md) |
 
 ## 网络监控网关与最新进展（Phase 5.0 / 5.1）
 
@@ -86,7 +86,7 @@ EventCamera/
 > - **原速 5m×3 全部未达标**：`73.579% / 84.950% / 80.602%`（各 299 完整秒），三轮均 0 漏帧、0 重复、0 空秒，最长连续低秒恒为 1；其余六项通过，触发均为 `99 = 99+0+0`；
 > - **30 分钟 INTERRUPTED**：仅运行 `1251.54 s`（目标 `1800 s`，缺口 30.5%）、`66363` 帧；`soak_summary.json` 的 `PASS` 与 `actual_elapsed_s=0.0` 属脚本未正常收尾产物，**不作为验收依据**；
 > - **2 小时 NOT_RUN**；**两小时无 JSON 终态失败目标 NOT_RUN**（中断轮出现 1 次 JSON 失败、1 次重试未恢复，长时 JSON 可靠性尚未验证）；
-> - **不得宣称告警可靠，不得把告警作为唯一安全手段**；C922 Pro 未到货（`BLOCKED_HW`）。
+> - **不得宣称告警可靠，不得把告警作为唯一安全手段**；截至该阶段测试时 C922 Pro 尚未到货（`BLOCKED_HW`）。
 
 > [!TIP]
 > **Phase 4.7 接管收尾：回放等价性根因修复、配置审计修复与完整验收（2026-12-18，冻结实验提交 `5d5b8b4`，加固提交 `83f9ae3`，详见 [docs/phase4-7-report.md](docs/phase4-7-report.md) 与 [docs/phase4-7-takeover.md](docs/phase4-7-takeover.md)）**：
@@ -102,7 +102,7 @@ EventCamera/
 > - **2h 压测告警与错误全量复核**：`2377 = 2373 + 2 覆盖(23→24, 337→338) + 2 失败(22, 336)`；14/14 录像三件套（MJPG/CSV/zlib `.events`）与 22/22 抓拍全通过；定位 2 次失败为 `max_tokens=160` 截断并直接引发全部 2 次覆盖，定位 175/208/275 漂移根因为右下角红色事件图被误读及同图下 Prompt 变动；
 > - **实机启动与压测配置统一 + 210 组合 A–E 完整对照**：消除 `run_jetson.py` 两处 YOLOv8n 硬编码，默认统一 `YOLO11n-640` 且缺引擎严禁静默回退；**210/210** 组合（105 `unlimited` + 105 `source`）全部完成，MOT17 省推理 `40.4–52.0%`、静止省 `91.3%`、能耗降 `15.1–68.8%`，全部 GT 序列 Recall 降幅 `≤0.57 pp`、IDF1 降幅 `≤1.00 pp`；
 > - **40 条全新未见独立留出集盲测**：280/280 零解析失败；Mode E 纯文字召回 `0.0%` 证明零泄露；Mode A 严格 `alert` 召回 `46.7%` / 困难负样本误报 `4.0%`；Mode D 二分类异常召回 `66.7%`；
-> - **硬件与三分类状态声明**：Logitech C922 Pro 当前未接入（硬件阻塞待验证），真实 `warn` 独立来源仍为 `0`（不宣称三分类能力与生产就绪）。
+> - **硬件与三分类状态声明**：截至该阶段测试时 Logitech C922 Pro 尚未接入（硬件阻塞待验证），真实 `warn` 独立来源仍为 `0`（不宣称三分类能力与生产就绪）。
 
 </details>
 
@@ -114,7 +114,7 @@ EventCamera/
 bash scripts/start_vlm_event_camera.sh synth
 ```
 
-等模型加载完成，打开 [Jetson 监控台](http://jetson-usb:8080/)。左侧显示目标、轨迹和像素速度，右侧显示事件帧、时间表面或彩色叠加。按 Ctrl+C 结束本次运行。启动程序只管理自己的子进程，端口已占用时会报告冲突。
+等模型加载完成，打开调试监控台 `http://192.168.55.1:8080/`（本地调试端口，无鉴权；正式带账号认证的网络监控台请通过 `netcam/gateway.py` 监听的 `18443`/`18444` 端口访问，详见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md)）。左侧显示目标、轨迹和像素速度，右侧显示事件帧、时间表面或彩色叠加。按 Ctrl+C 结束本次运行。启动程序只管理自己的子进程，端口已占用时会报告冲突。
 
 | 笔记本终端命令 | 输入 | 本地视觉语言模型 |
 |---|---|---|
@@ -165,7 +165,7 @@ make -j2
 make test
 ```
 
-模型权重不进 Git。安装脚本会核验 Qwen3.5-2B Q4_K_M 和 F16 视觉投影文件的 SHA-256。推理使用单个并行槽位，关闭额外提示缓存池。服务模板 `scripts/event-camera.service` 供摄像头验收后按需配置为 systemd 用户服务，默认不安装、不启用。
+模型权重不进 Git。`bash scripts/build_trt_engine.sh` 默认构建 `yolo11n_fp16.engine`（详见 [models/README.md](models/README.md)）；`setup_vlm.sh` 会核验 Qwen3.5-2B Q4_K_M 和 F16 视觉投影文件的 SHA-256。推理使用单个并行槽位，关闭额外提示缓存池。旧版单服务模板 `scripts/event-camera.service` 仅作历史参考；当前正式 6 单元常驻服务部署见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md)。
 
 ## 自检与压测
 

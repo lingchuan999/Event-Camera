@@ -9,12 +9,12 @@ Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
 --- ip -br addr ---
 lo               UNKNOWN        127.0.0.1/8 ::1/128 
 enp7s0           DOWN           
-wlp8s0           UP             192.168.1.26/24 2409:8a1e:6011:f6e0:c6c0:cdab:90b8:8c93/64 2409:8a1e:6011:f6e0:d26d:5446:1259:e9b6/64 fe80::366e:9651:4901:6b18/64 
-tailscale0       UNKNOWN        100.70.87.98/32 fd7a:115c:a1e0::722a:5763/128 fe80::f0ab:4358:b71f:b63a/64 
-docker0          DOWN           172.17.0.1/16 
-Mihomo           UNKNOWN        198.18.0.1/30 fdfe:dcba:9876::1/126 fe80::1b50:2657:c2dc:96d8/64 
+wlp8s0           UP             <REDACTED_LAN_IPV4>/24 <REDACTED_IPV6_1>/64 <REDACTED_IPV6_2>/64 <REDACTED_LINK_LOCAL>/64 
+tailscale0       UNKNOWN        <REDACTED_TAILSCALE_IPV4>/32 <REDACTED_TAILSCALE_IPV6>/128 <REDACTED_LINK_LOCAL>/64 
+docker0          DOWN           <REDACTED_DOCKER_IPV4>/16 
+Mihomo           UNKNOWN        <REDACTED_PROXY_IPV4>/30 <REDACTED_PROXY_IPV6>/126 <REDACTED_LINK_LOCAL>/64 
 --- ip route get 192.168.55.1 ---
-192.168.55.1 via 198.18.0.2 dev Mihomo table 2022 src 198.18.0.1 uid 1000 
+192.168.55.1 via <REDACTED_PROXY_GW> dev Mihomo table 2022 src <REDACTED_PROXY_IPV4> uid 1000 
     cache 
 --- ssh jetson ---
 Connection closed by 192.168.55.1 port 22
