@@ -41,6 +41,7 @@ config/camera.env
 config/users.json
 *.env
 !config/camera.env.example
+!deploy/laptop-edge/*.env.example
 
 # Phase 5.0 recordings and rotated logs stay on the device.
 recordings/

@@ -1,14 +1,42 @@
-# EventCamera
+# EventCamera · Jetson 双模态监控台
+
+在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLO 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块与网络监控网关（`netcam`）。输入是彩色视频，系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图，时间分辨率受输入帧率限制。
+
+**快速导航**：[文档总索引](docs/README.md) · [系统架构](docs/architecture.md) · [API 参考](docs/api-reference.md) · [总体技术路线](ROADMAP.md) · [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) · [笔记本边缘部署](deploy/laptop-edge/README.md) · [10 秒合成演示](docs/jetson-demo.webm)
+
+![Jetson 合成输入下的监控台](docs/dashboard.png)
+
+## 仓库结构
+
+```text
+EventCamera/
+├── src/                  # C++/CUDA 事件模拟、TensorRT 检测、追踪、触发门控与 VLM 研判服务
+├── netcam/               # Phase 5.0/5.1 网络监控网关、鉴权、注册、录像与 Web 播放器
+├── config/               # 关注目标过滤配置 (focused_objects.json) 与相机配置模板
+├── deploy/laptop-edge/   # 笔记本双上行边缘代理、局域网与 Tailscale Funnel 部署模板
+├── scripts/              # Jetson 安装、部署、启动、压测、相机自检与回滚脚本
+├── benchmarks/           # MOT17 / KITTI 公开数据集评测与对照实验脚本
+├── tools/                # 统一验收复算器、浏览器实测与 Phase 5.0/5.1 离线评测工具
+├── tests/                # C++ 与 Python 单元测试、浏览器冒烟与端到端集成测试
+├── docs/                 # 架构、API 与各阶段完整技术报告（详见 docs/README.md）
+├── results/              # 阶段性汇总指标与脱敏证据（大体积原始日志/图像已 .gitignore）
+└── models/               # 模型权重说明（.onnx/.engine/.gguf 不进 Git）
+```
+
+## 网络监控网关与最新进展（Phase 5.0 / 5.1）
+
+- **分档流与 Web 监控台（Phase 5.0-R4）**：支持 `/api/v1/stream/raw`（1280×720）、`/sd`（640×360）与 `/live`（彩色+事件并排），提供 `login.html` / `register.html` / `watch.html`、会话鉴权与单次邀请码注册。
+- **手持目标与语义复核增强（Phase 5.1 A1–A4-R3）**：新增时序跌倒检测、小目标提示词与告警去重、关注目标过滤（`config/focused_objects.json`）、持续手持目标追踪与异步 VLM 复核；详见 [Phase 5.1-A4-R3 报告](docs/phase5-1-a4-r3-report.md) 与 [操作指南](docs/phase5-1-a4-r3-operator-guide.md)。
+- **边缘转发部署**：支持通过笔记本 USB/Wi-Fi 双上行隧道与 Tailscale Funnel 提供局域网/公网 HTTPS 访问，详见 [deploy/laptop-edge/README.md](deploy/laptop-edge/README.md)。
+
+<details>
+<summary><strong>历史阶段验收结论与数据勘误声明（Phase 3.5 – Phase 5.0-R4，点击展开）</strong></summary>
 
 > [!WARNING]
 > **Phase 3.5 历史数据更正说明**：为保证科研与工程可信度，特此标注以下旧阶段（Phase 2 / Phase 3）已知评测局限（原始历史文件均保留只读存档，新修复实测见 `results/phase3_5/` 与 [docs/phase3-5-conclusion.md](docs/phase3-5-conclusion.md)）：
 > 1. 旧版 VLM v2 评测数值（`docs/vlm-evaluation-v2.md`）受 Prompt 类别描述泄露、合成图文字标记及自动 ROI 真值回退影响，不可作为严格盲测准确率结论；
 > 2. 旧版 720P 稳定性报告（`results/phase3/stability_720p.json`）中的 `drop_rate_pct` 为硬编码常量 `0.0`；
-> 3. 旧版 Phase 2 A–E 实验（`results/phase2/pipeline_abcde.json`）仅对 `rep == 1` 记录检测与追踪精度。 · Jetson 双模态监控台
-
-在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLOv8n 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块。输入是彩色视频。系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图。时间分辨率受输入帧率限制。
-
-[10 秒合成演示](docs/jetson-demo.webm) · [系统架构](docs/architecture.md) · [第一阶段性能报告](docs/performance-report.md) · [第二阶段总结](docs/phase2-conclusion.md) · [第三阶段总结](docs/phase3-conclusion.md) · [阶段 3.5 最终验收报告](docs/phase3-5-acceptance.md) · [Phase 4 报告](docs/phase4-report.md) · [Phase 4.5 报告](docs/phase4-5-report.md) · [Phase 4.6 报告](docs/phase4-6-report.md) · [Phase 4.7 报告](docs/phase4-7-report.md) · [Phase 4.8 报告](docs/phase4-8-report.md) · [Phase 5.0-R3 报告](docs/phase5-0-r3-report.md) · [Phase 5.0-R4 报告](docs/phase5-0-r4-report.md) · [总体技术路线](ROADMAP.md)
+> 3. 旧版 Phase 2 A–E 实验（`results/phase2/pipeline_abcde.json`）仅对 `rep == 1` 记录检测与追踪精度。
 
 > [!WARNING]
 > **Phase 5.0-R2 历史说明勘误（2026-12-19，详见 [docs/phase5-0-r3-report.md](docs/phase5-0-r3-report.md)）**：
@@ -64,7 +92,7 @@
 > - **40 条全新未见独立留出集盲测**：280/280 零解析失败；Mode E 纯文字召回 `0.0%` 证明零泄露；Mode A 严格 `alert` 召回 `46.7%` / 困难负样本误报 `4.0%`；Mode D 二分类异常召回 `66.7%`；
 > - **硬件与三分类状态声明**：Logitech C922 Pro 当前未接入（硬件阻塞待验证），真实 `warn` 独立来源仍为 `0`（不宣称三分类能力与生产就绪）。
 
-![Jetson 合成输入下的监控台](docs/dashboard.png)
+</details>
 
 ## 在现有设备上运行
 

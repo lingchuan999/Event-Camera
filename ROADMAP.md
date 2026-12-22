@@ -191,27 +191,30 @@
 
 ---
 
-## 四、仓库目录演进规划
+### Phase 5.0：网络摄像头网关与多端浏览器观看 ✅（软件侧完成；实机蜂窝 A2 待验）
+- 新增 `netcam/` 鉴权网关、会话撤销、HD/SD/live 分档共享流输出、浏览器解码播放器与 1961s 三端联合长测；详见 [docs/phase5-0-r3-report.md](docs/phase5-0-r3-report.md) 与 [docs/phase5-0-r4-report.md](docs/phase5-0-r4-report.md)。
+
+### Phase 5.1：精度整改、手持目标追踪与边缘转发 ✅（A1–A4-R3 完成）
+- 完成时序跌倒检测、小目标提示词与告警去重、持续手持目标追踪、异步 VLM 复核、关注目标过滤（`config/focused_objects.json`）、单次邀请码注册页（`netcam/registration.py`）与笔记本双上行边缘转发部署（`deploy/laptop-edge/`）；详见 [docs/phase5-1-a4-r3-report.md](docs/phase5-1-a4-r3-report.md) 与 [docs/README.md](docs/README.md)。
+
+---
+
+## 四、仓库目录结构
 
 ```text
 EventCamera/
-├── README.md                     # 项目说明与快速启动指南
-├── ROADMAP.md                    # 本文档：总体技术路线与详细规划
-├── Makefile                      # Jetson / 笔记本编译配置（后续逐步升级 CMakeLists.txt）
-├── src/
-│   ├── event_sim.cpp             # 主程序：图像采集模块、事件生成与过滤模块、调度与 Web 监控台
-│   ├── event_cuda.cu             # [M1] CUDA 12.6 GPU 加速事件生成与过滤模块 Kernel
-│   ├── laptop_cam_sender.cpp     # 图像采集模块（笔记本 V4L2 MJPG 零依赖推流端）
-│   ├── trt_detector.cpp          # [M2] 视觉检测模块（TensorRT 10 FP16 YOLOv8n）
-│   ├── tracker.h                 # 目标追踪模块（卡尔曼滤波 + 两阶段匈牙利匹配）
-│   ├── trigger_gate.h            # 触发决策模块（三重门控与局部降敏）
-│   ├── live_capture.h            # 图像采集模块（摄像头异步采集线程）
-│   ├── dashboard.html            # 编译时嵌入的 Web 监控台
-│   ├── recorder.py               # 数据存证模块（双画面录像与逐像素极性数据）
-│   └── vlm_worker.py             # [M3] 多模态语义研判模块异步服务与告警落盘
-├── models/                       # [M2/M3] ONNX / TensorRT .engine / VLM 模型说明（大权重 .gitignore）
-└── scripts/
-    ├── setup_jetson.sh           # Jetson JetPack 6 基础环境一键安装
-    ├── deploy_to_jetson.sh       # 笔记本一键同步、编译与压测
-    └── start_laptop_cam_demo.sh  # 笔记本摄像头 -> Jetson 实时联调一键启动
+├── README.md                     # 项目说明、快速启动与阶段摘要
+├── ROADMAP.md                    # 本文档：总体技术路线与里程碑规划
+├── Makefile                      # Jetson / 笔记本编译与测试入口
+├── src/                          # 核心引擎：CUDA 事件模拟、TensorRT 检测、追踪、触发门控与 VLM 研判
+├── netcam/                       # 网络监控网关、用户鉴权/注册、录像与 Web 监控台前端
+├── config/                       # 相机配置模板与关注目标过滤配置 (focused_objects.json)
+├── deploy/laptop-edge/           # 笔记本双上行隧道、局域网与 Tailscale Funnel 部署脚本及 systemd 单元
+├── scripts/                      # Jetson 安装、部署、启动、压测、C922 调优与回滚脚本
+├── benchmarks/                   # MOT17 / KITTI 公开数据集评测与对照实验脚本
+├── tools/                        # 统一验收复算器、浏览器实测与 Phase 5.0/5.1 离线评测工具
+├── tests/                        # C++ 与 Python 单元测试、浏览器冒烟与端到端集成测试
+├── docs/                         # 架构、API 参考与各阶段技术报告（总索引见 docs/README.md）
+├── results/                      # 阶段性汇总结果与脱敏证据（原始大日志与图像已忽略）
+└── models/                       # 模型权重说明（.onnx / .engine / .gguf 不进 Git）
 ```
