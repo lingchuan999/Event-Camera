@@ -182,7 +182,7 @@
   - 下方 Done Criteria 中标注为「Phase 4.7 新版 2h」的 `52.66 FPS` / `15.40 ms` / `2.431 s` / `4943 MiB` 同属 `5d5b8b4`，不代表 `83f9ae3`。
 
 - **最终整机验收清单（Done Criteria）**：
-  - [ ] 罗技 C922 Pro 720p @ 60fps 彩色+事件双模态稳定采集无驱动丢帧（⛔ 硬件未接入，待实机验证）
+  - [ ] 罗技 C922 Pro 720p @ 60fps 彩色+事件双模态稳定采集无驱动丢帧（设备 `USB 046d:085c` 已接入 Jetson `/dev/video0` 并用于 `ec-camera.service`；带用户同意的正式隔离验收流程见 [docs/phase5-1-a4-r3-operator-guide.md](docs/phase5-1-a4-r3-operator-guide.md)）
   - [x] 视觉检测模块 TensorRT 10 实时监测 ≥ 30 FPS，单次检测 P95 < 20 ms（Phase 4.7 冻结版 `5d5b8b4` 2h 实测 `52.66 FPS` / `15.40 ms`，`<30s = 0.0%`；接管版 `83f9ae3` 2h 实测 `52.51 FPS` / `15.417 ms`）
 
   - [x] 多模态语义研判模块本地 VLM（INT4）由触发决策模块精准触发，1~3 秒输出自然语言研判，不卡顿主画面（Phase 4.7 冻结版 `5d5b8b4` 2h 实测 P95 `2.431 s`；接管版 `83f9ae3` 2h 实测 P95 `2.411 s`）
@@ -209,7 +209,9 @@ EventCamera/
 ├── src/                          # 核心引擎：CUDA 事件模拟、TensorRT 检测、追踪、触发门控与 VLM 研判
 ├── netcam/                       # 网络监控网关、用户鉴权/注册、录像与 Web 监控台前端
 ├── config/                       # 相机配置模板与关注目标过滤配置 (focused_objects.json)
-├── deploy/laptop-edge/           # 笔记本双上行隧道、局域网与 Tailscale Funnel 部署脚本及 systemd 单元
+├── deploy/
+│   ├── jetson-live/              # Jetson 6 个用户级 systemd 常驻服务与看门狗脱敏模板
+│   └── laptop-edge/              # 笔记本双上行隧道、局域网与 Tailscale Funnel 部署脚本及 systemd 单元
 ├── scripts/                      # Jetson 安装、部署、启动、压测、C922 调优与回滚脚本
 ├── benchmarks/                   # MOT17 / KITTI 公开数据集评测与对照实验脚本
 ├── tools/                        # 统一验收复算器、浏览器实测与 Phase 5.0/5.1 离线评测工具

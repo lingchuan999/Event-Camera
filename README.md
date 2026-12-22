@@ -2,7 +2,7 @@
 
 在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLO 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块与网络监控网关（`netcam`）。输入是彩色视频，系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图，时间分辨率受输入帧率限制。
 
-**快速导航**：[文档总索引](docs/README.md) · [系统架构](docs/architecture.md) · [API 参考](docs/api-reference.md) · [总体技术路线](ROADMAP.md) · [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) · [笔记本边缘部署](deploy/laptop-edge/README.md) · [10 秒合成演示](docs/jetson-demo.webm)
+**快速导航**：[文档总索引](docs/README.md) · [系统架构](docs/architecture.md) · [API 参考](docs/api-reference.md) · [总体技术路线](ROADMAP.md) · [模型清单](models/README.md) · [Jetson 线上服务模板](deploy/jetson-live/README.md) · [笔记本边缘部署](deploy/laptop-edge/README.md) · [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) · [10 秒合成演示](docs/jetson-demo.webm)
 
 ![Jetson 合成输入下的监控台](docs/dashboard.png)
 
@@ -13,15 +13,27 @@ EventCamera/
 ├── src/                  # C++/CUDA 事件模拟、TensorRT 检测、追踪、触发门控与 VLM 研判服务
 ├── netcam/               # Phase 5.0/5.1 网络监控网关、鉴权、注册、录像与 Web 播放器
 ├── config/               # 关注目标过滤配置 (focused_objects.json) 与相机配置模板
-├── deploy/laptop-edge/   # 笔记本双上行边缘代理、局域网与 Tailscale Funnel 部署模板
+├── deploy/
+│   ├── jetson-live/      # Jetson 6 个用户级 systemd 常驻服务与看门狗脱敏模板
+│   └── laptop-edge/      # 笔记本双上行边缘代理、局域网与 Tailscale Funnel 部署模板
 ├── scripts/              # Jetson 安装、部署、启动、压测、相机自检与回滚脚本
 ├── benchmarks/           # MOT17 / KITTI 公开数据集评测与对照实验脚本
 ├── tools/                # 统一验收复算器、浏览器实测与 Phase 5.0/5.1 离线评测工具
 ├── tests/                # C++ 与 Python 单元测试、浏览器冒烟与端到端集成测试
 ├── docs/                 # 架构、API 与各阶段完整技术报告（详见 docs/README.md）
 ├── results/              # 阶段性汇总指标与脱敏证据（大体积原始日志/图像已 .gitignore）
-└── models/               # 模型权重说明（.onnx/.engine/.gguf 不进 Git）
+└── models/               # 模型权重清单与重建命令（详见 models/README.md，大权重不进 Git）
 ```
+
+## 实机硬件与软件栈（Jetson USB 实测核验）
+
+| 组件 | 实机规格 / 版本 | 说明 |
+|---|---|---|
+| 计算平台 | Jetson Orin Nano Super（7.4 GiB 统一内存 + 3.7 GiB Swap） | L4T R36.4.4（`5.15.148-tegra`, `aarch64`），467 GiB NVMe |
+| 加速与视觉栈 | CUDA 12.6.68 · TensorRT 10.3.0 · OpenCV 4.5.4 | USB 连接默认网段 `192.168.55.1`（`ssh jetson`） |
+| 摄像头与麦克风 | Logitech C922 Pro Stream Webcam（USB `046d:085c`） | 已接入 `/dev/video0` 与 ALSA `card 0`（USB Audio） |
+| 推理模型 | `yolo11n_fp16.engine`（8.3 MiB）· `Qwen3.5-2B-Q4_K_M.gguf`（1.2 GiB）+ `mmproj-F16`（638 MiB）· `yamnet.tflite`（16 MiB） | 本地 `llama.cpp`（`08c00f2`），详见 [models/README.md](models/README.md) |
+| 线上服务拓扑 | 6 个用户级 systemd 单元（`ec-camera` / `ec-web@lan` / `ec-web@private` / `ec-private` / `ec-serve` / `ec-health`） | 运行于 `~/.local/share/eventcamera/live-r3`，模板见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md) |
 
 ## 网络监控网关与最新进展（Phase 5.0 / 5.1）
 
@@ -167,7 +179,7 @@ python3 scripts/soak.py --seconds 1800
 
 集成测试用本地模拟模型返回 alert，验证实际 TCP 输入、抓拍、录像及回放接口。压测使用真实 CUDA、TensorRT 和 Qwen3.5-2B，监听 18080 和 18081，启动时打印独立输出目录。结束后用 `python3 scripts/report_soak.py 输出目录` 查看指标。
 
-罗技 C922 Pro 到货后，先停止占用设备的采集进程，在 Jetson 运行 `bash scripts/check_camera.sh /dev/video0 60 1280 720`。该命令列出硬件格式与控制项，采集 600 帧 MJPG，检查协商分辨率、实测帧率、驱动序号缺口和错误标志，不发送或保存图像。接着运行 `bash scripts/tune_c922.sh /dev/video0` 关闭自动对焦与低光动态降帧，并按现场光线通过 `--exposure <值>` 固定曝光以减少假事件。正式运行时采集线程保留最新帧，网页显示应用跳过的帧数。驱动无丢帧和每帧都完成处理是两项独立指标。
+当前 Jetson 已接入罗技 C922 Pro（`USB 046d:085c`，`/dev/video0` + ALSA `card 0`）。自检或更换机位时，先停止占用设备的采集进程（如 `systemctl --user stop ec-camera`），在 Jetson 运行 `bash scripts/check_camera.sh /dev/video0 60 1280 720`。该命令列出硬件格式与控制项，采集 600 帧 MJPG，检查协商分辨率、实测帧率、驱动序号缺口和错误标志，不发送或保存图像。接着运行 `bash scripts/tune_c922.sh /dev/video0` 关闭自动对焦与低光动态降帧，并按现场光线通过 `--exposure <值>` 固定曝光以减少假事件。正式运行时采集线程保留最新帧，网页显示应用跳过的帧数。驱动无丢帧和每帧都完成处理是两项独立指标。
 
 ## 公开数据集验证与性能基准复现
 

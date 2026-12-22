@@ -7,6 +7,8 @@
 - [HTTP / 网关 API 参考](api-reference.md)
 - [Phase 5.1-A4-R3 运维与操作指南](phase5-1-a4-r3-operator-guide.md)
 - [总体技术路线](../ROADMAP.md)
+- [模型清单与重建说明](../models/README.md)
+- [Jetson 线上常驻服务部署模板](../deploy/jetson-live/README.md)
 - [笔记本边缘转发部署说明](../deploy/laptop-edge/README.md)
 
 ## 二、Phase 5.1：精度整改、手持目标追踪与音视频联合核验
