@@ -1,10 +1,73 @@
-# EventCamera · Jetson 双模态监控台
+# EventCamera · Jetson Orin Nano 端侧多模态事件监控系统
 
-在 Jetson Orin Nano Super 本地运行 CUDA 事件生成与过滤模块、TensorRT YOLO 视觉检测模块、目标追踪模块、触发决策模块与 Qwen3.5-2B 多模态语义研判模块，并配备数据存证模块与网络监控网关（`netcam`）。输入是彩色视频，系统通过相邻画面的对数亮度变化模拟事件，每帧输出正负极性图，时间分辨率受输入帧率限制。
+[![EventCamera CI](https://github.com/lingchuan999/Event-Camera/actions/workflows/ci.yml/badge.svg)](https://github.com/lingchuan999/Event-Camera/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/Platform-Jetson%20Orin%20Nano%20Super%20(7.4%20GiB)-76B900)
+![Stack](https://img.shields.io/badge/Stack-C%2B%2B17%20%7C%20CUDA%2012.6%20%7C%20TensorRT%2010%20%7C%20Qwen3.5--2B-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-**快速导航**：[文档总索引](docs/README.md) · [系统架构](docs/architecture.md) · [API 参考](docs/api-reference.md) · [总体技术路线](ROADMAP.md) · [模型清单](models/README.md) · [Jetson 线上服务模板](deploy/jetson-live/README.md) · [笔记本边缘部署](deploy/laptop-edge/README.md) · [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) · [10 秒合成演示](docs/jetson-demo.webm)
+**EventCamera** 是一套在 **NVIDIA Jetson Orin Nano Super（7.4 GiB 统一内存）** 上完全本地运行的端侧智能监控与多模态语义研判系统（**零云端 API 依赖**）。系统通过相邻彩色帧的对数亮度变化在 GPU 上模拟事件流（正负极性图 + 不应期 + 背景活动过滤 BAF），以事件活跃度驱动 TensorRT 视觉检测与多目标追踪，并在三重门控命中后异步触发本地 2B 多模态大模型（`Qwen3.5-2B`）进行行为研判与双画面存证，同时提供带账号鉴权、分档共享流与远程边缘转发的网络监控网关（`netcam`）。
 
-![Jetson 合成输入下的监控台](docs/dashboard.png)
+> 注：输入为常规彩色视频，事件由相邻帧亮度变化软件/CUDA 模拟，时间分辨率受输入帧率限制。
+
+**快速导航**：[核心实测指标](#核心实测指标) · [系统架构与可视化](#系统架构与可视化成果) · [工程亮点与排障](#核心工程亮点与设计权衡) · [仓库结构](#仓库结构) · [文档总索引](docs/README.md) · [API 参考](docs/api-reference.md) · [总体技术路线](ROADMAP.md) · [模型清单](models/README.md) · [Jetson 线上服务模板](deploy/jetson-live/README.md) · [笔记本边缘部署](deploy/laptop-edge/README.md) · [10 秒合成演示](docs/jetson-demo.webm)
+
+---
+
+## 核心实测指标
+
+以下指标均来自 Jetson Orin Nano Super 实机压测与可复现脚本，严格区分实测口径与当前边界（原始结果与复算脚本均在 `results/` 与 `tools/` 中保留）：
+
+| 维度 | 实测结果 | 口径与证据来源 |
+|---|---|---|
+| **长时实时吞吐** | **52.51 – 52.66 FPS**（`<30 FPS` 秒占比 `0.0%`） | Jetson 2 小时视频回放长测（Phase 4.7 `83f9ae3` / `5d5b8b4`，[报告](docs/phase4-7-report.md)） |
+| **模块单帧耗时（P95）** | 事件过滤 **3.89 ms** · `YOLO11n-640` FP16 **15.40 ms** · `Qwen3.5-2B` 研判 **2.41 s** | 异步解耦进程，VLM 研判零阻塞主画面（[Phase 4.7 接管报告](docs/phase4-7-takeover.md)） |
+| **事件调度节能收益** | MOT17 省检测推理 **40.4 – 52.0%** · 静止场景省 **91.3%** · 整机能耗降 **15.1 – 68.8%** | 210 组 A–E 对照实验，Recall 降幅 `≤ 0.57 pp`、IDF1 降幅 `≤ 1.00 pp`（[Phase 4 报告](docs/phase4-report.md)） |
+| **统一内存安全控制** | 2 小时压测峰值 **4943 – 4995 MiB** / 7.4 GiB（无 OOM 与内存泄漏） | C++/CUDA/TensorRT + INT4 VLM 共存（[Phase 4.7 报告](docs/phase4-7-report.md)） |
+| **网络监控与多端观看** | HD `1280×720` / SD `640×360`（码率比 **0.412×**）/ live 双画面；三端 Chrome 连续共同窗口 **1961.0 s**、**0 卡顿** | Phase 5.0-R4 环回模拟长测，`watch_r4` `14/14` 检查 PASS（[报告](docs/phase5-0-r4-report.md)） |
+| **诚实边界声明** | C922 Pro 已接入实机并完成常驻部署，但带用户同意的实机盲测与真手机蜂窝 A2 仍为 **待验（BLOCKED）**；不宣称告警可作唯一安全手段 | 详见 [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) 与下方历史勘误 |
+
+---
+
+## 系统架构与可视化成果
+
+![EventCamera 系统架构](docs/figures/system_architecture.png)
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/dashboard.png" alt="Jetson 双模态监控台" />
+      <p align="center"><sub>双模态监控台：彩色检测追踪 + 事件极性流</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/figures/r4/desktop_live_page.png" alt="Phase 5.0-R4 正式观看页" />
+      <p align="center"><sub>Phase 5.0-R4 鉴权监控页（HD / SD / live 分档切换）</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/figures/p4_abcde_210_summary.png" alt="210 组 A-E 节能与精度对照" />
+      <p align="center"><sub>210 组 A–E 对照：事件触发节省 40–91% 检测推理与 15–69% 能耗</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/figures/p35_accept_soak_2h_trends.png" alt="2 小时稳定性趋势" />
+      <p align="center"><sub>Jetson 2 小时压测：帧率、耗时与统一内存趋势</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 核心工程亮点与设计权衡
+
+1. **7.4 GiB 统一内存精算与异构加速**：在 C++17 中编写 CUDA 12.6 事件模拟与 BAF 核函数，结合 TensorRT 10 FP16 推理与 `llama.cpp` INT4 量化 `Qwen3.5-2B`（单并行槽位、关闭多余缓存池），将整机 2 小时峰值内存稳定压在 `5.0 GiB` 以下。
+2. **零阻塞异步解耦（容量=1 Drop-Oldest 队列）**：实时视频主循环与多模态语义研判进程完全隔离，通过覆盖队列与内存 abstract UNIX socket 移交触发包；VLM 2.4 秒推理期间主画面稳守 `50+ FPS`，队列绝不积压陈旧延迟。
+3. **真实工程排障与评测可信度闭环**：
+   - 定位并修复跨进程追踪 62 帧边界漂移（trace `ts_ms` 升至 17 位有效数字后 MOT17/KITTI **2329/2329 帧 0 差异**）；
+   - 定位 `llama-server` 顶层 GBNF HTTP 500 与 `description` 重复循环截断问题，改用 JSON Schema 字段级 `maxLength` 实现困难样本 **10/10 首次有效**；
+   - 建立独立复算器与 `input_manifest.json` 完整性校验，剔除跨机时钟阶跃产生的 0 ms 假延迟，并主动公开保留全部历史阶段勘误与负样本失败分析。
+4. **生产级安全网关与双端常驻部署**：`netcam/` 实现 HttpOnly Cookie 会话鉴权、单次邀请码注册、会话撤销即时断流与按档按需共享编码；提供 Jetson 6 单元 `systemd --user` 看门狗模板（[deploy/jetson-live](deploy/jetson-live/README.md)）与笔记本 USB/Wi-Fi 双上行 Tailscale Funnel 转发（[deploy/laptop-edge](deploy/laptop-edge/README.md)）。
+
+---
 
 ## 仓库结构
 

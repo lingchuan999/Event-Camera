@@ -42,7 +42,10 @@ import wave
 from pathlib import Path
 
 import numpy as np
-import ai_edge_litert.interpreter as litert
+try:
+    import ai_edge_litert.interpreter as litert
+except ImportError:  # Allow metric helpers/unit tests to run without TFLite runtime
+    litert = None
 
 WINDOW = 15600
 HOP = 7680
@@ -87,6 +90,8 @@ def normalise(data, peak=0.9):
 
 class YAMNet:
     def __init__(self, assets):
+        if litert is None:
+            raise RuntimeError("ai_edge_litert is required to run YAMNet inference")
         with (assets / "classes.csv").open(encoding="utf-8") as f:
             self.labels = [row["display_name"] for row in csv.DictReader(f)]
         self.interp = litert.Interpreter(model_path=str(assets / "yamnet.tflite"), num_threads=1)
