@@ -5,7 +5,7 @@
 ![Stack](https://img.shields.io/badge/Stack-C%2B%2B17%20%7C%20CUDA%2012.6%20%7C%20TensorRT%2010%20%7C%20Qwen3.5--2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**EventCamera** 是一套在 **NVIDIA Jetson Orin Nano Super（7.4 GiB 统一内存）** 上完全本地运行的端侧智能监控与多模态语义研判系统（**零云端 API 依赖**）。系统通过相邻彩色帧的对数亮度变化在 GPU 上模拟事件流（正负极性图 + 不应期 + 背景活动过滤 BAF），以事件活跃度驱动 TensorRT 视觉检测与多目标追踪，并在三重门控命中后异步触发本地 2B 多模态大模型（`Qwen3.5-2B`）进行行为研判与双画面存证，同时提供带账号鉴权、分档共享流与远程边缘转发的网络监控网关（`netcam`）。
+**EventCamera** 是一套在 **NVIDIA Jetson Orin Nano Super（7.4 GiB 统一内存）** 上运行的端侧智能监控与多模态语义研判系统（**AI 推理全本地运行，无云端模型 API 依赖**；远程访问按需使用 Tailscale）。系统通过相邻彩色帧的对数亮度变化在 GPU 上模拟事件流（正负极性图 + 不应期 + 背景活动过滤 BAF），以事件活跃度驱动 TensorRT 视觉检测与多目标追踪，并在三重门控命中后异步触发本地 2B 多模态大模型（`Qwen3.5-2B`）进行行为研判与双画面存证，同时提供带账号鉴权、分档共享流与远程边缘转发的网络监控网关（`netcam`）。
 
 > 注：输入为常规彩色视频，事件由相邻帧亮度变化软件/CUDA 模拟，时间分辨率受输入帧率限制。
 
@@ -15,16 +15,16 @@
 
 ## 核心实测指标
 
-以下指标均来自 Jetson Orin Nano Super 实机压测与可复现脚本，严格区分实测口径与当前边界（原始结果与复算脚本均在 `results/` 与 `tools/` 中保留）：
+以下指标均来自 Jetson Orin Nano Super 实机压测与可复现脚本，严格区分实测口径与当前边界。仓库公开实验配置、汇总指标、部分逐项结果及复算脚本；大体积原始日志、视频、模型权重与隐私敏感数据保存在仓库外，具体可复算范围见各阶段报告。
 
-| 维度 | 实测结果 | 口径与证据来源 |
+| 维度 | 实测结果 | 口径、边界与证据来源 |
 |---|---|---|
-| **长时实时吞吐** | **52.51 – 52.66 FPS**（`<30 FPS` 秒占比 `0.0%`） | Jetson 2 小时视频回放长测（Phase 4.7 `83f9ae3` / `5d5b8b4`，[报告](docs/phase4-7-report.md)） |
-| **模块单帧耗时（P95）** | 事件过滤 **3.89 ms** · `YOLO11n-640` FP16 **15.40 ms** · `Qwen3.5-2B` 研判 **2.41 s** | 异步解耦进程，VLM 研判零阻塞主画面（[Phase 4.7 接管报告](docs/phase4-7-takeover.md)） |
-| **事件调度节能收益** | MOT17 省检测推理 **40.4 – 52.0%** · 静止场景省 **91.3%** · 整机能耗降 **15.1 – 68.8%** | 210 组 A–E 对照实验，Recall 降幅 `≤ 0.57 pp`、IDF1 降幅 `≤ 1.00 pp`（[Phase 4 报告](docs/phase4-report.md)） |
-| **统一内存安全控制** | 2 小时压测峰值 **4943 – 4995 MiB** / 7.4 GiB（无 OOM 与内存泄漏） | C++/CUDA/TensorRT + INT4 VLM 共存（[Phase 4.7 报告](docs/phase4-7-report.md)） |
-| **网络监控与多端观看** | HD `1280×720` / SD `640×360`（码率比 **0.412×**）/ live 双画面；三端 Chrome 连续共同窗口 **1961.0 s**、**0 卡顿** | Phase 5.0-R4 环回模拟长测，`watch_r4` `14/14` 检查 PASS（[报告](docs/phase5-0-r4-report.md)） |
-| **诚实边界声明** | C922 Pro 已接入实机并完成常驻部署，但带用户同意的实机盲测与真手机蜂窝 A2 仍为 **待验（BLOCKED）**；不宣称告警可作唯一安全手段 | 详见 [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) 与下方历史勘误 |
+| **2 小时不限速回放吞吐** | **52.51 FPS**（完整秒 `≥30 FPS` 占比 **100%**） | Phase 4.7 接管版 `83f9ae3` 2h 不限速循环回放（[报告](docs/phase4-7-takeover.md)）；同版本原速 30 FPS 三轮整秒达标率均值 **83.17%**（未达 95% 目标，根因见 [Phase 4.8-B](docs/phase4-8-b-pacing.md)） |
+| **模块单帧耗时（P95）** | 事件过滤 **3.89 ms** · `YOLO11n-640` FP16 **15.42 ms** · `Qwen3.5-2B` 端到端 **2.41 s** | 同一轮 `83f9ae3` 2h 长测；VLM 由独立进程异步执行，不让 2.4 s 模型推理反压主画面 |
+| **事件调度收益与边界** | MOT17 省检测推理 **40.4 – 52.0%**、单帧能耗降 **15.1 – 19.0%**；合成静止场景达 **91.3%** / **68.8%** | 210 组 A–E 对照实验（不限速 D/A 对比；低帧率 KITTI 收益接近零）；有真值序列 Recall 最大降幅 `0.57 pp`、IDF1 最大降幅 `1.00 pp`（[Phase 4 报告](docs/phase4-report.md)） |
+| **统一内存占用** | 2 小时回放峰值 **4995 MiB** / 7.4 GiB（`5d5b8b4` 为 **4943 MiB**），未发生 OOM | Phase 4.7 冻结配置（VLM `ctx=1024`）；当前 `ctx=4096` + 物品追踪常驻模板需独立长测 |
+| **多端视频分发与画质** | HD `1280×720` / SD `640×360`（码率比 **0.412×**）/ live 双画面；**1961.0 s** 共同观看、**0 卡顿** | 同一笔记本 3 个隔离无头 Chrome 上下文 + 合成 RTSP 环回模拟，`watch_r4` `14/14` PASS（[Phase 5.0-R4 报告](docs/phase5-0-r4-report.md)） |
+| **实机验收边界** | C922 Pro 已接入实机并提供常驻部署模板；带用户同意的实机盲测、真手机蜂窝 A2 及当前配置长测仍为 **待验（BLOCKED）** | 不宣称告警可作唯一安全手段，详见 [Phase 5.1-A4-R3 运维指南](docs/phase5-1-a4-r3-operator-guide.md) |
 
 ---
 
@@ -49,8 +49,8 @@
       <p align="center"><sub>210 组 A–E 对照：事件触发节省 40–91% 检测推理与 15–69% 能耗</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/figures/p35_accept_soak_2h_trends.png" alt="2 小时稳定性趋势" />
-      <p align="center"><sub>Jetson 2 小时压测：帧率、耗时与统一内存趋势</sub></p>
+      <img src="docs/figures/p35_accept_soak_2h_trends.png" alt="Phase 3.5 历史基线 2 小时稳定性趋势" />
+      <p align="center"><sub>Phase 3.5 历史基线：Jetson 2 小时回放帧率、耗时与统一内存趋势</sub></p>
     </td>
   </tr>
 </table>
@@ -59,13 +59,24 @@
 
 ## 核心工程亮点与设计权衡
 
-1. **7.4 GiB 统一内存精算与异构加速**：在 C++17 中编写 CUDA 12.6 事件模拟与 BAF 核函数，结合 TensorRT 10 FP16 推理与 `llama.cpp` INT4 量化 `Qwen3.5-2B`（单并行槽位、关闭多余缓存池），将整机 2 小时峰值内存稳定压在 `5.0 GiB` 以下。
-2. **零阻塞异步解耦（容量=1 Drop-Oldest 队列）**：实时视频主循环与多模态语义研判进程完全隔离，通过覆盖队列与内存 abstract UNIX socket 移交触发包；VLM 2.4 秒推理期间主画面稳守 `50+ FPS`，队列绝不积压陈旧延迟。
+1. **7.4 GiB 统一内存精算与异构加速**：在 C++17 中编写 CUDA 12.6 事件模拟与 BAF 核函数，结合 TensorRT 10 FP16 推理与 `llama.cpp` `Q4_K_M` 量化 `Qwen3.5-2B`（单并行槽位、关闭额外提示缓存池），在 `ctx=1024` 冻结配置下将 2 小时峰值内存压在 `5.0 GiB` 以下。
+2. **双链路进程解耦（容量=1 覆盖队列 + Abstract UNIX Socket）**：
+   - **常规 VLM 触发链路**：主循环生成四格图后经临时文件 + `flock` + 原子 `rename` 写入容量=1 的 `pending_trigger.json` 覆盖队列，由独立 `vlm_worker.py` 进程消费；将 2.4 秒大模型推理完全移出主循环，避免慢推理反压主画面与积压旧请求；
+   - **手持目标追踪链路**：通过内存 Abstract UNIX Domain Socket（`src/object_ipc.h`）向异步复核模块传递候选框数据，不写盘。
 3. **真实工程排障与评测可信度闭环**：
    - 定位并修复跨进程追踪 62 帧边界漂移（trace `ts_ms` 升至 17 位有效数字后 MOT17/KITTI **2329/2329 帧 0 差异**）；
-   - 定位 `llama-server` 顶层 GBNF HTTP 500 与 `description` 重复循环截断问题，改用 JSON Schema 字段级 `maxLength` 实现困难样本 **10/10 首次有效**；
+   - 定位 `llama-server` 顶层 GBNF HTTP 500 与 `description` 重复循环截断问题，改用 JSON Schema 字段级 `maxLength` 实现 Phase 4.8 困难样本集 **10/10 首次有效**；
    - 建立独立复算器与 `input_manifest.json` 完整性校验，剔除跨机时钟阶跃产生的 0 ms 假延迟，并主动公开保留全部历史阶段勘误与负样本失败分析。
-4. **生产级安全网关与双端常驻部署**：`netcam/` 实现 HttpOnly Cookie 会话鉴权、单次邀请码注册、会话撤销即时断流与按档按需共享编码；提供 Jetson 6 单元 `systemd --user` 看门狗模板（[deploy/jetson-live](deploy/jetson-live/README.md)）与笔记本 USB/Wi-Fi 双上行 Tailscale Funnel 转发（[deploy/laptop-edge](deploy/laptop-edge/README.md)）。
+4. **鉴权监控网关与双端常驻模板**：`netcam/` 实现 HttpOnly Cookie 会话鉴权、单次邀请码注册、流循环逐轮校验会话撤销并断流，以及按档按需共享编码；提供 Jetson 6 单元 `systemd --user` 看门狗模板（[deploy/jetson-live](deploy/jetson-live/README.md)）与笔记本 USB/Wi-Fi 双上行 Tailscale Funnel 转发（[deploy/laptop-edge](deploy/laptop-edge/README.md)）。
+
+### 系统能力 vs 当前常驻模板默认配置
+
+| 功能 | 系统支持 | 当前 `deploy/jetson-live` 默认 |
+|---|---|---|
+| CUDA 事件生成 / TensorRT 检测 / VLM 研判 / 手持物追踪 | 支持 | 开启 |
+| 告警抓拍与双画面录像落盘 | 支持 | 默认关闭（`--no-evidence`，防意外录制私人画面） |
+| 离线音频事件分类（YAMNet） | 支持 | 默认关闭（按需加 `--audio-events`） |
+| VLM 上下文窗口（`--vlm-ctx`） | 可配置（默认 `1024`） | `4096`（适配多视角手持物拼图） |
 
 ---
 
@@ -158,7 +169,7 @@ EventCamera/
 > - **冻结候选 `5d5b8b4` 历史验收（7 项判定含事件 P95 与 telemetry RAM）**：30 分钟 `53.82 FPS / 100% ≥30FPS / 事件 3.87ms / 检测 15.07ms / VLM 2.41s / RAM 4994 MiB` 与 2 小时 `52.66 FPS / 100% / 3.89ms / 15.40ms / 2.43s / 4943 MiB` 全部通过；
 > - **原速 30 FPS 整秒门控仍未达标**：三轮 ≥30FPS 完整秒 `87.29% / 79.60% / 82.27%`（均值 83.05% < 95%），累计滞后 P95 2.6–3.9ms，作为已披露失败项保留；
 > - **语义研判证据不足**：40 条回归集 V0/V1/V2 误报 `60/60/44%`，同条件提示词对照 `32–60%`；历史 4% 低误报不可复现并撤回；`vlm_prompt_ctrl_norb` 40/40 失败标记 INVALID（准确率/误报率 N/A）；真实 `warn=0`；
-> - **当前版本 `83f9ae3` 复测**：60s → 原速 5m×3 → 30m → 2h 完整重跑并单独归属（30m/2h/60s 通过，原速整秒未达标）；C922 Pro 未到货（硬件阻塞）、800 引擎阻塞、低频 960 未执行（Phase 4.8）。
+> - **当时接管版本 `83f9ae3` 复测**：60s → 原速 5m×3 → 30m → 2h 完整重跑并单独归属（30m/2h/60s 通过，原速整秒未达标）；截至该阶段测试时 C922 Pro 尚未到货（硬件阻塞）、800 引擎阻塞、低频 960 未执行（Phase 4.8）。
 
 > [!TIP]
 > **Phase 4 告警复核与软件补验实测亮点（2026-12-17，Jetson Orin Nano Super，`YOLO11n-640` FP16 + `Qwen3.5-2B`，详见 [docs/phase4-report.md](docs/phase4-report.md) 与 [docs/phase4-alert-review.md](docs/phase4-alert-review.md)）**：
@@ -177,7 +188,7 @@ EventCamera/
 bash scripts/start_vlm_event_camera.sh synth
 ```
 
-等模型加载完成，打开调试监控台 `http://192.168.55.1:8080/`（本地调试端口，无鉴权；正式带账号认证的网络监控台请通过 `netcam/gateway.py` 监听的 `18443`/`18444` 端口访问，详见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md)）。左侧显示目标、轨迹和像素速度，右侧显示事件帧、时间表面或彩色叠加。按 Ctrl+C 结束本次运行。启动程序只管理自己的子进程，端口已占用时会报告冲突。
+等模型加载完成，由于 `event_sim` 默认仅监听本机回环 `127.0.0.1:8080`，在笔记本另开终端建立 SSH 端口转发 `ssh -N -L 18088:127.0.0.1:8080 jetson` 后打开 `http://127.0.0.1:18088/` 即可查看本地调试监控台（无鉴权；正式带账号认证的网络监控台请通过 `netcam/gateway.py` 监听的 `18443`/`18444` 端口访问，详见 [deploy/jetson-live/README.md](deploy/jetson-live/README.md)）。左侧显示目标、轨迹和像素速度，右侧显示事件帧、时间表面或彩色叠加。按 Ctrl+C 结束本次运行。启动程序只管理自己的子进程，端口已占用时会报告冲突。
 
 | 笔记本终端命令 | 输入 | 本地视觉语言模型 |
 |---|---|---|

@@ -25,12 +25,14 @@ write_deploy_manifest(Path("."))
 PY
 
 echo "==> syncing source (no weights, no logs, no build output, no credentials)"
-tar cf - Makefile README.md ROADMAP.md deploy_manifest.json \
+tar --exclude='__pycache__' --exclude='tools/p50r2_evtest/out' -cf - \
+    Makefile README.md ROADMAP.md deploy_manifest.json \
     src/*.cpp src/*.h src/*.cu src/*.py src/*.html \
     scripts/*.sh scripts/*.py scripts/*.service \
-    netcam/*.py netcam/web/*.html \
-    config/camera.env.example \
-    tests/*.cpp tests/*.py tools/*.py benchmarks/*.py \
+    netcam/*.py netcam/web/*.html netcam/web/*.js \
+    config/camera.env.example config/focused_objects.json \
+    tests/*.cpp tests/*.py benchmarks/*.py \
+    tools/*.py tools/*.json tools/*.sh tools/p50r2_evtest \
     | ssh "$remote" 'mkdir -p ~/EventCamera && cd ~/EventCamera && tar xmf -'
 
 echo "==> backing up the currently deployed binary"

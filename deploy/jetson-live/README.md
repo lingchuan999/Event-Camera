@@ -27,7 +27,7 @@
 3. **初始化账号数据库**（权限 `0600`）：
    ```bash
    mkdir -p ~/.config/eventcamera && chmod 700 ~/.config/eventcamera
-   python3 netcam/manage_users.py --config ~/.config/eventcamera/users.json add-user --username admin --role admin
+   python3 netcam/manage_users.py --config ~/.config/eventcamera/users.json add admin --role admin
    ```
 4. **准备私网通道（如需远程访问）**：将独立 `tailscale` / `tailscaled` 二进制放入 `~/.local/share/eventcamera/remote/`，并在启动 `ec-private.service` 后通过该专用 socket 完成节点登录授权。
 5. **安装并启停 systemd 用户服务**（如需开机自启执行 `loginctl enable-linger $USER`）：

@@ -16,7 +16,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ make pkg-config libopencv-dev python3 python3-opencv python3-numpy
+          sudo apt-get install -y g++ make pkg-config libopencv-dev python3 python3-opencv python3-numpy python3-pil
 
       - name: Build CPU target and laptop sender
         run: |
