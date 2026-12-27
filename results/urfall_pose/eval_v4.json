@@ -1,0 +1,232 @@
+{
+  "falls": {
+    "strict_hit": 18,
+    "any_hit": 18,
+    "total": 30,
+    "recall": 0.6,
+    "any_recall": 0.6
+  },
+  "adl": {
+    "false_alarms": 10,
+    "total": 40,
+    "false_positive_rate": 0.25
+  },
+  "latency_ms": {
+    "p50": 232.0,
+    "p95": 1633.0
+  },
+  "fp_events": [
+    {
+      "event": "adl-10",
+      "first_alert_ms": 7500.0
+    },
+    {
+      "event": "adl-30",
+      "first_alert_ms": 6300.0
+    },
+    {
+      "event": "adl-31",
+      "first_alert_ms": 3300.0
+    },
+    {
+      "event": "adl-32",
+      "first_alert_ms": 3300.0
+    },
+    {
+      "event": "adl-33",
+      "first_alert_ms": 3400.0
+    },
+    {
+      "event": "adl-34",
+      "first_alert_ms": 1900.0
+    },
+    {
+      "event": "adl-35",
+      "first_alert_ms": 1600.0
+    },
+    {
+      "event": "adl-38",
+      "first_alert_ms": 7600.0
+    },
+    {
+      "event": "adl-39",
+      "first_alert_ms": 5900.0
+    },
+    {
+      "event": "adl-40",
+      "first_alert_ms": 7400.0
+    }
+  ],
+  "fn_events": [
+    {
+      "event": "fall-13",
+      "fall_ms": 2435.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-14",
+      "fall_ms": 1501.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-16",
+      "fall_ms": 1534.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-17",
+      "fall_ms": 2936.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-18",
+      "fall_ms": 1501.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-19",
+      "fall_ms": 1801.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-21",
+      "fall_ms": 1668.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-25",
+      "fall_ms": 2469.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-27",
+      "fall_ms": 2669.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-28",
+      "fall_ms": 1868.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-29",
+      "fall_ms": 2602.0,
+      "alert_times": []
+    },
+    {
+      "event": "fall-30",
+      "fall_ms": 1801.0,
+      "alert_times": []
+    }
+  ],
+  "tp_details": [
+    {
+      "event": "fall-01",
+      "fall_ms": 3737.0,
+      "alert_ms": 3700.0,
+      "latency_ms": -37.0
+    },
+    {
+      "event": "fall-02",
+      "fall_ms": 2302.0,
+      "alert_ms": 2600.0,
+      "latency_ms": 298.0
+    },
+    {
+      "event": "fall-03",
+      "fall_ms": 5949.0,
+      "alert_ms": 6100.0,
+      "latency_ms": 151.0
+    },
+    {
+      "event": "fall-04",
+      "fall_ms": 1434.0,
+      "alert_ms": 1700.0,
+      "latency_ms": 266.0
+    },
+    {
+      "event": "fall-05",
+      "fall_ms": 3603.0,
+      "alert_ms": 3500.0,
+      "latency_ms": -103.0
+    },
+    {
+      "event": "fall-06",
+      "fall_ms": 1368.0,
+      "alert_ms": 1800.0,
+      "latency_ms": 432.0
+    },
+    {
+      "event": "fall-07",
+      "fall_ms": 3837.0,
+      "alert_ms": 3800.0,
+      "latency_ms": -37.0
+    },
+    {
+      "event": "fall-08",
+      "fall_ms": 1968.0,
+      "alert_ms": 2200.0,
+      "latency_ms": 232.0
+    },
+    {
+      "event": "fall-09",
+      "fall_ms": 5005.0,
+      "alert_ms": 5200.0,
+      "latency_ms": 195.0
+    },
+    {
+      "event": "fall-10",
+      "fall_ms": 967.0,
+      "alert_ms": 2600.0,
+      "latency_ms": 1633.0
+    },
+    {
+      "event": "fall-11",
+      "fall_ms": 2602.0,
+      "alert_ms": 2600.0,
+      "latency_ms": -2.0
+    },
+    {
+      "event": "fall-12",
+      "fall_ms": 1801.0,
+      "alert_ms": 2100.0,
+      "latency_ms": 299.0
+    },
+    {
+      "event": "fall-15",
+      "fall_ms": 1902.0,
+      "alert_ms": 1800.0,
+      "latency_ms": -102.0
+    },
+    {
+      "event": "fall-20",
+      "fall_ms": 1568.0,
+      "alert_ms": 2400.0,
+      "latency_ms": 832.0
+    },
+    {
+      "event": "fall-22",
+      "fall_ms": 1101.0,
+      "alert_ms": 1500.0,
+      "latency_ms": 399.0
+    },
+    {
+      "event": "fall-23",
+      "fall_ms": 1868.0,
+      "alert_ms": 1700.0,
+      "latency_ms": -168.0
+    },
+    {
+      "event": "fall-24",
+      "fall_ms": 1368.0,
+      "alert_ms": 1600.0,
+      "latency_ms": 232.0
+    },
+    {
+      "event": "fall-26",
+      "fall_ms": 1401.0,
+      "alert_ms": 1500.0,
+      "latency_ms": 99.0
+    }
+  ]
+}
