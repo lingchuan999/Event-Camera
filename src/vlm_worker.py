@@ -34,12 +34,20 @@ try:
     from object_review import (
         ObjectReviewService, ReviewConfig, OBJECT_REVIEW_SYSTEM,
     )
+    from scene_policy import (
+        SceneProfile, apply_scene_guard, build_scene_prompt_hint,
+        is_exercise_or_deliberate, load_scene_profile,
+    )
 except ImportError:  # imported as ``src.vlm_worker`` from the repository root
     from src.alert_policy import AlertDeduplicator, apply_alert_policy, rebuild_dedup_state
     from src.fall_temporal import FallTemporalTracker, observations_from_trigger, PERSON_LABELS
     from src.fall_tracker import ContinuousFallJudge, PersonTrackReader
     from src.object_review import (
         ObjectReviewService, ReviewConfig, OBJECT_REVIEW_SYSTEM,
+    )
+    from src.scene_policy import (
+        SceneProfile, apply_scene_guard, build_scene_prompt_hint,
+        is_exercise_or_deliberate, load_scene_profile,
     )
 
 RUNNING = True
@@ -130,7 +138,8 @@ def hand_crop_is_real(hand_crop) -> bool:
     return str(hand_crop.get("source", "")).strip().lower() == "color_bgr"
 
 
-def visual_prompt(past, dets, hand_crop=None):
+def visual_prompt(past, dets, hand_crop=None, scene_profile=None,
+                  fall_candidate: bool = False):
     """Prompt variants A/B/C for the frozen small-object comparison.
 
     A = original closed-set hint, B = current neutral hint, C = B plus an
@@ -140,6 +149,10 @@ def visual_prompt(past, dets, hand_crop=None):
     descriptor the vision module produced for the crop it actually took. The
     prompt only mentions the crop when that descriptor says the crop is valid
     and comes from the colour frame; this code never invents a crop.
+
+    When ``scene_profile`` is provided, a compact (~30-60 token) scene prior is
+    prepended so the 2B VLM avoids out-of-scene hallucinations without bloating
+    the context window.
     """
     crop_ok = hand_crop_is_real(hand_crop)
     hints = str(dets or "")[:160]
@@ -147,7 +160,8 @@ def visual_prompt(past, dets, hand_crop=None):
         hints = hints.replace("cell phone", "手持物（有干净手部高清裁剪）")
     else:
         hints = hints.replace("cell phone", "待辨物体")
-    prompt = f"有效历史帧{past}张。检测候选与速度（右下为正）：{hints}。"
+    scene_hint = build_scene_prompt_hint(scene_profile, fall_candidate=fall_candidate)
+    prompt = f"{scene_hint}有效历史帧{past}张。检测候选与速度（右下为正）：{hints}。"
     if crop_ok:
         prompt += "图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。"
     prompt += "候选可能错误。手中物品看不清时写手持物，勿推测品名。"
@@ -156,7 +170,8 @@ def visual_prompt(past, dets, hand_crop=None):
     return prompt
 
 
-def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None]:
+def apply_fall_decision(alert: dict, decisions: list,
+                        scene_profile=None) -> tuple[dict, dict | None]:
     """Merge temporal evidence with the raw VLM judgement.
 
     A temporal decision may only upgrade the judgement of the *same* person.
@@ -164,9 +179,9 @@ def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None
     without that attribution nothing is upgraded, because one person's fall
     must never lift an unrelated judgement (Phase 5.1-A2 / D3).
 
-    The temporal layer never downgrades a raw alert: absence of geometry is
-    not evidence of safety. The raw fields are preserved in the audit record
-    (``raw_vlm``) *before* any upgrade happens.
+    Bidirectional synergy: if the VLM explicitly identifies a deliberate
+    exercise/resting posture (e.g. yoga/push-ups) and there was no rapid
+    uncontrolled drop, a geometric alert is not allowed to blindly override it.
     """
     if not decisions:
         return alert, None
@@ -179,14 +194,25 @@ def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None
         return alert, None
     best = max(owned, key=lambda d: {"normal": 0, "warn": 1, "alert": 2}.get(d.level, 0))
     raw_level = alert.get("level", "normal")
-    final_level = "alert" if best.level == "alert" and best.geometry_support else raw_level
+    vlm_text = f"{alert.get('action', '')} {alert.get('description', '')}"
+    rapid_drop = bool(getattr(best, "rapid_drop", False))
+    exercise_override = (
+        raw_level == "normal" and
+        not rapid_drop and
+        is_exercise_or_deliberate(vlm_text, scene_profile)
+    )
+    final_level = (
+        "alert"
+        if best.level == "alert" and best.geometry_support and not exercise_override
+        else raw_level
+    )
     merged = dict(alert)
     merged["level"] = final_level
     fall = {
         "enabled": True,
         "state": best.state,
         "level": best.level,
-        "reason": best.reason,
+        "reason": "suppressed_exercise_semantic" if exercise_override else best.reason,
         "emit": best.emit,
         "event_id": best.event_id,
         "landed_ms": best.landed_ms,
@@ -197,6 +223,10 @@ def apply_fall_decision(alert: dict, decisions: list) -> tuple[dict, dict | None
         "person_id": best.person_id,
         "grounded_ms": best.grounded_ms,
         "recovery_ms": best.recovery_ms,
+        "rapid_drop": rapid_drop,
+        "controlled_descent": bool(getattr(best, "controlled_descent", False)),
+        "periodic_motion": bool(getattr(best, "periodic_motion", False)),
+        "edge_truncated": bool(getattr(best, "edge_truncated", False)),
         "raw_level": raw_level,
         "final_level": final_level,
         "upgraded": final_level != raw_level,
@@ -494,6 +524,9 @@ def main():
     parser.add_argument("--object-candidates", default="",
                         help="Offline/synthetic only: JSONL candidate file path. Normal runs "
                              "use --object-ipc; this flag exists for reproducible tests.")
+    parser.add_argument("--scene-profile", default="",
+                        help="Optional scene profile name (room/road/kitchen/corridor/general) "
+                             "or JSON path to constrain VLM prompts and filter out-of-scene hallucinations")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, handle_sig)
@@ -518,6 +551,15 @@ def main():
         recorder = Recorder(args.stream_port, log_dir / "clips")
         recorder.start()
     tracker = FallTemporalTracker() if args.fall_temporal else None
+    scene_profile: SceneProfile | None = None
+    if args.scene_profile:
+        try:
+            scene_profile = load_scene_profile(args.scene_profile)
+            print(f"[VLM-WORKER] Active scene profile: {scene_profile.scene_id} ({scene_profile.scene_name})",
+                  flush=True)
+        except Exception as exc:
+            print(f"[VLM-WORKER] WARNING: failed to load --scene-profile={args.scene_profile}: {exc}",
+                  flush=True)
     # Phase 5.1-A2 / D1: the continuous person-track judge runs independently
     # of the semantic trigger, so a fall is still published when the gate
     # never fires, the VLM times out or the VLM answers "normal".
@@ -893,14 +935,25 @@ def main():
         wait_claim_ms = round(max(0.0, t_claim * 1000.0 - float(trigger_ms)), 2) if trigger_ms else 0.0
         past = trig.get("past_frames", 0)
         hand_crop = trig.get("hand_crop")
+        fall_candidate = False
+        if tracker is not None:
+            with tracker_lock:
+                fall_candidate = any(
+                    d.state in ("candidate", "suspected", "alert")
+                    for d in tracker._last_decision.values()
+                )
         if args.prompt_variant == "original":
             prompt = original_prompt(past, dets)
         elif args.prompt_variant == "hand-crop":
             # Variant C may only claim a crop that the vision module really
             # produced; the trigger carries that descriptor.
-            prompt = visual_prompt(past, dets, hand_crop=hand_crop)
+            prompt = visual_prompt(past, dets, hand_crop=hand_crop,
+                                   scene_profile=scene_profile,
+                                   fall_candidate=fall_candidate)
         else:
-            prompt = visual_prompt(past, dets, hand_crop=None)
+            prompt = visual_prompt(past, dets, hand_crop=None,
+                                   scene_profile=scene_profile,
+                                   fall_candidate=fall_candidate)
         t_first = time.monotonic()
         vlm_ok = False
         alert = None
@@ -996,15 +1049,29 @@ def main():
         if tracker is not None:
             obs_ms = float(trigger_ms) if trigger_ms else t_claim * 1000.0
             observations = observations_from_trigger(trig, alert, obs_ms)
+            # Prevent multi-person semantic pollution: only pass VLM semantic
+            # fields onto the person this judgement is attributed to.
+            attributed_pid = str(alert.get("person_id") or "")
+            if len(observations) > 1:
+                for item in observations:
+                    if not attributed_pid or item.person_id != attributed_pid:
+                        item.vlm_level = "normal"
+                        item.vlm_text = ""
             with tracker_lock:
                 decisions = [tracker.observe(item) for item in observations]
-            alert, fall_block = apply_fall_decision(alert, decisions)
+            alert, fall_block = apply_fall_decision(alert, decisions, scene_profile=scene_profile)
             upgraded_text = bool(fall_block and fall_block.get("upgraded"))
             if upgraded_text:
                 # The visible text must not keep describing a normal scene.
                 alert["description"] = "检测到人员倒地（连续轨迹时序判定，非VLM文本）"
                 alert["action"] = "倒地"
                 alert["target"] = alert.get("target") or "人"
+
+        scene_guard = None
+        if scene_profile is not None and vlm_ok and not upgraded_text:
+            alert, scene_guard = apply_scene_guard(
+                alert, scene_profile, center=trig.get("center"), fall_info=fall_block
+            )
 
         t_ev0 = time.monotonic()
         ts_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1069,6 +1136,8 @@ def main():
 
         if args.audio_events:
             record["audio"] = audio_context(runtime_dir, trigger_ms)
+        if scene_guard is not None:
+            record["scene_guard"] = scene_guard
         publish(record)
         log_trigger_stage(runtime_dir, trig_id, "evidence_written",
                           f"ok={vlm_ok},level={record['level']},announce={record['announce']}", run_id=run_id)

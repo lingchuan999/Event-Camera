@@ -51,6 +51,10 @@ from typing import Iterable
 
 LEVELS = ("normal", "warn", "alert")
 FALL_WORDS = ("跌倒", "摔倒", "倒地", "倒下", "摔", "躺倒", "跌落")
+EXERCISE_WORDS = (
+    "瑜伽", "俯卧撑", "拉伸", "健身", "平板支撑", "深蹲", "仰卧起坐",
+    "锻炼", "主动躺下", "躺下休息", "睡觉",
+)
 
 #: Labels that may ever produce a fall decision. Anything else (a detected
 #: "cell phone", a "laptop", ...) is a different physical object and must not
@@ -91,21 +95,31 @@ class Decision:
     grounded_ms: float | None = None
     recovery_ms: float | None = None
     trail: list[str] = field(default_factory=list)
+    rapid_drop: bool = False
+    controlled_descent: bool = False
+    periodic_motion: bool = False
+    edge_truncated: bool = False
 
 
 @dataclass
 class _Person:
     state: str = "idle"               # idle / candidate / suspected / alert / recovering
     events: deque = field(default_factory=lambda: deque(maxlen=8))
+    history: deque = field(default_factory=lambda: deque(maxlen=50))
     baseline_cy: float | None = None
+    baseline_h: float | None = None
+    baseline_w: float | None = None
     upright_ms: float | None = None
-    low_ms: float | None = None       # first grounded observation (the landing)
+    low_ms: float | None = None       # continuous grounded-and-still start time
     land_ms: float | None = None
     recover_ms: float | None = None
     alert_ms: float | None = None
     landed_ms: float | None = None
+    exercise_seen_ms: float | None = None
+    high_motion_streak: int = 0
     event_id: str = ""
     last_seen_ms: float = -1e18
+    last_cx: float | None = None
     last_cy: float | None = None
     last_h: float | None = None
     reason: str = ""
@@ -128,7 +142,13 @@ class FallTemporalTracker:
                  still_px_s: float = 60.0, landed_s: float = 0.60,
                  recover_s: float = 1.00, max_gap_s: float = 2.00,
                  evidence_stale_s: float = 10.0,
-                 link_s: float = 0.40) -> None:
+                 link_s: float = 0.40,
+                 min_fall_vel_h_s: float = 0.22,
+                 controlled_descent_s: float = 2.50,
+                 edge_margin: float = 0.03,
+                 periodic_amp: float = 0.06,
+                 periodic_reversals: int = 4,
+                 prune_idle_s: float = 60.0) -> None:
         self.drop_cy = drop_cy
         self.low_cy = low_cy
         self.upright_aspect = upright_aspect
@@ -139,14 +159,38 @@ class FallTemporalTracker:
         self.max_gap_s = max_gap_s
         self.evidence_stale_s = evidence_stale_s
         self.link_s = link_s
+        self.min_fall_vel_h_s = min_fall_vel_h_s
+        self.controlled_descent_s = controlled_descent_s
+        self.edge_margin = edge_margin
+        self.periodic_amp = periodic_amp
+        self.periodic_reversals = periodic_reversals
+        self.prune_idle_s = prune_idle_s
         self._people: dict[str, _Person] = {}
         self._aliases: dict[str, str] = {}
         self._last_decision: dict[str, Decision] = {}
+        self._last_prune_ms: float = -1e18
 
     def reset(self) -> None:
         self._people.clear()
         self._aliases.clear()
         self._last_decision.clear()
+        self._last_prune_ms = -1e18
+
+    def prune_stale(self, now_ms: float, max_idle_s: float | None = None) -> int:
+        """Evict inactive tracks and aliases so 24/7 operation stays bounded."""
+        limit_ms = (self.prune_idle_s if max_idle_s is None else float(max_idle_s)) * 1000.0
+        stale_keys = [
+            key for key, person in self._people.items()
+            if person.last_seen_ms > -1e17 and (now_ms - person.last_seen_ms) > limit_ms
+        ]
+        for key in stale_keys:
+            self._people.pop(key, None)
+            self._last_decision.pop(key, None)
+        if stale_keys:
+            stale_set = set(stale_keys)
+            for alias in [a for a, target in self._aliases.items() if target in stale_set]:
+                self._aliases.pop(alias, None)
+        return len(stale_keys)
 
     def _resolve(self, person_id: str, obs: Observation) -> tuple[str, _Person, bool]:
         """Return canonical id, person state, and whether an ID switch was linked."""
@@ -154,8 +198,8 @@ class FallTemporalTracker:
         if canonical in self._people:
             return canonical, self._people[canonical], False
         # A new ID may be an ID switch: only link to a recently seen active
-        # person with a similar vertical position/height. Never merge two
-        # simultaneously visible people.
+        # person with a similar vertical/horizontal position and height. Never
+        # merge two simultaneously visible people on opposite sides.
         for key, person in self._people.items():
             if person.state not in ("candidate", "suspected", "alert", "recovering"):
                 continue
@@ -165,6 +209,8 @@ class FallTemporalTracker:
                 continue
             if abs(person.last_cy - obs.cy) > 0.10:
                 continue
+            if person.last_cx is not None and obs.cx is not None and abs(person.last_cx - obs.cx) > 0.15:
+                continue
             if person.last_h is not None and obs.h is not None and abs(person.last_h - obs.h) > 0.20:
                 continue
             self._aliases[person_id] = key
@@ -173,6 +219,103 @@ class FallTemporalTracker:
         person = _Person()
         self._people[canonical] = person
         return canonical, person, False
+
+    def _is_edge_truncated(self, obs: Observation, person: _Person) -> bool:
+        """Whether the bounding box is being clipped by exiting a frame boundary.
+
+        A real fall onto the floor often touches the bottom of the frame while
+        sprawling much wider than the standing width. Bottom-edge truncation
+        therefore only fires when the box did NOT widen like a horizontal sprawl.
+        """
+        if obs.cx is None or obs.cy is None or obs.w is None or obs.h is None:
+            return False
+        m = self.edge_margin
+        x1 = obs.cx - 0.5 * obs.w
+        x2 = obs.cx + 0.5 * obs.w
+        y2 = obs.cy + 0.5 * obs.h
+        widened = (
+            person.baseline_w is not None and person.baseline_w > 0.02 and
+            obs.w >= person.baseline_w * 1.45
+        )
+        if (x1 <= m or x2 >= 1.0 - m) and not widened:
+            return True
+        if y2 >= 1.0 - m and not widened:
+            return True
+        return False
+
+    def _analyze_dynamics(self, person: _Person, now_ms: float) -> tuple[float, int, float, bool]:
+        """Analyze recent trajectory: (peak_drop_vel_h_s, descent_samples, descent_s, periodic)."""
+        pts = [p for p in person.history if (now_ms - p[0]) <= 5000.0 and p[2] is not None]
+        if len(pts) < 2:
+            return 0.0, 0, 0.0, False
+
+        ref_h = person.baseline_h if (person.baseline_h and person.baseline_h > 0.05) else 0.50
+        peak_vel = 0.0
+        descent_samples = 0
+        descent_start_ms: float | None = None
+        descent_end_ms: float | None = None
+
+        for i in range(1, len(pts)):
+            t0, _, cy0, _, _, _ = pts[i - 1]
+            t1, _, cy1, _, _, _ = pts[i]
+            dt = (t1 - t0) / 1000.0
+            if dt <= 1e-4:
+                continue
+            dcy = cy1 - cy0
+            if dcy > 0.002:
+                vel = dcy / (ref_h * dt)
+                if vel > peak_vel:
+                    peak_vel = vel
+                descent_samples += 1
+                if descent_start_ms is None:
+                    descent_start_ms = t0
+                descent_end_ms = t1
+
+        descent_s = ((descent_end_ms - descent_start_ms) / 1000.0
+                     if descent_start_ms is not None and descent_end_ms is not None else 0.0)
+
+        # Count significant vertical direction reversals in the lower/exercise
+        # band to catch push-ups, squats, and rhythmic body oscillations
+        # without being triggered by walking jitter or flat-on-floor mask noise.
+        reversals = 0
+        direction = 0  # +1 moving down, -1 moving up
+        low_pts = [p for p in pts if p[2] >= self.low_cy - 0.05]
+        if len(low_pts) >= 4:
+            # Remove single-frame 10Hz mask/detector spikes before counting
+            # rhythmic exercise reversals (preserves real >=250ms push-up cycles).
+            filtered_cys = [p[2] for p in low_pts]
+            for i in range(1, len(low_pts) - 1):
+                dt_prev = low_pts[i][0] - low_pts[i - 1][0]
+                dt_next = low_pts[i + 1][0] - low_pts[i][0]
+                if dt_prev <= 150.0 and dt_next <= 150.0:
+                    a, b, c = low_pts[i - 1][2], low_pts[i][2], low_pts[i + 1][2]
+                    filtered_cys[i] = sorted((a, b, c))[1]
+            # Flat-on-floor noise sits near the very bottom (min cy >= 0.75)
+            # whereas push-ups/squats rise above that band.
+            if min(filtered_cys) < 0.75:
+                extreme_cy = filtered_cys[0]
+                for cy in filtered_cys[1:]:
+                    diff = cy - extreme_cy
+                    if direction == 0:
+                        if abs(diff) >= self.periodic_amp:
+                            direction = 1 if diff > 0 else -1
+                            extreme_cy = cy
+                    elif direction == 1:
+                        if cy > extreme_cy:
+                            extreme_cy = cy
+                        elif extreme_cy - cy >= self.periodic_amp:
+                            reversals += 1
+                            direction = -1
+                            extreme_cy = cy
+                    else:
+                        if cy < extreme_cy:
+                            extreme_cy = cy
+                        elif cy - extreme_cy >= self.periodic_amp:
+                            reversals += 1
+                            direction = 1
+                            extreme_cy = cy
+
+        return peak_vel, descent_samples, descent_s, reversals >= self.periodic_reversals
 
     @staticmethod
     def _aspect(obs: Observation) -> float | None:
@@ -202,50 +345,105 @@ class FallTemporalTracker:
                             emit=False)
 
         canonical, person, switched = self._resolve(obs.person_id, obs)
+        if obs.t_ms - self._last_prune_ms >= 10000.0:
+            self._last_prune_ms = obs.t_ms
+            self.prune_stale(obs.t_ms)
+
         first_seen = person.last_seen_ms <= -1e17
+        fall_word = any(word in obs.vlm_text for word in FALL_WORDS)
+        explicit_fall = obs.vlm_level == "alert" and fall_word
+        explicit_warn = obs.vlm_level == "warn" and fall_word
+        exercise_word = (obs.vlm_level == "normal" and
+                         any(word in obs.vlm_text for word in EXERCISE_WORDS))
+        if exercise_word:
+            person.exercise_seen_ms = max(obs.t_ms, person.exercise_seen_ms or -1e18)
+
+        # Guard against out-of-order VLM callbacks arriving with an older
+        # trigger_ms than the continuous 10 Hz track stream: never rewind
+        # last_seen_ms or corrupt the trajectory window.
+        if not first_seen and obs.t_ms < person.last_seen_ms - 1.0:
+            if explicit_fall and person.state in ("candidate", "suspected"):
+                person.state = "alert"
+                person.alert_ms = person.last_seen_ms
+                person.event_id = f"{canonical}:{int(person.alert_ms)}"
+                person.note("alert_semantic_late_arrival")
+                return self._decision(canonical, person, emit=True, switched=switched,
+                                      geometry_support=True)
+            person.note("out_of_order_observation_ignored")
+            return self._decision(canonical, person, emit=False, switched=switched,
+                                  geometry_support=person.state in ("suspected", "alert", "candidate"))
+
         gap_s = 0.0 if first_seen else (obs.t_ms - person.last_seen_ms) / 1000.0
         person.last_seen_ms = obs.t_ms
 
         # D1: a sampling gap must not destroy accumulated evidence. The
         # evidence only goes stale after a long absence, and then the person
         # needs a fresh baseline before a new fall can be raised.
-        #
-        # The staleness check runs *before* the baseline is written: the very
-        # first observation of a person has an undefined gap and must be
-        # allowed to establish that baseline.
         if not first_seen and gap_s > self.evidence_stale_s:
             person.note("evidence_stale_rebaseline")
             person.state = "idle"
             person.baseline_cy = None
+            person.baseline_h = None
+            person.baseline_w = None
             person.upright_ms = None
             person.low_ms = None
             person.landed_ms = None
             person.recover_ms = None
             person.alert_ms = None
+            person.exercise_seen_ms = None
+            person.history.clear()
 
         if obs.visible and obs.cy is not None:
+            person.last_cx = obs.cx
             person.last_cy = obs.cy
             person.last_h = obs.h
+            person.history.append((obs.t_ms, obs.cx, obs.cy, obs.w, obs.h, obs.motion_px_s))
 
         aspect = self._aspect(obs)
         upright = aspect is not None and aspect >= self.upright_aspect
         flat = aspect is not None and aspect <= self.flat_aspect
         low = obs.cy is not None and obs.cy >= self.low_cy
         still = obs.motion_px_s <= self.still_px_s
-        fall_word = any(word in obs.vlm_text for word in FALL_WORDS)
-        explicit_fall = obs.vlm_level == "alert" and fall_word
-        explicit_warn = obs.vlm_level == "warn" and fall_word
+        edge_truncated = obs.visible and self._is_edge_truncated(obs, person)
 
-        # Baseline: the earliest upright observations, not a dropped frame.
-        if obs.visible and upright and person.baseline_cy is None:
-            person.baseline_cy = obs.cy
-            person.upright_ms = obs.t_ms
-            person.note("baseline_upright")
+        # Sliding upright baseline: initialize on first upright frame, and
+        # gently adapt while idle/upright so walking closer/farther from the
+        # camera does not leave a permanently stale baseline.
+        if obs.visible and upright and not low:
+            if person.baseline_cy is None:
+                person.baseline_cy = obs.cy
+                person.baseline_h = obs.h
+                person.baseline_w = obs.w
+                person.upright_ms = obs.t_ms
+                person.note("baseline_upright")
+            elif person.state == "idle":
+                if obs.cy is not None:
+                    person.baseline_cy = 0.75 * person.baseline_cy + 0.25 * obs.cy
+                if obs.h is not None:
+                    person.baseline_h = (obs.h if person.baseline_h is None
+                                         else 0.75 * person.baseline_h + 0.25 * obs.h)
+                if obs.w is not None:
+                    person.baseline_w = (obs.w if person.baseline_w is None
+                                         else 0.75 * person.baseline_w + 0.25 * obs.w)
+                person.upright_ms = obs.t_ms
+
         drop = (person.baseline_cy is not None and obs.cy is not None and
                 obs.cy - person.baseline_cy >= self.drop_cy)
+        peak_vel, descent_samples, descent_s, periodic_motion = self._analyze_dynamics(person, obs.t_ms)
+        controlled_descent = (
+            drop and descent_samples >= 4 and
+            descent_s >= self.controlled_descent_s and
+            peak_vel < self.min_fall_vel_h_s
+        )
+        rapid_drop = drop and not controlled_descent
+        recent_exercise = (
+            person.exercise_seen_ms is not None and
+            (obs.t_ms - person.exercise_seen_ms) <= 4000.0
+        )
 
         if not obs.visible:
-            # Missing target is recorded but never interpreted as recovery.
+            # Missing target is recorded but never interpreted as recovery
+            # or as a fall.
             person.note("target_lost_hold")
             return self._decision(canonical, person, emit=False, switched=switched,
                                   geometry_support=False)
@@ -253,13 +451,27 @@ class FallTemporalTracker:
         if upright and person.baseline_cy is not None:
             person.upright_ms = obs.t_ms
         if low and still:
-            # D2: ``low_ms`` is the landing time. Use ``is not None`` so a
-            # landing observed at exactly t=0 is not mistaken for "no evidence".
+            # D2: ``low_ms`` is the grounded-and-still start time.
+            # Use ``is not None`` so a landing at exactly t=0 is kept.
+            person.high_motion_streak = 0
             if person.low_ms is None:
                 person.low_ms = obs.t_ms
-                person.landed_ms = obs.t_ms
+                if person.landed_ms is None:
+                    person.landed_ms = obs.t_ms
         elif not low:
+            person.high_motion_streak = 0
             person.low_ms = None
+            person.landed_ms = None
+        else:
+            # Low but motion_px_s > still_px_s: tolerate jitter while flat on
+            # the floor, but reset stillness on sustained high motion when not
+            # flat on the floor (e.g. push-ups, rolling, crawling).
+            if obs.motion_px_s > self.still_px_s * 2.0 and (not flat or (obs.cy is not None and obs.cy < 0.75)):
+                person.high_motion_streak += 1
+                if person.state != "alert" and person.high_motion_streak >= 2:
+                    person.low_ms = None
+            else:
+                person.high_motion_streak = 0
 
         if person.state == "alert":
             # Recovery needs sustained visible upright geometry, not one normal.
@@ -275,61 +487,107 @@ class FallTemporalTracker:
                 else:
                     person.note("alert_held_no_recovery_evidence")
             return self._decision(canonical, person, emit=False, switched=switched,
-                                  geometry_support=bool(low or flat or drop))
+                                  geometry_support=bool(low or flat or drop),
+                                  rapid_drop=rapid_drop,
+                                  controlled_descent=controlled_descent,
+                                  periodic_motion=periodic_motion,
+                                  edge_truncated=edge_truncated)
 
         if person.state == "recovering":
             if upright and not low:
                 person.state = "idle"
                 person.baseline_cy = obs.cy
+                if obs.h is not None:
+                    person.baseline_h = obs.h
                 person.note("recovery_confirmed_idle")
-            elif low and flat and still and drop:
+            elif low and flat and still and rapid_drop and not edge_truncated and not periodic_motion:
                 person.state = "alert"
                 person.note("re_fall_after_recovery")
                 return self._decision(canonical, person, emit=True, switched=switched,
-                                      geometry_support=True)
+                                      geometry_support=True, rapid_drop=rapid_drop)
             else:
                 person.note("recovery_pending")
             return self._decision(canonical, person, emit=False, switched=switched,
-                                  geometry_support=False)
+                                  geometry_support=False,
+                                  rapid_drop=rapid_drop,
+                                  controlled_descent=controlled_descent,
+                                  periodic_motion=periodic_motion,
+                                  edge_truncated=edge_truncated)
 
         grounded_s = ((obs.t_ms - person.low_ms) / 1000.0
                       if person.low_ms is not None else 0.0)
-        # D2: an alert needs a drop from an upright baseline, or explicit
-        # semantic fall evidence. Being low, flat and still is not enough --
-        # that is exactly a person lying down, a box on the floor, or a phone.
-        fall_evidence = drop or explicit_fall
+
+        # Edge-truncated exit, periodic exercise (push-ups/squats), controlled
+        # slow descent (yoga/lying down), or explicit VLM exercise counter-evidence
+        # suppress purely geometric fall alerts (explicit VLM fall can still
+        # trigger if accompanied by geometry).
+        geometric_blocked_reason = ""
+        if edge_truncated:
+            geometric_blocked_reason = "edge_truncated_hold"
+        elif periodic_motion:
+            geometric_blocked_reason = "suppressed_periodic_motion"
+        elif controlled_descent:
+            geometric_blocked_reason = "controlled_slow_descent"
+        elif recent_exercise and not rapid_drop:
+            geometric_blocked_reason = "suppressed_exercise_semantic"
+
+        geometric_alert = (
+            rapid_drop and not geometric_blocked_reason and
+            low and flat and still and grounded_s >= self.landed_s
+        )
+        semantic_alert = explicit_fall and (drop or low or flat) and not edge_truncated
+        alert_now = geometric_alert or semantic_alert
+
         suspected = ((drop and (low or flat)) or (low and flat and still) or
                      (explicit_fall and (drop or low or flat)) or
                      (explicit_warn and drop))
-        alert_now = (fall_evidence and
-                     (low and flat and still and grounded_s >= self.landed_s or
-                      explicit_fall and (drop or low or flat)))
 
         if alert_now:
             person.state = "alert"
-            person.landed_ms = person.low_ms
+            person.landed_ms = person.low_ms if person.low_ms is not None else obs.t_ms
             person.alert_ms = obs.t_ms
             person.event_id = f"{canonical}:{int(person.alert_ms)}"
-            person.note("alert_grounded_drop" if drop else "alert_semantic_with_geometry")
+            person.note("alert_grounded_drop" if geometric_alert else "alert_semantic_with_geometry")
             return self._decision(canonical, person, emit=True, switched=switched,
-                                  geometry_support=True)
+                                  geometry_support=True,
+                                  rapid_drop=rapid_drop,
+                                  controlled_descent=controlled_descent,
+                                  periodic_motion=periodic_motion,
+                                  edge_truncated=edge_truncated)
         if suspected:
             person.state = "suspected"
-            person.note("suspected_" + ("drop" if drop else "grounded" if low and flat else "semantic"))
+            reason = geometric_blocked_reason or (
+                "suspected_" + ("drop" if drop else "grounded" if low and flat else "semantic")
+            )
+            person.note(reason)
             return self._decision(canonical, person, emit=False, switched=switched,
-                                  geometry_support=bool(drop or low or flat))
+                                  geometry_support=bool(drop or low or flat),
+                                  rapid_drop=rapid_drop,
+                                  controlled_descent=controlled_descent,
+                                  periodic_motion=periodic_motion,
+                                  edge_truncated=edge_truncated)
         if low and flat:
             person.state = "candidate"
-            person.note("candidate_static_lying_no_drop")
+            person.note(geometric_blocked_reason or "candidate_static_lying_no_drop")
             return self._decision(canonical, person, emit=False, switched=switched,
-                                  geometry_support=True)
+                                  geometry_support=True,
+                                  rapid_drop=rapid_drop,
+                                  controlled_descent=controlled_descent,
+                                  periodic_motion=periodic_motion,
+                                  edge_truncated=edge_truncated)
         person.state = "idle"
-        person.note("idle_normal_observation")
+        person.note(geometric_blocked_reason or "idle_normal_observation")
         return self._decision(canonical, person, emit=False, switched=switched,
-                              geometry_support=False)
+                              geometry_support=False,
+                              rapid_drop=rapid_drop,
+                              controlled_descent=controlled_descent,
+                              periodic_motion=periodic_motion,
+                              edge_truncated=edge_truncated)
 
     def _decision(self, person_id: str, person: _Person, *, emit: bool,
-                  switched: bool, geometry_support: bool) -> Decision:
+                  switched: bool, geometry_support: bool,
+                  rapid_drop: bool = False, controlled_descent: bool = False,
+                  periodic_motion: bool = False, edge_truncated: bool = False) -> Decision:
         level = "alert" if person.state in ("alert", "recovering") else (
             "warn" if person.state in ("suspected", "candidate") else "normal")
         decision = Decision(
@@ -349,6 +607,10 @@ class FallTemporalTracker:
             grounded_ms=person.low_ms,
             recovery_ms=person.recover_ms,
             trail=list(person.trail),
+            rapid_drop=rapid_drop,
+            controlled_descent=controlled_descent,
+            periodic_motion=periodic_motion,
+            edge_truncated=edge_truncated,
         )
         self._last_decision[person_id] = decision
         return decision

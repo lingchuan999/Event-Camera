@@ -28,6 +28,7 @@ to receive.
 
 from __future__ import annotations
 
+from collections import deque
 import json
 import os
 from pathlib import Path
@@ -169,7 +170,7 @@ class ContinuousFallJudge:
         self.ticks_seen = 0
         self.session_id: str = ""
         self._last_ts: float | None = None
-        self._pending: list[Decision] = []
+        self._pending: deque[Decision] = deque(maxlen=64)
 
     # -- introspection ---------------------------------------------------
     def stream_path(self) -> Path:
@@ -212,7 +213,8 @@ class ContinuousFallJudge:
 
     def drain(self) -> list[Decision]:
         """Return and clear the pending emitted decisions."""
-        pending, self._pending = self._pending, []
+        pending = list(self._pending)
+        self._pending.clear()
         return pending
 
 

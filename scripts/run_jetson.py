@@ -150,6 +150,8 @@ def build_worker_cmd(args, runtime, log_dir, url: str = "", object_ipc: str = ""
         cmd.append('--no-evidence')
     if args.fall_temporal:
         cmd.append('--fall-temporal')
+    if getattr(args, 'scene_profile', ''):
+        cmd += ['--scene-profile', str(args.scene_profile)]
     if enabled:
         cmd += ['--object-tracking', '--object-ipc', object_ipc or object_ipc_name(args)]
         if getattr(args, 'object_config', ''):
@@ -180,6 +182,7 @@ def build_manifest_extra(args, fast_cmd, worker_cmd, enabled: bool, reason: str,
         'object_tracking_requested': bool(getattr(args, 'object_tracking', False)),
         'object_tracking_disabled_reason': '' if enabled else reason,
         'object_config': cfg_path or None,
+        'scene_profile': getattr(args, 'scene_profile', '') or None,
         'object_config_sha256': (sha256_file(Path(cfg_path)) if cfg_path and Path(cfg_path).is_file()
                                  else None),
         'object_ipc': (object_ipc_name(args) if enabled else None),
@@ -238,6 +241,9 @@ def build_parser() -> argparse.ArgumentParser:
                              'memory-only IPC + async VLM re-review (off by default)')
     parser.add_argument('--object-config', default='',
                         help='Optional JSON overriding object tracking/review parameters')
+    parser.add_argument('--scene-profile', default='',
+                        help='Optional scene profile name (room/road/kitchen/corridor/general) '
+                             'or JSON path to constrain VLM prompts and filter out-of-scene hallucinations')
     return parser
 
 

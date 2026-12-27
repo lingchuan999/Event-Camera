@@ -1,0 +1,11 @@
+{
+  "scene_id": "general",
+  "scene_name": "通用场景",
+  "common_actions": ["站立", "行走", "坐下", "移动"],
+  "unlikely_actions": [],
+  "exercise_actions": ["瑜伽", "俯卧撑", "拉伸", "健身", "深蹲", "主动躺下"],
+  "confusions": {
+    "跌倒": ["瑜伽", "俯卧撑", "主动躺下", "弯腰"]
+  },
+  "zones": []
+}
