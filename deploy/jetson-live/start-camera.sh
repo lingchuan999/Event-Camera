@@ -8,4 +8,5 @@ exec /usr/bin/python3 -Bu scripts/run_jetson.py c922 \
   --no-tune --no-evidence \
   --port 18080 --model-port 18081 --tcp-port 18090 \
   --object-tracking --object-config config/focused_objects.json \
+  --scene-profile room \
   --vlm-ctx 4096

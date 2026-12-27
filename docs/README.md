@@ -19,6 +19,7 @@
 - [Phase 5.1-A4-R1 报告（目标过期、隐私 IPC、页面选择与实测 Qwen 复核）](phase5-1-a4-r1-report.md)
 - [Phase 5.1-A4-R2 报告（原生细节保留与低质量目标复核门控）](phase5-1-a4-r2-report.md)
 - [Phase 5.1-A4-R3 报告（仅目标证据打分、多视图去重与隔离验收）](phase5-1-a4-r3-report.md)
+- [v1.1.0 场景先验与 17 关键点多动作识别最终报告](pose-fall-final-report.md)
 
 ## 三、Phase 5.0：网络摄像头网关与多端浏览器观看
 - [Phase 5.0-R3 报告（完整性修复、真实浏览器播放与 1960s 模拟长测）](phase5-0-r3-report.md) · [脱敏证据索引](phase5-0-r3-evidence-index.json)
