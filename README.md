@@ -113,6 +113,7 @@ EventCamera/
 
 - **分档流与 Web 监控台（Phase 5.0-R4）**：支持 `/api/v1/stream/raw`（1280×720）、`/sd`（640×360）与 `/live`（彩色+事件并排），提供 `login.html` / `register.html` / `watch.html`、会话鉴权与单次邀请码注册。
 - **手持目标与语义复核增强（Phase 5.1 A1–A4-R3）**：新增时序跌倒检测、小目标提示词与告警去重、关注目标过滤（`config/focused_objects.json`）、持续手持目标追踪与异步 VLM 复核；详见 [Phase 5.1-A4-R3 报告](docs/phase5-1-a4-r3-report.md) 与 [操作指南](docs/phase5-1-a4-r3-operator-guide.md)。
+- **场景先验防幻觉与 17 关键点多动作识别（`v1.1.0`）**：针对 7.4 GiB 统一内存下 2B VLM 跨场景幻觉与 2D 框跌倒误报问题，新增轻量 Scene Profile（`config/scenes/{room,road,kitchen,corridor,general}.json` + `src/scene_policy.py`，仅增 ~30–60 tokens、零额外模型内存）实现推理前引导与推理后守卫（拦截房间“滑雪”、马路“做饭”等误判）；同步升级跌倒动力学过滤与 COCO-17 关键点 8 类动作时序分类（`src/pose_features.py` + `src/action_temporal.py`），在 70 段真实 UR Fall 视频评测中，零泄漏独立测试集 `fall-01..15` 召回达 **13/15（86.7%，P50 延迟 232 ms）**、日常非躺床误报压至 **1/29（3.4%）**，并实测 Jetson TensorRT FP16 并发推理 **5.71 ms / 193.2 FPS**；详见 [场景先验与多动作最终报告](docs/pose-fall-final-report.md)。
 - **边缘转发部署**：支持通过笔记本 USB/Wi-Fi 双上行隧道与 Tailscale Funnel 提供局域网/公网 HTTPS 访问，详见 [deploy/laptop-edge/README.md](deploy/laptop-edge/README.md)。
 
 <details>
