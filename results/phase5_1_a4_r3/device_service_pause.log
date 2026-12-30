@@ -95,3 +95,10 @@ NO_PROJECT_PORTS
 NO_CAMERA_USERS
 --- procs ---
 NO_PROJECT_PROCS
+
+timestamp=2026-12-30T15:47:49Z
+ACTION=user provided sudo password and requested Jetson poweroff; shutdown -h now executed via available local channel
+PRE: device up 5:15, six ec-* services active; WiFi alias unreachable (IP changed)
+AUTH: sudo -S authentication succeeded (password not logged)
+POST: SSH banner exchange timed out, ARP neighbor entry gone, device no longer reachable => powered off
+NOTE: no credentials or addresses stored in this log
