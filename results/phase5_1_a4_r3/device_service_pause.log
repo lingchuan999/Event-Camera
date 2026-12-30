@@ -76,3 +76,22 @@ NO_PROJECT_PORTS
 NO_CAMERA_USERS
 --- procs ---
 NO_PROJECT_PROCS
+
+timestamp=2026-12-30T10:39:58Z
+ACTION=user said 关闭服务; stopped six ec-* user services (no disable/no unit changes)
+NOTE: WiFi alias unreachable after device reboot (IP changed); used local USB NIC channel to same host jetson-desktop
+PRE: all six active=running+enabled; camera held by event_sim
+--- stop ---
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled sub=dead
+ec-health            active=inactive enabled=enabled sub=dead
+ec-private           active=inactive enabled=enabled sub=dead
+ec-serve             active=inactive enabled=enabled sub=dead
+ec-web@lan           active=inactive enabled=enabled sub=dead
+ec-web@private       active=inactive enabled=enabled sub=dead
+--- ports ---
+NO_PROJECT_PORTS
+--- camera ---
+NO_CAMERA_USERS
+--- procs ---
+NO_PROJECT_PROCS
