@@ -102,3 +102,22 @@ PRE: device up 5:15, six ec-* services active; WiFi alias unreachable (IP change
 AUTH: sudo -S authentication succeeded (password not logged)
 POST: SSH banner exchange timed out, ARP neighbor entry gone, device no longer reachable => powered off
 NOTE: no credentials or addresses stored in this log
+
+timestamp=2026-12-31T06:10:04Z
+ACTION=user said 关闭jetson服务; stopped six ec-* user services (no disable/no unit changes)
+NOTE: WiFi alias unreachable after reboot (IP changed); used local USB NIC channel to same host jetson-desktop
+PRE: all six active=running+enabled; camera held by event_sim
+--- stop ---
+STOP_RC=0
+ec-camera            active=inactive enabled=enabled sub=dead
+ec-health            active=inactive enabled=enabled sub=dead
+ec-private           active=inactive enabled=enabled sub=dead
+ec-serve             active=inactive enabled=enabled sub=dead
+ec-web@lan           active=inactive enabled=enabled sub=dead
+ec-web@private       active=inactive enabled=enabled sub=dead
+--- ports ---
+NO_PROJECT_PORTS
+--- camera ---
+NO_CAMERA_USERS
+--- procs ---
+NO_PROJECT_PROCS
