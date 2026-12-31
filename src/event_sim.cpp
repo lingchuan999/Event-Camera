@@ -3377,7 +3377,7 @@ int main(int argc, char** argv) {
                             // hips are strongly confirmed (>= 0.55) AND the joint stays
                             // inside the padded person box (prevents stray lines).
                             constexpr float kTorsoConf = 0.50f;
-                            constexpr float kLimbConf = 0.35f;
+                            constexpr float kLimbConf = 0.45f;
                             cv::Rect padded_box = d.box;
                             int pad_x = std::max(20, d.box.width / 6);
                             int pad_y = std::max(20, d.box.height / 6);
@@ -3385,7 +3385,12 @@ int main(int argc, char** argv) {
                                                   d.box.width + 2 * pad_x, d.box.height + 2 * pad_y)
                                          & cv::Rect(0, 0, left_vis.cols, left_vis.rows);
                             auto in_person = [&](int idx) {
-                                return padded_box.contains(cv::Point(cvRound(kps[idx].x), cvRound(kps[idx].y)));
+                                float x = kps[idx].x, y = kps[idx].y;
+                                // Reject out-of-frame keypoints clamped to the image border
+                                // (e.g. off-screen elbows/hips squashed onto y=719).
+                                if (x <= 4.0f || x >= left_vis.cols - 5.0f ||
+                                    y <= 4.0f || y >= left_vis.rows - 5.0f) return false;
+                                return padded_box.contains(cv::Point(cvRound(x), cvRound(y)));
                             };
                             auto kp_ok = [&](int idx) {
                                 if (!in_person(idx)) return false;
