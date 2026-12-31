@@ -4,6 +4,12 @@
 #include <vector>
 #include <opencv2/opencv.hpp>
 
+struct Keypoint {
+    float x = 0.0f;
+    float y = 0.0f;
+    float conf = 0.0f;
+};
+
 struct Detection {
     int class_id = -1;
     std::string label;
@@ -11,6 +17,7 @@ struct Detection {
     cv::Rect box;
     int track_id = 0;
     bool is_predicted = false;
+    std::vector<Keypoint> keypoints;  // 17 COCO keypoints when produced by YOLO11n-pose
 };
 
 struct DetectTimings {

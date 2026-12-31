@@ -130,6 +130,9 @@ def build_event_sim_cmd(args, engine_path: Path) -> tuple[list[str], float, str]
         cmd.append('--no-export')
     if args.targets:
         cmd.extend(['--targets', args.targets])
+    if getattr(args, 'pose_engine', ''):
+        cmd.extend(['--pose-engine', str(args.pose_engine),
+                    '--pose-every', str(getattr(args, 'pose_every', 2))])
     return cmd, eff_trigger_pct, eff_schedule
 
 
@@ -214,6 +217,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--focus', type=int, default=None)
     parser.add_argument('--engine', default=DEFAULT_CANDIDATE_ENGINE,
                         help='TensorRT engine path (default: YOLO11n-640 FP16; missing engine fails loudly)')
+    parser.add_argument('--pose-engine', default='',
+                        help='Optional YOLO11n-pose FP16 TensorRT engine for stick-figure limb/body tracking')
+    parser.add_argument('--pose-every', type=int, default=2,
+                        help='Run pose engine every N-th detection frame when a person is visible (default: 2)')
     parser.add_argument('--schedule', default=DEFAULT_SCHEDULE, choices=['always', 'event', 'adaptive', 'legacy'],
                         help="Detection scheduler aligned with event_sim.cpp ('legacy' maps explicitly to 'event')")
     parser.add_argument('--tracker-mode', default='kalman', choices=['kalman', 'legacy'],

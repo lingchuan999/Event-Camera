@@ -281,29 +281,41 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
     }
     auto t_post_start = std::chrono::steady_clock::now();
 
-    // Decode YOLOv8 output: [1, 84, 8400] (or transposed [1, 8400, 84])
+    // Decode YOLOv8/11 output:
+    //   - detection: [1, 84, 8400] (4 box + 80 classes)
+    //   - pose:      [1, 56, 8400] (4 box + 1 person conf + 17*3 keypoints)
     const int num_attrs = impl_->transposed_output ? impl_->out_dim2 : impl_->out_dim1;
     const int num_boxes = impl_->transposed_output ? impl_->out_dim1 : impl_->out_dim2;
-    const int num_classes = num_attrs - 4;
+    const bool is_pose = (num_attrs == 56);
+    const int num_classes = is_pose ? 1 : (num_attrs - 4);
     const float* out = impl_->h_output;
 
     std::vector<cv::Rect> boxes;
     std::vector<float> scores;
     std::vector<int> class_ids;
+    std::vector<int> box_indices;
     boxes.reserve(64);
     scores.reserve(64);
     class_ids.reserve(64);
+    box_indices.reserve(64);
 
     for (int i = 0; i < num_boxes; ++i) {
         float best_score = 0.0f;
         int best_cls = -1;
-        for (int c = 0; c < num_classes; ++c) {
-            float s = impl_->transposed_output
-                          ? out[i * num_attrs + (4 + c)]
-                          : out[(4 + c) * num_boxes + i];
-            if (s > best_score) {
-                best_score = s;
-                best_cls = c;
+        if (is_pose) {
+            best_score = impl_->transposed_output
+                             ? out[i * num_attrs + 4]
+                             : out[4 * num_boxes + i];
+            best_cls = 0;  // "person"
+        } else {
+            for (int c = 0; c < num_classes; ++c) {
+                float s = impl_->transposed_output
+                              ? out[i * num_attrs + (4 + c)]
+                              : out[(4 + c) * num_boxes + i];
+                if (s > best_score) {
+                    best_score = s;
+                    best_cls = c;
+                }
             }
         }
         float min_keep = raw_out ? std::min(conf_thresh, raw_conf_floor) : conf_thresh;
@@ -338,6 +350,7 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
         boxes.emplace_back(ix1, iy1, ix2 - ix1, iy2 - iy1);
         scores.push_back(best_score);
         class_ids.push_back(best_cls);
+        box_indices.push_back(i);
     }
 
     std::vector<int> keep;
@@ -349,7 +362,26 @@ std::vector<Detection> TrtYoloDetector::detect(const cv::Mat& bgr,
         d.label = (d.class_id >= 0 && d.class_id < 80) ? kCocoNames[d.class_id] : "obj";
         d.confidence = scores[idx];
         d.box = boxes[idx];
-        results.push_back(d);
+        if (is_pose) {
+            const int bi = box_indices[idx];
+            d.keypoints.resize(17);
+            for (int k = 0; k < 17; ++k) {
+                const int base = 5 + k * 3;
+                float raw_kx = impl_->transposed_output
+                                   ? out[bi * num_attrs + base]
+                                   : out[base * num_boxes + bi];
+                float raw_ky = impl_->transposed_output
+                                   ? out[bi * num_attrs + base + 1]
+                                   : out[(base + 1) * num_boxes + bi];
+                float raw_kc = impl_->transposed_output
+                                   ? out[bi * num_attrs + base + 2]
+                                   : out[(base + 2) * num_boxes + bi];
+                d.keypoints[k].x = std::clamp((raw_kx - pad_x) / scale, 0.0f, static_cast<float>(src_w - 1));
+                d.keypoints[k].y = std::clamp((raw_ky - pad_y) / scale, 0.0f, static_cast<float>(src_h - 1));
+                d.keypoints[k].conf = raw_kc;
+            }
+        }
+        results.push_back(std::move(d));
     }
 
     auto t1 = std::chrono::steady_clock::now();

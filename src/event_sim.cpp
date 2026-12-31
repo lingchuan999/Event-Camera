@@ -236,6 +236,8 @@ struct Config {
     std::string engine_path = "models/yolov8n_fp16.engine";
     std::string engine_hi_path;           // optional second engine for mixed-resolution E experiments
     int hi_every = 0;                     // >0: every N-th full detection uses engine_hi_path
+    std::string pose_engine_path;         // optional YOLO11n-pose FP16 engine for stick-figure limb/body tracking
+    int pose_every = 2;                   // run pose every N-th detection frame when a person is visible
     std::string runtime_dir = runtime;
     std::string pace = "unlimited";       // unlimited | source
     std::string pace_mode = "deadline";   // deadline | relative
@@ -1755,6 +1757,8 @@ bool parse_args(int argc, char** argv, Config& cfg, RuntimeParams& rp) {
         else if (a == "--cpu") rp.use_cuda = false;
         else if (a == "--cuda") rp.use_cuda = true;
         else if (a == "--engine") cfg.engine_path = next_val(a);
+        else if (a == "--pose-engine") cfg.pose_engine_path = next_val(a);
+        else if (a == "--pose-every") cfg.pose_every = std::clamp(std::stoi(next_val(a)), 1, 30);
         else if (a == "--no-trt") rp.enable_trt = false;
         else if (a == "--conf") rp.det_conf = std::stof(next_val(a));
         else if (a == "--port") cfg.port = std::stoi(next_val(a));
@@ -1934,6 +1938,23 @@ int main(int argc, char** argv) {
             return 1;
         }
     }
+    TrtYoloDetector trt_pose;
+    if (rp.enable_trt && !cfg.pose_engine_path.empty()) {
+        trt_pose.set_cuda_preprocess(cfg.cuda_preprocess);
+        if (!trt_pose.load_engine(cfg.pose_engine_path)) {
+            std::cerr << "[WARN] Failed to load pose engine (falling back to bbox): "
+                      << cfg.pose_engine_path << "\n";
+        } else {
+            std::cerr << "[POSE] Loaded YOLO11n-pose TensorRT engine: "
+                      << cfg.pose_engine_path << " (every=" << cfg.pose_every << ")\n";
+        }
+    }
+    struct TrackedPose {
+        std::vector<Keypoint> kps;
+        double last_ts_ms = 0.0;
+    };
+    std::unordered_map<int, TrackedPose> tracked_poses;
+    uint64_t pose_infer_seq = 0;
 
     // Apply CLI baf_mode to RuntimeParams
     if (cfg.baf_mode == "fixed") { rp.baf_mode = BAF_MODE_FIXED; rp.adaptive_baf = false; }
@@ -2616,7 +2637,21 @@ int main(int argc, char** argv) {
                    << ",\"w\":" << b.width/(double)cfg.width
                    << ",\"h\":" << b.height/(double)cfg.height
                    << ",\"vx\":" << std::fixed << std::setprecision(2) << t.velocity.x
-                   << ",\"vy\":" << t.velocity.y << "}";
+                   << ",\"vy\":" << t.velocity.y;
+                auto pit = tracked_poses.find(d.track_id);
+                if (pit != tracked_poses.end() && pit->second.kps.size() == 17 &&
+                    ts_ms - pit->second.last_ts_ms <= 600.0) {
+                    tj << ",\"kps\":[";
+                    for (size_t k = 0; k < 17; ++k) {
+                        if (k) tj << ",";
+                        const auto& kp = pit->second.kps[k];
+                        tj << "[" << std::setprecision(4) << (kp.x / cfg.width)
+                           << "," << (kp.y / cfg.height)
+                           << "," << std::setprecision(2) << kp.conf << "]";
+                    }
+                    tj << "]";
+                }
+                tj << "}";
             }
             tj << "]}\n";
             std::ofstream tf(cfg.runtime_dir + "/person_tracks.jsonl", std::ios::app);
@@ -2863,14 +2898,16 @@ int main(int argc, char** argv) {
             gray.copyTo(prev_obj_gray);
         }
 
-        // Retain two past views spaced by 200 ms, independent of source frame rate.
-        if (cfg.export_triggers && !cfg.benchmark_frames && (history.empty() || ts_ms-history.back().first >= 200)) {
+        // P0-2: Retain past views spaced by 450 ms (~1.35-1.8 s window) so the
+        // 2 past tiles in the VLM mosaic cover a full human action (~1.2 s)
+        // instead of only ~0.2-0.4 s.
+        if (cfg.export_triggers && !cfg.benchmark_frames && (history.empty() || ts_ms-history.back().first >= 450)) {
             cv::Mat small;
             cv::resize(color_bgr,small,{224,160});
             history.emplace_back(ts_ms,small);
-            if (history.size()>3) history.pop_front();
+            if (history.size()>4) history.pop_front();
         }
-        while (!history.empty() && ts_ms-history.front().first>1000) history.pop_front();
+        while (!history.empty() && ts_ms-history.front().first>2200) history.pop_front();
         // Triple-gate trigger check (Activity % + Semantic detections + Cooldown)
         std::vector<Detection> confirmed;
         for (const auto& d : last_dets) {
@@ -2962,11 +2999,13 @@ int main(int argc, char** argv) {
                             d.label != "mouse" && d.label != "keyboard" &&
                             d.label != "bottle" && d.label != "cup") continue;
                         if (d.confidence <= obj_conf) continue;
-                        // Must overlap the person region to be a hand-held item.
+                        // P0-1: Measure overlap against the OBJECT's own area
+                        // (not person_area!), so small hand-held items like a
+                        // USB drive or phone inside the person box are kept.
                         if (person_id >= 0) {
                             const cv::Rect overlap = d.box & person_box;
-                            const float person_area = (float)std::max(1, person_box.area());
-                            if (overlap.area() / person_area < 0.02f) continue;
+                            const float obj_area = (float)std::max(1, d.box.area());
+                            if (overlap.area() / obj_area < 0.25f) continue;
                         }
                         obj_id = d.track_id;
                         obj_box = d.box;
@@ -2994,7 +3033,7 @@ int main(int argc, char** argv) {
                 cv::Mat small_pair(320,448,CV_8UC3);
                 int past=0;
                 for (const auto& item:history) {
-                    if (ts_ms-item.first<90 || past==2) break;
+                    if (ts_ms-item.first<300 || past==2) break;
                     item.second.copyTo(small_pair(cv::Rect(past++*224,0,224,160)));
                 }
                 for (int i=past;i<2;++i)
@@ -3240,15 +3279,107 @@ int main(int argc, char** argv) {
                     cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
                     cv::rectangle(left_vis, st.motion_roi, box_color, 1);
                 }
+                // Run on-demand YOLO11n-pose when at least one tracked person is visible,
+                // match 17 keypoints to tracked person IDs by IoU, and smooth across frames.
+                if (trt_pose.is_loaded() && !cfg.benchmark_frames) {
+                    bool has_person = false;
+                    for (const auto& d : last_dets) {
+                        if (d.label == "person" && tracker.has(d.track_id)) { has_person = true; break; }
+                    }
+                    if (has_person && (++pose_infer_seq % static_cast<uint64_t>(cfg.pose_every) == 0)) {
+                        auto pose_dets = trt_pose.detect(color_bgr, det_conf, nms_th);
+                        for (const auto& d : last_dets) {
+                            if (d.label != "person" || !tracker.has(d.track_id)) continue;
+                            float best_iou = 0.15f;
+                            const Detection* best_pose = nullptr;
+                            for (const auto& pd : pose_dets) {
+                                if (pd.keypoints.size() != 17) continue;
+                                double inter = (d.box & pd.box).area();
+                                double uni = d.box.area() + pd.box.area() - inter;
+                                float ov = (uni > 0.0) ? static_cast<float>(inter / uni) : 0.0f;
+                                if (ov > best_iou) { best_iou = ov; best_pose = &pd; }
+                            }
+                            if (best_pose) {
+                                auto& tp = tracked_poses[d.track_id];
+                                if (tp.kps.size() != 17 || ts_ms - tp.last_ts_ms > 600.0) {
+                                    tp.kps = best_pose->keypoints;
+                                } else {
+                                    constexpr float kAlpha = 0.65f;
+                                    for (size_t k = 0; k < 17; ++k) {
+                                        const auto& nk = best_pose->keypoints[k];
+                                        if (nk.conf >= 0.30f) {
+                                            if (tp.kps[k].conf >= 0.30f) {
+                                                tp.kps[k].x = kAlpha * nk.x + (1.0f - kAlpha) * tp.kps[k].x;
+                                                tp.kps[k].y = kAlpha * nk.y + (1.0f - kAlpha) * tp.kps[k].y;
+                                            } else {
+                                                tp.kps[k].x = nk.x;
+                                                tp.kps[k].y = nk.y;
+                                            }
+                                            tp.kps[k].conf = nk.conf;
+                                        } else {
+                                            tp.kps[k].conf *= 0.5f;
+                                        }
+                                    }
+                                }
+                                tp.last_ts_ms = ts_ms;
+                            }
+                        }
+                        for (auto it = tracked_poses.begin(); it != tracked_poses.end(); ) {
+                            if (ts_ms - it->second.last_ts_ms > 2000.0) it = tracked_poses.erase(it);
+                            else ++it;
+                        }
+                    }
+                }
                 for (const auto& d : last_dets) {
                     if (!tracker.has(d.track_id)) continue;
                     cv::Scalar c = d.is_predicted ? cv::Scalar(180, 180, 180)
                         : ((d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50));
-                    cv::rectangle(left_vis, d.box, c, 2);
-                    std::ostringstream lbl;
                     const auto& track=tracker.get(d.track_id);
                     for (size_t i=1;i<track.trail.size();++i)
                         cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
+
+                    bool drew_skeleton = false;
+                    if (d.label == "person") {
+                        auto pit = tracked_poses.find(d.track_id);
+                        if (pit != tracked_poses.end() && pit->second.kps.size() == 17 &&
+                            ts_ms - pit->second.last_ts_ms <= 600.0) {
+                            const auto& kps = pit->second.kps;
+                            int valid_kps = 0;
+                            for (const auto& kp : kps) if (kp.conf >= 0.30f) ++valid_kps;
+                            if (valid_kps >= 4) {
+                                drew_skeleton = true;
+                                // COCO-17 stick-figure bones overlaid directly onto body & limbs
+                                static const int kBones[][2] = {
+                                    {0,1},{0,2},{1,3},{2,4},               // head
+                                    {5,6},{5,11},{6,12},{11,12},           // torso
+                                    {5,7},{7,9},{6,8},{8,10},              // arms
+                                    {11,13},{13,15},{12,14},{14,16}        // legs
+                                };
+                                for (size_t bi = 0; bi < 16; ++bi) {
+                                    const auto& a = kps[kBones[bi][0]];
+                                    const auto& b = kps[kBones[bi][1]];
+                                    if (a.conf < 0.30f || b.conf < 0.30f) continue;
+                                    cv::Scalar bc = (bi < 4) ? cv::Scalar(255, 230, 80) :
+                                                    (bi < 8) ? cv::Scalar(0, 200, 255) :
+                                                    (bi < 12) ? cv::Scalar(80, 255, 120) :
+                                                                cv::Scalar(255, 110, 220);
+                                    int thick = (bi >= 4 && bi < 8) ? 3 : 2;
+                                    cv::line(left_vis, cv::Point(cvRound(a.x), cvRound(a.y)),
+                                             cv::Point(cvRound(b.x), cvRound(b.y)), bc, thick, cv::LINE_AA);
+                                }
+                                for (size_t k = 0; k < 17; ++k) {
+                                    if (kps[k].conf < 0.30f) continue;
+                                    cv::Point pt(cvRound(kps[k].x), cvRound(kps[k].y));
+                                    cv::circle(left_vis, pt, 5, cv::Scalar(20, 20, 20), -1, cv::LINE_AA);
+                                    cv::circle(left_vis, pt, 3, cv::Scalar(255, 255, 255), -1, cv::LINE_AA);
+                                }
+                            }
+                        }
+                    }
+                    if (!drew_skeleton) {
+                        cv::rectangle(left_vis, d.box, c, 2);
+                    }
+                    std::ostringstream lbl;
                     lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
                     int ty = std::max(18, d.box.y - 6);
                     int width=cv::getTextSize(lbl.str(),cv::FONT_HERSHEY_SIMPLEX,.55,2,nullptr).width;
