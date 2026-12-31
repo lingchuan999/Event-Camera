@@ -31,7 +31,7 @@ echo "=== Building TensorRT 10 FP16 Engine (${ENGINE_FILE}) ==="
     --onnx="$ONNX_FILE" \
     --saveEngine="$ENGINE_FILE" \
     --fp16 \
-    --memPoolSize=workspace:1024MiB \
+    --memPoolSize=workspace:1024M \
     --warmUp=200 \
     --iterations=30
 

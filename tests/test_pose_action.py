@@ -150,6 +150,34 @@ class TestPoseActionClassifier(unittest.TestCase):
         self.assertEqual(pred.action, "fall")
         self.assertEqual(pred.level, "alert")
 
+    def test_fall_tracker_consumes_kps_and_builds_pose_hint(self):
+        import json
+        import tempfile
+        from fall_tracker import ContinuousFallJudge, PersonTrackReader
+        from vlm_worker import visual_prompt
+
+        with tempfile.TemporaryDirectory() as td:
+            stream = Path(td) / "person_tracks.jsonl"
+            sk = make_skeleton(
+                nose=(0.50, 0.28), shoulder=(0.50, 0.36),
+                hip=(0.50, 0.58), knee=(0.62, 0.58), ankle=(0.62, 0.80),
+            )
+            row = {
+                "mono_ms": 1000.0,
+                "session_id": "s1",
+                "frame_w": 1280,
+                "frame_h": 720,
+                "tracks": [{"id": 4, "cx": 0.5, "cy": 0.5, "w": 0.2, "h": 0.5,
+                            "vx": 0.0, "vy": 0.0, "kps": [list(p) for p in sk]}],
+            }
+            stream.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            judge = ContinuousFallJudge(td, reader=PersonTrackReader(stream, offset=0))
+            judge.poll()
+            hint = judge.latest_action_hint()
+            self.assertIn("#4:坐下", hint)
+            prompt = visual_prompt(2, "#4 person dx=0 dy=0", pose_hint=hint)
+            self.assertIn("骨架姿态参考:#4:坐下", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

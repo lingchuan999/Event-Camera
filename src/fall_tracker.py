@@ -35,8 +35,10 @@ from pathlib import Path
 from typing import Iterable, Iterator
 
 try:
+    from action_temporal import ActionPrediction, ActionTemporalClassifier
     from fall_temporal import Decision, FallTemporalTracker, Observation
 except ImportError:  # imported as ``src.fall_tracker`` from the repository root
+    from src.action_temporal import ActionPrediction, ActionTemporalClassifier
     from src.fall_temporal import Decision, FallTemporalTracker, Observation
 
 TRACK_STREAM_NAME = "person_tracks.jsonl"
@@ -162,15 +164,36 @@ class ContinuousFallJudge:
     """
 
     def __init__(self, runtime_dir: Path | str, *, tracker: FallTemporalTracker | None = None,
-                 reader: PersonTrackReader | None = None) -> None:
+                 reader: PersonTrackReader | None = None,
+                 action_classifier: ActionTemporalClassifier | None = None) -> None:
         self.runtime_dir = Path(runtime_dir)
         self.tracker = tracker or FallTemporalTracker()
         self.reader = reader or PersonTrackReader(self.runtime_dir / TRACK_STREAM_NAME)
+        self.action_classifier = action_classifier or ActionTemporalClassifier()
         self.observations_seen = 0
         self.ticks_seen = 0
         self.session_id: str = ""
         self._last_ts: float | None = None
         self._pending: deque[Decision] = deque(maxlen=64)
+        self._latest_actions: dict[str, tuple[float, ActionPrediction]] = {}
+
+    def latest_action_hint(self, now_ms: float | None = None, max_age_ms: float = 2000.0) -> str:
+        """Compact Chinese pose-action hint from recent COCO-17 tracks for VLM."""
+        if not self._latest_actions:
+            return ""
+        ref_ms = self._last_ts if now_ms is None else float(now_ms)
+        if ref_ms is None:
+            return ""
+        parts = []
+        for pid, (ts, pred) in sorted(self._latest_actions.items()):
+            if ref_ms - ts > max_age_ms:
+                continue
+            if pred.action == "unknown":
+                continue
+            parts.append(f"#{pid}:{pred.action_zh}")
+            if len(parts) >= 2:
+                break
+        return ("骨架姿态参考:" + ",".join(parts) + "。") if parts else ""
 
     # -- introspection ---------------------------------------------------
     def stream_path(self) -> Path:
@@ -198,10 +221,28 @@ class ContinuousFallJudge:
                 # their evidence and anything pending, so a stale fall cannot
                 # be attributed to the new session.
                 self.tracker.reset()
+                self.action_classifier.reset()
+                self._latest_actions.clear()
                 self._pending.clear()
                 emitted.clear()
             if session:
                 self.session_id = session
+            row_t = row.get("mono_ms")
+            if row_t is None:
+                row_t = row.get("ts_ms")
+            fw = float(row.get("frame_w") or 1.0)
+            fh = float(row.get("frame_h") or 1.0)
+            if row_t is not None:
+                for trk in row.get("tracks") or []:
+                    if not isinstance(trk, dict):
+                        continue
+                    kps = trk.get("kps")
+                    if isinstance(kps, list) and len(kps) == 17:
+                        pid = str(trk.get("id"))
+                        pred = self.action_classifier.observe_keypoints(
+                            pid, kps, float(row_t), frame_w=fw, frame_h=fh
+                        )
+                        self._latest_actions[pid] = (float(row_t), pred)
             for obs in observations_from_track_row(row):
                 self.observations_seen += 1
                 self._last_ts = obs.t_ms

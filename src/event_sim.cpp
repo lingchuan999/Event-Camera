@@ -3339,6 +3339,7 @@ int main(int argc, char** argv) {
                         cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
 
                     bool drew_skeleton = false;
+                    std::string pose_tag;
                     if (d.label == "person") {
                         auto pit = tracked_poses.find(d.track_id);
                         if (pit != tracked_poses.end() && pit->second.kps.size() == 17 &&
@@ -3348,6 +3349,40 @@ int main(int argc, char** argv) {
                             for (const auto& kp : kps) if (kp.conf >= 0.30f) ++valid_kps;
                             if (valid_kps >= 4) {
                                 drew_skeleton = true;
+                                // Quick live posture tag from torso angle & knee/wrist geometry
+                                auto kp_ok = [&](int idx) { return kps[idx].conf >= 0.30f; };
+                                auto kp_mid = [&](int a, int b, cv::Point2f& out) -> bool {
+                                    if (kp_ok(a) && kp_ok(b)) {
+                                        out = cv::Point2f(0.5f * (kps[a].x + kps[b].x), 0.5f * (kps[a].y + kps[b].y));
+                                        return true;
+                                    }
+                                    if (kp_ok(a)) { out = cv::Point2f(kps[a].x, kps[a].y); return true; }
+                                    if (kp_ok(b)) { out = cv::Point2f(kps[b].x, kps[b].y); return true; }
+                                    return false;
+                                };
+                                cv::Point2f sh, hp, kn, an;
+                                if (kp_mid(5, 6, sh) && kp_mid(11, 12, hp)) {
+                                    float dx = std::abs(sh.x - hp.x);
+                                    float dy = hp.y - sh.y;
+                                    float ang = std::atan2(dx, dy) * 57.2958f;
+                                    bool wrist_low = false;
+                                    if (kp_ok(9) || kp_ok(10)) {
+                                        float wy = std::max(kp_ok(9) ? kps[9].y : 0.0f, kp_ok(10) ? kps[10].y : 0.0f);
+                                        if (wy >= hp.y - 25.0f && wy >= sh.y + 20.0f) wrist_low = true;
+                                    }
+                                    if (ang >= 55.0f) {
+                                        pose_tag = wrist_low ? "PLANK/YOGA" : "LYING";
+                                    } else if (ang >= 35.0f) {
+                                        pose_tag = "BEND";
+                                    } else if (kp_mid(13, 14, kn) && kp_mid(15, 16, an)) {
+                                        cv::Point2f v1 = hp - kn, v2 = an - kn;
+                                        float denom = std::max(1e-3f, static_cast<float>(cv::norm(v1) * cv::norm(v2)));
+                                        float knee_deg = std::acos(std::clamp((v1.x * v2.x + v1.y * v2.y) / denom, -1.0f, 1.0f)) * 57.2958f;
+                                        pose_tag = (knee_deg < 125.0f) ? "SIT/SQUAT" : "STAND";
+                                    } else {
+                                        pose_tag = "STAND";
+                                    }
+                                }
                                 // COCO-17 stick-figure bones overlaid directly onto body & limbs
                                 static const int kBones[][2] = {
                                     {0,1},{0,2},{1,3},{2,4},               // head
@@ -3380,7 +3415,9 @@ int main(int argc, char** argv) {
                         cv::rectangle(left_vis, d.box, c, 2);
                     }
                     std::ostringstream lbl;
-                    lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label << " " << std::fixed << std::setprecision(2) << d.confidence;
+                    lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label;
+                    if (!pose_tag.empty()) lbl << "[" << pose_tag << "]";
+                    lbl << " " << std::fixed << std::setprecision(2) << d.confidence;
                     int ty = std::max(18, d.box.y - 6);
                     int width=cv::getTextSize(lbl.str(),cv::FONT_HERSHEY_SIMPLEX,.55,2,nullptr).width;
                     int tx=std::clamp(d.box.x,0,std::max(0,left_vis.cols-width-2));

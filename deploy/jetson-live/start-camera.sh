@@ -9,4 +9,6 @@ exec /usr/bin/python3 -Bu scripts/run_jetson.py c922 \
   --port 18080 --model-port 18081 --tcp-port 18090 \
   --object-tracking --object-config config/focused_objects.json \
   --scene-profile room \
+  --pose-engine models/yolo11n-pose_fp16.engine --pose-every 2 \
+  --prompt-variant hand-crop \
   --vlm-ctx 4096

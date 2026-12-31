@@ -46,7 +46,7 @@
 
 - 线上 6 个 `ec-*` 服务（含 `event_sim` + `Qwen3.5-2B ctx=4096` + `object-tracking`）全程 **0 中断**；
 - 实机内存：总 `7619 MiB`，线上常驻已用 `~4710 MiB`，可用约 `2.0–2.6 GiB`；
-- **重要硬件实测发现**：在线上 `ec-camera` + `llama-server` 同时满载运行时，用 `trtexec` **现场编译** `yolo11n-pose_fp16.engine` 峰值内存超过 `1.6 GiB` 会触发内存紧张导致编译中止；作为同构检测对照，并发加载已编译的 **`yolo11n_fp16.engine`（检测引擎，非 Pose 引擎）** 实测为 **mean `5.71 ms` / P95 `8.79 ms`（`193.2 FPS`）**，前后可用内存均为 `2124 MiB`（线上服务零中断）。**真实 `yolo11n-pose_fp16.engine` 尚未编译成功**，需在维护窗口短暂暂停 `ec-camera` 后离线一次性编译，再补测真实的 Pose 并发内存与延迟。
+- **真实 `yolo11n-pose_fp16.engine` 板端实测（2026-12-31 补齐）**：暂停 `ec-camera` 后使用 `--memPoolSize=workspace:2048M` 一次性编译成功（9.2 MB，耗时 552.4 s，修正了 `trtexec` 不识别 `MiB` 后缀的脚本 Bug）。实机 `trtexec` 推理实测：**mean `4.98 ms` / GPU Compute `4.50 ms` / P95 `4.94 ms`（吞吐 `221.5 FPS`）**；部署到 `live-r3` 后与 `yolo11n_fp16.engine` + `Qwen3.5-2B (ctx=4096)` + `object-tracking` 同时常驻运行，全部 6 个 `ec-*` 服务 `active`，可用内存仍余 **`2518 MiB`**（总 `7619 MiB`）。
 
 ---
 

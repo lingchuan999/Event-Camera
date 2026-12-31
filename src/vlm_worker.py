@@ -139,7 +139,7 @@ def hand_crop_is_real(hand_crop) -> bool:
 
 
 def visual_prompt(past, dets, hand_crop=None, scene_profile=None,
-                  fall_candidate: bool = False):
+                  fall_candidate: bool = False, pose_hint: str = ""):
     """Prompt variants A/B/C for the frozen small-object comparison.
 
     A = original closed-set hint, B = current neutral hint, C = B plus an
@@ -152,7 +152,8 @@ def visual_prompt(past, dets, hand_crop=None, scene_profile=None,
 
     When ``scene_profile`` is provided, a compact (~30-60 token) scene prior is
     prepended so the 2B VLM avoids out-of-scene hallucinations without bloating
-    the context window.
+    the context window. When ``pose_hint`` is provided, live COCO-17 skeleton
+    action context is included to guide action recognition.
     """
     crop_ok = hand_crop_is_real(hand_crop)
     hints = str(dets or "")[:160]
@@ -161,7 +162,8 @@ def visual_prompt(past, dets, hand_crop=None, scene_profile=None,
     else:
         hints = hints.replace("cell phone", "待辨物体")
     scene_hint = build_scene_prompt_hint(scene_profile, fall_candidate=fall_candidate)
-    prompt = f"{scene_hint}有效历史帧{past}张。检测候选与速度（右下为正）：{hints}。"
+    pose_part = str(pose_hint or "").strip()
+    prompt = f"{scene_hint}{pose_part}有效历史帧{past}张。检测候选与速度（右下为正）：{hints}。"
     if crop_ok:
         prompt += "图中右下角如有手部高清裁剪，优先按裁剪辨认；仍看不清则写手持物。"
     prompt += "候选可能错误。手中物品看不清时写手持物，勿推测品名。"
@@ -936,12 +938,16 @@ def main():
         past = trig.get("past_frames", 0)
         hand_crop = trig.get("hand_crop")
         fall_candidate = False
+        pose_hint = ""
         if tracker is not None:
             with tracker_lock:
                 fall_candidate = any(
                     d.state in ("candidate", "suspected", "alert")
                     for d in tracker._last_decision.values()
                 )
+        if track_judge is not None:
+            with tracker_lock:
+                pose_hint = track_judge.latest_action_hint()
         if args.prompt_variant == "original":
             prompt = original_prompt(past, dets)
         elif args.prompt_variant == "hand-crop":
@@ -949,11 +955,13 @@ def main():
             # produced; the trigger carries that descriptor.
             prompt = visual_prompt(past, dets, hand_crop=hand_crop,
                                    scene_profile=scene_profile,
-                                   fall_candidate=fall_candidate)
+                                   fall_candidate=fall_candidate,
+                                   pose_hint=pose_hint)
         else:
             prompt = visual_prompt(past, dets, hand_crop=None,
                                    scene_profile=scene_profile,
-                                   fall_candidate=fall_candidate)
+                                   fall_candidate=fall_candidate,
+                                   pose_hint=pose_hint)
         t_first = time.monotonic()
         vlm_ok = False
         alert = None
