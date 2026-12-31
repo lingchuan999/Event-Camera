@@ -1951,6 +1951,7 @@ int main(int argc, char** argv) {
     }
     struct TrackedPose {
         std::vector<Keypoint> kps;
+        cv::Rect ref_box;
         double last_ts_ms = 0.0;
     };
     std::unordered_map<int, TrackedPose> tracked_poses;
@@ -2567,6 +2568,33 @@ int main(int argc, char** argv) {
                                       << std::setprecision(9) << d.confidence << ","
                                       << d.box.x << "," << d.box.y << "," << d.box.width << "," << d.box.height
                                       << ",1,0,0\n";
+                    }
+                }
+                // Run YOLO11n-pose ONLY inside run_det (in lockstep with adaptive
+                // detection, never blocking display-only frames), so live video
+                // stays smooth and keypoints stay synchronized with person boxes.
+                if (trt_pose.is_loaded() && !cfg.benchmark_frames) {
+                    bool has_person_det = false;
+                    for (const auto& d : filt_dets) {
+                        if (d.label == "person") { has_person_det = true; break; }
+                    }
+                    if (has_person_det && (++pose_infer_seq % static_cast<uint64_t>(std::max(1, cfg.pose_every)) == 0)) {
+                        auto pose_dets = trt_pose.detect(color_bgr, det_conf, nms_th);
+                        for (auto& d : filt_dets) {
+                            if (d.label != "person") continue;
+                            float best_iou = 0.15f;
+                            const Detection* best_pose = nullptr;
+                            for (const auto& pd : pose_dets) {
+                                if (pd.keypoints.size() != 17) continue;
+                                double inter = (d.box & pd.box).area();
+                                double uni = d.box.area() + pd.box.area() - inter;
+                                float ov = (uni > 0.0) ? static_cast<float>(inter / uni) : 0.0f;
+                                if (ov > best_iou) { best_iou = ov; best_pose = &pd; }
+                            }
+                            if (best_pose) {
+                                d.keypoints = best_pose->keypoints;
+                            }
+                        }
                     }
                 }
                 auto tr_t0 = std::chrono::steady_clock::now();
@@ -3279,55 +3307,41 @@ int main(int argc, char** argv) {
                     cv::Scalar box_color = trigger_active ? cv::Scalar(40, 60, 255) : cv::Scalar(60, 220, 120);
                     cv::rectangle(left_vis, st.motion_roi, box_color, 1);
                 }
-                // Run on-demand YOLO11n-pose when at least one tracked person is visible,
-                // match 17 keypoints to tracked person IDs by IoU, and smooth across frames.
+                // Update tracked_poses from fresh pose keypoints attached during run_det
+                // (zero GPU work on display-only frames -> smooth live playback).
                 if (trt_pose.is_loaded() && !cfg.benchmark_frames) {
-                    bool has_person = false;
                     for (const auto& d : last_dets) {
-                        if (d.label == "person" && tracker.has(d.track_id)) { has_person = true; break; }
-                    }
-                    if (has_person && (++pose_infer_seq % static_cast<uint64_t>(cfg.pose_every) == 0)) {
-                        auto pose_dets = trt_pose.detect(color_bgr, det_conf, nms_th);
-                        for (const auto& d : last_dets) {
-                            if (d.label != "person" || !tracker.has(d.track_id)) continue;
-                            float best_iou = 0.15f;
-                            const Detection* best_pose = nullptr;
-                            for (const auto& pd : pose_dets) {
-                                if (pd.keypoints.size() != 17) continue;
-                                double inter = (d.box & pd.box).area();
-                                double uni = d.box.area() + pd.box.area() - inter;
-                                float ov = (uni > 0.0) ? static_cast<float>(inter / uni) : 0.0f;
-                                if (ov > best_iou) { best_iou = ov; best_pose = &pd; }
-                            }
-                            if (best_pose) {
-                                auto& tp = tracked_poses[d.track_id];
-                                if (tp.kps.size() != 17 || ts_ms - tp.last_ts_ms > 600.0) {
-                                    tp.kps = best_pose->keypoints;
-                                } else {
-                                    constexpr float kAlpha = 0.65f;
-                                    for (size_t k = 0; k < 17; ++k) {
-                                        const auto& nk = best_pose->keypoints[k];
-                                        if (nk.conf >= 0.30f) {
-                                            if (tp.kps[k].conf >= 0.30f) {
-                                                tp.kps[k].x = kAlpha * nk.x + (1.0f - kAlpha) * tp.kps[k].x;
-                                                tp.kps[k].y = kAlpha * nk.y + (1.0f - kAlpha) * tp.kps[k].y;
-                                            } else {
-                                                tp.kps[k].x = nk.x;
-                                                tp.kps[k].y = nk.y;
-                                            }
-                                            tp.kps[k].conf = nk.conf;
+                        if (d.is_predicted || d.label != "person" || !tracker.has(d.track_id)) continue;
+                        if (d.keypoints.size() == 17) {
+                            auto& tp = tracked_poses[d.track_id];
+                            if (tp.kps.size() != 17 || ts_ms - tp.last_ts_ms > 350.0) {
+                                tp.kps = d.keypoints;
+                            } else {
+                                // High alpha (0.88) keeps limbs tightly locked to fast motion.
+                                constexpr float kAlpha = 0.88f;
+                                for (size_t k = 0; k < 17; ++k) {
+                                    const auto& nk = d.keypoints[k];
+                                    if (nk.conf >= 0.30f) {
+                                        if (tp.kps[k].conf >= 0.30f) {
+                                            tp.kps[k].x = kAlpha * nk.x + (1.0f - kAlpha) * tp.kps[k].x;
+                                            tp.kps[k].y = kAlpha * nk.y + (1.0f - kAlpha) * tp.kps[k].y;
                                         } else {
-                                            tp.kps[k].conf *= 0.5f;
+                                            tp.kps[k].x = nk.x;
+                                            tp.kps[k].y = nk.y;
                                         }
+                                        tp.kps[k].conf = nk.conf;
+                                    } else {
+                                        tp.kps[k].conf = 0.0f;
                                     }
                                 }
-                                tp.last_ts_ms = ts_ms;
                             }
+                            tp.ref_box = d.box;
+                            tp.last_ts_ms = ts_ms;
                         }
-                        for (auto it = tracked_poses.begin(); it != tracked_poses.end(); ) {
-                            if (ts_ms - it->second.last_ts_ms > 2000.0) it = tracked_poses.erase(it);
-                            else ++it;
-                        }
+                    }
+                    for (auto it = tracked_poses.begin(); it != tracked_poses.end(); ) {
+                        if (ts_ms - it->second.last_ts_ms > 1200.0) it = tracked_poses.erase(it);
+                        else ++it;
                     }
                 }
                 for (const auto& d : last_dets) {
@@ -3343,8 +3357,20 @@ int main(int argc, char** argv) {
                     if (d.label == "person") {
                         auto pit = tracked_poses.find(d.track_id);
                         if (pit != tracked_poses.end() && pit->second.kps.size() == 17 &&
-                            ts_ms - pit->second.last_ts_ms <= 600.0) {
-                            const auto& kps = pit->second.kps;
+                            ts_ms - pit->second.last_ts_ms <= 350.0) {
+                            // Rigid motion compensation: shift cached keypoints by
+                            // current tracker box delta so the skeleton sticks to the
+                            // body even on frames where detection/pose was skipped.
+                            float shift_x = 0.0f, shift_y = 0.0f;
+                            if (pit->second.ref_box.area() > 0 && d.box.area() > 0) {
+                                shift_x = (d.box.x + 0.5f * d.box.width) - (pit->second.ref_box.x + 0.5f * pit->second.ref_box.width);
+                                shift_y = (d.box.y + 0.5f * d.box.height) - (pit->second.ref_box.y + 0.5f * pit->second.ref_box.height);
+                            }
+                            std::vector<Keypoint> kps = pit->second.kps;
+                            for (auto& kp : kps) {
+                                kp.x = std::clamp(kp.x + shift_x, 0.0f, static_cast<float>(left_vis.cols - 1));
+                                kp.y = std::clamp(kp.y + shift_y, 0.0f, static_cast<float>(left_vis.rows - 1));
+                            }
                             int valid_kps = 0;
                             for (const auto& kp : kps) if (kp.conf >= 0.30f) ++valid_kps;
                             if (valid_kps >= 4) {
@@ -3361,6 +3387,14 @@ int main(int argc, char** argv) {
                                     return false;
                                 };
                                 cv::Point2f sh, hp, kn, an;
+                                if (kp_mid(5, 6, sh)) {
+                                    // Draw neck bone (shoulder midpoint -> nose) for crisp upper-body stick figure
+                                    if (kp_ok(0)) {
+                                        cv::line(left_vis, cv::Point(cvRound(sh.x), cvRound(sh.y)),
+                                                 cv::Point(cvRound(kps[0].x), cvRound(kps[0].y)),
+                                                 cv::Scalar(255, 230, 80), 2, cv::LINE_AA);
+                                    }
+                                }
                                 if (kp_mid(5, 6, sh) && kp_mid(11, 12, hp)) {
                                     float dx = std::abs(sh.x - hp.x);
                                     float dy = hp.y - sh.y;
