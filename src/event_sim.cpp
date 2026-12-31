@@ -3386,34 +3386,14 @@ int main(int argc, char** argv) {
                                 bool has_sh = kp_mid(5, 6, sh);
                                 bool has_hp = kp_mid(11, 12, hp);
 
-                                // 1. True stick-figure HEAD CIRCLE (never draw ear-eye-nose
-                                //    lines across the face/glasses!)
-                                bool has_hd = false;
-                                if (kp_ok(0)) {
-                                    hd = cv::Point2f(kps[0].x, kps[0].y);
-                                    has_hd = true;
-                                } else if (kp_mid(3, 4, hd)) {
-                                    has_hd = true;
-                                }
-                                if (has_hd) {
-                                    float head_r = 22.0f;
-                                    if (kp_ok(3) && kp_ok(4)) {
-                                        head_r = 0.55f * static_cast<float>(cv::norm(
-                                            cv::Point2f(kps[3].x - kps[4].x, kps[3].y - kps[4].y)));
-                                    } else if (kp_ok(5) && kp_ok(6)) {
-                                        head_r = 0.24f * static_cast<float>(cv::norm(
-                                            cv::Point2f(kps[5].x - kps[6].x, kps[5].y - kps[6].y)));
-                                    }
-                                    head_r = std::clamp(head_r, 14.0f, 65.0f);
-                                    cv::circle(left_vis, cv::Point(cvRound(hd.x), cvRound(hd.y)),
-                                               cvRound(head_r), cv::Scalar(255, 230, 80), 2, cv::LINE_AA);
-                                    // Neck line: bottom of head circle -> shoulder midpoint
-                                    if (has_sh) {
-                                        cv::Point2f neck_top(hd.x, std::min(sh.y, hd.y + head_r));
-                                        cv::line(left_vis, cv::Point(cvRound(neck_top.x), cvRound(neck_top.y)),
-                                                 cv::Point(cvRound(sh.x), cvRound(sh.y)),
-                                                 cv::Scalar(0, 200, 255), 3, cv::LINE_AA);
-                                    }
+                                // 1. Clean neck stick ONLY (no head circle, no face/glasses lines)
+                                if (has_sh && kp_ok(0)) {
+                                    // Stop at neck/chin (~45% from shoulder-mid toward nose) so nothing covers the face
+                                    cv::Point2f neck_top(sh.x + 0.45f * (kps[0].x - sh.x),
+                                                         sh.y + 0.45f * (kps[0].y - sh.y));
+                                    cv::line(left_vis, cv::Point(cvRound(sh.x), cvRound(sh.y)),
+                                             cv::Point(cvRound(neck_top.x), cvRound(neck_top.y)),
+                                             cv::Scalar(0, 200, 255), 3, cv::LINE_AA);
                                 }
 
                                 // 2. Spine (shoulder-mid -> hip-mid) for crisp stick-figure torso
