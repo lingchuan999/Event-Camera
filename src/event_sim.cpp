@@ -3389,6 +3389,11 @@ int main(int argc, char** argv) {
                             };
                             auto kp_ok = [&](int idx) {
                                 if (!in_person(idx)) return false;
+                                if (idx >= 7 && idx <= 10) {
+                                    bool sh_strong = (kps[5].conf >= 0.50f || kps[6].conf >= 0.50f);
+                                    return sh_strong ? (kps[idx].conf >= kLimbConf)
+                                                     : (kps[idx].conf >= kTorsoConf);
+                                }
                                 if (idx >= 13 && idx <= 16) {
                                     bool hip_strong = (kps[11].conf >= 0.50f || kps[12].conf >= 0.50f);
                                     return hip_strong ? (kps[idx].conf >= kLimbConf)
@@ -3403,13 +3408,13 @@ int main(int argc, char** argv) {
                             bool has_torso_anchor =
                                 (kp_ok(5) || kp_ok(6)) &&
                                 ((kp_ok(5) && kp_ok(6)) || kp_ok(11) || kp_ok(12));
-                            // Also support legs-only view (upper body above frame):
-                            // require confident hips+knees or both knees+ankle so hanging
-                            // clothes (0 shoulders, 0 hips, 0 legs) stay rejected.
+                            // Support side-profile (only near-side shoulder + hip + 1 limb
+                            // visible -> 3 body joints) as well as legs-only view, while
+                            // still rejecting hanging clothes (0 shoulders, 0 hips, 0 legs).
                             bool has_leg_anchor =
                                 (valid_leg_kps >= 3 && (kp_ok(11) || kp_ok(12)) && (kp_ok(13) || kp_ok(14))) ||
                                 (kp_ok(13) && kp_ok(14) && (kp_ok(15) || kp_ok(16)));
-                            if ((valid_body_kps >= 4 && has_torso_anchor) || has_leg_anchor) {
+                            if ((valid_body_kps >= 3 && has_torso_anchor) || has_leg_anchor) {
                                 drew_skeleton = true;
                                 auto kp_mid = [&](int a, int b, cv::Point2f& out) -> bool {
                                     if (kp_ok(a) && kp_ok(b)) {
