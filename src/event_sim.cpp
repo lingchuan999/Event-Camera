@@ -3349,9 +3349,6 @@ int main(int argc, char** argv) {
                     cv::Scalar c = d.is_predicted ? cv::Scalar(180, 180, 180)
                         : ((d.label == "person") ? cv::Scalar(0, 180, 255) : cv::Scalar(255, 200, 50));
                     const auto& track=tracker.get(d.track_id);
-                    for (size_t i=1;i<track.trail.size();++i)
-                        cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
-
                     bool drew_skeleton = false;
                     std::string pose_tag;
                     if (d.label == "person") {
@@ -3371,11 +3368,10 @@ int main(int argc, char** argv) {
                                 kp.x = std::clamp(kp.x + shift_x, 0.0f, static_cast<float>(left_vis.cols - 1));
                                 kp.y = std::clamp(kp.y + shift_y, 0.0f, static_cast<float>(left_vis.rows - 1));
                             }
-                            int valid_kps = 0;
-                            for (const auto& kp : kps) if (kp.conf >= 0.30f) ++valid_kps;
-                            if (valid_kps >= 4) {
+                            int valid_body_kps = 0;
+                            for (size_t k = 5; k < 17; ++k) if (kps[k].conf >= 0.30f) ++valid_body_kps;
+                            if (valid_body_kps >= 2) {
                                 drew_skeleton = true;
-                                // Quick live posture tag from torso angle & knee/wrist geometry
                                 auto kp_ok = [&](int idx) { return kps[idx].conf >= 0.30f; };
                                 auto kp_mid = [&](int a, int b, cv::Point2f& out) -> bool {
                                     if (kp_ok(a) && kp_ok(b)) {
@@ -3386,16 +3382,45 @@ int main(int argc, char** argv) {
                                     if (kp_ok(b)) { out = cv::Point2f(kps[b].x, kps[b].y); return true; }
                                     return false;
                                 };
-                                cv::Point2f sh, hp, kn, an;
-                                if (kp_mid(5, 6, sh)) {
-                                    // Draw neck bone (shoulder midpoint -> nose) for crisp upper-body stick figure
-                                    if (kp_ok(0)) {
-                                        cv::line(left_vis, cv::Point(cvRound(sh.x), cvRound(sh.y)),
-                                                 cv::Point(cvRound(kps[0].x), cvRound(kps[0].y)),
-                                                 cv::Scalar(255, 230, 80), 2, cv::LINE_AA);
+                                cv::Point2f sh, hp, kn, an, hd;
+                                bool has_sh = kp_mid(5, 6, sh);
+                                bool has_hp = kp_mid(11, 12, hp);
+
+                                // 1. True stick-figure HEAD CIRCLE (never draw ear-eye-nose
+                                //    lines across the face/glasses!)
+                                bool has_hd = false;
+                                if (kp_ok(0)) {
+                                    hd = cv::Point2f(kps[0].x, kps[0].y);
+                                    has_hd = true;
+                                } else if (kp_mid(3, 4, hd)) {
+                                    has_hd = true;
+                                }
+                                if (has_hd) {
+                                    float head_r = 22.0f;
+                                    if (kp_ok(3) && kp_ok(4)) {
+                                        head_r = 0.55f * static_cast<float>(cv::norm(
+                                            cv::Point2f(kps[3].x - kps[4].x, kps[3].y - kps[4].y)));
+                                    } else if (kp_ok(5) && kp_ok(6)) {
+                                        head_r = 0.24f * static_cast<float>(cv::norm(
+                                            cv::Point2f(kps[5].x - kps[6].x, kps[5].y - kps[6].y)));
+                                    }
+                                    head_r = std::clamp(head_r, 14.0f, 65.0f);
+                                    cv::circle(left_vis, cv::Point(cvRound(hd.x), cvRound(hd.y)),
+                                               cvRound(head_r), cv::Scalar(255, 230, 80), 2, cv::LINE_AA);
+                                    // Neck line: bottom of head circle -> shoulder midpoint
+                                    if (has_sh) {
+                                        cv::Point2f neck_top(hd.x, std::min(sh.y, hd.y + head_r));
+                                        cv::line(left_vis, cv::Point(cvRound(neck_top.x), cvRound(neck_top.y)),
+                                                 cv::Point(cvRound(sh.x), cvRound(sh.y)),
+                                                 cv::Scalar(0, 200, 255), 3, cv::LINE_AA);
                                     }
                                 }
-                                if (kp_mid(5, 6, sh) && kp_mid(11, 12, hp)) {
+
+                                // 2. Spine (shoulder-mid -> hip-mid) for crisp stick-figure torso
+                                if (has_sh && has_hp) {
+                                    cv::line(left_vis, cv::Point(cvRound(sh.x), cvRound(sh.y)),
+                                             cv::Point(cvRound(hp.x), cvRound(hp.y)),
+                                             cv::Scalar(0, 200, 255), 3, cv::LINE_AA);
                                     float dx = std::abs(sh.x - hp.x);
                                     float dy = hp.y - sh.y;
                                     float ang = std::atan2(dx, dy) * 57.2958f;
@@ -3416,27 +3441,34 @@ int main(int argc, char** argv) {
                                     } else {
                                         pose_tag = "STAND";
                                     }
+                                } else if (has_sh && kp_ok(5) && kp_ok(6)) {
+                                    // Desk/upper-body view (hips below frame): extend short torso spine downward
+                                    float sh_w = static_cast<float>(cv::norm(cv::Point2f(kps[5].x - kps[6].x, kps[5].y - kps[6].y)));
+                                    int torso_end_y = std::min(left_vis.rows - 1, cvRound(sh.y + 0.85f * sh_w));
+                                    cv::line(left_vis, cv::Point(cvRound(sh.x), cvRound(sh.y)),
+                                             cv::Point(cvRound(sh.x), torso_end_y),
+                                             cv::Scalar(0, 200, 255), 3, cv::LINE_AA);
                                 }
-                                // COCO-17 stick-figure bones overlaid directly onto body & limbs
-                                static const int kBones[][2] = {
-                                    {0,1},{0,2},{1,3},{2,4},               // head
-                                    {5,6},{5,11},{6,12},{11,12},           // torso
+
+                                // 3. Body & limb bones ONLY (shoulders, hips, arms, legs — NO face lines)
+                                static const int kBodyBones[][2] = {
+                                    {5,6},{11,12},                         // shoulder bar & hip bar
                                     {5,7},{7,9},{6,8},{8,10},              // arms
                                     {11,13},{13,15},{12,14},{14,16}        // legs
                                 };
-                                for (size_t bi = 0; bi < 16; ++bi) {
-                                    const auto& a = kps[kBones[bi][0]];
-                                    const auto& b = kps[kBones[bi][1]];
+                                for (size_t bi = 0; bi < 10; ++bi) {
+                                    const auto& a = kps[kBodyBones[bi][0]];
+                                    const auto& b = kps[kBodyBones[bi][1]];
                                     if (a.conf < 0.30f || b.conf < 0.30f) continue;
-                                    cv::Scalar bc = (bi < 4) ? cv::Scalar(255, 230, 80) :
-                                                    (bi < 8) ? cv::Scalar(0, 200, 255) :
-                                                    (bi < 12) ? cv::Scalar(80, 255, 120) :
-                                                                cv::Scalar(255, 110, 220);
-                                    int thick = (bi >= 4 && bi < 8) ? 3 : 2;
+                                    cv::Scalar bc = (bi < 2) ? cv::Scalar(0, 200, 255) :
+                                                    (bi < 6) ? cv::Scalar(80, 255, 120) :
+                                                               cv::Scalar(255, 110, 220);
+                                    int thick = (bi < 2) ? 3 : 2;
                                     cv::line(left_vis, cv::Point(cvRound(a.x), cvRound(a.y)),
                                              cv::Point(cvRound(b.x), cvRound(b.y)), bc, thick, cv::LINE_AA);
                                 }
-                                for (size_t k = 0; k < 17; ++k) {
+                                // 4. Joint dots ONLY on body & limbs (indices 5..16, never on eyes/glasses)
+                                for (size_t k = 5; k < 17; ++k) {
                                     if (kps[k].conf < 0.30f) continue;
                                     cv::Point pt(cvRound(kps[k].x), cvRound(kps[k].y));
                                     cv::circle(left_vis, pt, 5, cv::Scalar(20, 20, 20), -1, cv::LINE_AA);
@@ -3446,6 +3478,8 @@ int main(int argc, char** argv) {
                         }
                     }
                     if (!drew_skeleton) {
+                        for (size_t i=1;i<track.trail.size();++i)
+                            cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
                         cv::rectangle(left_vis, d.box, c, 2);
                     }
                     std::ostringstream lbl;
