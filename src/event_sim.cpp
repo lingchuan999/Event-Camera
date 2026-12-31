@@ -3368,11 +3368,18 @@ int main(int argc, char** argv) {
                                 kp.x = std::clamp(kp.x + shift_x, 0.0f, static_cast<float>(left_vis.cols - 1));
                                 kp.y = std::clamp(kp.y + shift_y, 0.0f, static_cast<float>(left_vis.rows - 1));
                             }
+                            // Require confident human torso structure (conf >= 0.50,
+                            // >= 4 body joints including shoulder + hip/both shoulders)
+                            // so hanging clothes or furniture NEVER get skeleton lines.
+                            constexpr float kKpMinConf = 0.50f;
+                            auto kp_ok = [&](int idx) { return kps[idx].conf >= kKpMinConf; };
                             int valid_body_kps = 0;
-                            for (size_t k = 5; k < 17; ++k) if (kps[k].conf >= 0.30f) ++valid_body_kps;
-                            if (valid_body_kps >= 2) {
+                            for (size_t k = 5; k < 17; ++k) if (kp_ok(static_cast<int>(k))) ++valid_body_kps;
+                            bool has_torso_anchor =
+                                (kp_ok(5) || kp_ok(6)) &&
+                                ((kp_ok(5) && kp_ok(6)) || kp_ok(11) || kp_ok(12));
+                            if (valid_body_kps >= 4 && has_torso_anchor) {
                                 drew_skeleton = true;
-                                auto kp_ok = [&](int idx) { return kps[idx].conf >= 0.30f; };
                                 auto kp_mid = [&](int a, int b, cv::Point2f& out) -> bool {
                                     if (kp_ok(a) && kp_ok(b)) {
                                         out = cv::Point2f(0.5f * (kps[a].x + kps[b].x), 0.5f * (kps[a].y + kps[b].y));
@@ -3439,7 +3446,7 @@ int main(int argc, char** argv) {
                                 for (size_t bi = 0; bi < 10; ++bi) {
                                     const auto& a = kps[kBodyBones[bi][0]];
                                     const auto& b = kps[kBodyBones[bi][1]];
-                                    if (a.conf < 0.30f || b.conf < 0.30f) continue;
+                                    if (a.conf < kKpMinConf || b.conf < kKpMinConf) continue;
                                     cv::Scalar bc = (bi < 2) ? cv::Scalar(0, 200, 255) :
                                                     (bi < 6) ? cv::Scalar(80, 255, 120) :
                                                                cv::Scalar(255, 110, 220);
@@ -3449,7 +3456,7 @@ int main(int argc, char** argv) {
                                 }
                                 // 4. Joint dots ONLY on body & limbs (indices 5..16, never on eyes/glasses)
                                 for (size_t k = 5; k < 17; ++k) {
-                                    if (kps[k].conf < 0.30f) continue;
+                                    if (kps[k].conf < kKpMinConf) continue;
                                     cv::Point pt(cvRound(kps[k].x), cvRound(kps[k].y));
                                     cv::circle(left_vis, pt, 5, cv::Scalar(20, 20, 20), -1, cv::LINE_AA);
                                     cv::circle(left_vis, pt, 3, cv::Scalar(255, 255, 255), -1, cv::LINE_AA);
