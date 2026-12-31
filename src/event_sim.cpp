@@ -3331,7 +3331,9 @@ int main(int argc, char** argv) {
                                         }
                                         tp.kps[k].conf = nk.conf;
                                     } else {
-                                        tp.kps[k].conf = 0.0f;
+                                        // Smooth 1-2 frame decay avoids leg flicker on motion blur
+                                        // without leaving long-lived ghosts.
+                                        tp.kps[k].conf *= 0.72f;
                                     }
                                 }
                             }
@@ -3368,11 +3370,31 @@ int main(int argc, char** argv) {
                                 kp.x = std::clamp(kp.x + shift_x, 0.0f, static_cast<float>(left_vis.cols - 1));
                                 kp.y = std::clamp(kp.y + shift_y, 0.0f, static_cast<float>(left_vis.rows - 1));
                             }
-                            // Require confident human torso structure (conf >= 0.50,
+                            // Require confident human torso structure (torso/shoulder >= 0.50,
                             // >= 4 body joints including shoulder + hip/both shoulders)
                             // so hanging clothes or furniture NEVER get skeleton lines.
-                            constexpr float kKpMinConf = 0.50f;
-                            auto kp_ok = [&](int idx) { return kps[idx].conf >= kKpMinConf; };
+                            // For legs (knees/ankles 13..16), allow >= 0.35 ONLY when
+                            // hips are strongly confirmed (>= 0.55) AND the joint stays
+                            // inside the padded person box (prevents stray lines).
+                            constexpr float kTorsoConf = 0.50f;
+                            constexpr float kLimbConf = 0.35f;
+                            cv::Rect padded_box = d.box;
+                            int pad_x = std::max(20, d.box.width / 6);
+                            int pad_y = std::max(20, d.box.height / 6);
+                            padded_box = cv::Rect(d.box.x - pad_x, d.box.y - pad_y,
+                                                  d.box.width + 2 * pad_x, d.box.height + 2 * pad_y)
+                                         & cv::Rect(0, 0, left_vis.cols, left_vis.rows);
+                            auto in_person = [&](int idx) {
+                                return padded_box.contains(cv::Point(cvRound(kps[idx].x), cvRound(kps[idx].y)));
+                            };
+                            auto kp_ok = [&](int idx) {
+                                if (!in_person(idx)) return false;
+                                if (idx >= 13 && idx <= 16) {
+                                    bool hip_strong = (kps[11].conf >= 0.55f || kps[12].conf >= 0.55f);
+                                    return hip_strong && kps[idx].conf >= kLimbConf;
+                                }
+                                return kps[idx].conf >= kTorsoConf;
+                            };
                             int valid_body_kps = 0;
                             for (size_t k = 5; k < 17; ++k) if (kp_ok(static_cast<int>(k))) ++valid_body_kps;
                             bool has_torso_anchor =
@@ -3443,10 +3465,14 @@ int main(int argc, char** argv) {
                                     {5,7},{7,9},{6,8},{8,10},              // arms
                                     {11,13},{13,15},{12,14},{14,16}        // legs
                                 };
+                                const float max_bone_len = std::max(80.0f, 0.95f * static_cast<float>(std::max(d.box.width, d.box.height)));
                                 for (size_t bi = 0; bi < 10; ++bi) {
-                                    const auto& a = kps[kBodyBones[bi][0]];
-                                    const auto& b = kps[kBodyBones[bi][1]];
-                                    if (a.conf < kKpMinConf || b.conf < kKpMinConf) continue;
+                                    int ia = kBodyBones[bi][0], ib = kBodyBones[bi][1];
+                                    if (!kp_ok(ia) || !kp_ok(ib)) continue;
+                                    const auto& a = kps[ia];
+                                    const auto& b = kps[ib];
+                                    float blen = static_cast<float>(cv::norm(cv::Point2f(a.x - b.x, a.y - b.y)));
+                                    if (blen > max_bone_len) continue;
                                     cv::Scalar bc = (bi < 2) ? cv::Scalar(0, 200, 255) :
                                                     (bi < 6) ? cv::Scalar(80, 255, 120) :
                                                                cv::Scalar(255, 110, 220);
@@ -3454,9 +3480,9 @@ int main(int argc, char** argv) {
                                     cv::line(left_vis, cv::Point(cvRound(a.x), cvRound(a.y)),
                                              cv::Point(cvRound(b.x), cvRound(b.y)), bc, thick, cv::LINE_AA);
                                 }
-                                // 4. Joint dots ONLY on body & limbs (indices 5..16, never on eyes/glasses)
+                                // 4. Joint dots ONLY on validated body & limbs (indices 5..16)
                                 for (size_t k = 5; k < 17; ++k) {
-                                    if (kps[k].conf < kKpMinConf) continue;
+                                    if (!kp_ok(static_cast<int>(k))) continue;
                                     cv::Point pt(cvRound(kps[k].x), cvRound(kps[k].y));
                                     cv::circle(left_vis, pt, 5, cv::Scalar(20, 20, 20), -1, cv::LINE_AA);
                                     cv::circle(left_vis, pt, 3, cv::Scalar(255, 255, 255), -1, cv::LINE_AA);
@@ -3465,9 +3491,17 @@ int main(int argc, char** argv) {
                         }
                     }
                     if (!drew_skeleton) {
-                        for (size_t i=1;i<track.trail.size();++i)
-                            cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
-                        cv::rectangle(left_vis, d.box, c, 2);
+                        // Never draw messy zig-zag trail lines when pose engine is active,
+                        // and hide low-confidence false-positive person boxes (e.g. clothes).
+                        if (!trt_pose.is_loaded()) {
+                            for (size_t i=1;i<track.trail.size();++i)
+                                cv::line(left_vis,track.trail[i-1],track.trail[i],c,2,cv::LINE_AA);
+                            cv::rectangle(left_vis, d.box, c, 2);
+                        } else if (d.label != "person") {
+                            cv::rectangle(left_vis, d.box, c, 2);
+                        } else if (d.confidence >= 0.65f) {
+                            cv::rectangle(left_vis, d.box, cv::Scalar(140, 140, 140), 1);
+                        }
                     }
                     std::ostringstream lbl;
                     lbl << "#" << d.track_id << " " << cvRound(cv::norm(track.velocity)) << "px/s " << d.label;
